@@ -1,5 +1,1 @@
-net.minecraft.world.entity.monster.Creeper
-net.minecraft.world.entity.ai.village.poi.PoiManager
-net.minecraft.client.renderer.entity.MobRenderer
-net.minecraft.client.renderer.entity.LivingEntityRenderer
-net.minecraft.client.model.EntityModel
+net.minecraft.world.level.StructureManager

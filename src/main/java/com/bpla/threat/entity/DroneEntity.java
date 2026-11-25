@@ -43,6 +43,8 @@ public class DroneEntity extends Creeper {
 
     /** Цель-блок (постройка). Если null — цель берётся из getTarget(). */
     private BlockPos blockTarget;
+    /** Цель-техника из модов (корабли, лодки, транспорт) — это не живые существа. */
+    private Entity vehicleTarget;
     /** Шахед уже в пикировании: точка удара зафиксирована. */
     private boolean diving;
     private Vec3 diveAim;
@@ -99,11 +101,47 @@ public class DroneEntity extends Creeper {
     };
     private static final Set<String> NOT_BUILDING = Set.of("mossy_cobblestone", "infested_cobblestone");
 
-    public static boolean isBuildingBlock(BlockState state) {
-        if (state.isAir()) return false;
-        String path = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+    /** Слова в названиях природных блоков: такие блоки из модов постройкой не считаются. */
+    private static final String[] NATURAL_WORDS = {
+            "leaves", "log", "_wood", "grass", "dirt", "sand", "gravel", "_ore", "flower", "sapling", "mushroom",
+            "vine", "moss", "snow", "ice", "clay", "mud", "root", "bush", "fern", "reed", "coral", "kelp", "crop",
+            "berry", "plant", "water", "lava", "stone", "deepslate", "basalt", "tuff", "calcite", "granite",
+            "diorite", "andesite", "rock", "soil", "farmland", "petal", "lily", "cactus", "bamboo", "pumpkin", "melon"
+    };
+
+    /** Постройка ли это: обычные «строительные» блоки (из любого мода), блоки модов, блоки внутри сгенерированных структур. */
+    public static boolean isBuildingBlock(ServerLevel level, BlockPos pos, BlockState state) {
+        if (state.isAir() || !state.getFluidState().isEmpty()) return false;
+        BplaConfig cfg = BplaConfig.get();
+        var id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        String full = id.toString(), path = id.getPath();
+
+        for (String w : cfg.extraBuildingBlocks) if (!w.isBlank() && full.contains(w)) return true;
         if (NOT_BUILDING.contains(path) || path.contains("infested") || path.endsWith("_ore")) return false;
         for (String w : BUILDING_WORDS) if (path.contains(w)) return true;
+
+        // блоки модов (кроме природных: листва, камень, руды, растения...)
+        if (cfg.modBlocksCountAsBuildings && !id.getNamespace().equals("minecraft")) {
+            boolean natural = false;
+            for (String w : NATURAL_WORDS) if (path.contains(w)) { natural = true; break; }
+            if (!natural) return true;
+        }
+        // сгенерированные постройки (деревни, замки, здания из модов на структуры)
+        if (cfg.structuresCountAsBuildings
+                && level.structureManager().getStructureWithPieceAt(pos, h -> true).isValid()) {
+            return true;
+        }
+        return false;
+    }
+
+    /** Корабли, лодки и техника из модов (по названию типа сущности). */
+    private static boolean isVehicleTarget(Entity e) {
+        if (e instanceof LivingEntity || !e.isAlive()) return false;
+        BplaConfig cfg = BplaConfig.get();
+        var id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+        if (id.getNamespace().equals("minecraft") && !cfg.vanillaBoatsAreTargets) return false;
+        String full = id.toString();
+        for (String w : cfg.vehicleKeywords) if (!w.isBlank() && full.contains(w)) return true;
         return false;
     }
 
@@ -124,7 +162,15 @@ public class DroneEntity extends Creeper {
     }
 
     private boolean isValidBlockTarget(ServerLevel level, BlockPos pos) {
-        return level.isLoaded(pos) && isBuildingBlock(level.getBlockState(pos)) && !nearLightningRod(level, pos);
+        return level.isLoaded(pos) && isBuildingBlock(level, pos, level.getBlockState(pos)) && !nearLightningRod(level, pos);
+    }
+
+    private boolean isValidVehicleTarget(ServerLevel level, Entity e) {
+        BplaConfig cfg = BplaConfig.get();
+        return isVehicleTarget(e)
+                && e.distanceToSqr(this) < cfg.detectRange * cfg.detectRange * 2.25
+                && roofDepth(level, e) == 0
+                && !nearLightningRod(level, e.blockPosition());
     }
 
     private void pickTarget(ServerLevel level, BplaConfig cfg) {
@@ -143,16 +189,17 @@ public class DroneEntity extends Creeper {
                     if (p != null) { setEntityTarget(p); return; }
                 }
                 case BUILDING -> {
-                    // жители или блок постройки — 50/50, если есть оба
-                    List<LivingEntity> villagers = level.getEntitiesOfClass(LivingEntity.class,
-                            this.getBoundingBox().inflate(cfg.buildingSearchRadius, 64, cfg.buildingSearchRadius),
+                    // жители, корабли/техника из модов или блоки построек — случайно из того, что нашлось
+                    var box = this.getBoundingBox().inflate(cfg.buildingSearchRadius, 64, cfg.buildingSearchRadius);
+                    List<LivingEntity> villagers = level.getEntitiesOfClass(LivingEntity.class, box,
                             e -> isVillagerLike(e) && isValidEntityTarget(e));
+                    List<Entity> vehicles = level.getEntities((Entity) null, box, e -> isValidVehicleTarget(level, e));
                     BlockPos block = findBuildingBlock(level, cfg);
-                    if (!villagers.isEmpty() && (block == null || r.nextBoolean())) {
-                        setEntityTarget(villagers.get(r.nextInt(villagers.size())));
-                        return;
-                    }
-                    if (block != null) { setBlockTarget(block); return; }
+                    java.util.ArrayList<Runnable> options = new java.util.ArrayList<>();
+                    if (!villagers.isEmpty()) options.add(() -> setEntityTarget(villagers.get(r.nextInt(villagers.size()))));
+                    if (!vehicles.isEmpty()) options.add(() -> setVehicleTarget(vehicles.get(r.nextInt(vehicles.size()))));
+                    if (block != null) options.add(() -> setBlockTarget(block));
+                    if (!options.isEmpty()) { options.get(r.nextInt(options.size())).run(); return; }
                 }
                 case MOB -> {
                     List<LivingEntity> mobs = level.getEntitiesOfClass(LivingEntity.class,
@@ -181,21 +228,30 @@ public class DroneEntity extends Creeper {
 
     private void setEntityTarget(LivingEntity e) {
         this.blockTarget = null;
+        this.vehicleTarget = null;
         this.setTarget(e);
     }
 
     private void setBlockTarget(BlockPos pos) {
         this.setTarget(null);
+        this.vehicleTarget = null;
         this.blockTarget = pos;
     }
 
+    private void setVehicleTarget(Entity e) {
+        this.setTarget(null);
+        this.blockTarget = null;
+        this.vehicleTarget = e;
+    }
+
     private boolean hasTarget() {
-        return this.getTarget() != null || this.blockTarget != null;
+        return this.getTarget() != null || this.blockTarget != null || this.vehicleTarget != null;
     }
 
     /** Точка удара по текущей цели. */
     private Vec3 currentAim(Level level) {
         if (blockTarget != null) return Vec3.atCenterOf(blockTarget).add(0, 0.5, 0);
+        if (vehicleTarget != null) return vehicleTarget.position().add(0, vehicleTarget.getBbHeight() * 0.5, 0);
         LivingEntity t = this.getTarget();
         if (t == null) return null;
         if (roofDepth(level, t) == 0) return new Vec3(t.getX(), t.getY() + t.getBbHeight() * 0.5, t.getZ());
@@ -210,6 +266,7 @@ public class DroneEntity extends Creeper {
     private void jammedTick(ServerLevel level) {
         this.setTarget(null);
         this.blockTarget = null;
+        this.vehicleTarget = null;
         this.setNoGravity(false);
         this.setYRot(this.getYRot() + 25f);
         this.yBodyRot = this.getYRot();
@@ -252,7 +309,7 @@ public class DroneEntity extends Creeper {
 
         this.resetFallDistance();
         if (this.tickCount % 40 == 0) {
-            this.playSound(ModSounds.DRONE_BUZZ, 4.0f, 0.97f + this.random.nextFloat() * 0.06f);
+            this.playSound(ModSounds.DRONE_BUZZ, (float) (BplaConfig.get().engineSoundRange / 16.0), 0.97f + this.random.nextFloat() * 0.06f);
         }
 
         // проверка и выбор цели
@@ -261,6 +318,7 @@ public class DroneEntity extends Creeper {
             if (!diving && !this.isIgnited()) {
                 if (this.getTarget() != null && !isValidEntityTarget(this.getTarget())) this.setTarget(null);
                 if (blockTarget != null && !isValidBlockTarget(level, blockTarget)) blockTarget = null;
+                if (vehicleTarget != null && !isValidVehicleTarget(level, vehicleTarget)) vehicleTarget = null;
             }
             if (!hasTarget() && !diving) pickTarget(level, cfg);
         }

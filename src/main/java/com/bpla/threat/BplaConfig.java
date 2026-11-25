@@ -47,6 +47,21 @@ public class BplaConfig {
     public double targetWeightBuildings = 0.25;  // постройки и жители
     public double targetWeightMobs = 0.05;       // любые мобы: овцы, скелеты, коровы...
     public int buildingSearchRadius = 48;
+    /** Блоки из модов (кроме природных) считаются постройками. */
+    public boolean modBlocksCountAsBuildings = true;
+    /** Блоки внутри сгенерированных структур (деревни, замки, здания из модов) — тоже постройки. */
+    public boolean structuresCountAsBuildings = true;
+    /** Свои блоки-цели: полный id или часть названия, например "mymod:" или "_hull". */
+    public java.util.List<String> extraBuildingBlocks = new java.util.ArrayList<>();
+    /** Корабли/техника из модов: часть id типа сущности. */
+    public java.util.List<String> vehicleKeywords = new java.util.ArrayList<>(java.util.List.of(
+            "ship", "boat", "cog", "brigantine", "galley", "drakkar", "raft", "airship", "zeppelin",
+            "vessel", "sloop", "frigate", "submarine", "balloon"));
+    /** Атаковать и обычные ванильные лодки. */
+    public boolean vanillaBoatsAreTargets = false;
+
+    /** На каком расстоянии слышно мотор дрона, блоков. */
+    public double engineSoundRange = 90.0;
 
     // --- Укрытия и громоотвод ---
     /** true — дрон бьёт в крышу над игроком, который прячется в доме. false — игроков под крышей не трогает. */

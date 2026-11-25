@@ -22,3 +22,5 @@ for j in $(find ~/.gradle -name "fabric-*rendering*.jar" | grep -v sources); do
     echo "=== $c ==="; javap -classpath "$j:$CP" -public "$c"
   done
 done
+echo "=== SoundEngine.play bytecode (attenuation) ==="
+javap -classpath "$CP" -c -p net.minecraft.client.sounds.SoundEngine 2>&1 | grep -n -B3 -A12 "getAttenuationDistance" | head -80
