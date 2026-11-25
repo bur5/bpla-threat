@@ -13,3 +13,12 @@ while read -r cls; do
   echo "=== $cls ==="
   javap -classpath "$CP" -public "$cls" 2>&1 | head -150
 done < ci/classes.txt
+echo "=== fabric api: model layer classes ==="
+for j in $(find ~/.gradle -name "fabric-*rendering*.jar" -o -name "fabric-model*.jar" | grep -v sources); do
+  echo "## $j"; unzip -l "$j" | awk '{print $4}' | grep -iE "ModelLayer|EntityRenderer" 
+done
+for j in $(find ~/.gradle -name "fabric-*rendering*.jar" | grep -v sources); do
+  for c in $(unzip -l "$j" | awk '{print $4}' | grep -iE "ModelLayer.*Registry\.class$|EntityRendererRegistry\.class$" | sed 's/\.class$//; s#/#.#g'); do
+    echo "=== $c ==="; javap -classpath "$j:$CP" -public "$c"
+  done
+done
