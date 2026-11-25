@@ -79,3 +79,8 @@ publishing {
 		// retrieving dependencies.
 	}
 }
+
+// Консоль сервера для автотеста в CI
+tasks.named("runServer") {
+	standardInput = System.in
+}
