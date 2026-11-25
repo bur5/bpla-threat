@@ -15,7 +15,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -143,7 +143,7 @@ public class ThreatManager {
 
     /** Криперы под открытым небом становятся дронами. В пещерах и под крышей — остаются криперами. */
     private static void convertCreepers(ServerLevel level) {
-        List<? extends Creeper> creepers = level.getEntities(EntityType.CREEPER, c -> c.isAlive() && DroneEntity.isExposed(level, c));
+        List<? extends Creeper> creepers = level.getEntities(EntityTypes.CREEPER, c -> c.isAlive() && DroneEntity.isExposed(level, c));
         for (Creeper c : creepers) {
             DroneEntity d = new DroneEntity(ModEntities.DRONE, level);
             d.setPos(c.getX(), c.getY() + 1.5, c.getZ());
@@ -158,7 +158,7 @@ public class ThreatManager {
     private static void convertDronesBack(ServerLevel level) {
         List<? extends DroneEntity> drones = level.getEntities(ModEntities.DRONE, d -> d.isAlive() && !d.isIgnited());
         for (DroneEntity d : drones) {
-            Creeper c = new Creeper(EntityType.CREEPER, level);
+            Creeper c = new Creeper(EntityTypes.CREEPER, level);
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(d.getX()), Mth.floor(d.getZ()));
             c.setPos(d.getX(), Math.min(d.getY(), y), d.getZ());
             c.setYRot(d.getYRot());

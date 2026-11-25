@@ -18,14 +18,9 @@ import net.minecraft.world.phys.Vec3;
  */
 public class BplaCommands {
 
-    /** Права админа (уровень 2, как у /gamemode). Если не компилируется — см. README. */
-    private static boolean isAdmin(CommandSourceStack src) {
-        return src.hasPermission(2);
-    }
-
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("bpla")
-                .requires(BplaCommands::isAdmin)
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)) // OP уровня 2, как у /gamemode
                 .then(Commands.literal("start")
                         .executes(ctx -> start(ctx.getSource(), 0))
                         .then(Commands.argument("seconds", IntegerArgumentType.integer(10, 7200))
