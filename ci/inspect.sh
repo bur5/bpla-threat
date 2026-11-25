@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Диагностика API Minecraft: показывает сигнатуры нужных классов из jar игры
-JAR=$(find ~/.gradle -name "*.jar" -path "*minecraft*" 2>/dev/null | xargs ls -S 2>/dev/null | grep -v sources | head -1)
-echo "JAR: $JAR"
-find ~/.gradle -name "*.jar" -path "*minecraft*" 2>/dev/null | grep -v sources | head -20
-[ -z "$JAR" ] && exit 0
+# Диагностика API Minecraft: сигнатуры нужных классов из jar игры
+C=$(find ~/.gradle -name "minecraft-common-deobf-*.jar" | grep -v sources | head -1)
+K=$(find ~/.gradle -name "minecraft-clientonly-deobf-*.jar" | grep -v sources | head -1)
+CP="$C:$K"
+echo "CP: $CP"
 echo "=== classes matching ==="
-unzip -l "$JAR" | awk '{print $4}' | grep -E "EntityType|[Pp]ermission|/Creeper|BossEvent" | head -60
+unzip -l "$C" | awk '{print $4}' | grep -E "EntityType|[Pp]ermission|/Creeper\.class|EntityTypes" | head -60
+echo "=== EntityType creeper ==="
+javap -classpath "$CP" -public net.minecraft.world.entity.EntityType | grep -i creep
 while read -r cls; do
   [ -z "$cls" ] && continue
   echo "=== $cls ==="
-  javap -classpath "$JAR" -public "$cls" 2>&1 | head -150
+  javap -classpath "$CP" -public "$cls" 2>&1 | head -150
 done < ci/classes.txt
