@@ -1,0 +1,8 @@
+{
+  "entity.bpla_threat.drone": "Drone",
+  "subtitles.bpla_threat.drone.buzz": "Drone engine buzzes",
+  "subtitles.bpla_threat.drone.hurt": "Drone hurts",
+  "subtitles.bpla_threat.drone.death": "Drone shot down",
+  "subtitles.bpla_threat.alert.siren": "Air raid siren",
+  "subtitles.bpla_threat.alert.clear": "All clear signal"
+}

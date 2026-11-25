@@ -1,0 +1,8 @@
+{
+  "entity.bpla_threat.drone": "БПЛА",
+  "subtitles.bpla_threat.drone.buzz": "Гул мотора БПЛА",
+  "subtitles.bpla_threat.drone.hurt": "БПЛА повреждён",
+  "subtitles.bpla_threat.drone.death": "БПЛА сбит",
+  "subtitles.bpla_threat.alert.siren": "Сирена воздушной тревоги",
+  "subtitles.bpla_threat.alert.clear": "Сигнал отбоя"
+}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "bpla_threat",
+  "version": "${version}",
+  "name": "BPLA Threat",
+  "description": "Тревога «Угроза БПЛА»: криперы под открытым небом превращаются в дронов.",
+  "authors": [],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.bpla.threat.BplaThreat"
+    ],
+    "client": [
+      "com.bpla.threat.client.BplaThreatClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
