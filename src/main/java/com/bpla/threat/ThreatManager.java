@@ -20,6 +20,7 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** Состояние тревоги «Угроза БПЛА» на сервере. */
@@ -60,7 +61,7 @@ public class ThreatManager {
         ticksLeft = cfg.warningSeconds * 20;
         totalTicks = durationSeconds * 20; // запоминаем длительность атаки
 
-        bossBar = new ServerBossEvent(Component.literal("⚠ УГРОЗА БПЛА ⚠").withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
+        bossBar = new ServerBossEvent(UUID.randomUUID(), Component.literal("⚠ УГРОЗА БПЛА ⚠").withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
                 BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
         bossBar.setProgress(1.0f);
 
