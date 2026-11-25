@@ -3,49 +3,63 @@ package com.bpla.threat.entity;
 import com.bpla.threat.BplaConfig;
 import com.bpla.threat.ModSounds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.ai.village.poi.PoiManager;
-import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * БПЛА: наследник крипера. Фитиль и взрыв полностью ванильные (сила как у крипера,
- * ломает блоки, если включён mobGriefing). Меняется только полёт и выбор цели:
- * дрон атакует только игроков под открытым небом.
+ * БПЛА: наследник крипера (здоровье, дроп, сила взрыва как у крипера).
+ *
+ * Цели по приоритету: 1) игрок, 2) постройки и жители, 3) редко — любые мобы.
+ * Режимы полёта:
+ *  - SHAHED (по умолчанию): летит высоко, над целью заходит в крутое пикирование
+ *    почти по прямой и взрывается при ударе — как «Шахед»/«Герань».
+ *  - FPV: догоняет цель на малой высоте, подлетает вплотную, шипит 1.5 сек и взрывается — как крипер.
  */
 public class DroneEntity extends Creeper {
+    private enum Kind { PLAYER, BUILDING, MOB }
+
     private Vec3 waypoint;
     private int waypointTimer;
     private int targetCheckTimer;
+
+    /** Цель-блок (постройка). Если null — цель берётся из getTarget(). */
+    private BlockPos blockTarget;
+    /** Шахед уже в пикировании: точка удара зафиксирована. */
+    private boolean diving;
+    private Vec3 diveAim;
 
     public DroneEntity(EntityType<? extends Creeper> type, Level level) {
         super(type, level);
         this.setNoGravity(true);
     }
 
-    /** Ванильные цели крипера (ходьба, поиск пути) дрону не нужны. */
     @Override
     protected void registerGoals() {
     }
 
-    // ---------- Открытое небо ----------
+    // ================= Открытое небо =================
 
-    /** Над глазами нет ни одного блока (крыша, потолок пещеры, листва, стекло). */
     public static boolean isExposed(Level level, Entity e) {
-        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(e.getX()), Mth.floor(e.getZ()));
-        return Mth.floor(e.getEyeY()) >= top;
+        return roofDepth(level, e) == 0;
     }
 
     private static int surfaceY(Level level, double x, double z) {
@@ -54,13 +68,12 @@ public class DroneEntity extends Creeper {
 
     /** Сколько блоков от глаз до верхнего блока над головой (0 — открытое небо). */
     private static int roofDepth(Level level, Entity e) {
-        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(e.getX()), Mth.floor(e.getZ()));
+        int top = surfaceY(level, e.getX(), e.getZ());
         return Math.max(0, top - Mth.floor(e.getEyeY()));
     }
 
-    // ---------- Громоотвод = РЭБ ----------
+    // ================= Громоотвод = РЭБ =================
 
-    /** Есть ли рядом громоотвод (любой: медный, окисленный, вощёный). Быстрый поиск через POI, без перебора блоков. */
     public static boolean nearLightningRod(ServerLevel level, BlockPos pos) {
         int r = BplaConfig.get().lightningRodRadius;
         if (r <= 0) return false;
@@ -69,54 +82,162 @@ public class DroneEntity extends Creeper {
                 .isPresent();
     }
 
-    private boolean isValidTarget(Entity e) {
-        if (!(e instanceof Player p) || !p.isAlive() || p.isCreative() || p.isSpectator()) return false;
+    // ================= Выбор целей =================
+
+    private static boolean isVillagerLike(Entity e) {
+        String path = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
+        return path.equals("villager") || path.equals("wandering_trader");
+    }
+
+    /** Блоки, которые почти всегда поставлены игроком или жителями: значит, это постройка. */
+    private static final String[] BUILDING_WORDS = {
+            "planks", "brick", "glass", "concrete", "door", "stairs", "slab", "wool", "carpet",
+            "_bed", "chest", "barrel", "furnace", "smoker", "crafting_table", "bookshelf", "fence",
+            "_wall", "lantern", "smooth_stone", "polished", "cut_", "chiseled", "quartz_block",
+            "glazed_terracotta", "hay_block", "bell", "anvil", "lectern", "composter", "cobblestone",
+            "stripped_", "copper_block", "torch", "campfire", "shingles", "tiles"
+    };
+    private static final Set<String> NOT_BUILDING = Set.of("mossy_cobblestone", "infested_cobblestone");
+
+    public static boolean isBuildingBlock(BlockState state) {
+        if (state.isAir()) return false;
+        String path = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        if (NOT_BUILDING.contains(path) || path.contains("infested") || path.endsWith("_ore")) return false;
+        for (String w : BUILDING_WORDS) if (path.contains(w)) return true;
+        return false;
+    }
+
+    /** Можно ли атаковать это существо: живое, под открытым небом (или под неглубокой крышей), не под защитой громоотвода. */
+    private boolean isValidEntityTarget(Entity e) {
+        if (!(e instanceof LivingEntity le) || !le.isAlive() || e instanceof DroneEntity) return false;
         if (!(this.level() instanceof ServerLevel level)) return false;
-        BplaConfig cfg = BplaConfig.get();
-        int depth = roofDepth(level, p);
-        boolean reachable = depth == 0 || (cfg.attackSheltered && depth <= cfg.shelterMaxDepth);
-        return reachable && !nearLightningRod(level, p.blockPosition());
-    }
-
-    /** Куда бить: игрок под открытым небом — в него; игрок в доме — в крышу над ним. */
-    private Vec3 aimPoint(Level level, LivingEntity target) {
-        if (roofDepth(level, target) == 0) {
-            return new Vec3(target.getX(), target.getEyeY() - 0.3, target.getZ());
+        if (e instanceof Player p) {
+            if (p.isCreative() || p.isSpectator()) return false;
+        } else if (!(e instanceof Mob)) {
+            return false; // стойки для брони и т.п.
         }
-        return new Vec3(target.getX(), surfaceY(level, target.getX(), target.getZ()) + 0.2, target.getZ());
+        BplaConfig cfg = BplaConfig.get();
+        if (e.distanceToSqr(this) > cfg.detectRange * cfg.detectRange * 2.25) return false;
+        int depth = roofDepth(level, e);
+        boolean reachable = depth == 0 || (cfg.attackSheltered && depth <= cfg.shelterMaxDepth);
+        return reachable && !nearLightningRod(level, e.blockPosition());
     }
 
-    // ---------- Подавление ----------
+    private boolean isValidBlockTarget(ServerLevel level, BlockPos pos) {
+        return level.isLoaded(pos) && isBuildingBlock(level.getBlockState(pos)) && !nearLightningRod(level, pos);
+    }
 
-    private boolean jammed;
-    private int jamCheckTimer;
+    private void pickTarget(ServerLevel level, BplaConfig cfg) {
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        double total = cfg.targetWeightPlayer + cfg.targetWeightBuildings + cfg.targetWeightMobs;
+        double roll = r.nextDouble() * Math.max(total, 0.0001);
+        Kind[] order;
+        if (roll < cfg.targetWeightPlayer) order = new Kind[]{Kind.PLAYER, Kind.BUILDING, Kind.MOB};
+        else if (roll < cfg.targetWeightPlayer + cfg.targetWeightBuildings) order = new Kind[]{Kind.BUILDING, Kind.PLAYER, Kind.MOB};
+        else order = new Kind[]{Kind.MOB, Kind.BUILDING, Kind.PLAYER};
 
-    /** Дрон потерял управление: мотор глохнет, он падает и разбивается. */
-    private void jammedTick(ServerLevel level) {
-        this.setTarget(null);
-        this.setNoGravity(false);
-        this.setYRot(this.getYRot() + 25f);          // штопор
-        this.yBodyRot = this.getYRot();
-        this.setXRot(60f);
-        if (this.onGround() || this.isInWater() || this.horizontalCollision) {
-            if (BplaConfig.get().jammedDronesExplode) {
-                this.ignite();
-            } else {
-                this.kill(level);                     // разбился без взрыва, дроп остаётся
+        for (Kind k : order) {
+            switch (k) {
+                case PLAYER -> {
+                    Player p = level.getNearestPlayer(this.getX(), this.getY(), this.getZ(), cfg.detectRange, this::isValidEntityTarget);
+                    if (p != null) { setEntityTarget(p); return; }
+                }
+                case BUILDING -> {
+                    // жители или блок постройки — 50/50, если есть оба
+                    List<LivingEntity> villagers = level.getEntitiesOfClass(LivingEntity.class,
+                            this.getBoundingBox().inflate(cfg.buildingSearchRadius, 64, cfg.buildingSearchRadius),
+                            e -> isVillagerLike(e) && isValidEntityTarget(e));
+                    BlockPos block = findBuildingBlock(level, cfg);
+                    if (!villagers.isEmpty() && (block == null || r.nextBoolean())) {
+                        setEntityTarget(villagers.get(r.nextInt(villagers.size())));
+                        return;
+                    }
+                    if (block != null) { setBlockTarget(block); return; }
+                }
+                case MOB -> {
+                    List<LivingEntity> mobs = level.getEntitiesOfClass(LivingEntity.class,
+                            this.getBoundingBox().inflate(cfg.detectRange * 0.6, 64, cfg.detectRange * 0.6),
+                            e -> !(e instanceof Player) && !isVillagerLike(e) && isValidEntityTarget(e));
+                    if (!mobs.isEmpty()) { setEntityTarget(mobs.get(r.nextInt(mobs.size()))); return; }
+                }
             }
         }
     }
 
-    // ---------- Логика полёта ----------
+    /** Случайные столбцы вокруг дрона: верхний блок — часть постройки? */
+    private BlockPos findBuildingBlock(ServerLevel level, BplaConfig cfg) {
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        int rad = Math.max(8, cfg.buildingSearchRadius);
+        for (int i = 0; i < 48; i++) {
+            int x = Mth.floor(this.getX()) + r.nextInt(-rad, rad + 1);
+            int z = Mth.floor(this.getZ()) + r.nextInt(-rad, rad + 1);
+            BlockPos probe = new BlockPos(x, Mth.floor(this.getY()), z);
+            if (!level.isLoaded(probe)) continue;
+            BlockPos top = new BlockPos(x, surfaceY(level, x, z) - 1, z);
+            if (isValidBlockTarget(level, top)) return top;
+        }
+        return null;
+    }
+
+    private void setEntityTarget(LivingEntity e) {
+        this.blockTarget = null;
+        this.setTarget(e);
+    }
+
+    private void setBlockTarget(BlockPos pos) {
+        this.setTarget(null);
+        this.blockTarget = pos;
+    }
+
+    private boolean hasTarget() {
+        return this.getTarget() != null || this.blockTarget != null;
+    }
+
+    /** Точка удара по текущей цели. */
+    private Vec3 currentAim(Level level) {
+        if (blockTarget != null) return Vec3.atCenterOf(blockTarget).add(0, 0.5, 0);
+        LivingEntity t = this.getTarget();
+        if (t == null) return null;
+        if (roofDepth(level, t) == 0) return new Vec3(t.getX(), t.getY() + t.getBbHeight() * 0.5, t.getZ());
+        return new Vec3(t.getX(), surfaceY(level, t.getX(), t.getZ()) + 0.2, t.getZ()); // в крышу над целью
+    }
+
+    // ================= Подавление =================
+
+    private boolean jammed;
+    private int jamCheckTimer;
+
+    private void jammedTick(ServerLevel level) {
+        this.setTarget(null);
+        this.blockTarget = null;
+        this.setNoGravity(false);
+        this.setYRot(this.getYRot() + 25f);
+        this.yBodyRot = this.getYRot();
+        this.setXRot(60f);
+        if (this.onGround() || this.isInWater() || this.horizontalCollision) {
+            if (BplaConfig.get().jammedDronesExplode) detonate(level);
+            else this.kill(level);
+        }
+    }
+
+    /** Мгновенный взрыв при ударе (режим Шахед). Сила и разрушения как у крипера. */
+    private void detonate(ServerLevel level) {
+        if (!this.isAlive()) return;
+        float power = (float) BplaConfig.get().explosionPower * (this.isPowered() ? 2f : 1f);
+        level.explode(this, this.getX(), this.getY(), this.getZ(), power, Level.ExplosionInteraction.MOB);
+        this.discard();
+    }
+
+    // ================= Тик =================
 
     @Override
     public void tick() {
-        super.tick(); // здесь же работает ванильный фитиль и взрыв
+        super.tick(); // ванильный фитиль (режим FPV)
         if (!this.isAlive() || !(this.level() instanceof ServerLevel level)) return;
-
         BplaConfig cfg = BplaConfig.get();
+        boolean shahed = !"FPV".equalsIgnoreCase(cfg.flightMode);
 
-        // подавление громоотводом
+        // громоотвод
         if (!jammed && !this.isIgnited() && --jamCheckTimer <= 0) {
             jamCheckTimer = 10;
             if (nearLightningRod(level, this.blockPosition())) {
@@ -130,45 +251,49 @@ public class DroneEntity extends Creeper {
         }
 
         this.resetFallDistance();
-
-        // звук мотора (клип 2 сек.)
         if (this.tickCount % 40 == 0) {
-            this.playSound(ModSounds.DRONE_BUZZ, 3.0f, 0.95f + this.random.nextFloat() * 0.1f);
+            this.playSound(ModSounds.DRONE_BUZZ, 4.0f, 0.97f + this.random.nextFloat() * 0.06f);
         }
 
-        // выбор цели
-        LivingEntity target = this.getTarget();
+        // проверка и выбор цели
         if (--targetCheckTimer <= 0) {
             targetCheckTimer = 10;
-            if (target != null && !isValidTarget(target) && !this.isIgnited()) {
-                target = null; // игрок спрятался
+            if (!diving && !this.isIgnited()) {
+                if (this.getTarget() != null && !isValidEntityTarget(this.getTarget())) this.setTarget(null);
+                if (blockTarget != null && !isValidBlockTarget(level, blockTarget)) blockTarget = null;
             }
-            if (target == null) {
-                Player p = level.getNearestPlayer(this.getX(), this.getY(), this.getZ(), cfg.detectRange, this::isValidTarget);
-                target = p;
-            }
-            this.setTarget(target);
+            if (!hasTarget() && !diving) pickTarget(level, cfg);
         }
 
         Vec3 pos = this.position();
         Vec3 desired;
+        Vec3 aim = currentAim(level);
 
-        if (target != null) {
-            Vec3 tPos = aimPoint(level, target);
-            double dx = tPos.x - pos.x, dz = tPos.z - pos.z;
+        if (diving) {
+            // Шахед в пикировании: летит в зафиксированную точку, слегка доворачивая за движущейся целью
+            if (aim != null) diveAim = diveAim.lerp(aim, 0.08);
+            desired = diveAim.subtract(pos).normalize().scale(cfg.diveSpeed);
+            if (pos.distanceTo(diveAim) < 1.5 || this.horizontalCollision || this.verticalCollision || this.onGround()) {
+                detonate(level);
+                return;
+            }
+        } else if (aim != null) {
+            double dx = aim.x - pos.x, dz = aim.z - pos.z;
             double horiz = Math.sqrt(dx * dx + dz * dz);
-            double dist = pos.distanceTo(tPos);
-
+            double dist = pos.distanceTo(aim);
             if (horiz > cfg.diveDistance && !this.isIgnited()) {
-                // крейсерский полёт к цели на высоте
-                double cruiseY = cruiseAltitude(level, pos, dx / Math.max(horiz, 0.001), dz / Math.max(horiz, 0.001), tPos.y, cfg);
+                double cruiseY = cruiseAltitude(level, pos, dx / Math.max(horiz, 0.001), dz / Math.max(horiz, 0.001), aim.y, cfg);
                 desired = new Vec3(dx, cruiseY - pos.y, dz).normalize().scale(cfg.cruiseSpeed);
+            } else if (shahed) {
+                diving = true; // заход на цель
+                diveAim = aim;
+                desired = aim.subtract(pos).normalize().scale(cfg.diveSpeed);
             } else {
-                // пикирование
+                // FPV: преследует, вплотную — фитиль как у крипера
                 double speed = this.isIgnited() ? cfg.diveSpeed * 0.6 : cfg.diveSpeed;
-                desired = tPos.subtract(pos).normalize().scale(speed);
+                desired = aim.subtract(pos).normalize().scale(speed);
                 if (!this.isIgnited() && (dist < cfg.igniteDistance || this.horizontalCollision || this.verticalCollision)) {
-                    this.ignite(); // дальше как у обычного крипера: шипение 1.5 сек и взрыв
+                    this.ignite();
                 }
             }
         } else {
@@ -186,16 +311,15 @@ public class DroneEntity extends Creeper {
             desired = new Vec3(dx, cruiseY - pos.y, dz).normalize().scale(cfg.cruiseSpeed * 0.6);
         }
 
-        // упёрся в стену во время крейсерского полёта — набираем высоту
-        if (this.horizontalCollision && !this.isIgnited()) {
+        if (this.horizontalCollision && !this.isIgnited() && !diving) {
             desired = desired.add(0, 0.3, 0);
         }
 
-        // плавность (инерция)
-        Vec3 vel = this.getDeltaMovement().scale(0.8).add(desired.scale(0.2));
+        // инерция: в пикировании дрон резче слушается руля
+        double k = diving ? 0.35 : 0.2;
+        Vec3 vel = this.getDeltaMovement().scale(1 - k).add(desired.scale(k));
         this.setDeltaMovement(vel);
 
-        // поворот корпуса по направлению полёта
         double hv = Math.sqrt(vel.x * vel.x + vel.z * vel.z);
         if (hv > 0.01) {
             float yaw = (float) (Mth.atan2(vel.z, vel.x) * Mth.RAD_TO_DEG) - 90.0f;
@@ -205,18 +329,17 @@ public class DroneEntity extends Creeper {
             this.setYHeadRot(newYaw);
         }
         float pitch = (float) (-Mth.atan2(vel.y, Math.max(hv, 0.001)) * Mth.RAD_TO_DEG);
-        this.setXRot(Mth.clamp(pitch, -60f, 75f));
+        this.setXRot(Mth.clamp(pitch, -60f, 85f));
     }
 
-    /** Высота полёта: над рельефом под собой и чуть впереди. */
     private static double cruiseAltitude(Level level, Vec3 pos, double dirX, double dirZ, double targetY, BplaConfig cfg) {
         int here = surfaceY(level, pos.x, pos.z);
-        int ahead = surfaceY(level, pos.x + dirX * 5, pos.z + dirZ * 5);
+        int ahead = surfaceY(level, pos.x + dirX * 6, pos.z + dirZ * 6);
         double base = Math.max(Math.max(here, ahead), targetY);
         return Math.min(base + cfg.cruiseHeight, level.getMaxY() - 2);
     }
 
-    // ---------- Звуки ----------
+    // ================= Звуки =================
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {

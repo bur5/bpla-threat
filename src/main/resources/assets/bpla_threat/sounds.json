@@ -1,7 +1,7 @@
 {
-  "drone.buzz":  { "subtitle": "subtitles.bpla_threat.drone.buzz",  "sounds": [ { "name": "bpla_threat:drone_buzz", "stream": false } ] },
+  "drone.buzz":  { "subtitle": "subtitles.bpla_threat.drone.buzz",  "sounds": [ { "name": "bpla_threat:drone_buzz", "attenuation_distance": 64 } ] },
   "drone.hurt":  { "subtitle": "subtitles.bpla_threat.drone.hurt",  "sounds": [ "minecraft:mob/irongolem/hit1", "minecraft:mob/irongolem/hit2", "minecraft:mob/irongolem/hit3", "minecraft:mob/irongolem/hit4" ] },
   "drone.death": { "subtitle": "subtitles.bpla_threat.drone.death", "sounds": [ "minecraft:mob/irongolem/death" ] },
-  "alert.siren": { "subtitle": "subtitles.bpla_threat.alert.siren", "sounds": [ { "name": "bpla_threat:alert_siren", "stream": true } ] },
-  "alert.clear": { "subtitle": "subtitles.bpla_threat.alert.clear", "sounds": [ { "name": "bpla_threat:alert_clear", "stream": true } ] }
+  "alert.siren": { "subtitle": "subtitles.bpla_threat.alert.siren", "sounds": [ { "name": "bpla_threat:alert_siren", "stream": true, "attenuation_distance": 400 } ] },
+  "alert.clear": { "subtitle": "subtitles.bpla_threat.alert.clear", "sounds": [ { "name": "bpla_threat:alert_clear", "stream": true, "attenuation_distance": 400 } ] }
 }

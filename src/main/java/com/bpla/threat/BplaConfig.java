@@ -32,12 +32,21 @@ public class BplaConfig {
     public int maxDronesNearPlayer = 3;
 
     // --- Поведение дрона ---
-    public double cruiseHeight = 12.0;    // высота полёта над землёй, блоков
+    /** SHAHED — высоко летит и пикирует на цель, взрыв при ударе. FPV — догоняет на малой высоте, шипит и взрывается как крипер. */
+    public String flightMode = "SHAHED";
+    public double cruiseHeight = 20.0;    // высота полёта над землёй, блоков
     public double cruiseSpeed = 0.40;
-    public double diveSpeed = 0.70;
+    public double diveSpeed = 0.95;
     public double detectRange = 64.0;
-    public double diveDistance = 10.0;    // с какого расстояния (по горизонтали) начинает пикировать
-    public double igniteDistance = 2.5;   // на каком расстоянии от игрока поджигает фитиль
+    public double diveDistance = 14.0;    // с какого расстояния (по горизонтали) начинает пикировать
+    public double igniteDistance = 2.5;   // только FPV: на каком расстоянии поджигает фитиль
+    public double explosionPower = 3.0;   // 3.0 = как у обычного крипера
+
+    // --- Цели (вес = примерная доля атак) ---
+    public double targetWeightPlayer = 0.70;
+    public double targetWeightBuildings = 0.25;  // постройки и жители
+    public double targetWeightMobs = 0.05;       // любые мобы: овцы, скелеты, коровы...
+    public int buildingSearchRadius = 48;
 
     // --- Укрытия и громоотвод ---
     /** true — дрон бьёт в крышу над игроком, который прячется в доме. false — игроков под крышей не трогает. */
