@@ -314,10 +314,10 @@ public class DroneEntity extends Creeper {
 
         this.resetFallDistance();
         if (cfg.songEnabled && hasSong && this.tickCount % SONG_TICKS == 10) {
-            this.playSound(ModSounds.DRONE_SONG, (float) (cfg.songRange / 16.0), 1.0f);
+            playFollowingSound(level, ModSounds.DRONE_SONG, (float) (cfg.songRange / 16.0), 1.0f);
         }
         if (this.tickCount % 40 == 0) {
-            this.playSound(ModSounds.DRONE_BUZZ, (float) (BplaConfig.get().engineSoundRange / 16.0), 0.97f + this.random.nextFloat() * 0.06f);
+            playFollowingSound(level, ModSounds.DRONE_BUZZ, (float) (cfg.engineSoundRange / 16.0), 0.97f + this.random.nextFloat() * 0.06f);
         }
 
         // проверка и выбор цели
@@ -406,6 +406,12 @@ public class DroneEntity extends Creeper {
     }
 
     // ================= Звуки =================
+
+    /** Звук, который летит вместе с дроном (а не остаётся в точке, где начал играть). */
+    private void playFollowingSound(ServerLevel level, SoundEvent sound, float volume, float pitch) {
+        level.playSeededSound(null, this, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound),
+                this.getSoundSource(), volume, pitch, this.random.nextLong());
+    }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
