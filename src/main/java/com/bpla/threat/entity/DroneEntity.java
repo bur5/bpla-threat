@@ -49,9 +49,14 @@ public class DroneEntity extends Creeper {
     private boolean diving;
     private Vec3 diveAim;
 
+    /** Длина песни в тиках (22.9 сек). */
+    private static final int SONG_TICKS = 460;
+    private final boolean hasSong;
+
     public DroneEntity(EntityType<? extends Creeper> type, Level level) {
         super(type, level);
         this.setNoGravity(true);
+        this.hasSong = ThreadLocalRandom.current().nextDouble() < BplaConfig.get().songChancePerDrone;
     }
 
     @Override
@@ -308,6 +313,9 @@ public class DroneEntity extends Creeper {
         }
 
         this.resetFallDistance();
+        if (cfg.songEnabled && hasSong && this.tickCount % SONG_TICKS == 10) {
+            this.playSound(ModSounds.DRONE_SONG, (float) (cfg.songRange / 16.0), 1.0f);
+        }
         if (this.tickCount % 40 == 0) {
             this.playSound(ModSounds.DRONE_BUZZ, (float) (BplaConfig.get().engineSoundRange / 16.0), 0.97f + this.random.nextFloat() * 0.06f);
         }

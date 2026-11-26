@@ -4,5 +4,6 @@
   "subtitles.bpla_threat.drone.hurt": "БПЛА повреждён",
   "subtitles.bpla_threat.drone.death": "БПЛА сбит",
   "subtitles.bpla_threat.alert.siren": "Сирена воздушной тревоги",
-  "subtitles.bpla_threat.alert.clear": "Сигнал отбоя"
+  "subtitles.bpla_threat.alert.clear": "Сигнал отбоя",
+  "subtitles.bpla_threat.drone.song": "Песня шахеда"
 }
