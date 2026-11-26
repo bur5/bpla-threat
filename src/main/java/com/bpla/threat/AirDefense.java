@@ -60,6 +60,7 @@ public final class AirDefense {
         int age;
         double lastDist = 999;
         Vec3 lastRocket, lastTarget;
+        double minDist = 999;
 
         Guided(FireworkRocketEntity rocket, Entity target) {
             this.rocket = rocket;
@@ -219,6 +220,8 @@ public final class AirDefense {
             g.age++;
             Entity t = g.target;
             if (!(g.rocket.level() instanceof ServerLevel level) || t.isRemoved() || !t.isAlive() || g.age > 100) {
+                if (cfg.debug) BplaThreat.LOG.info("[AA] ракета сопровождения закончена: возраст {}, мин. сближение {} м, ракета {}",
+                        g.age, String.format("%.1f", g.minDist), g.rocket.isRemoved() ? "взорвалась" : "летит");
                 it.remove();
                 continue;
             }
@@ -240,6 +243,7 @@ public final class AirDefense {
                 g.lastRocket = rp;
                 g.lastTarget = tp;
                 g.lastDist = dist;
+                g.minDist = Math.min(g.minDist, dist);
                 hit = dist < fuse;
                 if (!hit) {
                     Vec3 aim = tp.add(t.getDeltaMovement().scale(Math.min(dist / cfg.aaRocketSpeed, 10)));
@@ -248,6 +252,7 @@ public final class AirDefense {
                 }
             }
             if (hit) {
+                if (cfg.debug) BplaThreat.LOG.info("[AA] попадание по {} (сближение {} м)", t.getType().toShortString(), String.format("%.1f", g.minDist));
                 Effects.interceptFlash(level, tp);
                 if (!g.rocket.isRemoved()) g.rocket.discard();
                 if (t instanceof DroneEntity drone) {
