@@ -84,10 +84,14 @@ public class BplaCommands {
                 }))
                 .then(op("maidan").executes(ctx -> placeMaidan(ctx.getSource())))
                 .then(op("anthem").executes(ctx -> {
-                    ServerPlayer p = ctx.getSource().getPlayerOrException();
-                    boolean ok = MaidanLife.anthemNear(p);
-                    ctx.getSource().sendSuccess(() -> Component.literal(ok ? "Гимн." : "Рядом нет протестующих."), false);
-                    return ok ? 1 : 0;
+                    int n = MaidanLife.anthemAt(ctx.getSource().getLevel(), ctx.getSource().getPosition());
+                    ctx.getSource().sendSuccess(() -> Component.literal(n > 0 ? "Гимн поют " + Math.min(n, 12) + " голосов." : "Рядом нет протестующих."), false);
+                    return n;
+                }))
+                .then(op("chant").executes(ctx -> {
+                    int n = MaidanLife.chantAt(ctx.getSource().getLevel(), ctx.getSource().getPosition());
+                    ctx.getSource().sendSuccess(() -> Component.literal(n > 0 ? "Выкрик." : "Рядом нет протестующих."), false);
+                    return n;
                 }))
                 .then(op("reload").executes(ctx -> {
                     BplaConfig.load();

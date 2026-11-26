@@ -141,6 +141,7 @@ public final class MaidanLife {
     public static void chant(MinecraftServer server, ServerLevel level, List<ProtesterEntity> near) {
         ThreadLocalRandom r = ThreadLocalRandom.current();
         Chant c = (nextUa ? UA : RU)[r.nextInt(nextUa ? UA.length : RU.length)];
+        if (BplaConfig.get().debug) com.bpla.threat.BplaThreat.LOG.info("[MAIDAN] выкрик: {} / {}", c.call(), c.answer());
         nextUa = !nextUa;
         ProtesterEntity speaker = near.get(r.nextInt(near.size()));
         say(level, speaker, speakerName(speaker), c.call(), false);
@@ -192,17 +193,29 @@ public final class MaidanLife {
         }
         // после гимна — «Слава Україні! — Героям слава!»
         int end = t + 10;
+        if (BplaConfig.get().debug) com.bpla.threat.BplaThreat.LOG.info("[MAIDAN] гимн: {} голосов, {} нот, {} тиков", choir.size(), ANTHEM.length, end - server.getTickCount());
         PENDING.add(new Pending(end, () -> say(level, center, speakerName(center), "Слава Україні!", false)));
         PENDING.add(new Pending(end + 25, () -> say(level, center, Component.translatable("bpla.protester.crowd"), "Героям слава!", true)));
     }
 
-    /** Для команды /bpla anthem: найти толпу рядом с игроком. */
-    public static boolean anthemNear(ServerPlayer player) {
-        ServerLevel level = (ServerLevel) player.level();
-        List<ProtesterEntity> near = level.getEntitiesOfClass(ProtesterEntity.class, player.getBoundingBox().inflate(40, 20, 40),
+    private static List<ProtesterEntity> crowdAt(ServerLevel level, net.minecraft.world.phys.Vec3 pos) {
+        return level.getEntitiesOfClass(ProtesterEntity.class, new net.minecraft.world.phys.AABB(pos, pos).inflate(40, 20, 40),
                 ProtesterEntity::isAlive);
-        if (near.isEmpty() || level.getServer() == null) return false;
+    }
+
+    /** Для команды /bpla anthem: толпа рядом с точкой. */
+    public static int anthemAt(ServerLevel level, net.minecraft.world.phys.Vec3 pos) {
+        List<ProtesterEntity> near = crowdAt(level, pos);
+        if (near.isEmpty() || level.getServer() == null) return 0;
         startAnthem(level.getServer(), level, near);
-        return true;
+        return near.size();
+    }
+
+    /** Для команды /bpla chant. */
+    public static int chantAt(ServerLevel level, net.minecraft.world.phys.Vec3 pos) {
+        List<ProtesterEntity> near = crowdAt(level, pos);
+        if (near.isEmpty() || level.getServer() == null) return 0;
+        chant(level.getServer(), level, near);
+        return near.size();
     }
 }

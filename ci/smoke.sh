@@ -3,7 +3,7 @@
 set -u
 mkdir -p run
 echo "eula=true" > run/eula.txt
-printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\ndifficulty=normal\ngenerate-structures=true\n' > run/server.properties
+printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\ndifficulty=normal\ngenerate-structures=true\npause-when-empty-seconds=0\n' > run/server.properties
 mkdir -p run/config && echo '{"debug": true, "randomEnabled": false, "ballisticRandom": false}' > run/config/bpla_threat.json
 rm -f /tmp/srvin; mkfifo /tmp/srvin
 (timeout 1500 ./gradlew runServer --console=plain < /tmp/srvin > server.log 2>&1; echo "EXIT $?" >> server.log) &
@@ -43,8 +43,10 @@ send "forceload add 300 0 540 190" 15
 send "execute positioned 300 -60 0 run bpla maidan" 15
 say_if "unless block 412 -40 120 minecraft:air" "MONUMENT_OK"
 say_if "if entity @e[type=bpla_threat:protester,x=300,y=-80,z=0,dx=240,dy=120,dz=190]" "PROTESTERS_OK"
-send "execute store result score #n bpla_n run execute if entity @e[type=bpla_threat:protester]" 1
-send "data get block 420 -60 74" 1
+send "data get block 414 -60 33" 1
+send "execute positioned 412 -60 92 run bpla chant" 3
+send "execute positioned 412 -60 92 run bpla chant" 3
+send "execute positioned 412 -60 92 run bpla anthem" 25
 # --- Майдан через генерацию мира (/place structure) ---
 send "forceload add 700 0 940 190" 15
 send "place structure bpla_threat:maidan 700 -60 0" 20
@@ -54,7 +56,7 @@ send "stop" 30
 exec 3>&-
 wait
 # --- второй запуск: обычный мир, проверка естественной генерации (locate) ---
-printf 'online-mode=false\nlevel-name=world_normal\nlevel-type=minecraft\\:normal\nspawn-protection=0\n' > run/server.properties
+printf 'online-mode=false\nlevel-name=world_normal\nlevel-type=minecraft\\:normal\nspawn-protection=0\npause-when-empty-seconds=0\n' > run/server.properties
 rm -f /tmp/srvin2; mkfifo /tmp/srvin2
 (timeout 600 ./gradlew runServer --console=plain < /tmp/srvin2 > server2.log 2>&1; echo "EXIT $?" >> server2.log) &
 exec 4>/tmp/srvin2
