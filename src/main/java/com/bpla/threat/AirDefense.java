@@ -59,6 +59,7 @@ public final class AirDefense {
         final Entity target;
         int age;
         double lastDist = 999;
+        Vec3 lastRocket, lastTarget;
 
         Guided(FireworkRocketEntity rocket, Entity target) {
             this.rocket = rocket;
@@ -222,13 +223,24 @@ public final class AirDefense {
                 continue;
             }
             Vec3 tp = t.position().add(0, t.getBbHeight() * 0.5, 0);
+            double fuse = t instanceof MissileEntity ? 3.5 : 2.5;
             boolean hit;
             if (g.rocket.isRemoved()) {
                 hit = g.lastDist < 4.0; // ракета взорвалась сама рядом с целью
             } else {
-                double dist = g.rocket.position().distanceTo(tp);
+                Vec3 rp = g.rocket.position();
+                // ближайшее сближение за последний тик (на встречных курсах цели проскакивают мимо за один тик)
+                double dist = rp.distanceTo(tp);
+                if (g.lastRocket != null && g.lastTarget != null) {
+                    Vec3 a = g.lastRocket.subtract(g.lastTarget), b = rp.subtract(tp), ab = b.subtract(a);
+                    double len2 = ab.lengthSqr();
+                    double k = len2 < 1e-6 ? 0 : Mth.clamp(-a.dot(ab) / len2, 0.0, 1.0);
+                    dist = Math.min(dist, a.add(ab.scale(k)).length());
+                }
+                g.lastRocket = rp;
+                g.lastTarget = tp;
                 g.lastDist = dist;
-                hit = dist < 2.5;
+                hit = dist < fuse;
                 if (!hit) {
                     Vec3 aim = tp.add(t.getDeltaMovement().scale(Math.min(dist / cfg.aaRocketSpeed, 10)));
                     g.rocket.setDeltaMovement(aim.subtract(g.rocket.position()).normalize().scale(cfg.aaRocketSpeed));

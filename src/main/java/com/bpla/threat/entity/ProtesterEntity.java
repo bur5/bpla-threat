@@ -311,12 +311,17 @@ public class ProtesterEntity extends PathfinderMob {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return Math.floorMod(this.getUUID().hashCode(), 5) == 0 ? ModSounds.MAIDAN_CROWD : ModSounds.PROTESTER_HUM;
+        return crowdVoice() ? ModSounds.MAIDAN_CROWD : ModSounds.PROTESTER_HUM;
+    }
+
+    /** Примерно каждый десятый «держит» фоновый гул толпы, остальные изредка бормочут. */
+    private boolean crowdVoice() {
+        return Math.floorMod(this.getUUID().hashCode(), 10) == 3;
     }
 
     @Override
     public int getAmbientSoundInterval() {
-        return 240;
+        return crowdVoice() ? 300 : 600;
     }
 
     @Override
