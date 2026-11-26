@@ -4,7 +4,7 @@ set -u
 mkdir -p run
 echo "eula=true" > run/eula.txt
 printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\ndifficulty=normal\ngenerate-structures=true\npause-when-empty-seconds=0\n' > run/server.properties
-mkdir -p run/config && echo '{"debug": true, "randomEnabled": false, "ballisticRandom": false}' > run/config/bpla_threat.json
+mkdir -p run/config && echo '{"debug": true, "randomEnabled": false, "ballisticRandom": false, "missileInterceptChance": 1.0}' > run/config/bpla_threat.json
 rm -f /tmp/srvin; mkfifo /tmp/srvin
 (timeout 1500 ./gradlew runServer --console=plain < /tmp/srvin > server.log 2>&1; echo "EXIT $?" >> server.log) &
 exec 3>/tmp/srvin
