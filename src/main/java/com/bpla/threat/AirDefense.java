@@ -116,7 +116,10 @@ public final class AirDefense {
         if (cd.getOrDefault(pos.asLong(), 0L) > now) return;
         if (level.hasNeighborSignal(pos)) return;                       // выключен красным камнем
         int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
-        if (top > pos.getY() + 1) return;                                // не под открытым небом
+        if (top > pos.getY() + 1) {                                      // не под открытым небом
+            if (cfg.debug) BplaThreat.LOG.info("[AA] {} закрыт сверху (top={})", pos.toShortString(), top);
+            return;
+        }
 
         int arrowSlot = -1, fireworkSlot = -1;
         for (int i = 0; i < disp.getContainerSize(); i++) {
@@ -145,7 +148,12 @@ public final class AirDefense {
                 useFirework = missile || !canArrow;
             }
         }
-        if (best == null) return;
+        if (best == null) {
+            if (cfg.debug) BplaThreat.LOG.info("[AA] {} arrows={} fw={} threats={} — цель вне досягаемости", pos.toShortString(), arrowSlot, fireworkSlot, threats.size());
+            return;
+        }
+        if (cfg.debug) BplaThreat.LOG.info("[AA] {} стреляет {} по {} ({} м)", pos.toShortString(), useFirework ? "ракетой" : "стрелой",
+                best.getType().toShortString(), (int) best.position().distanceTo(muzzle));
 
         if (useFirework) {
             ItemStack shot = disp.removeItem(fireworkSlot, 1);

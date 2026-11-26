@@ -4,6 +4,7 @@ set -u
 mkdir -p run
 echo "eula=true" > run/eula.txt
 printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\ndifficulty=normal\ngenerate-structures=true\n' > run/server.properties
+mkdir -p run/config && echo '{"debug": true, "randomEnabled": false, "ballisticRandom": false}' > run/config/bpla_threat.json
 rm -f /tmp/srvin; mkfifo /tmp/srvin
 (timeout 1500 ./gradlew runServer --console=plain < /tmp/srvin > server.log 2>&1; echo "EXIT $?" >> server.log) &
 exec 3>/tmp/srvin
@@ -24,6 +25,8 @@ send "summon minecraft:sheep -6 -60 -6" 1
 send "bpla start 60" 18
 for k in 1 2 3; do send "execute positioned 12 -40 30 run bpla spawn" 1; done
 send "execute positioned 30 -45 12 run bpla spawn" 25
+send "data get block 10 -60 10 Items" 1
+send "data get block 14 -60 10 Items" 1
 say_if "unless items block 10 -60 10 container.0 minecraft:arrow[count=64]" "AA_ARROWS_USED"
 say_if "unless items block 14 -60 10 container.0 minecraft:firework_rocket[count=16]" "AA_FIREWORKS_USED"
 send "bpla stop" 6
@@ -50,4 +53,15 @@ send "locate structure bpla_threat:maidan" 5
 send "stop" 30
 exec 3>&-
 wait
+# --- второй запуск: обычный мир, проверка естественной генерации (locate) ---
+printf 'online-mode=false\nlevel-name=world_normal\nlevel-type=minecraft\\:normal\nspawn-protection=0\n' > run/server.properties
+rm -f /tmp/srvin2; mkfifo /tmp/srvin2
+(timeout 600 ./gradlew runServer --console=plain < /tmp/srvin2 > server2.log 2>&1; echo "EXIT $?" >> server2.log) &
+exec 4>/tmp/srvin2
+for i in $(seq 1 150); do grep -q "Done (" server2.log && break; sleep 5; done
+echo "locate structure bpla_threat:maidan" >&4; sleep 40
+echo "stop" >&4; sleep 30
+exec 4>&-
+wait
+grep -E "structure|Exception|ERROR" server2.log | grep -v "No key layers" | head -10
 echo "=== problems ==="; grep -nE "Exception|ERROR|Caused by|Couldn't|Failed|WARN.*bpla" server.log | grep -v "No key layers" | head -60

@@ -1,3 +1,1 @@
-net.minecraft.world.entity.Entity
-net.minecraft.world.level.storage.ValueOutput
-net.minecraft.world.level.storage.ValueInput
+

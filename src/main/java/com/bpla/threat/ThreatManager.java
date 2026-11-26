@@ -245,9 +245,13 @@ public class ThreatManager {
             copyCommon(c, d);
             c.discard();
             level.addFreshEntity(d);
-            alertDrones++;
-            BplaStats.global().drones++;
         }
+    }
+
+    /** Дрон появился в мире (превращение, налёт или команда). */
+    public static void onDroneAppeared() {
+        if (phase == Phase.ACTIVE) alertDrones++;
+        BplaStats.global().drones++;
     }
 
     private static void convertDronesBack(ServerLevel level) {
@@ -299,8 +303,6 @@ public class ThreatManager {
             DroneEntity d = new DroneEntity(ModEntities.DRONE, level);
             d.setPos(x, y, z);
             level.addFreshEntity(d);
-            alertDrones++;
-            BplaStats.global().drones++;
         }
     }
 

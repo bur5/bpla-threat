@@ -55,6 +55,7 @@ public class DroneEntity extends Creeper {
     /** Сам взорвался (удар) — не считать сбитым. */
     private boolean detonating;
     private boolean shotByAA;
+    private boolean counted;
     /** Шахед уже в пикировании: точка удара зафиксирована. */
     private boolean diving;
     private Vec3 diveAim;
@@ -323,6 +324,10 @@ public class DroneEntity extends Creeper {
         if (!this.isAlive() || !(this.level() instanceof ServerLevel level)) return;
         BplaConfig cfg = BplaConfig.get();
         boolean shahed = !"FPV".equalsIgnoreCase(cfg.flightMode);
+        if (!counted) {
+            counted = true;
+            ThreatManager.onDroneAppeared();
+        }
 
         // громоотвод
         if (!jammed && !this.isIgnited() && --jamCheckTimer <= 0) {

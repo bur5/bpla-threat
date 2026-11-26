@@ -11,6 +11,9 @@ import java.nio.file.Path;
 
 /** Настройки: config/bpla_threat.json (создаётся при первом запуске). */
 public class BplaConfig {
+    /** Подробный лог для отладки. */
+    public boolean debug = false;
+
     // --- Случайная тревога ---
     public boolean randomEnabled = true;
     /** Сколько тревог в среднем за один реальный час (0.5 = примерно раз в 2 часа). */

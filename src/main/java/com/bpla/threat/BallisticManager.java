@@ -115,6 +115,7 @@ public final class BallisticManager {
                 if (--ticksLeft <= 0) {
                     phase = Phase.INCOMING;
                     launchAll(server, cfg);
+                    if (cfg.debug) BplaThreat.LOG.info("[BAL] пуск, ракет в полёте: {}", missilesInFlight);
                     ticksLeft = 20 * 20; // страховка: максимум 20 секунд на полёт
                 }
             }
@@ -174,6 +175,7 @@ public final class BallisticManager {
     }
 
     private static void finish(MinecraftServer server) {
+        if (BplaConfig.get().debug) BplaThreat.LOG.info("[BAL] завершено, прилётов: {}", impacts);
         phase = Phase.NONE;
         cooldownTicks = BplaConfig.get().randomCooldownSeconds * 20;
         if (bossBar != null) bossBar.removeAllPlayers();
