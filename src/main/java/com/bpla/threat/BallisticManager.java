@@ -161,7 +161,8 @@ public final class BallisticManager {
     }
 
     public static void onImpact(ServerLevel level, Vec3 pos) {
-        missilesInFlight--;
+        missilesInFlight = Math.max(0, missilesInFlight - 1);
+        if (BplaConfig.get().debug) BplaThreat.LOG.info("[BAL] прилёт в {}", BlockPos.containing(pos).toShortString());
         impacts++;
         for (ServerPlayer p : level.players()) {
             if (p.position().distanceTo(pos) < 64) SURVIVE_CHECK.put(p.getUUID(), 60);
@@ -169,7 +170,8 @@ public final class BallisticManager {
     }
 
     public static void onIntercept(ServerLevel level, Vec3 pos) {
-        missilesInFlight--;
+        missilesInFlight = Math.max(0, missilesInFlight - 1);
+        if (BplaConfig.get().debug) BplaThreat.LOG.info("[BAL] перехват в {}", BlockPos.containing(pos).toShortString());
         MinecraftServer server = level.getServer();
         if (server != null) ThreatManager.monitor(server, Component.translatable("bpla.monitor.missile_down").withStyle(ChatFormatting.GREEN));
     }

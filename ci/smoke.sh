@@ -36,8 +36,13 @@ send "bpla false" 20
 send "bpla status" 2
 send "bpla stop" 4
 # --- баллистика ---
-send "bpla ballistic 2" 35
+send "bpla ballistic 2" 25
 send "bpla status" 2
+# одиночные ракеты: воронка и попытка перехвата фейерверками
+send "item replace block 14 -60 10 container.1 with minecraft:firework_rocket 16" 1
+send "execute positioned 0 -60 40 run bpla missile" 8
+say_if "unless block 0 -61 40 minecraft:grass_block" "CRATER_OK"
+for k in 1 2 3 4 5 6; do send "execute positioned 16 -60 26 run bpla missile" 6; done
 # --- Майдан командой ---
 send "forceload add 300 0 540 190" 15
 send "execute positioned 300 -60 0 run bpla maidan" 15

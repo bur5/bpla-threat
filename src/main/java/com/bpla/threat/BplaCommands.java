@@ -62,6 +62,15 @@ public class BplaCommands {
                         .executes(ctx -> ballistic(ctx.getSource(), 0))
                         .then(Commands.argument("count", IntegerArgumentType.integer(1, 10))
                                 .executes(ctx -> ballistic(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "count")))))
+                .then(op("missile").executes(ctx -> {
+                    ServerLevel level = ctx.getSource().getLevel();
+                    Vec3 aim = ctx.getSource().getPosition();
+                    com.bpla.threat.entity.MissileEntity m = new com.bpla.threat.entity.MissileEntity(ModEntities.MISSILE, level);
+                    m.launch(new Vec3(aim.x + 12, Math.min(level.getMaxY() - 4, aim.y + 120), aim.z), aim, BplaConfig.get().missileSpeed);
+                    level.addFreshEntity(m);
+                    ctx.getSource().sendSuccess(() -> Component.literal("Ракета запущена."), false);
+                    return 1;
+                }))
                 .then(op("spawn").executes(ctx -> {
                     ServerLevel level = ctx.getSource().getLevel();
                     Vec3 pos = ctx.getSource().getPosition();
