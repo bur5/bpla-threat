@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 20131121,
+    "separation": 48,
+    "spacing": 96
+  },
+  "structures": [
+    {
+      "structure": "bpla_threat:maidan",
+      "weight": 1
+    }
+  ]
+}

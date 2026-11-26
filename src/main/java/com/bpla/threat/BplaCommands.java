@@ -1,45 +1,68 @@
 package com.bpla.threat;
 
 import com.bpla.threat.entity.DroneEntity;
+import com.bpla.threat.entity.ProtesterEntity;
+import com.bpla.threat.maidan.MaidanData;
+import com.bpla.threat.maidan.MaidanLife;
+import com.bpla.threat.maidan.MaidanPlacer;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
 /**
- * /bpla start [секунды] — объявить тревогу
- * /bpla stop            — отбой
- * /bpla status          — текущее состояние
- * /bpla spawn           — заспавнить дрона над собой (для теста)
- * /bpla reload          — перечитать config/bpla_threat.json
+ * /bpla start [сек] | stop | status | false | ballistic [n] | spawn | stats [игрок] | top | maidan | anthem | protester | reload
  */
 public class BplaCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
+        // статистика — всем игрокам
         d.register(Commands.literal("bpla")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)) // OP уровня 2, как у /gamemode
-                .then(Commands.literal("start")
-                        .executes(ctx -> start(ctx.getSource(), 0))
-                        .then(Commands.argument("seconds", IntegerArgumentType.integer(10, 7200))
-                                .executes(ctx -> start(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "seconds")))))
-                .then(Commands.literal("stop").executes(ctx -> {
-                    boolean ok = ThreatManager.stop(ctx.getSource().getServer());
-                    ctx.getSource().sendSuccess(() -> Component.literal(ok ? "Отбой объявлен." : "Тревоги сейчас нет."), true);
-                    return ok ? 1 : 0;
-                }))
+                .then(Commands.literal("stats")
+                        .executes(ctx -> stats(ctx.getSource(), null))
+                        .then(Commands.argument("player", StringArgumentType.word())
+                                .executes(ctx -> stats(ctx.getSource(), StringArgumentType.getString(ctx, "player")))))
+                .then(Commands.literal("top").executes(ctx -> top(ctx.getSource())))
                 .then(Commands.literal("status").executes(ctx -> {
                     String s = switch (ThreatManager.phase()) {
-                        case NONE -> "Тревоги нет.";
+                        case NONE -> BallisticManager.isActive() ? "Угроза баллистики!" : "Тревоги нет.";
                         case WARNING -> "Сирена, дроны появятся через " + ThreatManager.secondsLeft() + " сек.";
                         case ACTIVE -> "Атака БПЛА, до отбоя " + ThreatManager.secondsLeft() + " сек.";
                     };
                     ctx.getSource().sendSuccess(() -> Component.literal(s), false);
                     return 1;
+                })));
+
+        // управление — только OP (уровень 2), проверка на каждой подкоманде
+        d.register(Commands.literal("bpla")
+                .then(op("start")
+                        .executes(ctx -> start(ctx.getSource(), 0, false))
+                        .then(Commands.argument("seconds", IntegerArgumentType.integer(10, 7200))
+                                .executes(ctx -> start(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "seconds"), false))))
+                .then(op("false").executes(ctx -> start(ctx.getSource(), 0, true)))
+                .then(op("stop").executes(ctx -> {
+                    boolean ok = ThreatManager.stop(ctx.getSource().getServer());
+                    ctx.getSource().sendSuccess(() -> Component.literal(ok ? "Отбой объявлен." : "Тревоги сейчас нет."), true);
+                    return ok ? 1 : 0;
                 }))
-                .then(Commands.literal("spawn").executes(ctx -> {
+                .then(op("ballistic")
+                        .executes(ctx -> ballistic(ctx.getSource(), 0))
+                        .then(Commands.argument("count", IntegerArgumentType.integer(1, 10))
+                                .executes(ctx -> ballistic(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "count")))))
+                .then(op("spawn").executes(ctx -> {
                     ServerLevel level = ctx.getSource().getLevel();
                     Vec3 pos = ctx.getSource().getPosition();
                     DroneEntity drone = new DroneEntity(ModEntities.DRONE, level);
@@ -48,16 +71,95 @@ public class BplaCommands {
                     ctx.getSource().sendSuccess(() -> Component.literal("Дрон создан. Без активной тревоги он через ~5 сек. станет крипером."), false);
                     return 1;
                 }))
-                .then(Commands.literal("reload").executes(ctx -> {
+                .then(op("protester").executes(ctx -> {
+                    ServerLevel level = ctx.getSource().getLevel();
+                    Vec3 pos = ctx.getSource().getPosition();
+                    ProtesterEntity p = new ProtesterEntity(ModEntities.PROTESTER, level);
+                    p.setPos(pos.x, pos.y, pos.z);
+                    p.setPersistenceRequired();
+                    BlockPos here = BlockPos.containing(pos);
+                    p.setupMaidan(level.getRandom().nextInt(3), here, here);
+                    level.addFreshEntity(p);
+                    return 1;
+                }))
+                .then(op("maidan").executes(ctx -> placeMaidan(ctx.getSource())))
+                .then(op("anthem").executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    boolean ok = MaidanLife.anthemNear(p);
+                    ctx.getSource().sendSuccess(() -> Component.literal(ok ? "Гимн." : "Рядом нет протестующих."), false);
+                    return ok ? 1 : 0;
+                }))
+                .then(op("reload").executes(ctx -> {
                     BplaConfig.load();
                     ctx.getSource().sendSuccess(() -> Component.literal("Конфиг bpla_threat перезагружен."), true);
                     return 1;
                 })));
     }
 
-    private static int start(CommandSourceStack src, int seconds) {
-        boolean ok = ThreatManager.start(src.getServer(), seconds);
-        src.sendSuccess(() -> Component.literal(ok ? "Тревога объявлена." : "Тревога уже идёт."), true);
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> op(String name) {
+        return Commands.literal(name).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+    }
+
+    private static int start(CommandSourceStack src, int seconds, boolean falseAlarm) {
+        boolean ok = ThreatManager.start(src.getServer(), seconds, falseAlarm);
+        src.sendSuccess(() -> Component.literal(ok ? (falseAlarm ? "Ложная тревога объявлена." : "Тревога объявлена.") : "Тревога уже идёт."), true);
         return ok ? 1 : 0;
+    }
+
+    private static int ballistic(CommandSourceStack src, int count) {
+        boolean ok = BallisticManager.start(src.getServer(), count);
+        src.sendSuccess(() -> Component.literal(ok ? "Угроза баллистики объявлена." : "Уже идёт."), true);
+        return ok ? 1 : 0;
+    }
+
+    private static int placeMaidan(CommandSourceStack src) {
+        ServerLevel level = src.getLevel();
+        BlockPos at = BlockPos.containing(src.getPosition());
+        MaidanData m = MaidanData.get();
+        BlockPos origin = new BlockPos(at.getX(), at.getY() - m.ground, at.getZ());
+        MaidanPlacer.place(level, MaidanPlacer.box(origin, Rotation.NONE), origin, Rotation.NONE, RandomSource.create(), true);
+        src.sendSuccess(() -> Component.literal("Майдан построен: от " + at.toShortString() + " на восток и юг ("
+                + m.w + "x" + m.d + ")."), true);
+        return 1;
+    }
+
+    private static int stats(CommandSourceStack src, String name) {
+        BplaStats.PlayerStats s;
+        String who;
+        if (name == null) {
+            ServerPlayer p = src.getPlayer();
+            if (p == null) {
+                src.sendFailure(Component.literal("Укажи игрока."));
+                return 0;
+            }
+            s = BplaStats.player(p);
+            who = p.getName().getString();
+        } else {
+            s = BplaStats.find(name);
+            who = name;
+        }
+        if (s == null) {
+            src.sendFailure(Component.literal("Нет статистики для " + name));
+            return 0;
+        }
+        BplaStats.Global g = BplaStats.global();
+        src.sendSuccess(() -> Component.translatable("bpla.stats.header", who).withStyle(ChatFormatting.GOLD), false);
+        src.sendSuccess(() -> Component.translatable("bpla.stats.player", s.dronesShot, s.dronesShotAA, s.dronesJammed,
+                s.alerts, s.falseAlarms, s.ballistic, s.shelter, s.deathsByDrone, s.volunteer), false);
+        src.sendSuccess(() -> Component.translatable("bpla.stats.global", g.alerts, g.drones, g.dronesDown, g.dronesJammed,
+                g.missiles, g.missilesIntercepted).withStyle(ChatFormatting.GRAY), false);
+        return 1;
+    }
+
+    private static int top(CommandSourceStack src) {
+        List<Map.Entry<String, BplaStats.PlayerStats>> list = new ArrayList<>(BplaStats.all().entrySet());
+        list.sort((a, b) -> Integer.compare(b.getValue().totalDown(), a.getValue().totalDown()));
+        src.sendSuccess(() -> Component.translatable("bpla.stats.top").withStyle(ChatFormatting.GOLD), false);
+        for (int i = 0; i < Math.min(10, list.size()); i++) {
+            BplaStats.PlayerStats s = list.get(i).getValue();
+            int n = i + 1;
+            src.sendSuccess(() -> Component.literal(n + ". " + s.name + " — " + s.totalDown()), false);
+        }
+        return 1;
     }
 }

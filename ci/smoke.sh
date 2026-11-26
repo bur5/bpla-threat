@@ -1,32 +1,53 @@
 #!/usr/bin/env bash
-# Автотест: запускает сервер с модом, объявляет тревогу, спавнит крипера и дрона, проверяет лог на ошибки
+# Автотест на выделенном сервере: тревога, ПВО, баллистика, Майдан
 set -u
 mkdir -p run
 echo "eula=true" > run/eula.txt
-printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\ndifficulty=normal\n' > run/server.properties
+printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\ndifficulty=normal\ngenerate-structures=true\n' > run/server.properties
 rm -f /tmp/srvin; mkfifo /tmp/srvin
-(timeout 900 ./gradlew runServer --console=plain < /tmp/srvin > server.log 2>&1; echo "EXIT $?" >> server.log) &
+(timeout 1500 ./gradlew runServer --console=plain < /tmp/srvin > server.log 2>&1; echo "EXIT $?" >> server.log) &
 exec 3>/tmp/srvin
-for i in $(seq 1 120); do grep -q "Done (" server.log && break; sleep 5; done
+for i in $(seq 1 150); do grep -q "Done (" server.log && break; sleep 5; done
 send(){ echo "$1" >&3; echo ">>> $1" >> server.log; sleep "${2:-2}"; }
-send "forceload add -32 -32 32 32" 3
+say_if(){ send "execute $1 run say $2" 1; }
+
 send "gamerule mob_griefing true" 1
-send "fill 10 -60 10 16 -56 16 minecraft:oak_planks" 2
+send "forceload add -48 -48 48 48" 4
+# --- ПВО: раздатчики со стрелами и фейерверками, табличка-укрытие ---
+send "setblock 10 -60 10 minecraft:dispenser[facing=up]" 1
+send "item replace block 10 -60 10 container.0 with minecraft:arrow 64" 1
+send "setblock 14 -60 10 minecraft:dispenser[facing=up]" 1
+send "item replace block 14 -60 10 container.0 with minecraft:firework_rocket 16" 1
+send "setblock 20 -60 20 minecraft:oak_sign[rotation=0]{front_text:{messages:[\"Укрытие\",\"\",\"\",\"\"]}}" 1
 send "summon minecraft:creeper 2 -60 2" 1
 send "summon minecraft:sheep -6 -60 -6" 1
-send "summon minecraft:villager -10 -60 8" 1
-send "bpla start 60" 20
+send "bpla start 60" 18
+for k in 1 2 3; do send "execute positioned 12 -40 30 run bpla spawn" 1; done
+send "execute positioned 30 -45 12 run bpla spawn" 25
+say_if "unless items block 10 -60 10 container.0 minecraft:arrow[count=64]" "AA_ARROWS_USED"
+say_if "unless items block 14 -60 10 container.0 minecraft:firework_rocket[count=16]" "AA_FIREWORKS_USED"
+send "bpla stop" 6
+send "bpla top" 2
+# --- ложная тревога ---
+send "bpla false" 20
 send "bpla status" 2
-send "execute positioned 0 -45 0 run bpla spawn" 1
-send "execute positioned 5 -45 5 run bpla spawn" 1
-send "execute positioned -5 -45 5 run bpla spawn" 1
-send "execute if entity @e[type=bpla_threat:drone] run say DRONES_PRESENT" 30
-send "execute unless block 13 -56 13 minecraft:oak_planks run say ROOF_CENTER_HIT" 1
-send "execute unless entity @e[type=minecraft:sheep] run say SHEEP_GONE" 1
-send "execute unless entity @e[type=minecraft:villager] run say VILLAGER_GONE" 1
-send "bpla stop" 8
-send "execute if entity @e[type=minecraft:creeper] run say CREEPERS_BACK" 2
-send "stop" 20
+send "bpla stop" 4
+# --- баллистика ---
+send "bpla ballistic 2" 35
+send "bpla status" 2
+# --- Майдан командой ---
+send "forceload add 300 0 540 190" 15
+send "execute positioned 300 -60 0 run bpla maidan" 15
+say_if "unless block 412 -40 120 minecraft:air" "MONUMENT_OK"
+say_if "if entity @e[type=bpla_threat:protester,x=300,y=-80,z=0,dx=240,dy=120,dz=190]" "PROTESTERS_OK"
+send "execute store result score #n bpla_n run execute if entity @e[type=bpla_threat:protester]" 1
+send "data get block 420 -60 74" 1
+# --- Майдан через генерацию мира (/place structure) ---
+send "forceload add 700 0 940 190" 15
+send "place structure bpla_threat:maidan 700 -60 0" 20
+say_if "if entity @e[type=bpla_threat:protester,x=690,y=-80,z=-10,dx=260,dy=120,dz=210]" "PLACE_STRUCTURE_OK"
+send "locate structure bpla_threat:maidan" 5
+send "stop" 30
 exec 3>&-
 wait
-echo "=== exceptions ==="; grep -nE "Exception|ERROR|Caused by" server.log | head -40
+echo "=== problems ==="; grep -nE "Exception|ERROR|Caused by|Couldn't|Failed|WARN.*bpla" server.log | grep -v "No key layers" | head -60

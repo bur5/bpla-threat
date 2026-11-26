@@ -1,6 +1,8 @@
 package com.bpla.threat;
 
 import com.bpla.threat.entity.DroneEntity;
+import com.bpla.threat.entity.MissileEntity;
+import com.bpla.threat.entity.ProtesterEntity;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -9,17 +11,19 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 
 public class ModEntities {
-    public static final ResourceKey<EntityType<?>> DRONE_KEY =
-            ResourceKey.create(Registries.ENTITY_TYPE, BplaThreat.id("drone"));
+    private static <T extends net.minecraft.world.entity.Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {
+        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, BplaThreat.id(name));
+        return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.build(key));
+    }
 
-    public static final EntityType<DroneEntity> DRONE = Registry.register(
-            BuiltInRegistries.ENTITY_TYPE,
-            DRONE_KEY,
-            EntityType.Builder.<DroneEntity>of(DroneEntity::new, MobCategory.MONSTER)
-                    .sized(1.5f, 0.5f)
-                    .clientTrackingRange(10)
-                    .build(DRONE_KEY)
-    );
+    public static final EntityType<DroneEntity> DRONE = register("drone",
+            EntityType.Builder.<DroneEntity>of(DroneEntity::new, MobCategory.MONSTER).sized(1.5f, 0.5f).clientTrackingRange(10));
+
+    public static final EntityType<MissileEntity> MISSILE = register("missile",
+            EntityType.Builder.<MissileEntity>of(MissileEntity::new, MobCategory.MISC).sized(0.6f, 2.2f).clientTrackingRange(16).updateInterval(1));
+
+    public static final EntityType<ProtesterEntity> PROTESTER = register("protester",
+            EntityType.Builder.<ProtesterEntity>of(ProtesterEntity::new, MobCategory.MISC).sized(0.6f, 1.95f).clientTrackingRange(10));
 
     public static void init() {
     }

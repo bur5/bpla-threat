@@ -52,5 +52,89 @@
         "attenuation_distance": 16
       }
     ]
+  },
+  "aa.shot": {
+    "subtitle": "subtitles.bpla_threat.aa.shot",
+    "sounds": [
+      {
+        "name": "bpla_threat:aa_shot",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "aa.launch": {
+    "subtitle": "subtitles.bpla_threat.aa.launch",
+    "sounds": [
+      {
+        "name": "bpla_threat:aa_launch",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "sky.boom": {
+    "subtitle": "subtitles.bpla_threat.sky.boom",
+    "sounds": [
+      {
+        "name": "bpla_threat:sky_boom",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "ballistic.siren": {
+    "subtitle": "subtitles.bpla_threat.ballistic.siren",
+    "sounds": [
+      {
+        "name": "bpla_threat:ballistic_siren",
+        "stream": true,
+        "attenuation_distance": 400
+      }
+    ]
+  },
+  "missile.incoming": {
+    "subtitle": "subtitles.bpla_threat.missile.incoming",
+    "sounds": [
+      {
+        "name": "bpla_threat:missile_incoming",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "maidan.crowd": {
+    "subtitle": "subtitles.bpla_threat.maidan.crowd",
+    "sounds": [
+      {
+        "name": "bpla_threat:maidan_crowd",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "protester.hum": {
+    "subtitle": "subtitles.bpla_threat.protester.hum",
+    "sounds": [
+      "minecraft:mob/villager/idle2"
+    ]
+  },
+  "protester.shout": {
+    "subtitle": "subtitles.bpla_threat.protester.shout",
+    "sounds": [
+      "minecraft:mob/villager/yes1",
+      "minecraft:mob/villager/yes2",
+      "minecraft:mob/villager/yes3"
+    ]
+  },
+  "protester.hurt": {
+    "subtitle": "subtitles.bpla_threat.protester.hurt",
+    "sounds": [
+      "minecraft:mob/villager/hit1",
+      "minecraft:mob/villager/hit2",
+      "minecraft:mob/villager/hit3",
+      "minecraft:mob/villager/hit4"
+    ]
+  },
+  "protester.death": {
+    "subtitle": "subtitles.bpla_threat.protester.death",
+    "sounds": [
+      "minecraft:mob/villager/death"
+    ]
   }
 }

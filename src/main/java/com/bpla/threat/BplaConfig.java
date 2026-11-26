@@ -79,6 +79,60 @@ public class BplaConfig {
     /** true — подавленный дрон взрывается при падении, false — просто разбивается. */
     public boolean jammedDronesExplode = false;
 
+    // --- Ложная тревога и мониторинг ---
+    /** Доля случайных тревог, которые окажутся ложными (сирена есть, атаки нет). */
+    public double falseAlarmChance = 0.15;
+    /** Как часто мониторинг пишет обстановку во время атаки, сек. */
+    public int monitorIntervalSeconds = 45;
+    /** С какого расстояния прилетают дроны налёта (с направления, которое объявил мониторинг). */
+    public int raidSpawnDistanceMin = 70;
+    public int raidSpawnDistanceMax = 100;
+
+    // --- ПВО (раздатчик под открытым небом) ---
+    public boolean airDefenseEnabled = true;
+    public double aaArrowRange = 40.0;
+    public double aaFireworkRange = 64.0;
+    public double aaArrowDamage = 4.0;
+    public double aaArrowSpeed = 3.0;
+    public double aaInaccuracy = 1.5;
+    public int aaArrowCooldownTicks = 12;
+    public int aaFireworkCooldownTicks = 40;
+    public double aaRocketSpeed = 2.2;
+    /** Шанс, что дрон выберет целью работающее ПВО (если оно рядом стреляло). */
+    public double targetWeightAA = 0.5;
+    /** Сколько секунд после выстрела ПВО считается «засвеченным» для дронов. */
+    public int aaActiveMemorySeconds = 60;
+    /** Горящие обломки сбитых дронов поджигают траву/дерево. */
+    public boolean debrisFire = true;
+    /** Дальность звука взрыва в небе, блоков. */
+    public double skyBoomRange = 160.0;
+
+    // --- Баллистика ---
+    public boolean ballisticRandom = true;
+    public double ballisticPerHour = 0.15;
+    public int ballisticWarningSeconds = 20;
+    public double ballisticPower = 8.0;
+    public int ballisticMissilesMin = 1;
+    public int ballisticMissilesMax = 3;
+    public double missileSpeed = 3.2;
+    public int missileAltitude = 160;
+    /** Шанс, что ракета ПВО (фейерверк) собьёт баллистическую ракету. Стрелы её не сбивают. */
+    public double missileInterceptChance = 0.15;
+
+    // --- Укрытия ---
+    /** Табличка с любым из этих слов — укрытие. */
+    public java.util.List<String> shelterKeywords = new java.util.ArrayList<>(java.util.List.of(
+            "укрыт", "укрит", "сховищ", "бомбоубеж", "shelter"));
+    public int shelterRadius = 8;
+    public int shelterSearchRadius = 128;
+    public boolean villagersHide = true;
+
+    // --- Майдан ---
+    /** Снег на Майдане (по умолчанию выключен; в снежных биомах он и так есть). */
+    public boolean maidanSnow = false;
+    public int anthemIntervalMinutes = 15;
+    public int chantIntervalSeconds = 25;
+
     private static BplaConfig INSTANCE = new BplaConfig();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 

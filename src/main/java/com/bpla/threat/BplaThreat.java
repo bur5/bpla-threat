@@ -1,11 +1,19 @@
 package com.bpla.threat;
 
+import com.bpla.threat.entity.DroneEntity;
+import com.bpla.threat.entity.MissileEntity;
+import com.bpla.threat.entity.ProtesterEntity;
+import com.bpla.threat.maidan.MaidanLife;
+import com.bpla.threat.maidan.ModStructures;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Creeper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,10 +31,38 @@ public class BplaThreat implements ModInitializer {
         BplaConfig.load();
         ModSounds.init();
         ModEntities.init();
+        ModStructures.init();
         FabricDefaultAttributeRegistry.register(ModEntities.DRONE, Creeper.createAttributes());
+        FabricDefaultAttributeRegistry.register(ModEntities.MISSILE, Mob.createMobAttributes());
+        FabricDefaultAttributeRegistry.register(ModEntities.PROTESTER, ProtesterEntity.createAttributes());
 
-        ServerTickEvents.END_SERVER_TICK.register(ThreatManager::tick);
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> ThreatManager.reset());
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            ThreatManager.tick(server);
+            BallisticManager.tick(server);
+            AirDefense.tick(server);
+            ShelterManager.tick(server);
+            MaidanLife.tick(server);
+            BplaStats.tick(server);
+        });
+        ServerLifecycleEvents.SERVER_STARTED.register(BplaStats::load);
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            BplaStats.save();
+            ThreatManager.reset();
+            BallisticManager.reset();
+            AirDefense.reset();
+            ShelterManager.reset();
+            MaidanLife.reset();
+        });
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (entity instanceof ServerPlayer p) {
+                ThreatManager.onPlayerDeath(p);
+                BallisticManager.onPlayerDeath(p);
+                if (source.getEntity() instanceof DroneEntity || source.getEntity() instanceof MissileEntity
+                        || source.getDirectEntity() instanceof DroneEntity || source.getDirectEntity() instanceof MissileEntity) {
+                    BplaStats.player(p).deathsByDrone++;
+                }
+            }
+        });
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) -> BplaCommands.register(dispatcher));
 
         LOG.info("BPLA Threat loaded");

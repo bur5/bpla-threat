@@ -1,0 +1,185 @@
+package com.bpla.threat;
+
+import com.bpla.threat.entity.MissileEntity;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+/** Угроза баллистики: своя сирена, 20 секунд на укрытие, ракеты падают почти вертикально. */
+public final class BallisticManager {
+    private BallisticManager() {
+    }
+
+    private enum Phase { NONE, WARNING, INCOMING }
+
+    private static Phase phase = Phase.NONE;
+    private static int ticksLeft, totalTicks, missilesPending, missilesInFlight, impacts;
+    private static double bearing;
+    private static ServerBossEvent bossBar;
+    private static int cooldownTicks;
+    /** Кто был рядом с прилётом: проверим через 3 секунды, жив ли. */
+    private static final Map<UUID, Integer> SURVIVE_CHECK = new HashMap<>();
+    private static final Set<UUID> DIED = new HashSet<>();
+
+    public static boolean isActive() {
+        return phase != Phase.NONE;
+    }
+
+    public static void reset() {
+        phase = Phase.NONE;
+        if (bossBar != null) bossBar.removeAllPlayers();
+        bossBar = null;
+        SURVIVE_CHECK.clear();
+    }
+
+    public static boolean start(MinecraftServer server, int count) {
+        if (phase != Phase.NONE) return false;
+        BplaConfig cfg = BplaConfig.get();
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        if (count <= 0) count = r.nextInt(cfg.ballisticMissilesMin, Math.max(cfg.ballisticMissilesMin, cfg.ballisticMissilesMax) + 1);
+        missilesPending = count;
+        missilesInFlight = 0;
+        impacts = 0;
+        bearing = r.nextDouble(Math.PI * 2);
+        DIED.clear();
+        phase = Phase.WARNING;
+        ticksLeft = totalTicks = cfg.ballisticWarningSeconds * 20;
+
+        bossBar = new ServerBossEvent(UUID.randomUUID(),
+                Component.translatable("bpla.ballistic.bossbar").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD),
+                BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            bossBar.addPlayer(p);
+            ThreatManager.title(p, Component.translatable("bpla.ballistic.title").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
+                    Component.translatable("bpla.ballistic.subtitle", cfg.ballisticWarningSeconds).withStyle(ChatFormatting.YELLOW));
+            ThreatManager.sound(p, ModSounds.BALLISTIC_SIREN);
+            Achievements.award(p, "root");
+        }
+        ThreatManager.monitor(server, Component.translatable("bpla.monitor.ballistic", ThreatManager.direction(bearing), cfg.ballisticWarningSeconds)
+                .withStyle(ChatFormatting.RED));
+        BplaStats.global().missiles += count;
+        return true;
+    }
+
+    public static void onPlayerDeath(ServerPlayer p) {
+        if (phase != Phase.NONE) DIED.add(p.getUUID());
+        SURVIVE_CHECK.remove(p.getUUID());
+    }
+
+    public static void tick(MinecraftServer server) {
+        BplaConfig cfg = BplaConfig.get();
+        // проверка выживших после прилёта
+        if (!SURVIVE_CHECK.isEmpty()) {
+            SURVIVE_CHECK.replaceAll((k, v) -> v - 1);
+            SURVIVE_CHECK.entrySet().removeIf(e -> {
+                if (e.getValue() > 0) return false;
+                ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+                if (p != null && p.isAlive() && !DIED.contains(p.getUUID())) {
+                    BplaStats.player(p).ballistic++;
+                    Achievements.award(p, "ballistic");
+                }
+                return true;
+            });
+        }
+
+        switch (phase) {
+            case NONE -> {
+                if (cooldownTicks > 0) cooldownTicks--;
+                else if (cfg.ballisticRandom && server.getPlayerList().getPlayerCount() >= cfg.minPlayersOnline
+                        && ThreadLocalRandom.current().nextDouble() < cfg.ballisticPerHour / 72000.0) {
+                    start(server, 0);
+                }
+            }
+            case WARNING -> {
+                if (bossBar != null) {
+                    bossBar.setProgress(Mth.clamp(ticksLeft / (float) totalTicks, 0f, 1f));
+                    if (server.getTickCount() % 20 == 0) for (ServerPlayer p : server.getPlayerList().getPlayers()) bossBar.addPlayer(p);
+                }
+                if (--ticksLeft <= 0) {
+                    phase = Phase.INCOMING;
+                    launchAll(server, cfg);
+                    ticksLeft = 20 * 20; // страховка: максимум 20 секунд на полёт
+                }
+            }
+            case INCOMING -> {
+                if (missilesInFlight <= 0 || --ticksLeft <= 0) finish(server);
+            }
+        }
+    }
+
+    private static void launchAll(MinecraftServer server, BplaConfig cfg) {
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        List<ServerPlayer> targets = new ArrayList<>();
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (!p.isSpectator() && p.level() == server.overworld()) targets.add(p);
+        }
+        if (targets.isEmpty()) {
+            missilesPending = 0;
+            return;
+        }
+        ServerLevel level = server.overworld();
+        for (int i = 0; i < missilesPending; i++) {
+            ServerPlayer tp = targets.get(r.nextInt(targets.size()));
+            Vec3 aim;
+            BlockPos aa = AirDefense.findActiveAirDefense(level, tp.position(), 64);
+            if (aa != null && r.nextDouble() < 0.3) {
+                aim = Vec3.atCenterOf(aa);
+            } else {
+                double a = r.nextDouble(Math.PI * 2), d = r.nextDouble(4, 22);
+                double x = tp.getX() + Math.cos(a) * d, z = tp.getZ() + Math.sin(a) * d;
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
+                aim = new Vec3(x, y, z);
+            }
+            // заход почти вертикально, со стороны объявленного направления
+            double alt = Math.min(level.getMaxY() - 4, aim.y + cfg.missileAltitude);
+            double back = (alt - aim.y) * 0.18;
+            Vec3 from = new Vec3(aim.x + Math.cos(bearing) * back, alt, aim.z + Math.sin(bearing) * back);
+            MissileEntity m = new MissileEntity(ModEntities.MISSILE, level);
+            m.launch(from, aim, cfg.missileSpeed);
+            level.addFreshEntity(m);
+            missilesInFlight++;
+        }
+        missilesPending = 0;
+    }
+
+    public static void onImpact(ServerLevel level, Vec3 pos) {
+        missilesInFlight--;
+        impacts++;
+        for (ServerPlayer p : level.players()) {
+            if (p.position().distanceTo(pos) < 64) SURVIVE_CHECK.put(p.getUUID(), 60);
+        }
+    }
+
+    public static void onIntercept(ServerLevel level, Vec3 pos) {
+        missilesInFlight--;
+        MinecraftServer server = level.getServer();
+        if (server != null) ThreatManager.monitor(server, Component.translatable("bpla.monitor.missile_down").withStyle(ChatFormatting.GREEN));
+    }
+
+    private static void finish(MinecraftServer server) {
+        phase = Phase.NONE;
+        cooldownTicks = BplaConfig.get().randomCooldownSeconds * 20;
+        if (bossBar != null) bossBar.removeAllPlayers();
+        bossBar = null;
+        ThreatManager.monitor(server, Component.translatable("bpla.monitor.ballistic_end", impacts));
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) ThreatManager.sound(p, ModSounds.ALERT_CLEAR);
+        ThreatManager.broadcast(server, Component.translatable("bpla.ballistic.clear").withStyle(ChatFormatting.GREEN));
+    }
+}

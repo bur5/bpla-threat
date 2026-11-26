@@ -1,0 +1,7 @@
+{
+  "type": "bpla_threat:maidan",
+  "biomes": "#bpla_threat:has_structure/maidan",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

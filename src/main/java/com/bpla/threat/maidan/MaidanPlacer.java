@@ -1,0 +1,174 @@
+package com.bpla.threat.maidan;
+
+import com.bpla.threat.BplaConfig;
+import com.bpla.threat.ModEntities;
+import com.bpla.threat.entity.ProtesterEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.block.entity.SignTextSlot;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Ставит Майдан в мир — только в пределах переданного box (одного чанка при генерации или всего сразу командой). */
+public final class MaidanPlacer {
+    private MaidanPlacer() {
+    }
+
+    /** Размер по X/Z в мире с учётом поворота. */
+    public static int sizeX(Rotation r) {
+        MaidanData m = MaidanData.get();
+        return (r == Rotation.CLOCKWISE_90 || r == Rotation.COUNTERCLOCKWISE_90) ? m.d : m.w;
+    }
+
+    public static int sizeZ(Rotation r) {
+        MaidanData m = MaidanData.get();
+        return (r == Rotation.CLOCKWISE_90 || r == Rotation.COUNTERCLOCKWISE_90) ? m.w : m.d;
+    }
+
+    /** Мировой бокс сцены. origin — угол сцены (min x, y дна сцены, min z). */
+    public static BoundingBox box(BlockPos origin, Rotation r) {
+        MaidanData m = MaidanData.get();
+        return new BoundingBox(origin.getX(), origin.getY(), origin.getZ(),
+                origin.getX() + sizeX(r) - 1, origin.getY() + m.h - 1, origin.getZ() + sizeZ(r) - 1);
+    }
+
+    /** Шаблон (tx, tz) → смещение в мире. */
+    public static int[] toWorld(int tx, int tz, Rotation r) {
+        MaidanData m = MaidanData.get();
+        return switch (r) {
+            case NONE -> new int[]{tx, tz};
+            case CLOCKWISE_90 -> new int[]{m.d - 1 - tz, tx};
+            case CLOCKWISE_180 -> new int[]{m.w - 1 - tx, m.d - 1 - tz};
+            case COUNTERCLOCKWISE_90 -> new int[]{tz, m.w - 1 - tx};
+        };
+    }
+
+    /** Смещение в мире → шаблон (tx, tz). */
+    private static int[] toTemplate(int lx, int lz, Rotation r) {
+        MaidanData m = MaidanData.get();
+        return switch (r) {
+            case NONE -> new int[]{lx, lz};
+            case CLOCKWISE_90 -> new int[]{lz, m.d - 1 - lx};
+            case CLOCKWISE_180 -> new int[]{m.w - 1 - lx, m.d - 1 - lz};
+            case COUNTERCLOCKWISE_90 -> new int[]{m.w - 1 - lz, lx};
+        };
+    }
+
+    public static BlockPos worldPos(BlockPos origin, Rotation r, int tx, int ty, int tz) {
+        int[] o = toWorld(tx, tz, r);
+        return new BlockPos(origin.getX() + o[0], origin.getY() + ty, origin.getZ() + o[1]);
+    }
+
+    public static void place(WorldGenLevel level, BoundingBox clip, BlockPos origin, Rotation rot, RandomSource random, boolean spawnPeople) {
+        MaidanData m = MaidanData.get();
+        BoundingBox full = box(origin, rot);
+        int x0 = Math.max(clip.minX(), full.minX()), x1 = Math.min(clip.maxX(), full.maxX());
+        int z0 = Math.max(clip.minZ(), full.minZ()), z1 = Math.min(clip.maxZ(), full.maxZ());
+        if (x0 > x1 || z0 > z1) return;
+
+        BlockState[] rotated = new BlockState[m.palette.length];
+        for (int i = 0; i < rotated.length; i++) rotated[i] = m.palette[i] == null ? null : m.palette[i].rotate(rot);
+        BlockState air = Blocks.AIR.defaultBlockState();
+        BlockState dirt = Blocks.DIRT.defaultBlockState();
+        BlockState stone = Blocks.STONE.defaultBlockState();
+        boolean snow = BplaConfig.get().maidanSnow;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        int minY = level.getMinY();
+
+        for (int wx = x0; wx <= x1; wx++) {
+            for (int wz = z0; wz <= z1; wz++) {
+                int[] t = toTemplate(wx - origin.getX(), wz - origin.getZ(), rot);
+                int tx = t[0], tz = t[1];
+                int topSolid = -1;
+                for (int ty = 0; ty < m.h; ty++) {
+                    int v = m.at(tx, ty, tz);
+                    if (v == MaidanData.KEEP) continue;
+                    int wy = origin.getY() + ty;
+                    if (wy < minY || wy >= level.getMaxY()) continue;
+                    p.set(wx, wy, wz);
+                    BlockState target;
+                    if (v == MaidanData.AIR) {
+                        target = air;
+                    } else if (v == MaidanData.FILL_DIRT || v == MaidanData.FILL_STONE) {
+                        BlockState cur = level.getBlockState(p);
+                        if (!(cur.isAir() || cur.canBeReplaced() || !cur.getFluidState().isEmpty())) continue;
+                        target = v == MaidanData.FILL_DIRT ? dirt : stone;
+                    } else {
+                        target = rotated[v];
+                        if (target.isSolid()) topSolid = wy;
+                    }
+                    level.setBlock(p, target, 2);
+                }
+                // фундамент под сценой: досыпаем до земли, чтобы ничего не висело
+                for (int wy = origin.getY() - 1, k = 0; wy > minY && k < 24; wy--, k++) {
+                    p.set(wx, wy, wz);
+                    BlockState cur = level.getBlockState(p);
+                    if (!(cur.isAir() || cur.canBeReplaced() || !cur.getFluidState().isEmpty())) break;
+                    level.setBlock(p, stone, 2);
+                }
+                // холм выше сцены — срезаем
+                for (int wy = origin.getY() + m.h, k = 0; wy < level.getMaxY() && k < 40; wy++, k++) {
+                    p.set(wx, wy, wz);
+                    if (level.getBlockState(p).isAir()) continue;
+                    level.setBlock(p, air, 2);
+                }
+                if (snow && topSolid >= 0 && topSolid + 1 < level.getMaxY()) {
+                    p.set(wx, topSolid + 1, wz);
+                    if (level.getBlockState(p).isAir()) level.setBlock(p, Blocks.SNOW.defaultBlockState(), 2);
+                }
+            }
+        }
+
+        // сундуки с лутом
+        for (MaidanData.Chest c : m.chests) {
+            BlockPos wp = worldPos(origin, rot, c.x(), c.y(), c.z());
+            if (!clip.isInside(wp)) continue;
+            BlockEntity be = level.getBlockEntity(wp);
+            if (be instanceof RandomizableContainerBlockEntity rc) {
+                rc.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, Identifier.parse(c.loot())));
+                rc.setLootTableSeed(random.nextLong());
+            }
+        }
+        // таблички
+        for (MaidanData.Sign s : m.signs) {
+            BlockPos wp = worldPos(origin, rot, s.x(), s.y(), s.z());
+            if (!clip.isInside(wp)) continue;
+            if (level.getBlockEntity(wp) instanceof SignBlockEntity sign) {
+                List<Component> lines = new ArrayList<>();
+                for (String l : s.lines()) lines.add(Component.literal(l));
+                SignText text = new SignText(lines, lines, DyeColor.BLACK, true);
+                sign.setText(text, SignTextSlot.FRONT);
+            }
+        }
+        // люди
+        if (spawnPeople) {
+            BlockPos rally = worldPos(origin, rot, m.rally[0], m.rally[1], m.rally[2]);
+            for (MaidanData.Spawn s : m.spawns) {
+                BlockPos wp = worldPos(origin, rot, s.x(), s.y(), s.z());
+                if (!clip.isInside(wp)) continue;
+                ProtesterEntity pe = new ProtesterEntity(ModEntities.PROTESTER, level.getLevel());
+                pe.setPos(wp.getX() + 0.5, wp.getY(), wp.getZ() + 0.5);
+                pe.setYRot(random.nextFloat() * 360f);
+                pe.setPersistenceRequired();
+                int[] f = m.fires.get(Math.min(s.fire(), m.fires.size() - 1));
+                pe.setupMaidan(s.role(), rally, worldPos(origin, rot, f[0], f[1], f[2]));
+                level.addFreshEntityWithPassengers(pe);
+            }
+        }
+    }
+}

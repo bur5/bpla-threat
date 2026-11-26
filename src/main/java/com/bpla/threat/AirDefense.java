@@ -1,0 +1,264 @@
+package com.bpla.threat;
+
+import com.bpla.threat.entity.DroneEntity;
+import com.bpla.threat.entity.MissileEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.FireworkRocketEntity;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * ПВО: обычный раздатчик под открытым небом сам стреляет по дронам и ракетам.
+ * Стрелы — ближе и дешевле, только по дронам. Фейерверки — дальше, наводятся на цель, могут сбить баллистику.
+ * Сигнал красного камня выключает раздатчик (чтобы не тратил боезапас).
+ */
+public final class AirDefense {
+    public static final String AA_TAG = "bpla_aa";
+
+    private AirDefense() {
+    }
+
+    /** pos → когда можно стрелять снова. */
+    private static final Map<ResourceKey<Level>, Map<Long, Long>> COOLDOWN = new HashMap<>();
+    /** pos → когда стрелял последний раз (для «Шахеды охотятся на ПВО»). */
+    private static final Map<ResourceKey<Level>, Map<Long, Long>> LAST_FIRED = new HashMap<>();
+
+    private static final class Guided {
+        final FireworkRocketEntity rocket;
+        final Entity target;
+        int age;
+        double lastDist = 999;
+
+        Guided(FireworkRocketEntity rocket, Entity target) {
+            this.rocket = rocket;
+            this.target = target;
+        }
+    }
+
+    private static final List<Guided> GUIDED = new ArrayList<>();
+
+    public static void reset() {
+        COOLDOWN.clear();
+        LAST_FIRED.clear();
+        GUIDED.clear();
+    }
+
+    // ================= Тик =================
+
+    public static void tick(MinecraftServer server) {
+        tickGuided();
+        if (!BplaConfig.get().airDefenseEnabled || server.getTickCount() % 5 != 0) return;
+        for (ServerLevel level : server.getAllLevels()) tickLevel(level);
+    }
+
+    private static void tickLevel(ServerLevel level) {
+        List<Entity> threats = new ArrayList<>();
+        threats.addAll(level.getEntities(ModEntities.DRONE, d -> d.isAlive() && !d.isJammed()));
+        threats.addAll(level.getEntities(ModEntities.MISSILE, Entity::isAlive));
+        if (threats.isEmpty()) return;
+
+        BplaConfig cfg = BplaConfig.get();
+        int r = (int) Math.ceil(Math.max(cfg.aaArrowRange, cfg.aaFireworkRange) / 16.0) + 1;
+        Set<Long> chunks = new HashSet<>();
+        for (Entity t : threats) {
+            int cx = Mth.floor(t.getX()) >> 4, cz = Mth.floor(t.getZ()) >> 4;
+            for (int dx = -r; dx <= r; dx++)
+                for (int dz = -r; dz <= r; dz++)
+                    chunks.add(((long) (cx + dx) << 32) | ((cz + dz) & 0xffffffffL));
+        }
+        for (long key : chunks) {
+            int cx = (int) (key >> 32), cz = (int) key;
+            if (!level.hasChunk(cx, cz)) continue;
+            LevelChunk chunk = level.getChunk(cx, cz);
+            for (BlockEntity be : new ArrayList<>(chunk.getBlockEntities().values())) {
+                if (be instanceof DispenserBlockEntity d && be.getBlockState().is(Blocks.DISPENSER)) {
+                    tryFire(level, d, threats, cfg);
+                }
+            }
+        }
+    }
+
+    private static void tryFire(ServerLevel level, DispenserBlockEntity disp, List<Entity> threats, BplaConfig cfg) {
+        BlockPos pos = disp.getBlockPos();
+        long now = level.getGameTime();
+        Map<Long, Long> cd = COOLDOWN.computeIfAbsent(level.dimension(), k -> new HashMap<>());
+        if (cd.getOrDefault(pos.asLong(), 0L) > now) return;
+        if (level.hasNeighborSignal(pos)) return;                       // выключен красным камнем
+        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
+        if (top > pos.getY() + 1) return;                                // не под открытым небом
+
+        int arrowSlot = -1, fireworkSlot = -1;
+        for (int i = 0; i < disp.getContainerSize(); i++) {
+            ItemStack s = disp.getItem(i);
+            if (s.isEmpty()) continue;
+            if (fireworkSlot < 0 && s.is(Items.FIREWORK_ROCKET)) fireworkSlot = i;
+            if (arrowSlot < 0 && (s.is(Items.ARROW) || s.is(Items.SPECTRAL_ARROW) || s.is(Items.TIPPED_ARROW))) arrowSlot = i;
+        }
+        if (arrowSlot < 0 && fireworkSlot < 0) return;
+
+        Vec3 muzzle = Vec3.atCenterOf(pos).add(0, 1.0, 0);
+        Entity best = null;
+        double bestD = Double.MAX_VALUE;
+        boolean useFirework = false;
+        for (Entity t : threats) {
+            double d = t.position().distanceTo(muzzle);
+            boolean missile = t instanceof MissileEntity;
+            boolean canArrow = !missile && arrowSlot >= 0 && d <= cfg.aaArrowRange;
+            boolean canFw = fireworkSlot >= 0 && d <= cfg.aaFireworkRange;
+            if (!canArrow && !canFw) continue;
+            // баллистика важнее дронов
+            double score = missile ? d - 1000 : d;
+            if (score < bestD) {
+                bestD = score;
+                best = t;
+                useFirework = missile || !canArrow;
+            }
+        }
+        if (best == null) return;
+
+        if (useFirework) {
+            ItemStack shot = disp.removeItem(fireworkSlot, 1);
+            fireRocket(level, muzzle, shot, best, cfg);
+            cd.put(pos.asLong(), now + cfg.aaFireworkCooldownTicks);
+            level.playSound(null, pos, ModSounds.AA_LAUNCH, SoundSource.BLOCKS, 3.0f, 0.9f + ThreadLocalRandom.current().nextFloat() * 0.2f);
+        } else {
+            disp.removeItem(arrowSlot, 1);
+            fireArrow(level, muzzle, best, cfg);
+            cd.put(pos.asLong(), now + cfg.aaArrowCooldownTicks);
+            level.playSound(null, pos, ModSounds.AA_SHOT, SoundSource.BLOCKS, 2.0f, 0.9f + ThreadLocalRandom.current().nextFloat() * 0.2f);
+        }
+        disp.setChanged();
+        LAST_FIRED.computeIfAbsent(level.dimension(), k -> new HashMap<>()).put(pos.asLong(), now);
+        for (ServerPlayer p : level.players()) {
+            if (p.distanceToSqr(muzzle) < 48 * 48) Achievements.award(p, "air_defense");
+        }
+    }
+
+    /** Упреждение: куда будет цель, когда долетит снаряд. */
+    private static Vec3 lead(Vec3 from, Entity target, double speed) {
+        Vec3 tp = target.position().add(0, target.getBbHeight() * 0.5, 0);
+        Vec3 tv = target.getDeltaMovement();
+        double t = from.distanceTo(tp) / speed;
+        Vec3 pred = tp;
+        for (int i = 0; i < 3; i++) {
+            pred = tp.add(tv.scale(t));
+            t = from.distanceTo(pred) / speed;
+        }
+        return pred;
+    }
+
+    private static void fireArrow(ServerLevel level, Vec3 muzzle, Entity target, BplaConfig cfg) {
+        Vec3 aim = lead(muzzle, target, cfg.aaArrowSpeed);
+        double t = muzzle.distanceTo(aim) / cfg.aaArrowSpeed;
+        aim = aim.add(0, 0.5 * 0.05 * t * t, 0); // поправка на падение стрелы
+        Vec3 dir = aim.subtract(muzzle);
+        Arrow arrow = new Arrow(level, muzzle.x, muzzle.y, muzzle.z, new ItemStack(Items.ARROW), null);
+        arrow.pickup = AbstractArrow.Pickup.ALLOWED;
+        arrow.setBaseDamage(cfg.aaArrowDamage);
+        arrow.addTag(AA_TAG);
+        arrow.shoot(dir.x, dir.y, dir.z, (float) cfg.aaArrowSpeed, (float) cfg.aaInaccuracy);
+        level.addFreshEntity(arrow);
+    }
+
+    private static void fireRocket(ServerLevel level, Vec3 muzzle, ItemStack stack, Entity target, BplaConfig cfg) {
+        FireworkRocketEntity rocket = new FireworkRocketEntity(level, stack, muzzle.x, muzzle.y, muzzle.z, true);
+        Vec3 dir = lead(muzzle, target, cfg.aaRocketSpeed).subtract(muzzle).normalize();
+        rocket.setDeltaMovement(dir.scale(cfg.aaRocketSpeed));
+        rocket.addTag(AA_TAG);
+        level.addFreshEntity(rocket);
+        GUIDED.add(new Guided(rocket, target));
+    }
+
+    /** Наведение зенитных ракет каждый тик. */
+    private static void tickGuided() {
+        if (GUIDED.isEmpty()) return;
+        BplaConfig cfg = BplaConfig.get();
+        Iterator<Guided> it = GUIDED.iterator();
+        while (it.hasNext()) {
+            Guided g = it.next();
+            g.age++;
+            Entity t = g.target;
+            if (!(g.rocket.level() instanceof ServerLevel level) || t.isRemoved() || !t.isAlive() || g.age > 100) {
+                it.remove();
+                continue;
+            }
+            Vec3 tp = t.position().add(0, t.getBbHeight() * 0.5, 0);
+            boolean hit;
+            if (g.rocket.isRemoved()) {
+                hit = g.lastDist < 4.0; // ракета взорвалась сама рядом с целью
+            } else {
+                double dist = g.rocket.position().distanceTo(tp);
+                g.lastDist = dist;
+                hit = dist < 2.5;
+                if (!hit) {
+                    Vec3 aim = tp.add(t.getDeltaMovement().scale(Math.min(dist / cfg.aaRocketSpeed, 10)));
+                    g.rocket.setDeltaMovement(aim.subtract(g.rocket.position()).normalize().scale(cfg.aaRocketSpeed));
+                    continue;
+                }
+            }
+            if (hit) {
+                Effects.interceptFlash(level, tp);
+                if (!g.rocket.isRemoved()) g.rocket.discard();
+                if (t instanceof DroneEntity drone) {
+                    drone.shotDownByAirDefense(level);
+                } else if (t instanceof MissileEntity missile
+                        && ThreadLocalRandom.current().nextDouble() < cfg.missileInterceptChance) {
+                    missile.intercept(level);
+                }
+            }
+            it.remove();
+        }
+    }
+
+    // ================= Для дронов: где работает ПВО =================
+
+    /** Ближайшее ПВО, которое недавно стреляло (дрон заметил его и может атаковать). */
+    public static BlockPos findActiveAirDefense(ServerLevel level, Vec3 from, double range) {
+        Map<Long, Long> fired = LAST_FIRED.get(level.dimension());
+        if (fired == null || fired.isEmpty()) return null;
+        long now = level.getGameTime();
+        long mem = BplaConfig.get().aaActiveMemorySeconds * 20L;
+        BlockPos best = null;
+        double bestD = range * range;
+        Iterator<Map.Entry<Long, Long>> it = fired.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<Long, Long> e = it.next();
+            if (now - e.getValue() > mem) {
+                it.remove();
+                continue;
+            }
+            BlockPos p = BlockPos.of(e.getKey());
+            double d = Vec3.atCenterOf(p).distanceToSqr(from);
+            if (d < bestD) {
+                bestD = d;
+                best = p;
+            }
+        }
+        return best;
+    }
+}

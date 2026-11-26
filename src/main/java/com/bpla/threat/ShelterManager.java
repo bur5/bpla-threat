@@ -1,0 +1,169 @@
+package com.bpla.threat;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignTextSlot;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Укрытия: табличка со словом «Укрытие» (или «Укриття», «Shelter»...).
+ * Во время тревоги над хотбаром — стрелка и расстояние до ближайшего укрытия.
+ * Жители по сирене прячутся по домам (как при звоне колокола).
+ */
+public final class ShelterManager {
+    private ShelterManager() {
+    }
+
+    private static final Map<ResourceKey<Level>, Set<Long>> SHELTERS = new HashMap<>();
+    /** Кто уже получил «в укрытии» за эту тревогу. */
+    private static final Set<UUID> COUNTED = new HashSet<>();
+    private static boolean wasAlert;
+
+    private static final String[] ARROWS = {"⬆", "⬈", "➡", "⬊", "⬇", "⬋", "⬅", "⬉"};
+
+    public static void reset() {
+        SHELTERS.clear();
+        COUNTED.clear();
+    }
+
+    public static boolean anyAlert() {
+        return ThreatManager.isAlert() || BallisticManager.isActive();
+    }
+
+    public static void tick(MinecraftServer server) {
+        boolean alert = anyAlert();
+        if (!alert) {
+            if (wasAlert) COUNTED.clear();
+            wasAlert = false;
+            return;
+        }
+        wasAlert = true;
+        int now = server.getTickCount();
+        BplaConfig cfg = BplaConfig.get();
+
+        if (now % 100 == 0) {
+            for (ServerPlayer p : server.getPlayerList().getPlayers()) scanSigns((ServerLevel) p.level(), p.blockPosition(), cfg);
+        }
+        if (cfg.villagersHide && now % 100 == 50) hideVillagers(server);
+        if (now % 10 != 0) return;
+
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (p.isSpectator()) continue;
+            ServerLevel level = (ServerLevel) p.level();
+            BlockPos nearest = nearestShelter(level, p.position(), cfg.shelterSearchRadius);
+            boolean covered = roofed(level, p);
+            if (nearest != null && covered && Vec3.atCenterOf(nearest).distanceTo(p.position()) <= cfg.shelterRadius) {
+                actionBar(p, Component.translatable("bpla.shelter.inside").withStyle(ChatFormatting.GREEN));
+                if (COUNTED.add(p.getUUID())) {
+                    BplaStats.player(p).shelter++;
+                    Achievements.award(p, "shelter");
+                }
+            } else if (nearest != null) {
+                Vec3 d = Vec3.atCenterOf(nearest).subtract(p.position());
+                float target = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f;
+                float diff = Mth.wrapDegrees(target - p.getYRot());
+                int idx = Math.floorMod(Math.round(diff / 45f), 8);
+                int dist = (int) Math.round(Math.sqrt(d.x * d.x + d.z * d.z));
+                actionBar(p, Component.translatable("bpla.shelter.arrow", ARROWS[idx], dist).withStyle(ChatFormatting.YELLOW));
+            } else if (!covered) {
+                actionBar(p, Component.translatable("bpla.shelter.none").withStyle(ChatFormatting.RED));
+            }
+        }
+    }
+
+    private static boolean roofed(ServerLevel level, ServerPlayer p) {
+        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(p.getX()), Mth.floor(p.getZ()));
+        return top > Mth.floor(p.getEyeY());
+    }
+
+    private static void actionBar(ServerPlayer p, Component c) {
+        p.connection.send(new ClientboundSetActionBarTextPacket(c));
+    }
+
+    public static boolean isShelterSign(SignBlockEntity sign) {
+        StringBuilder sb = new StringBuilder();
+        for (SignTextSlot slot : SignTextSlot.values()) {
+            for (Component line : sign.getText(slot).getMessages(false)) sb.append(line.getString()).append(' ');
+        }
+        String text = sb.toString().toLowerCase(Locale.ROOT);
+        for (String k : BplaConfig.get().shelterKeywords) if (!k.isBlank() && text.contains(k.toLowerCase(Locale.ROOT))) return true;
+        return false;
+    }
+
+    /** Ищем таблички-укрытия в чанках вокруг игрока. */
+    private static void scanSigns(ServerLevel level, BlockPos center, BplaConfig cfg) {
+        Set<Long> set = SHELTERS.computeIfAbsent(level.dimension(), k -> new HashSet<>());
+        int r = Math.min(10, cfg.shelterSearchRadius / 16 + 1);
+        int cx0 = center.getX() >> 4, cz0 = center.getZ() >> 4;
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                if (!level.hasChunk(cx0 + dx, cz0 + dz)) continue;
+                LevelChunk chunk = level.getChunk(cx0 + dx, cz0 + dz);
+                for (BlockEntity be : new ArrayList<>(chunk.getBlockEntities().values())) {
+                    if (be instanceof SignBlockEntity sign) {
+                        if (isShelterSign(sign)) set.add(be.getBlockPos().asLong());
+                        else set.remove(be.getBlockPos().asLong());
+                    }
+                }
+            }
+        }
+    }
+
+    public static BlockPos nearestShelter(ServerLevel level, Vec3 from, double range) {
+        Set<Long> set = SHELTERS.get(level.dimension());
+        if (set == null || set.isEmpty()) return null;
+        BlockPos best = null;
+        double bd = range * range;
+        Iterator<Long> it = set.iterator();
+        while (it.hasNext()) {
+            BlockPos p = BlockPos.of(it.next());
+            if (level.isLoaded(p) && !(level.getBlockEntity(p) instanceof SignBlockEntity)) {
+                it.remove(); // табличку сломали
+                continue;
+            }
+            double d = Vec3.atCenterOf(p).distanceToSqr(from);
+            if (d < bd) {
+                bd = d;
+                best = p;
+            }
+        }
+        return best;
+    }
+
+    /** Жители «слышат колокол» — прячутся по домам, пока идёт тревога. */
+    private static void hideVillagers(MinecraftServer server) {
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            ServerLevel level = (ServerLevel) p.level();
+            List<LivingEntity> villagers = level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(96, 48, 96),
+                    e -> BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath().equals("villager"));
+            for (LivingEntity v : villagers) {
+                v.getBrain().setMemory(MemoryModuleType.HEARD_BELL_TIME, level.getGameTime());
+            }
+        }
+    }
+}

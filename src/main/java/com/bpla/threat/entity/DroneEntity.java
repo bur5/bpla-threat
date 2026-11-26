@@ -1,6 +1,10 @@
 package com.bpla.threat.entity;
 
+import com.bpla.threat.AirDefense;
 import com.bpla.threat.BplaConfig;
+import com.bpla.threat.BplaStats;
+import com.bpla.threat.Effects;
+import com.bpla.threat.ThreatManager;
 import com.bpla.threat.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,6 +21,7 @@ import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -45,6 +50,11 @@ public class DroneEntity extends Creeper {
     private BlockPos blockTarget;
     /** Цель-техника из модов (корабли, лодки, транспорт) — это не живые существа. */
     private Entity vehicleTarget;
+    /** blockTarget — это раздатчик ПВО. */
+    private boolean aaTarget;
+    /** Сам взорвался (удар) — не считать сбитым. */
+    private boolean detonating;
+    private boolean shotByAA;
     /** Шахед уже в пикировании: точка удара зафиксирована. */
     private boolean diving;
     private Vec3 diveAim;
@@ -167,7 +177,9 @@ public class DroneEntity extends Creeper {
     }
 
     private boolean isValidBlockTarget(ServerLevel level, BlockPos pos) {
-        return level.isLoaded(pos) && isBuildingBlock(level, pos, level.getBlockState(pos)) && !nearLightningRod(level, pos);
+        if (!level.isLoaded(pos) || nearLightningRod(level, pos)) return false;
+        if (aaTarget) return level.getBlockState(pos).is(Blocks.DISPENSER);
+        return isBuildingBlock(level, pos, level.getBlockState(pos));
     }
 
     private boolean isValidVehicleTarget(ServerLevel level, Entity e) {
@@ -180,6 +192,15 @@ public class DroneEntity extends Creeper {
 
     private void pickTarget(ServerLevel level, BplaConfig cfg) {
         ThreadLocalRandom r = ThreadLocalRandom.current();
+        // Шахеды охотятся на ПВО, которое себя «засветило» выстрелами
+        if (r.nextDouble() < cfg.targetWeightAA) {
+            BlockPos aa = AirDefense.findActiveAirDefense(level, this.position(), cfg.detectRange * 1.5);
+            if (aa != null && !nearLightningRod(level, aa)) {
+                setBlockTarget(aa);
+                this.aaTarget = true;
+                return;
+            }
+        }
         double total = cfg.targetWeightPlayer + cfg.targetWeightBuildings + cfg.targetWeightMobs;
         double roll = r.nextDouble() * Math.max(total, 0.0001);
         Kind[] order;
@@ -232,18 +253,21 @@ public class DroneEntity extends Creeper {
     }
 
     private void setEntityTarget(LivingEntity e) {
+        this.aaTarget = false;
         this.blockTarget = null;
         this.vehicleTarget = null;
         this.setTarget(e);
     }
 
     private void setBlockTarget(BlockPos pos) {
+        this.aaTarget = false;
         this.setTarget(null);
         this.vehicleTarget = null;
         this.blockTarget = pos;
     }
 
     private void setVehicleTarget(Entity e) {
+        this.aaTarget = false;
         this.setTarget(null);
         this.blockTarget = null;
         this.vehicleTarget = e;
@@ -285,6 +309,7 @@ public class DroneEntity extends Creeper {
     /** Мгновенный взрыв при ударе (режим Шахед). Сила и разрушения как у крипера. */
     private void detonate(ServerLevel level) {
         if (!this.isAlive()) return;
+        this.detonating = true;
         float power = (float) BplaConfig.get().explosionPower * (this.isPowered() ? 2f : 1f);
         level.explode(this, this.getX(), this.getY(), this.getZ(), power, Level.ExplosionInteraction.MOB);
         this.discard();
@@ -305,6 +330,7 @@ public class DroneEntity extends Creeper {
             if (nearLightningRod(level, this.blockPosition())) {
                 jammed = true;
                 this.playSound(ModSounds.DRONE_HURT, 2.0f, 0.6f);
+                BplaStats.onDroneJammed(level, this.position());
             }
         }
         if (jammed) {
@@ -403,6 +429,30 @@ public class DroneEntity extends Creeper {
         int ahead = surfaceY(level, pos.x + dirX * 6, pos.z + dirZ * 6);
         double base = Math.max(Math.max(here, ahead), targetY);
         return Math.min(base + cfg.cruiseHeight, level.getMaxY() - 2);
+    }
+
+    // ================= Сбит / подавлен =================
+
+    public boolean isJammed() {
+        return jammed;
+    }
+
+    /** Попадание зенитной ракеты. */
+    public void shotDownByAirDefense(ServerLevel level) {
+        this.shotByAA = true;
+        this.kill(level);
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (!(this.level() instanceof ServerLevel level) || detonating) return;
+        boolean aa = shotByAA || (source.getDirectEntity() != null && source.getDirectEntity().getTags().contains(AirDefense.AA_TAG));
+        Player killer = source.getEntity() instanceof Player p ? p : null;
+        boolean airborne = this.getY() - surfaceY(level, this.getX(), this.getZ()) > 3;
+        if (airborne && !jammed) Effects.airBurst(level, this.position(), true, 1.0f);
+        BplaStats.onDroneDown(level, this.position(), killer, aa, jammed);
+        ThreatManager.onDroneDown(level, aa, jammed);
     }
 
     // ================= Звуки =================
