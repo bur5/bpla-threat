@@ -39,6 +39,12 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class AirDefense {
     public static final String AA_TAG = "bpla_aa";
+    /** Снаряды ПВО (слабые ссылки — исчезнут сами вместе с сущностью). */
+    private static final java.util.Set<Entity> AA_PROJECTILES = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    public static boolean isAAProjectile(Entity e) {
+        return e != null && AA_PROJECTILES.contains(e);
+    }
 
     private AirDefense() {
     }
@@ -180,7 +186,7 @@ public final class AirDefense {
         Arrow arrow = new Arrow(level, muzzle.x, muzzle.y, muzzle.z, new ItemStack(Items.ARROW), null);
         arrow.pickup = AbstractArrow.Pickup.ALLOWED;
         arrow.setBaseDamage(cfg.aaArrowDamage);
-        arrow.addTag(AA_TAG);
+        AA_PROJECTILES.add(arrow);
         arrow.shoot(dir.x, dir.y, dir.z, (float) cfg.aaArrowSpeed, (float) cfg.aaInaccuracy);
         level.addFreshEntity(arrow);
     }
@@ -189,7 +195,7 @@ public final class AirDefense {
         FireworkRocketEntity rocket = new FireworkRocketEntity(level, stack, muzzle.x, muzzle.y, muzzle.z, true);
         Vec3 dir = lead(muzzle, target, cfg.aaRocketSpeed).subtract(muzzle).normalize();
         rocket.setDeltaMovement(dir.scale(cfg.aaRocketSpeed));
-        rocket.addTag(AA_TAG);
+        AA_PROJECTILES.add(rocket);
         level.addFreshEntity(rocket);
         GUIDED.add(new Guided(rocket, target));
     }

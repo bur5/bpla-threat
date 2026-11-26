@@ -447,7 +447,7 @@ public class DroneEntity extends Creeper {
     public void die(DamageSource source) {
         super.die(source);
         if (!(this.level() instanceof ServerLevel level) || detonating) return;
-        boolean aa = shotByAA || (source.getDirectEntity() != null && source.getDirectEntity().getTags().contains(AirDefense.AA_TAG));
+        boolean aa = shotByAA || AirDefense.isAAProjectile(source.getDirectEntity());
         Player killer = source.getEntity() instanceof Player p ? p : null;
         boolean airborne = this.getY() - surfaceY(level, this.getX(), this.getZ()) > 3;
         if (airborne && !jammed) Effects.airBurst(level, this.position(), true, 1.0f);

@@ -24,7 +24,6 @@ public class MissileEntity extends Mob {
     public MissileEntity(EntityType<? extends Mob> type, Level level) {
         super(type, level);
         this.setNoGravity(true);
-        this.setInvulnerable(true);
         this.setPersistenceRequired();
     }
 

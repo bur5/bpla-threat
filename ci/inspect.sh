@@ -8,7 +8,7 @@ unzip -l "$C" | awk '{print $4}' | grep -E "/(Villager|Arrow|AbstractArrow|Items
 while read -r cls; do
   [ -z "$cls" ] && continue
   echo "=== $cls ==="
-  javap -classpath "$CP" -public "$cls" 2>&1 | head -400
+  javap -classpath "$CP" -public "$cls" 2>&1 | head -700
 done < ci/classes.txt
 # файлы данных из jar для сверки форматов
 mkdir -p /tmp/out/data

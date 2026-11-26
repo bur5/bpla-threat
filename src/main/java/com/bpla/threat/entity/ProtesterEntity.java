@@ -79,42 +79,45 @@ public class ProtesterEntity extends PathfinderMob {
         this.role = role;
         this.rally = rally;
         this.fire = fire;
-        this.addTag("bpla_role:" + role);
-        this.addTag("bpla_rally:" + rally.getX() + "," + rally.getY() + "," + rally.getZ());
-        this.addTag("bpla_fire:" + fire.getX() + "," + fire.getY() + "," + fire.getZ());
     }
 
     public int role() {
         if (role < 0) {
-            for (String t : this.getTags()) {
-                if (t.startsWith("bpla_role:")) role = Integer.parseInt(t.substring(10));
-            }
-            if (role < 0) {
-                int h = Math.floorMod(this.getUUID().hashCode(), 10);
-                role = h < 6 ? REGULAR : h < 8 ? SELF_DEFENSE : VOLUNTEER;
-            }
+            int h = Math.floorMod(this.getUUID().hashCode(), 10);
+            role = h < 6 ? REGULAR : h < 8 ? SELF_DEFENSE : VOLUNTEER;
         }
         return role;
     }
 
-    private BlockPos tagPos(String prefix) {
-        for (String t : this.getTags()) {
-            if (t.startsWith(prefix)) {
-                String[] p = t.substring(prefix.length()).split(",");
-                return new BlockPos(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]));
-            }
-        }
-        return null;
-    }
-
     public BlockPos rally() {
-        if (rally == null) rally = tagPos("bpla_rally:");
         return rally;
     }
 
     public BlockPos fire() {
-        if (fire == null) fire = tagPos("bpla_fire:");
         return fire;
+    }
+
+    private static long pack(BlockPos p) {
+        return p == null ? Long.MIN_VALUE : p.asLong();
+    }
+
+    @Override
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput out) {
+        super.addAdditionalSaveData(out);
+        out.putInt("BplaRole", role());
+        out.putLong("BplaRally", pack(rally));
+        out.putLong("BplaFire", pack(fire));
+        out.putBoolean("BplaEquipped", equipped);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
+        super.readAdditionalSaveData(in);
+        role = in.getIntOr("BplaRole", -1);
+        long r = in.getLongOr("BplaRally", Long.MIN_VALUE), f = in.getLongOr("BplaFire", Long.MIN_VALUE);
+        rally = r == Long.MIN_VALUE ? null : BlockPos.of(r);
+        fire = f == Long.MIN_VALUE ? null : BlockPos.of(f);
+        equipped = in.getBooleanOr("BplaEquipped", false);
     }
 
     /** Вариант одежды — по UUID (одинаков на сервере и клиенте). */
@@ -236,10 +239,7 @@ public class ProtesterEntity extends PathfinderMob {
         super.tick();
         if (!equipped && this.level() instanceof ServerLevel level) {
             equipped = true;
-            if (!this.getTags().contains("bpla_equipped")) {
-                this.addTag("bpla_equipped");
-                equip(level);
-            }
+            equip(level);
         }
         if (anthemCooldown > 0) anthemCooldown--;
     }
@@ -265,8 +265,12 @@ public class ProtesterEntity extends PathfinderMob {
         }
     }
 
+    private static net.minecraft.world.item.Item item(String id) {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(id));
+    }
+
     private static ItemStack uaFlag(ServerLevel level) {
-        ItemStack s = new ItemStack(Items.YELLOW_BANNER);
+        ItemStack s = new ItemStack(item("yellow_banner"));
         Holder<BannerPattern> half = level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN).getOrThrow(BannerPatterns.HALF_HORIZONTAL);
         s.set(net.minecraft.core.component.DataComponents.BANNER_PATTERNS,
                 new BannerPatternLayers(List.of(new BannerPatternLayers.Layer(half, DyeColor.BLUE))));
@@ -274,7 +278,7 @@ public class ProtesterEntity extends PathfinderMob {
     }
 
     private static ItemStack euFlag(ServerLevel level) {
-        ItemStack s = new ItemStack(Items.BLUE_BANNER);
+        ItemStack s = new ItemStack(item("blue_banner"));
         Holder<BannerPattern> circle = level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN).getOrThrow(BannerPatterns.CIRCLE_MIDDLE);
         s.set(net.minecraft.core.component.DataComponents.BANNER_PATTERNS,
                 new BannerPatternLayers(List.of(new BannerPatternLayers.Layer(circle, DyeColor.YELLOW))));
@@ -292,7 +296,7 @@ public class ProtesterEntity extends PathfinderMob {
             ItemStack[] gifts = {new ItemStack(Items.BREAD, 2), new ItemStack(Items.MUSHROOM_STEW), new ItemStack(Items.BAKED_POTATO, 3),
                     new ItemStack(Items.COOKED_BEEF), new ItemStack(Items.HONEY_BOTTLE), new ItemStack(Items.COOKIE, 4)};
             ItemStack gift = gifts[ThreadLocalRandom.current().nextInt(gifts.length)];
-            if (!player.getInventory().add(gift)) player.drop(gift, false);
+            if (!player.getInventory().add(gift)) level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, player.getX(), player.getY(), player.getZ(), gift));
             level.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 2.1, this.getZ(), 3, 0.3, 0.2, 0.3, 0);
             this.playSound(ModSounds.PROTESTER_SHOUT, 1.0f, 1.1f);
             if (player instanceof ServerPlayer sp) {
