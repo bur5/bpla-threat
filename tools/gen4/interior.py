@@ -768,7 +768,17 @@ def put_light(kind, x, yc, z, h):
             if S.is_air(x + dx, yc - 1, z + dz): S.set(x + dx, yc - 1, z + dz, B("gold_block") if False else slab_st("smooth_quartz", "top"))
         return True
     if kind in ("L01", "L02") and h >= 4:
-        S.set(x, yc - 1, z, B("iron_chain", axis="y", waterlogged="false")); S.set(x, yc - 2, z, lantern_st(True))
+        r = random.random()
+        if r < 0.4:
+            S.set(x, yc - 1, z, B("iron_chain", axis="y", waterlogged="false")); S.set(x, yc - 2, z, lantern_st(True))
+        elif r < 0.75:      # медный фонарь на медной цепи
+            S.set(x, yc - 1, z, B("waxed_copper_chain", axis="y", waterlogged="false"))
+            S.set(x, yc - 2, z, B("waxed_copper_lantern", hanging="true", waterlogged="false"))
+        else:               # плафон-«тарелка»: медная лампа под потолком с плитами по кругу
+            S.set(x, yc - 1, z, B("waxed_copper_bulb", lit="true", powered="false"))
+            for side in ('north', 'south', 'east', 'west'):
+                dx, dz = FACES[side]
+                if S.is_air(x + dx, yc - 1, z + dz): S.set(x + dx, yc - 1, z + dz, trap_st("birch", side, "top", False))
         return True
     if kind == "L04" or (kind in ("L01", "L02") and h < 4):
         ok = False
@@ -776,7 +786,8 @@ def put_light(kind, x, yc, z, h):
             if S.is_air(x + dx, yc - 1, z): S.set(x + dx, yc - 1, z, B("end_rod", facing="east" if dx else "west")); ok = True
         return ok
     if kind in ("L03", "L08"):
-        S.set(x, yc - 1, z, B("sea_lantern") if kind == "L08" or h >= 5 else B("ochre_froglight", axis="y"))
+        S.set(x, yc - 1, z, B("sea_lantern") if kind == "L08" or h >= 5 else
+              random.choice([B("ochre_froglight", axis="y"), B("pearlescent_froglight", axis="y"), B("waxed_copper_bulb", lit="true", powered="false")]))
         for side in ('north', 'south', 'east', 'west'):
             dx, dz = FACES[side]
             if S.is_air(x + dx, yc - 1, z + dz): S.set(x + dx, yc - 1, z + dz, slab_st("smooth_quartz", "top"))

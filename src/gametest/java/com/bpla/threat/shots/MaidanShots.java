@@ -135,7 +135,7 @@ public class MaidanShots implements FabricClientGameTest {
             server.runCommand("gamemode spectator @a");
             server.runCommand("execute positioned 0 40 0 run bpla maidan");
             server.runCommand("time set noon");
-            context.waitTicks(40);
+            context.waitTicks(260);           // сообщение о режиме игры в чате успевает погаснуть
             pressF1(context);
             context.runOnClient(MaidanShots::clearChat);
             boolean night = false;

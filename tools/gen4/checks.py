@@ -27,6 +27,9 @@ def emission(st):
         return 3 * int(n.group(1)) if n else 3
     if "campfire" in st and "lit=false" in st: return 0
     if "redstone_lamp" in st: return 15 if "lit=true" in st else 0
+    if "copper_bulb" in st:
+        if "lit=false" in st: return 0
+        return 15 if "exposed" not in st and "weathered" not in st and "oxidized" not in st else 12
     for k, v in EMIT:
         if k in st: return v
     return 0
