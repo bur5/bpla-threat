@@ -226,7 +226,8 @@ public final class AirDefense {
                 continue;
             }
             Vec3 tp = t.position().add(0, t.getBbHeight() * 0.5, 0);
-            double fuse = t instanceof MissileEntity ? 3.5 : 2.5;
+            // у ракеты-перехватчика неконтактный взрыватель: баллистика очень быстрая, прямого попадания почти не бывает
+            double fuse = t instanceof MissileEntity ? 20.0 : 2.5;
             boolean hit;
             if (g.rocket.isRemoved()) {
                 hit = g.lastDist < 4.0; // ракета взорвалась сама рядом с целью

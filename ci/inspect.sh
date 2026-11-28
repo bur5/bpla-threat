@@ -51,3 +51,5 @@ for j in $(find ~/.gradle -name "fabric-item-group*.jar" -o -name "fabric-creati
 javap -classpath "$CP" -public net.minecraft.world.level.block.BaseFireBlock | grep -E "static"
 javap -classpath "$CP" -public net.minecraft.world.item.alchemy.PotionContents | grep -E "static|public net" | head -10
 javap -classpath "$CP" -public net.minecraft.util.random.WeightedList | grep static | head
+echo "=== creative tab ==="
+for j in $(find ~/.gradle -name "fabric-creative-tab-api-v1*.jar" | grep -v sources | head -1); do javap -classpath "$j:$CP" -public net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents 'net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents$ModifyOutput' net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTabOutput; done

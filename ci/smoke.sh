@@ -49,9 +49,9 @@ for k in 1 2 3 4 5 6 7 8 9 10; do send "execute positioned $((10 + k * 3)) -60 3
 # --- Майдан командой ---
 send "forceload add 300 0 540 190" 15
 send "execute positioned 300 -60 0 run bpla maidan" 15
-say_if "unless block 412 -40 120 minecraft:air" "MONUMENT_OK"
+say_if "unless block 412 -30 126 minecraft:air" "MONUMENT_OK"
 say_if "if entity @e[type=bpla_threat:protester,x=300,y=-80,z=0,dx=240,dy=120,dz=190]" "PROTESTERS_OK"
-send "data get block 414 -60 33" 1
+say_if "if entity @e[type=bpla_threat:protester,x=300,y=-80,z=0,dx=240,dy=120,dz=190,nbt={BplaRole:3}]" "TRADERS_OK"
 send "execute positioned 412 -60 92 run bpla chant" 3
 send "execute positioned 412 -60 92 run bpla chant" 3
 send "execute positioned 412 -60 92 run bpla anthem" 25
