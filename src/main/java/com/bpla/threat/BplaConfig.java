@@ -115,6 +115,7 @@ public class BplaConfig {
     // ЗРК: раздатчик с фейерверками на магнетите
     public double samRange = 112.0;
     public double samInterceptChance = 0.45;
+    public double samRocketSpeed = 5.0;
     // прожекторы: ночью ПВО без прожектора хуже видит
     public boolean searchlightsMatter = true;
     public int searchlightRadius = 8;

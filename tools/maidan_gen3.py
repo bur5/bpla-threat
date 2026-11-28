@@ -697,7 +697,7 @@ def interior_door(x, y, z, facing, wood="spruce", transom=True):
 
 def chandelier(x, y_ceiling, z, big=False):
     """Люстра: подвес, рожки-свечи, фонарь."""
-    S.set(x, y_ceiling - 1, z, B("chain", axis="y", waterlogged="false"))
+    S.set(x, y_ceiling - 1, z, B("iron_chain", axis="y", waterlogged="false"))
     S.set(x, y_ceiling - 2, z, B("lantern", hanging="true", waterlogged="false"))
     if big:
         for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):

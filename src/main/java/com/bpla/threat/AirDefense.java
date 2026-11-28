@@ -220,7 +220,9 @@ public final class AirDefense {
     private static void fireRocket(ServerLevel level, Vec3 muzzle, ItemStack stack, Entity target, BplaConfig cfg, boolean sam, boolean dark) {
         FireworkRocketEntity rocket = new FireworkRocketEntity(level, stack, muzzle.x, muzzle.y, muzzle.z, true);
         Vec3 dir = lead(muzzle, target, cfg.aaRocketSpeed).subtract(muzzle).normalize();
-        rocket.setDeltaMovement(dir.scale(cfg.aaRocketSpeed));
+        double speed = sam ? cfg.samRocketSpeed : cfg.aaRocketSpeed;
+        dir = lead(muzzle, target, speed).subtract(muzzle).normalize();
+        rocket.setDeltaMovement(dir.scale(speed));
         AA_PROJECTILES.add(rocket);
         level.addFreshEntity(rocket);
         GUIDED.add(new Guided(rocket, target, sam, dark));
@@ -263,8 +265,9 @@ public final class AirDefense {
                 g.minDist = Math.min(g.minDist, dist);
                 hit = dist < fuse;
                 if (!hit) {
-                    Vec3 aim = tp.add(t.getDeltaMovement().scale(Math.min(dist / cfg.aaRocketSpeed, 10)));
-                    g.rocket.setDeltaMovement(aim.subtract(g.rocket.position()).normalize().scale(cfg.aaRocketSpeed));
+                    double speed = g.sam ? cfg.samRocketSpeed : cfg.aaRocketSpeed;
+                    Vec3 aim = tp.add(t.getDeltaMovement().scale(Math.min(dist / speed, 10)));
+                    g.rocket.setDeltaMovement(aim.subtract(g.rocket.position()).normalize().scale(speed));
                     continue;
                 }
             }

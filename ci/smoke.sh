@@ -52,7 +52,7 @@ send "setblock 10 -60 10 minecraft:air" 1
 send "fill -10 -60 60 -4 -56 66 minecraft:stone_bricks hollow" 1
 send "setblock -7 -59 63 minecraft:chest" 1
 send "item replace block -7 -59 63 container.0 with minecraft:diamond 5" 1
-send "summon minecraft:cow -2 -60 63 {Tags:[\"rtest\"]}" 1
+send "summon minecraft:cow -7 -55 62 {Tags:[\"rtest\"],NoAI:1b}" 1
 send "execute positioned -7 -55 63 run bpla missile" 8
 say_if "unless block -7 -56 63 minecraft:stone_bricks" "RESTORE_DAMAGED"
 say_if "unless entity @e[type=minecraft:cow,tag=rtest]" "RESTORE_COW_KILLED"
