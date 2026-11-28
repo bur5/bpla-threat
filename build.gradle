@@ -99,6 +99,14 @@ if (project.hasProperty('shots')) {
 	dependencies {
 		productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	}
+	loom {
+		runs {
+			clientGameTest {
+				vmArg "-Xmx3G"
+				property "fabric.client.gametest.disableNetworkSynchronizer", "true"
+			}
+		}
+	}
 	tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 		jvmArgs.add("-Dfabric.client.gametest")
 		jvmArgs.add("-Dfabric.client.gametest.disableNetworkSynchronizer=true")

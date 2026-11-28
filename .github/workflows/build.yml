@@ -76,7 +76,7 @@ jobs:
           set -o pipefail
           export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.5 MESA_GLSL_VERSION_OVERRIDE=450
           xvfb-run -a -s "-screen 0 1600x900x24 +extension GLX +render -noreset" glxinfo -B 2>&1 | head -20 || true
-          xvfb-run -a -s "-screen 0 1600x900x24 +extension GLX +render -noreset" ./gradlew -Pshots runProductionClientGameTest --stacktrace 2>&1 | tail -c 400000 > shots.log
+          xvfb-run -a -s "-screen 0 1600x900x24 +extension GLX +render -noreset" ./gradlew -Pshots runClientGameTest --stacktrace 2>&1 | tail -c 400000 > shots.log
       - name: publish shots
         if: always()
         shell: bash
