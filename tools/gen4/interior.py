@@ -692,9 +692,11 @@ def M68_toilets(F, a, var, n=2):
     if not F.rect_ok(a, w, 0, 2) or F.L.h < 3: return 0
     for k in range(n + 1):
         for j in range(2):
-            for dy in range(2): F.set(a + k * 2, j, dy, B("white_concrete"))
+            for dy in range(2): F.set(a + k * 2, j, dy, B("smooth_quartz"))
     for k in range(n):
-        F.set(a + k * 2 + 1, 0, 0, B("cauldron"))
+        F.set(a + k * 2 + 1, 0, 0, stairs_st("quartz", F.face('out')))        # «унитаз»: белая ступень у стены
+        F.set(a + k * 2 + 1, 0, 1, trap_st("birch", F.face('in'), "top", False), occ=0)   # бачок
+        F.wallframe(a + k * 2 + 1, 2 if F.L.h >= 4 else 1, "paper")
         F.mark(a + k * 2 + 1, 1)
     return w
 
@@ -997,6 +999,17 @@ def I_lounge(F, a, var, d0=0):
     return 3
 
 
+def I_table4(F, a, var, d0=0):
+    """Ресторанный столик: ножка-забор под белой скатертью-ковром, четыре стула вокруг."""
+    if not F.rect_ok(a, 3, d0, 3): return 0
+    F.set(a + 1, d0 + 1, 0, fence_st("dark_oak")); F.set(a + 1, d0 + 1, 1, B("white_carpet"), occ=0)
+    F.set(a + 1, d0, 0, stairs_st(F.L.wood, F.face('out')))
+    F.set(a + 1, d0 + 2, 0, stairs_st(F.L.wood, F.face('in')))
+    F.set(a, d0 + 1, 0, stairs_st(F.L.wood, F.face('na')))
+    F.set(a + 2, d0 + 1, 0, stairs_st(F.L.wood, F.face('pa')))
+    return 3
+
+
 def I_cafe(F, a, var, d0=0):
     """Круглый столик кафе: ножка-забор и столешница-плита давления, два стула."""
     if not F.rect_ok(a, 3, d0, 1): return 0
@@ -1024,7 +1037,7 @@ EXTRA_GROUPS = {
     "shop": (["T42", "T44", "T45", "T46", "T47", "T48", "T49", "T50"], [(M15_rack, {'n': 3}), (M55_showcase, {'n': 2}), M37_crate, _shelf_food], [_goods_center], 0.55),
     "flat_hall": (["T37"], [M19_cloakroom, (M08_bench, {'n': 2}), M17_commode, plant, M11_wardrobe], [M07_coffee], 0.66),
     "wc": (["T26", "T41"], [M46_washstand, M11_wardrobe, (M68_toilets, {'n': 1})], [M44_trolley], 0.68),
-    "hall": (["T01", "T28", "T34", "T51"], [(M08_bench, {'n': 3}), plant, M05_armchair, floor_lamp], [M09_folding], 0.72),
+    "hall": (["T01", "T28", "T34", "T51"], [(M08_bench, {'n': 3}), plant, M05_armchair, floor_lamp], [M09_folding], 0.65),
 }
 EXTRA = {t: (w, c, tgt) for (ts, w, c, tgt) in EXTRA_GROUPS.values() for t in ts}
 
@@ -1037,12 +1050,12 @@ ISLANDS = {
     "T44": (I_rack, 3, 2, {'goods': ["glass_bottle", "potion", "paper", "honey_bottle"]}),
     "T47": (I_rack, 3, 2, {'goods': ["leather_boots"]}), "T48": (I_rack, 3, 2, {'goods': ["shears", "bucket", "iron_shovel", "lead", "brush"]}),
     "T49": (I_rack, 3, 2, {'goods': ["flower_pot", "book", "paper", "bowl"]}), "T50": (I_rack, 3, 2, {}),
-    "T46": (I_mannequins, 3, 1, {}), "T04": (I_mannequins, 3, 1, {}),
+    "T46": (I_mannequins, 3, 1, {}), "T49": (I_rack, 3, 2, {'goods': ["flower_pot", "book", "paper", "bowl"]}), "T04": (I_mannequins, 3, 1, {}),
     "T17": (I_medbay, 3, 2, {}), "T18": (I_medbay, 3, 2, {}), "T19": (I_medbay, 3, 2, {}), "T20": (I_medbay, 3, 2, {}),
     "T43": (I_cafe, 3, 1, {}), "T25": (I_cafe, 3, 1, {}), "T05": (M20_stack, 2, 2, {}), "T27": (M20_stack, 2, 2, {}),
     "T21": (I_rack, 3, 2, {'goods': ["glass_bottle", "paper"]}), "T03": (M20_stack, 2, 2, {}),
     "T01": (I_lounge, 3, 3, {}), "T28": (I_lounge, 3, 3, {}), "T34": (I_lounge, 3, 3, {}), "T51": (I_lounge, 3, 3, {}),
-    "T29": (M60_sorting, 4, 2, {}), "T35": (I_cafe, 3, 1, {}),
+    "T29": (M60_sorting, 4, 2, {}), "T35": (I_table4, 3, 3, {}),
 }
 
 
@@ -1054,6 +1067,8 @@ def fill_extra(L, tid):
     if tid in ISLANDS and L.free_ratio() > target:
         fn, cw, cd, kw = ISLANDS[tid]
         run_center(L, fn, cw, cd, gap=(2, 2), margin=(2, 2), maxn=6, min_free=target, **kw)
+        if L.free_ratio() > target + 0.05 and min(L.W, L.D) <= 7:
+            run_center(L, fn, cw, cd, gap=(1, 2), margin=(1, 1), maxn=4, min_free=target, **kw)
     tries = 0
     while L.free_ratio() > target + 0.03 and tries < 14:
         tries += 1
@@ -1149,7 +1164,12 @@ def views_for(L):
     bx, bz = L.xz(L.W // 2, 0)
     out.append((x + 0.5, L.y, z + 0.5, yaw_of(bx - x, bz - z), 15.0))
     cu = 0 if L.du > L.W // 2 else L.W - 1
-    corner = min(cells, key=lambda c: (c[0] - cu) ** 2 + c[1] ** 2)
+    cs = set(cells)
+    def open_score(c):
+        su = 1 if c[0] < L.W / 2 else -1
+        ahead = sum(1 for k in (1, 2) if (c[0] + su * k, c[1] + k) in cs)
+        return (c[0] - cu) ** 2 + c[1] ** 2 + (2 - ahead) * 6
+    corner = min(cells, key=open_score)
     x2, z2 = L.xz(*corner)
     fx, fz = L.xz(L.W - 1 - cu, L.D - 1)
     out.append((x2 + 0.5, L.y, z2 + 0.5, yaw_of(fx - x2, fz - z2), 15.0))
@@ -1551,7 +1571,7 @@ def T35_restaurant(L):
     run_wall(L, 'N', [(M39_serving, {'n': min(7, L.W - 6), 'd0': 1})])
     run_wall(L, 'W', [M19_cloakroom, plant])
     run_wall(L, 'E', [(M36_tea, {'n': 3}), M13_sideboard])
-    run_center(L, M03_dining, 2, 1, gap=(2, 2), margin=(2, 4), maxn={'A': 6, 'B': 8, 'C': 10}[v], min_free=0.5)
+    run_center(L, I_table4, 3, 3, gap=(1, 1), margin=(2, 3), maxn={'A': 6, 'B': 8, 'C': 10}[v], min_free=0.5)
     finish(L, "T35", ["baroque", "graham", "sunset"], 3, "L01" if L.h >= 5 else "L02", 3, curt=True)
 
 
@@ -1620,6 +1640,12 @@ def T41_bath(L):
     v = L.var; floor(L, "kitchen")
     run_wall(L, 'N', [M69_bath])
     run_wall(L, 'W', [M46_washstand])
+    Fw = wall(L, 'E')
+    for a in range(L.D):          # полотенце — белое полотнище на стене, ведро в рамке
+        x, y, z = Fw.xyz(a, 0, 2 if L.h >= 4 else 1)
+        if S.is_air(x, y, z) and support_ok(*Fw.xyz(a, -1, 2 if L.h >= 4 else 1)):
+            S.set(x, y, z, B("white_wall_banner", facing=Fw.face('in'))); break
+    wall(L, 'S').wallframe(0, 1, "bucket")
     run_wall(L, 'E', [M11_wardrobe if v != 'A' else None, (M64_dryer, {'n': 1}) if v == 'C' else None])
     finish(L, "T41", None, 0, "L03")
 

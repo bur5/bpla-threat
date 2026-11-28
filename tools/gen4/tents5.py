@@ -128,18 +128,18 @@ def P02(T):          # средняя армейская
     tent_light(L, 2); done(L, "P02")
 
 
-def P03(T):          # купольная
+def P03(T):          # купольная: спальник(и), сумка-бочка с перекусом, фонарь под куполом
     L = TentRoom(T, 2); L.var = pick_var("P03"); v = L.var
-    run_wall(L, 'W', [(M23_sleeping_bag, {})], start=0)
-    if v == 'B': run_wall(L, 'E', [(M23_sleeping_bag, {})], start=0)
-    else: run_wall(L, 'E', [bag] + ([bag] if v == 'C' else []), start=0)
-    F = wall(L, 'N')
-    F.top(1 if L.W > 1 else 0, 0, 0, "bread") if False else None
-    x, z = L.xz(L.W - 1, 0)
-    frame(x, L.y, z, 'up', random.choice(["bread", "apple", "cookie"])) if S.is_air(x, L.y, z) and support_ok(x, L.y - 1, z) else None
-    x, z = L.xz(0, L.D - 1)
-    S.set(x, L.y, z, lantern_st(False)) if S.is_air(x, L.y, z) else None
-    STATS['L09'] += 1
+    side = 0 if L.du > 0 else L.W - 1
+    other = L.W - 1 - side
+    run_wall(L, 'W' if side == 0 else 'E', [(M23_sleeping_bag, {})], start=0)
+    x, z = L.xz(other, 0)
+    if S.is_air(x, L.y, z) and L.occ[other, 0] == 0:
+        S.set(x, L.y, z, B("barrel", facing="up", open="false")); L.occ[other, 0] = 1
+        frame(x, L.y + 1, z, 'up', random.choice(["bread", "apple", "cookie"]))
+    if v == 'B' and L.D > 2:
+        run_wall(L, 'W' if side == 0 else 'E', [(M23_sleeping_bag, {})], start=2)
+    tent_light(L, 1)
     done(L, "P03")
 
 
