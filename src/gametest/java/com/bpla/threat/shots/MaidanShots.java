@@ -19,6 +19,45 @@ public class MaidanShots implements FabricClientGameTest {
     private record View(String name, double x, double y, double z, float yaw, float pitch, boolean night) {
     }
 
+    /** Скрыть интерфейс (поле/метод в разных версиях называется по-разному — через отражение). */
+    private static void hideGui(Object mc) {
+        for (String holder : new String[]{"options", "gui"}) {
+            try {
+                Object o = mc.getClass().getField(holder).get(mc);
+                for (String f : new String[]{"hideGui", "hidden"}) {
+                    try {
+                        var fld = o.getClass().getField(f);
+                        if (fld.getType() == boolean.class) { fld.setBoolean(o, true); return; }
+                    } catch (NoSuchFieldException ignored) {
+                    }
+                }
+                for (var m : o.getClass().getMethods()) {
+                    if (m.getName().equals("setHideGui") || (m.getName().equals("setHidden") && m.getParameterCount() == 1)) {
+                        m.invoke(o, true);
+                        return;
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        System.out.println("[shots] hideGui not found");
+    }
+
+    /** Дождаться отрисовки чанков: метод клиентского мира называется getClientLevel/getClientWorld. */
+    private static void waitRender(Object sp) {
+        for (String n : new String[]{"getClientLevel", "getClientWorld"}) {
+            try {
+                Object w = sp.getClass().getMethod(n).invoke(sp);
+                w.getClass().getMethod("waitForChunksRender").invoke(w);
+                return;
+            } catch (NoSuchMethodException ignored) {
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        }
+        System.out.println("[shots] waitForChunksRender not found");
+    }
+
     @Override
     public void runTest(ClientGameTestContext context) {
         List<View> views = new ArrayList<>();
@@ -40,7 +79,7 @@ public class MaidanShots implements FabricClientGameTest {
         int limit = Integer.getInteger("bpla.shots.limit", 1000);
         int ox = 0, oy = 8, oz = 0;          // origin: execute positioned 0 40 0 → y = 40 - ground(32)
         context.runOnClient(c -> {
-            c.options.hideGui = true;
+            hideGui(c);
             c.options.renderDistance().set(8);
         });
         try (TestSingleplayerContext sp = context.worldBuilder().create()) {
@@ -60,7 +99,7 @@ public class MaidanShots implements FabricClientGameTest {
                 server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f",
                         ox + v.x(), oy + v.y(), oz + v.z(), v.yaw(), v.pitch()));
                 context.waitTicks(3);
-                sp.getClientLevel().waitForChunksRender();
+                waitRender(sp);
                 context.waitTicks(2);
                 context.takeScreenshot(v.name());
             }
@@ -71,7 +110,7 @@ public class MaidanShots implements FabricClientGameTest {
                 double tx = 170 + i * 30, tz = 300;
                 server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %.1f 60 %.1f 180 -35", tx, tz + 60));
                 context.waitTicks(3);
-                sp.getClientLevel().waitForChunksRender();
+                waitRender(sp);
                 server.runCommand(String.format(java.util.Locale.ROOT, "execute positioned %.1f 8 %.1f run bpla missile %s", tx, tz, types[i]));
                 context.waitTicks(14);
                 context.takeScreenshot("missile_" + types[i]);
