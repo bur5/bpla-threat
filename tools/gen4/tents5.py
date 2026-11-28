@@ -48,7 +48,51 @@ def tent_flag(L):
         S.set(x, y, z, B(random.choice(["blue", "yellow"]) + "_wall_banner", facing=F.face('in')))
 
 
+def tent_life(L, tid):
+    """Следы жизни в палатке: сумки, дрова у печки, стол с едой, сушилка; в маленьких — бочка и перекус."""
+    small = L.W * L.D <= 8
+    if small:
+        run_wall(L, 'S', [(M37_crate, {'item': random.choice(["bread", "apple", "cookie"])})], start=0)
+        x, z = L.xz(0 if L.du > 0 else L.W - 1, 0)
+        if S.is_air(x, L.y, z): frame(x, L.y, z, 'up', random.choice(["bread", "apple", "cookie"])) if support_ok(x, L.y - 1, z) else None
+        return
+    if tid in ("P08",): return
+    mods = [(M37_crate, {'item': random.choice(["bread", "potato", "apple"])}), bag]
+    if tid in ("P01", "P02", "P09", "P10"): mods.append((M65_firewood, {'n': 2}))
+    run_wall(L, 'S', mods, start=0, gap=0)
+    if tid in ("P01", "P02", "P09"):
+        run_center(L, M09_folding, 2, 1, margin=(1, 1), maxn=1, min_free=0.3)
+        run_wall(L, 'N', [(M64_dryer, {'n': 1})], start=0)
+
+
+TENT_FOOD = {"P01": 6, "P02": 3, "P03": 1, "P04": 2, "P05": 12, "P06": 6, "P09": 4, "P10": 2}
+
+
+def food_topup(L, tid):
+    """Доводим видимую еду до нормы ТЗ (16.7): рамки на верх мебели в палатке."""
+    need = TENT_FOOD.get(tid, 0) - (STATS['food_visible'] - L.food0)
+    cells = [(u, v) for u in range(L.W) for v in range(L.D)]
+    random.shuffle(cells)
+    for (u, v) in cells:
+        if need <= 0: return
+        x, z = L.xz(u, v)
+        below = S.get(x, L.y, z) or ""
+        if any(k in below for k in ("barrel", "_planks", "type=top", "quartz", "white_concrete", "chest", "crafting")) and S.get(x, L.y + 1, z) == "#air":
+            if frame(x, L.y + 1, z, 'up', random.choice(["bread", "apple", "cookie", "baked_potato", "cooked_beef", "carrot", "bowl"] if tid != "P06" else ["cookie", "bread", "honey_bottle", "apple", "glass_bottle"])):
+                need -= 1
+    # нет мебели — ставим ящик с продуктами у задней стены
+    if need > 0:
+        for u in range(L.W):
+            x, z = L.xz(u, 0)
+            if S.get(x, L.y, z) == "#air" and L.occ[u, 0] == 0 and abs(u - L.du) > 0:
+                S.set(x, L.y, z, B("barrel", facing="up", open="false")); L.occ[u, 0] = 1
+                frame(x, L.y + 1, z, 'up', random.choice(["bread", "apple", "cookie"]))
+                return
+
+
 def done(L, tid):
+    tent_life(L, tid)
+    food_topup(L, tid)
     fr = L.free_ratio()
     STATS['tents'] += 1; STATS[f"tpl_{tid}"] += 1; STATS[f"tvar_{L.var}"] += 1
     food = STATS['food_visible'] - L.food0

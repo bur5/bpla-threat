@@ -4,6 +4,8 @@ from core import *
 from collections import Counter
 
 STATS = Counter()
+NOFOOD = False       # в этой комнате еды быть не должно (техпомещения, аптека, склад медикаментов…)
+NONFOOD_ITEMS = ["paper", "book", "glass_bottle", "iron_ingot", "string", "shears", "clock", "bucket", "map"]
 FOOD_ITEMS = {"bread", "apple", "carrot", "potato", "baked_potato", "beetroot", "cooked_beef", "cooked_porkchop",
               "cooked_chicken", "cooked_mutton", "cooked_cod", "cookie", "pumpkin_pie", "melon_slice", "beetroot_soup",
               "mushroom_stew", "beef", "porkchop", "chicken", "mutton", "cod", "salmon", "sweet_berries", "cooked_salmon",
@@ -38,6 +40,7 @@ def support_ok(x, y, z):
 def frame(x, y, z, facing, item, glow=False, rot=0, need=True):
     """Рамка в клетке (x,y,z), прикреплена к блоку с противоположной стороны facing. facing='up' — лежит на блоке снизу."""
     if not S.inb(x, y, z) or not _airish(x, y, z): return False
+    if NOFOOD and item in FOOD_ITEMS: item = random.choice(NONFOOD_ITEMS)
     dx, dy, dz = {'up': (0, -1, 0), 'down': (0, 1, 0), 'north': (0, 0, 1), 'south': (0, 0, -1), 'east': (-1, 0, 0), 'west': (1, 0, 0)}[facing]
     if not support_ok(x + dx, y + dy, z + dz): return False
     key = (x, y, z)

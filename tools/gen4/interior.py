@@ -201,7 +201,7 @@ def M03_dining(F, a, var, w=3, d0=0, chairs=True, cloth=None):
         F.set(a + i, d0, 0, slab_st(F.L.table, "top") if not cloth else B(f"{cloth}_wool"))
         if chairs:
             for (dd, rel) in ((-1, 'in'), (1, 'out')):
-                if F.ok(a + i, d0 + dd) and random.random() < 0.85:
+                if F.ok(a + i, d0 + dd, True) and random.random() < 0.92:
                     F.set(a + i, d0 + dd, 0, stairs_st(F.L.wood, F.face(rel if dd < 0 else 'in') if False else F.face('out' if dd < 0 else 'in')))
         k = {'A': 0.35, 'B': 0.8, 'C': 0.9}[var]
         if random.random() < k: F.top(a + i, d0, 1, random.choice(FOODS_TABLE + DISHES))
@@ -453,8 +453,9 @@ def M29_stove(F, a, var, n=3):
         cooked = {"potato": "baked_potato", "beef": "cooked_beef", "chicken": "cooked_chicken", "porkchop": "cooked_porkchop", "cod": "cooked_cod"}[raw[0]]
         stove_food(x, y, z, F.face('in'), kind, raw if lit else None, (cooked, random.randint(2, 6)) if var != 'A' else None, lit)
         F.mark(a + i, 0)
-        F.set(a + i, 0, 2, trap_st("iron", F.face('in'), "top"), occ=0)
-        if F.L.h >= 5: F.set(a + i, 0, 3, B("iron_block") if i % 2 else slab_st("smooth_stone", "top"), occ=0)
+        F.set(a + i, 0, 1, B("cauldron") if i % 3 == 1 else "#air", occ=0, force=False) if False else None
+        F.set(a + i, 0, 2, stairs_st("stone_brick", F.face('out'), "top"), occ=0)              # вытяжка
+        if F.L.h >= 4: F.set(a + i, 0, 3, B("iron_chain", axis="y", waterlogged="false") if i % 2 else B("stone_bricks"), occ=0, force=False)
     return n
 
 
@@ -982,6 +983,20 @@ def I_medbay(F, a, var, d0=0):
     return 3
 
 
+def I_lounge(F, a, var, d0=0):
+    """Зона ожидания 3×3: столик в центре, четыре стула-ступени лицом к нему, коврик."""
+    if not F.rect_ok(a, 3, d0, 3): return 0
+    F.set(a + 1, d0 + 1, 0, slab_st(F.L.table, "top"))
+    F.top(a + 1, d0 + 1, 1, random.choice(["paper", "book", "glass_bottle", "flower_pot"]))
+    F.set(a + 1, d0, 0, stairs_st("dark_oak", F.face('out')))
+    F.set(a + 1, d0 + 2, 0, stairs_st("dark_oak", F.face('in')))
+    F.set(a, d0 + 1, 0, stairs_st("dark_oak", F.face('na')))
+    F.set(a + 2, d0 + 1, 0, stairs_st("dark_oak", F.face('pa')))
+    for (i, j) in ((0, 0), (2, 0), (0, 2), (2, 2)):
+        F.set(a + i, d0 + j, 0, B(f"{F.L.rug[1]}_carpet"), occ=4)
+    return 3
+
+
 def I_cafe(F, a, var, d0=0):
     """Круглый столик кафе: ножка-забор и столешница-плита давления, два стула."""
     if not F.rect_ok(a, 3, d0, 1): return 0
@@ -1026,6 +1041,8 @@ ISLANDS = {
     "T17": (I_medbay, 3, 2, {}), "T18": (I_medbay, 3, 2, {}), "T19": (I_medbay, 3, 2, {}), "T20": (I_medbay, 3, 2, {}),
     "T43": (I_cafe, 3, 1, {}), "T25": (I_cafe, 3, 1, {}), "T05": (M20_stack, 2, 2, {}), "T27": (M20_stack, 2, 2, {}),
     "T21": (I_rack, 3, 2, {'goods': ["glass_bottle", "paper"]}), "T03": (M20_stack, 2, 2, {}),
+    "T01": (I_lounge, 3, 3, {}), "T28": (I_lounge, 3, 3, {}), "T34": (I_lounge, 3, 3, {}), "T51": (I_lounge, 3, 3, {}),
+    "T29": (M60_sorting, 4, 2, {}), "T35": (I_cafe, 3, 1, {}),
 }
 
 
@@ -1341,7 +1358,7 @@ def T18_exam(L):
     v = L.var; floor(L, "kitchen")
     run_wall(L, 'N', [M25_med_bed])
     run_wall(L, 'W', [(lambda F, a, var: (screen(*F.xyz(a, 0, 0), 'x' if F.face('pa') in ('east', 'west') else 'z', 2, "white") or 2) if need(F, a, 2) else 0)])
-    run_wall(L, 'E', [M01_desk, M43_medcab])
+    run_wall(L, 'E', [M01_desk, M43_medcab, floor_lamp])
     run_wall(L, 'S', [M46_washstand])
     if v == 'C': run_wall(L, 'W', [(M15_rack, {'n': 2, 'goods': ["flower_pot"]})])
     finish(L, "T18", None, 0, "L04")
@@ -1480,7 +1497,8 @@ def T30_single(L):
     v = L.var; floor(L, "oak"); hotel_wc(L)
     run_wall(L, 'N', [(M21_bed, {'color': "light_gray"}), M01_desk if L.W >= 6 else None])
     run_wall(L, 'W', [M11_wardrobe])
-    run_wall(L, 'E', [(M48_tv, {})])
+    run_wall(L, 'E', [(M48_tv, {}), M17_commode])
+    run_wall(L, 'S', [M61_suitcase])
     if v != 'A': run_wall(L, 'W', [M61_suitcase])
     if v == 'C': run_wall(L, 'W', [bag])
     run_center(L, M05_armchair, 1, 1, maxn=1, min_free=0.5)
@@ -1592,10 +1610,9 @@ def T40_home_kitchen(L):
     v = L.var; floor(L, "kitchen")
     run_wall(L, 'N', [(M28_counter, {'n': min(4, L.W - 2)})])
     F = wall(L, 'W')
-    run_wall(L, 'W', [(lambda F, a, var: (stove_food(*F.xyz(a, 0, 0), F.face('in'), "furnace", ("potato", 2) if var != 'A' else None,
-                                                     ("baked_potato", 2) if var == 'B' else None, var == 'B') or F.mark(a, 0) or 1) if need(F, a, 1) else 0), M33_fridge])
+    run_wall(L, 'W', [(M29_stove, {'n': 2}), M33_fridge], gap=0)
     run_wall(L, 'E', [M13_sideboard])
-    run_center(L, M03_dining, 2, 1, margin=(1, 2), maxn=1)
+    run_center(L, M03_dining, 2, 1, margin=(1, 1), maxn=1, min_free=0.4)
     finish(L, "T40", ["kebab", "graham"], 1, "L03", 0, curt=True)
 
 
@@ -1713,7 +1730,21 @@ def T50_kiosk(L):
 
 def T51_metro(L):
     v = L.var
-    run_wall(L, 'N', [(M10_reception, {'n': 4, 'd0': 1}), (M10_reception, {'n': 4, 'd0': 1})])
+    floor(L, "granite")
+    # кассовые окна: стойка, над ней стекло в деревянной раме, таблички «КАСА»
+    F = wall(L, 'N')
+    for a in range(1, L.W - 1):
+        if F.ok(a, 1):
+            F.set(a, 1, 0, stairs_st("dark_oak", F.face('out'), "top"))
+            F.set(a, 1, 1, pane(None, 'x' if F.face('pa') in ('east', 'west') else 'z') if a % 3 else B("dark_oak_planks"), occ=0)
+            if L.h >= 4: F.set(a, 1, 2, B("dark_oak_planks"), occ=0)
+            if a % 3 == 1: F.set(a, 0, 0, stairs_st("dark_oak", F.face('in')))
+            if a % 3 == 2: F.top(a, 1, 1, "paper") if False else None
+    # турникеты: ряд открытых железных люков поперёк зала с проходами
+    vt = max(3, L.D // 2)
+    for u in range(L.W):
+        if u % 2 == 0 and L.occ[u, vt] == 0:
+            x, z = L.xz(u, vt); S.set(x, L.y, z, trap_st("iron", L.wf('s'), "bottom", True)); L.occ[u, vt] = 1
     M51_board(wall(L, 'W'), 1, v, 4)
     run_wall(L, 'E', [(M08_bench, {'n': 3})])
     finish(L, "T51", None, 0, "L03", 2, clock=True)
@@ -1744,6 +1775,9 @@ def template_for(r):
     return MAP.get(k)
 
 
+NOFOOD = {"T08", "T15", "T16", "T18", "T19", "T21", "T26", "T27", "T29", "T41", "T44", "T45", "T46", "T47", "T48", "T49", "T51", "T05"}
+
+
 def furnish5(r):
     """Новый интерьер по шаблону ТЗ №2. Возвращает False, если вид комнаты не покрыт (тогда работает старый код)."""
     if r.kind == "apartment":
@@ -1752,7 +1786,10 @@ def furnish5(r):
     if not tid or tid not in FUN: return False
     L = Room5(r)
     L.var = pick_var(tid)
+    import deco
+    deco.NOFOOD = tid in NOFOOD
     FUN[tid](L)
+    deco.NOFOOD = False
     people(L, tid)
     return True
 
