@@ -70,22 +70,24 @@ send "item replace block 60 -60 -60 container.0 with minecraft:firework_rocket 1
 send "forceload add 0 -160 112 -16" 4
 send "execute positioned 60 -60 -150 run bpla missile" 10
 # --- Майдан командой ---
-send "forceload add 300 0 540 190" 15
-send "execute positioned 300 -60 0 run bpla maidan" 15
-say_if "unless block 412 -30 126 minecraft:air" "MONUMENT_OK"
-say_if "if entity @e[type=bpla_threat:protester,x=300,y=-80,z=0,dx=240,dy=120,dz=190]" "PROTESTERS_OK"
-say_if "if entity @e[type=bpla_threat:protester,x=300,y=-80,z=0,dx=240,dy=120,dz=190,nbt={BplaRole:3}]" "TRADERS_OK"
-send "execute positioned 412 -60 92 run bpla chant" 3
-send "execute positioned 412 -60 92 run bpla chant" 3
-send "execute positioned 412 -60 92 run bpla anthem" 25
+send "forceload add 300 0 459 255" 8
+send "forceload add 460 0 619 255" 15
+send "execute positioned 300 -60 0 run bpla maidan" 45
+say_if "unless block 450 -28 184 minecraft:air" "MONUMENT_OK"
+say_if "if entity @e[type=bpla_threat:protester,x=300,y=-100,z=0,dx=320,dy=150,dz=256]" "PROTESTERS_OK"
+say_if "if entity @e[type=bpla_threat:protester,x=300,y=-100,z=0,dx=320,dy=150,dz=256,nbt={BplaRole:3}]" "TRADERS_OK"
+send "execute positioned 449 -60 140 run bpla chant" 3
+send "execute positioned 449 -60 140 run bpla chant" 3
+send "execute positioned 449 -60 140 run bpla anthem" 25
 send "give @a bpla_threat:molotov 4" 1
 send "summon bpla_threat:molotov 5 -50 5 {Motion:[0.0,-0.5,0.0]}" 6
 say_if "if block 5 -60 5 minecraft:fire" "MOLOTOV_FIRE"
 say_if "if block 4 -60 5 minecraft:fire" "MOLOTOV_FIRE2"
 # --- Майдан через генерацию мира (/place structure) ---
-send "forceload add 700 0 940 190" 15
-send "place structure bpla_threat:maidan 700 -60 0" 20
-say_if "if entity @e[type=bpla_threat:protester,x=690,y=-80,z=-10,dx=260,dy=120,dz=210]" "PLACE_STRUCTURE_OK"
+send "forceload add 536 -120 695 135" 8
+send "forceload add 696 -120 855 135" 15
+send "place structure bpla_threat:maidan 700 -60 0" 45
+say_if "if entity @e[type=bpla_threat:protester,x=536,y=-100,z=-120,dx=320,dy=150,dz=256]" "PLACE_STRUCTURE_OK"
 send "locate structure bpla_threat:maidan" 5
 send "stop" 30
 exec 3>&-

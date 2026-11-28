@@ -1,0 +1,121 @@
+import sys, time
+sys.path.insert(0, '/home/claude/tools/gen4')
+t0 = time.time()
+from core import *
+from furniture import *
+from arch import *
+from msite import *
+import msite as SITE
+from buildings import *
+from camp import *
+
+random.seed(2014)
+build_terrain()
+grand_steps()
+print("terrain", round(time.time() - t0, 1))
+
+# ---------- северная сторона Крещатика ----------
+stalin_B(16, 50, 51, 83, 'south', G, 6, tower_end='east')
+post_office(56, 50, 103, 83)
+stalin_A(112, 16, 166, 36, 'south', G + 3, 5, shops=[["КНИГАРНЯ"], ["КАВ'ЯРНЯ"], ["ОПТИКА"], ["ГАСТРОНОМ"]])
+stalin_C(170, 16, 224, 36, 'south', G + 3, 5)
+trade_unions(230, 52, 281, 83)
+stalin_C(285, 52, 303, 83, 'south', G, 5)
+# ---------- южная сторона ----------
+stalin_A(16, 126, 62, 157, 'north', G, 6, shops=[["АПТЕКА"], ["ГАСТРОНОМ"], ["КАВ'ЯРНЯ"], ["ГОДИННИКИ"]])
+hotel(*SITE.HOTEL, HOTEL_Y)
+october_palace(254, 196, 300, 226, int(SITE.HTOP[270, 196]) + 1)
+print("buildings", round(time.time() - t0, 1))
+
+# ---------- площадь ----------
+yP = G + 5
+main_stage(138, 160, yP)
+independence_monument(150, 184)
+glass_vault(70, 132, 99, 149, G, 8)
+round_dome(114, 140, 4, G, globe=True)
+round_dome(84, 160, 3, G + 4) if False else None
+liadski_gate(128, 140, G)
+fountain(122, 56, G, 6, 4)
+founders_monument(146, 56, G)
+yolka(178, 64, G, 28)
+underground()
+print("square+underground", round(time.time() - t0, 1))
+
+# ---------- лагерь ----------
+cycle = ["army_big", "dome", "army_mid", "region", "vestibule", "army_big", "tea", "dome", "army_mid", "hut", "medic",
+         "army_big", "chapel", "vestibule", "region", "army_mid", "dome", "kitchen"]
+random.shuffle(cycle)
+yR = G - 1
+for (xa, xb) in ((24, 126), (194, 296)):
+    tent_row(xa, xb, 103, yR, 'south', cycle, (2, 4))
+    tent_row(xa + 3, xb, 107, yR, 'north', cycle[::-1], (2, 4))
+# кухни и обогрев у Дома профсоюзов, медики и часовня в северо-западной части
+place_tent("kitchen", 200, 44, G, 'south', ["ПОЛЬОВА", "КУХНЯ"])
+place_tent("tea", 214, 70, G, 'west', ["ЧАЙ"])
+place_tent("medic", 112, 70, G, 'east', ["МЕДПУНКТ"])
+place_tent("chapel", 196, 70, G, 'south', ["КАПЛИЦЯ"])
+place_tent("hut", 222, 44, G, 'south')
+# нижняя часть площади к востоку от сцены — ряды палаток с проходами
+for zz, face in ((128, 'south'), (139, 'north')):
+    tent_row(168, 228, zz + (10 if face == 'south' else 0), G, face, ["army_mid", "dome", "region", "vestibule", "army_big", "hut"], (3, 5))
+# места обогрева с группами людей (2–5)
+heat = [(60, 105), (90, 105), (110, 105), (150, 98), (170, 112), (210, 105), (250, 105), (280, 105), (125, 75), (190, 80),
+        (160, 145), (200, 135), (140, 135), (100, 155) if False else (60, 88), (236, 140)]
+for (x, z) in heat:
+    y = int(SITE.HTOP[x, z]) + 1
+    if S.is_air(x, y, z) and S.is_air(x, y + 1, z):
+        heating_barrel(x, y, z)
+        for k in range(random.randint(2, 4)):
+            spawn(x + random.choice([-2, -1, 1, 2]), y, z + random.choice([-2, -1, 1, 2]), random.choice(["regular", "regular", "selfdefense", "volunteer"]))
+# толпа перед сценой
+for i in range(14):
+    x = 140 + random.randint(-12, 14); z = 140 + random.randint(-8, 6)
+    spawn(x, int(SITE.HTOP[x, z]) + 1, z, random.choice(["regular"] * 4 + ["selfdefense"]))
+# баррикады: концы Крещатика и Институтская
+barricade(18, 84, 22, 125, G - 1, 5, 0, gate=(18, 103, 22, 107))
+barricade(297, 84, 301, 125, G - 1, 5, 1, gate=(297, 103, 301, 107))
+barricade(232, 150, 247, 153, int(SITE.HTOP[240, 150]) + 1, 4, 2, gate=(238, 150, 241, 153))
+for (x, z, f) in ((20, 88, 'east'), (299, 120, 'west')):
+    pass
+print("camp", round(time.time() - t0, 1))
+
+# ---------- благоустройство ----------
+kinds = ["chestnut", "chestnut", "linden"]
+ti = 0
+for x in range(30, 296, 13):
+    for z in (87, 122):
+        if 100 <= x <= 118 or 102 <= x <= 112: continue
+        if any(S.get(x, G, z + dz) not in ("#air", "#keep") for dz in (-1, 0, 1)): continue
+        winter_tree(x, z, G, kinds[ti % 3], ti); ti += 1
+for (x, z) in [(120, 46), (160, 44), (186, 48), (214, 58), (70, 190), (40, 200), (52, 175), (30, 220), (90, 215), (110, 228),
+               (260, 150), (285, 160), (270, 175), (295, 140), (250, 238) if False else (240, 230), (226, 210)]:
+    y = int(SITE.HTOP[x, z]) + 1
+    if S.is_air(x, y, z): winter_tree(x, z, y, random.choice(kinds), ti); ti += 1
+for x in range(24, 300, 13):
+    if 100 <= x <= 118: continue
+    lamp_tall(x + 6, 91, G - 1, 'z', 1) if S.is_air(x + 6, G - 1, 91) or True else None
+    lamp_tall(x + 6, 118, G - 1, 'z', -1)
+for (x, z) in [(115, 50), (135, 70), (160, 50), (190, 66), (215, 76), (80, 128), (100, 150), (125, 152), (175, 152), (200, 150),
+               (230, 128), (236, 170), (244, 190), (236, 210), (244, 228)]:
+    y = int(SITE.HTOP[x, z]) + 1
+    if S.is_air(x, y, z): lamp_historic(x, z, y)
+for (x, z, ax) in [(40, 85, 'x'), (74, 85, 'x'), (130, 84, 'x'), (250, 85, 'x'), (40, 124, 'x'), (80, 124, 'x'), (140, 48, 'x'), (170, 48, 'x')]:
+    if S.is_air(x, G, z): street_bench(x, z, G, ax)
+kiosk(60, 85, G, ["КІОСК", "Преса"], 'south') if False else None
+kiosk(80, 121, G, ["ПРЕСА"], 'north')
+kiosk(268, 86, G, ["КІОСК"], 'south') if S.is_air(268, G, 86) else None
+for (x, z, f, lines) in ((26, 86, 'south', ["ХРЕЩАТИК"]), (120, 84, 'south', ["МАЙДАН", "НЕЗАЛЕЖНОСТІ"]), (240, 128, 'north', ["ВУЛИЦЯ", "ІНСТИТУТСЬКА"])):
+    y = int(SITE.HTOP[x, z]) + 1
+    if S.is_air(x, y, z): post_sign(x, y, z, {'south': 0, 'north': 8}[f], lines)
+flag_pole(170, 152, G + 5, 9, 'ua') if False else None
+snow_pass(SITE.HTOP, SITE.ZONE, (BELT, W - BELT), (BELT, D - BELT))
+print("details", round(time.time() - t0, 1))
+
+S.rally = S.rally
+print("palette", len(S.pal), "bes", len(S.bes), "spawns", len(S.spawns), "fires", len(S.fires))
+validate()
+print("after validate: bes", len(S.bes), "spawns", len(S.spawns))
+export(sys.argv[1] if len(sys.argv) > 1 else '/tmp/maidan4.bin')
+np.save('/tmp/maidan_grid.npy', S.g)
+json.dump(S.pal, open('/tmp/maidan_pal.json', 'w'))
+print("done", round(time.time() - t0, 1))
