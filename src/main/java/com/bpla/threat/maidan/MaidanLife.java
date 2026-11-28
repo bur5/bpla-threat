@@ -157,7 +157,18 @@ public final class MaidanLife {
         anthemCenter = rally != null ? net.minecraft.world.phys.Vec3.atCenterOf(rally) : first.position();
         choir = new ArrayList<>(near);
         anthemEnd = server.getTickCount() + ANTHEM_TICKS;
-        level.playSound(null, anthemCenter.x, anthemCenter.y + 3, anthemCenter.z, ModSounds.ANTHEM, SoundSource.RECORDS, 6.0f, 1.0f);
+        // Каждому игроку рядом с площадью — отдельно, в нескольких блоках от него в сторону сцены:
+        // гимн звучит громко и ровно по всей площади, а не затихает в 20 блоках от точки сбора.
+        long seed = ThreadLocalRandom.current().nextLong();
+        for (net.minecraft.server.level.ServerPlayer sp : level.players()) {
+            net.minecraft.world.phys.Vec3 pp = sp.position();
+            double dist = pp.distanceTo(anthemCenter);
+            if (dist > BplaConfig.get().anthemHearRange) continue;
+            net.minecraft.world.phys.Vec3 at = dist < 6 ? anthemCenter : pp.add(anthemCenter.subtract(pp).normalize().scale(6));
+            sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                    net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.ANTHEM), SoundSource.RECORDS,
+                    at.x, at.y + 2, at.z, 1.0f, 1.0f, seed));
+        }
         for (ServerPlayer p : level.players()) {
             if (p.position().distanceTo(anthemCenter) < 96) {
                 p.sendSystemMessage(Component.translatable("bpla.anthem.start").withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC));

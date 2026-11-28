@@ -352,9 +352,43 @@ public class DroneEntity extends Creeper {
     private void detonate(ServerLevel level) {
         if (!this.isAlive()) return;
         this.detonating = true;
-        float power = (float) BplaConfig.get().explosionPower * (this.isPowered() ? 2f : 1f);
-        level.explode(this, this.getX(), this.getY(), this.getZ(), power, Level.ExplosionInteraction.MOB);
+        BplaConfig cfg = BplaConfig.get();
+        float power = (float) cfg.explosionPower * (this.isPowered() ? 2f : 1f);
+        double x = this.getX(), y = this.getY(), z = this.getZ();
+        Vec3 c = this.position();
+        // антидроновая сетка: дрон рвётся на сетке, постройка под ней цела
+        java.util.List<BlockPos> net = cfg.netsEnabled ? netBlocksNear(level, this.blockPosition()) : java.util.List.of();
+        if (!net.isEmpty()) {
+            if (cfg.debug) com.bpla.threat.BplaThreat.LOG.info("[NET] дрон взорвался на сетке ({} блоков) в {}", net.size(), this.blockPosition().toShortString());
+            com.bpla.threat.Restore.guard(level, c, 4, () -> {
+                level.explode(this, x, y, z, power * 0.6f, Level.ExplosionInteraction.NONE);
+                for (BlockPos p : net) if (p.distSqr(this.blockPosition()) <= 4) level.destroyBlock(p, false);
+            });
+            BplaStats.onDroneCaughtByNet(level, c);
+            this.discard();
+            return;
+        }
+        com.bpla.threat.Restore.guard(level, c, power * 2.0 + 2, () ->
+                level.explode(this, x, y, z, power, Level.ExplosionInteraction.MOB));
         this.discard();
+    }
+
+    /** Блок антидроновой сетки: цепи, решётки, паутина, сетки из модов. */
+    public static boolean isNetBlock(BlockState st) {
+        if (st.isAir()) return false;
+        String id = BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath();
+        if (id.contains("nether")) return false;
+        return id.equals("cobweb") || id.endsWith("chain") || id.endsWith("_bars") || id.equals("iron_bars")
+                || id.endsWith("_net") || id.equals("net") || id.contains("netting") || id.contains("mesh");
+    }
+
+    /** Блоки сетки в кубе 5x5x5 вокруг дрона. */
+    private static java.util.List<BlockPos> netBlocksNear(ServerLevel level, BlockPos at) {
+        java.util.List<BlockPos> out = new java.util.ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-2, -2, -2), at.offset(2, 2, 2))) {
+            if (isNetBlock(level.getBlockState(p))) out.add(p.immutable());
+        }
+        return out;
     }
 
     // ================= Тик =================

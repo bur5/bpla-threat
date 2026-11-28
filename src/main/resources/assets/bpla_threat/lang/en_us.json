@@ -93,5 +93,6 @@
   "bpla.protester.trader": "Trader",
   "bpla.monitor.group_big": "MASSIVE ATTACK! A swarm of strike drones %s, heading for %s. Several waves expected.",
   "subtitles.bpla_threat.ballistic.impact": "Missile impact",
-  "subtitles.bpla_threat.anthem": "Anthem of Ukraine plays"
+  "subtitles.bpla_threat.anthem": "Anthem of Ukraine plays",
+  "bpla.monitor.net": "A drone detonated on an anti-drone net — the building is intact."
 }

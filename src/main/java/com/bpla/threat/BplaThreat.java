@@ -46,10 +46,15 @@ public class BplaThreat implements ModInitializer {
             ShelterManager.tick(server);
             MaidanLife.tick(server);
             BplaStats.tick(server);
+            Restore.tick(server);
         });
-        ServerLifecycleEvents.SERVER_STARTED.register(BplaStats::load);
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            BplaStats.load(server);
+            Restore.load(server);
+        });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             BplaStats.save();
+            Restore.save(server);
             ThreatManager.reset();
             BallisticManager.reset();
             AirDefense.reset();

@@ -43,6 +43,11 @@ public class BplaCommands {
                         case ACTIVE -> "Атака БПЛА, до отбоя " + ThreatManager.secondsLeft() + " сек.";
                     };
                     ctx.getSource().sendSuccess(() -> Component.literal(s), false);
+                    if (Restore.pendingBlocks() + Restore.pendingEntities() > 0) {
+                        String rs = "Ждут восстановления: блоков " + Restore.pendingBlocks() + ", существ " + Restore.pendingEntities()
+                                + " (вернутся через " + BplaConfig.get().restoreDelaySeconds + " сек. после отбоя).";
+                        ctx.getSource().sendSuccess(() -> Component.literal(rs).withStyle(ChatFormatting.GRAY), false);
+                    }
                     long t = ctx.getSource().getServer().overworld().getGameTime();
                     BplaStats.Global g = BplaStats.global();
                     if (g.nextSmallWave > 0) {
@@ -61,6 +66,12 @@ public class BplaCommands {
                         .then(Commands.literal("big").executes(ctx -> start(ctx.getSource(), 0, false, ThreatManager.Kind.BIG)))
                         .then(Commands.argument("seconds", IntegerArgumentType.integer(10, 7200))
                                 .executes(ctx -> start(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "seconds"), false, ThreatManager.Kind.BIG))))
+                .then(op("restore").executes(ctx -> {
+                    int b = Restore.pendingBlocks(), e = Restore.pendingEntities();
+                    Restore.restoreNow();
+                    ctx.getSource().sendSuccess(() -> Component.literal("Восстановление: блоков " + b + ", существ " + e + "."), true);
+                    return 1;
+                }))
                 .then(op("false").executes(ctx -> start(ctx.getSource(), 0, true, ThreatManager.Kind.SMALL)))
                 .then(op("stop").executes(ctx -> {
                     boolean ok = ThreatManager.stop(ctx.getSource().getServer());

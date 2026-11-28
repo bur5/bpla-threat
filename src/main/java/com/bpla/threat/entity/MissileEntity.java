@@ -74,9 +74,11 @@ public class MissileEntity extends Mob {
         Vec3 p = this.position();
         this.discard();
         // звук взрыва уже есть в записи прилёта — штатный звук взрыва глушим
-        level.explode(this, null, null, p.x, p.y, p.z, (float) BplaConfig.get().ballisticPower, false,
-                Level.ExplosionInteraction.TNT, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER,
-                net.minecraft.util.random.WeightedList.of(), BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.SILENT));
+        float power = (float) BplaConfig.get().ballisticPower;
+        com.bpla.threat.Restore.guard(level, p, power * 2.0 + 2, () ->
+                level.explode(this, null, null, p.x, p.y, p.z, power, false,
+                        Level.ExplosionInteraction.TNT, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER,
+                        net.minecraft.util.random.WeightedList.of(), BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.SILENT)));
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, p.x, p.y + 1, p.z, 3, 2, 1, 2, 0);
         BallisticManager.onImpact(level, p);
     }

@@ -93,5 +93,6 @@
   "bpla.protester.trader": "Торговец",
   "bpla.monitor.group_big": "МАССИРОВАННАЯ АТАКА! Рой ударных БПЛА %s, курс на %s. Будет несколько волн.",
   "subtitles.bpla_threat.ballistic.impact": "Прилёт ракеты",
-  "subtitles.bpla_threat.anthem": "Звучит гимн Украины"
+  "subtitles.bpla_threat.anthem": "Звучит гимн Украины",
+  "bpla.monitor.net": "Дрон взорвался на антидроновой сетке — постройка цела."
 }

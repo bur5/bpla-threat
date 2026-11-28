@@ -163,6 +163,11 @@ public final class BplaStats {
         if (p != null) Achievements.award(p, "jammer");
     }
 
+    /** Дрон взорвался на антидроновой сетке. */
+    public static void onDroneCaughtByNet(ServerLevel level, Vec3 pos) {
+        ThreatManager.onDroneNet(level);
+    }
+
     public static UUID uuidOf(Player p) {
         return p.getUUID();
     }

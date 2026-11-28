@@ -72,3 +72,7 @@ javap -classpath "$CP" -public net.minecraft.world.level.block.entity.BeaconBloc
 javap -classpath "$CP" -protected net.minecraft.client.model.monster.illager.IllagerModel 2>&1 | head -30
 unzip -l "$K" | awk '{print $4}' | grep -iE "client/model/.*(Villager|Illager)|renderer/entity/.*(Villager|Illager|Vindicator|Pillager).*class$" | head -20
 javap -classpath "$CP" -public net.minecraft.client.model.npc.VillagerModel 2>&1 | head -30
+echo "=== v6b ==="
+javap -classpath "$CP" -public net.minecraft.resources.ResourceKey | grep -E "public"
+javap -classpath "$CP" -public net.minecraft.nbt.CompoundTag | grep -E "getStringOr|getListOrEmpty|getCompoundOrEmpty|getLongOr|contains"
+javap -classpath "$CP" -public net.minecraft.world.entity.EntitySpawnReason | grep LOAD

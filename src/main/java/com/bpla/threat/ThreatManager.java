@@ -192,6 +192,13 @@ public class ThreatManager {
         }
     }
 
+    public static void onDroneNet(ServerLevel level) {
+        if (phase != Phase.ACTIVE) return;
+        alertDown++;
+        MinecraftServer server = level.getServer();
+        if (server != null) monitor(server, Component.translatable("bpla.monitor.net"));
+    }
+
     public static void onPlayerDeath(ServerPlayer p) {
         if (phase != Phase.NONE) diedDuringAlert.add(p.getUUID());
     }

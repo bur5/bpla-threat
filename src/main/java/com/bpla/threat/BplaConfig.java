@@ -133,6 +133,8 @@ public class BplaConfig {
     public boolean restoreMobs = true;
     // баллистика: радиус поиска зданий вокруг игрока
     public int ballisticBuildingRadius = 64;
+    // гимн на Майдане слышно в этом радиусе от точки сбора
+    public double anthemHearRange = 160.0;
     /** Шанс, что дрон выберет целью работающее ПВО (если оно рядом стреляло). */
     public double targetWeightAA = 0.25;
     /** Сколько секунд после выстрела ПВО считается «засвеченным» для дронов. */
