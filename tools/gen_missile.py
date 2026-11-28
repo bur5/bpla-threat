@@ -42,7 +42,7 @@ def main(out_java, out_tex_dir):
         n,bx,by,bz,w,h,d,m=b
         u,v=uv[n]
         f=lambda q: f"{q}f"
-        lines.append(f"                        .texOffs({u}, {v}).addBox({f(bx)}, {f(by)}, {f(bz)}, {f(w)}, {f(h)}, {f(d)})   // {n}")
+        lines.append(f"                        /* {n} */ .texOffs({u}, {v}).addBox({f(bx)}, {f(by)}, {f(bz)}, {f(w)}, {f(h)}, {f(d)})")
     java=f'''package com.bpla.threat.client;
 
 import net.minecraft.client.model.EntityModel;
