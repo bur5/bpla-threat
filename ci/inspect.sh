@@ -83,6 +83,16 @@ javap -classpath "$CP" -public net.minecraft.world.level.chunk.ChunkGenerator | 
 javap -classpath "$CP" -c net.minecraft.world.level.chunk.ChunkGenerator | grep -A12 "void createReferences" | head -14
 for j in $(find ~/.gradle -name "fabric-lifecycle-events*.jar" | grep -v sources | head -1); do javap -classpath "$j:$CP" -public 'net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents' 'net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents$Load'; done
 javap -classpath "$CP" -public net.minecraft.server.level.ServerPlayer | grep -E "hasDisconnected"
+echo "=== v8 api ==="
+javap -classpath "$CP" -public net.minecraft.world.entity.decoration.painting.Painting 2>&1 | head -40
+javap -classpath "$CP" -public net.minecraft.world.entity.decoration.Painting 2>&1 | head -40
+unzip -l "$C" | awk '{print $4}' | grep -E "/(Painting|ItemFrame|GlowItemFrame|HangingEntity|PaintingVariant|PaintingVariants|TreeFeatures|TagParser|CampfireBlockEntity|AbstractFurnaceBlockEntity)\.class$"
+for c in $(unzip -l "$C" | awk '{print $4}' | grep -E "/(Painting|ItemFrame|PaintingVariants|TreeFeatures|TagParser|HangingEntity)\.class$" | sed 's#\.class##; s#/#.#g'); do echo "--- $c"; javap -classpath "$CP" -public "$c" 2>&1 | grep -vE "^\s*$" | head -60; done
+javap -classpath "$CP" -c -p net.minecraft.world.level.block.entity.CampfireBlockEntity | grep -E "ldc|Method .*(load|save)|cookTick|private|public" | head -60
+javap -classpath "$CP" -c -p net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity | grep -E "ldc " | head -30
+javap -classpath "$CP" -public net.minecraft.world.level.levelgen.feature.ConfiguredFeature | grep -E "place"
+javap -classpath "$CP" -public net.minecraft.server.level.ServerLevel | grep -E "sendParticles"
+javap -classpath "$CP" -public net.minecraft.core.particles.ParticleTypes | grep -E "FLASH|CAMPFIRE"
 echo "=== block ids ==="
 unzip -l "$C" | awk '{print $4}' | grep -E "^data/minecraft/loot_table/blocks/.*\.json$" | sed 's#data/minecraft/loot_table/blocks/##; s#\.json##' | tr '\n' ' '
 echo
