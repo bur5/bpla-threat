@@ -108,3 +108,13 @@ def tree(x, y, z, kind="spruce"):
     S.set(x, y - 1, z, B("grass_block", snowy="false"))
     S.trees.append((x, y, z, kind))
     STATS['trees'] += 1
+
+
+def mannequin(x, y, z, facing, rgb=None, mask=None):
+    """Манекен: стойка для брони в окрашенной кожаной одежде (mask: 1 шапка, 2 куртка, 4 брюки, 8 ботинки)."""
+    if not (_airish(x, y, z) and _airish(x, y + 1, z)) or (x, y, z) in _ENT_CELLS: return False
+    _ENT_CELLS[(x, y, z)] = 'stand'; _ENT_CELLS[(x, y + 1, z)] = 'stand'
+    rgb = rgb or random.choice(["3b3b3b", "1d2d50", "6b4226", "7a1f1f", "2f4f2f", "8a8a8a", "c8b890", "203040"])
+    S.ents.append(('stand', x, y, z, facing, rgb, mask if mask is not None else random.choice([6, 7, 14, 15, 2])))
+    STATS['mannequins'] += 1
+    return True

@@ -15,7 +15,7 @@ class TentRoom(Room5):
         L.occ = np.zeros((L.W, L.D), np.int8)
         L.du = min(max(T.Wd // 2 - 1, 0), L.W - 1)
         L.food0 = STATS['food_visible']; L.ents0 = STATS['frames'] + STATS['paintings']
-        L.wood = random.choice(["spruce", "birch", "oak"])
+        L.wood = random.choice(["spruce", "birch", "oak"]); L.table = "birch"
         L.soft = random.choice(SOFT); L.rug = random.choice(RUGS); L.lamps = []
         for v in range(L.D - 1, max(-1, L.D // 2 - 1), -1): L.occ[L.du, v] = 2
         x0, z0 = T.w(0, 0); x1, z1 = T.w(1, 0)

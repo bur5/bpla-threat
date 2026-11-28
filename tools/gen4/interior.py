@@ -45,6 +45,7 @@ class Room5:
         L.food0 = STATS['food_visible']
         L.ents0 = STATS['frames'] + STATS['paintings']
         L.wood = random.choice(WOODS)
+        L.table = random.choice(["birch", "oak"]) if L.wood in ("dark_oak", "spruce") else random.choice(["spruce", "dark_oak"])
         L.soft = random.choice(SOFT)
         L.rug = random.choice(RUGS)
         L.lamps = []
@@ -180,7 +181,7 @@ def M01_desk(F, a, var, journalist=False):
 
 def M02_table(F, a, var, w=3, items=None, top=None, d0=0):
     if not F.rect_ok(a, w, d0, 2): return 0
-    t = top or F.L.wood
+    t = top or F.L.table
     for i in range(w):
         for j in range(2):
             F.set(a + i, d0 + j, 0, slab_st(t, "top") if (i, j) not in ((0, 0), (w - 1, 1)) else B("barrel", facing="up", open="false"))
@@ -197,7 +198,7 @@ def M03_dining(F, a, var, w=3, d0=0, chairs=True, cloth=None):
     """Обеденный стол w×1 (в центре: d0 — строка), стулья по обе стороны вдоль, еда в рамках."""
     if not F.rect_ok(a, w, d0, 1): return 0
     for i in range(w):
-        F.set(a + i, d0, 0, slab_st(F.L.wood, "top") if not cloth else B(f"{cloth}_wool"))
+        F.set(a + i, d0, 0, slab_st(F.L.table, "top") if not cloth else B(f"{cloth}_wool"))
         if chairs:
             for (dd, rel) in ((-1, 'in'), (1, 'out')):
                 if F.ok(a + i, d0 + dd) and random.random() < 0.85:
@@ -566,7 +567,8 @@ def M45_dressing(F, a, var, d0=0):
 def M46_washstand(F, a, var):
     if not need(F, a, 1): return 0
     F.set(a, 0, 0, B("water_cauldron", level="3"))
-    x, y, z = F.xyz(a, 0, 2)
+    ax = 'x' if F.face('in') in ('north', 'south') else 'z'
+    F.set(a, 0, 1, pane("light_blue", ax), occ=0, force=False)      # зеркало над умывальником
     return 1
 
 
@@ -901,6 +903,82 @@ def run_center(L, fn, cw, cd, gap=(1, 1), margin=(2, 2), maxn=12, min_free=0.5, 
     return n
 
 
+# ---------- островные модули для центра комнаты (фрейм N, d0 — строка) ----------
+def I_desks(F, a, var, d0=0):
+    """Два стола лицом друг к другу со стульями, бумаги и лампа — рабочий остров кабинета."""
+    if not F.rect_ok(a, 2, d0, 4): return 0
+    for i in range(2):
+        F.set(a + i, d0, 0, stairs_st("dark_oak", F.face('out')))          # стул: смотрит вглубь острова
+        F.set(a + i, d0 + 3, 0, stairs_st("dark_oak", F.face('in')))
+        F.set(a + i, d0 + 1, 0, B(f"{F.L.wood}_planks") if i == 0 else B("barrel", facing="up", open="false"))
+        F.set(a + i, d0 + 2, 0, B("barrel", facing="up", open="false") if i == 0 else B(f"{F.L.wood}_planks"))
+    F.top(a, d0 + 1, 1, random.choice(["paper", "writable_book", "map"]))
+    F.top(a + 1, d0 + 2, 1, random.choice(["paper", "book", "glass_bottle"]))
+    F.set(a + 1, d0 + 1, 1, lantern_st(False), occ=0, force=False) if random.random() < 0.6 else F.top(a + 1, d0 + 1, 1, "clock")
+    F.set(a, d0 + 2, 1, trap_st("dark_oak", F.face('in'), "bottom", True), occ=0, force=False)   # монитор
+    return 2
+
+
+def I_bookrow(F, a, var, d0=0, n=3):
+    """Двусторонний ряд книжных шкафов высотой 2 (архив, книжный магазин)."""
+    if not F.rect_ok(a, n, d0, 2) or F.L.h < 4: return 0
+    for i in range(n):
+        for j in range(2):
+            for dy in range(2):
+                F.set(a + i, d0 + j, dy, B("bookshelf") if (i + j + dy) % 3 else
+                      B("chiseled_bookshelf", facing=F.face('out' if j == 0 else 'in'), slot_0_occupied="true", slot_1_occupied="true",
+                        slot_2_occupied="false", slot_3_occupied="true", slot_4_occupied="true", slot_5_occupied="false"))
+            F.set(a + i, d0 + j, 2, slab_st("dark_oak"), occ=0)
+    return n
+
+
+def I_rack(F, a, var, d0=0, n=3, goods=None):
+    """Торговый стеллаж спина к спине: низ — бочки, полка — плита, товар в рамках с обеих сторон."""
+    if not F.rect_ok(a, n, d0, 2) or F.L.h < 4: return 0
+    goods = goods or ["bread", "apple", "carrot", "potato", "cookie"]
+    for i in range(n):
+        for j, rel in ((0, 'out'), (1, 'in')):
+            F.set(a + i, d0 + j, 0, B("barrel", facing=F.face(rel), open="false"))
+            F.set(a + i, d0 + j, 1, slab_st("spruce", "top"), occ=0)
+            F.front(a + i, d0 + j, 0, random.choice(goods), rel)
+            F.top(a + i, d0 + j, 2, random.choice(goods))
+    return n
+
+
+def I_mannequins(F, a, var, d0=0, n=3):
+    """Манекены в одежде на подиуме (магазин одежды, сортировка одежды)."""
+    if not F.rect_ok(a, n, d0, 1): return 0
+    k = 0
+    for i in range(n):
+        x, y, z = F.xyz(a + i, d0, 0)
+        if i % 2 == 0 and mannequin(x, y, z, F.face('in')): F.mark(a + i, d0); k += 1
+        else: F.set(a + i, d0, 0, B("white_carpet"), occ=4)
+    return n if k else 0
+
+
+def I_medbay(F, a, var, d0=0):
+    """Кушетка с ширмой и тумбой — медицинский «отсек»."""
+    if not F.rect_ok(a, 3, d0, 2): return 0
+    x, y, z = F.xyz(a + 1, d0, 0); x2, _, z2 = F.xyz(a + 1, d0 + 1, 0)
+    S.set(x, y, z, B("white_bed", facing=F.face('out'), part="head", occupied="false"))
+    S.set(x2, y, z2, B("white_bed", facing=F.face('out'), part="foot", occupied="false"))
+    F.mark(a + 1, d0); F.mark(a + 1, d0 + 1)
+    ax = 'x' if F.face('in') in ('north', 'south') else 'z'
+    for j in range(2):
+        F.set(a, d0 + j, 0, pane("white", 'z' if ax == 'x' else 'x'))
+        F.set(a, d0 + j, 1, pane("white", 'z' if ax == 'x' else 'x'), occ=0)
+    F.set(a + 2, d0, 0, B("white_concrete")); F.top(a + 2, d0, 1, random.choice(["glass_bottle", "paper"]))
+    return 3
+
+
+def I_cafe(F, a, var, d0=0):
+    """Круглый столик кафе: ножка-забор и столешница-плита давления, два стула."""
+    if not F.rect_ok(a, 3, d0, 1): return 0
+    F.set(a + 1, d0, 0, fence_st("dark_oak")); F.set(a + 1, d0, 1, B("dark_oak_pressure_plate", powered="false"), occ=0)
+    F.set(a, d0, 0, stairs_st(F.L.wood, F.face('na'))); F.set(a + 2, d0, 0, stairs_st(F.L.wood, F.face('pa')))
+    return 3
+
+
 def _shelf_food(F, a, var):
     return M16_wood_rack(F, a, var, 3, "food")
 
@@ -917,16 +995,37 @@ EXTRA_GROUPS = {
     "med": (["T17", "T18", "T19", "T20"], [M25_med_bed, M43_medcab, (M08_bench, {'n': 2})], [M44_trolley], 0.62),
     "sleep": (["T22", "T23", "T24"], [(M24_cot, {}), (M23_sleeping_bag, {}), bag, M61_suitcase], [M09_folding], 0.55),
     "hotel": (["T30", "T31", "T32", "T33", "T38", "T39"], [M17_commode, plant, M05_armchair, M61_suitcase, floor_lamp, (M18_books, {'n': 1})], [M07_coffee], 0.62),
-    "shop": (["T42", "T44", "T45", "T46", "T47", "T48", "T49", "T50"], [(M15_rack, {'n': 3}), (M55_showcase, {'n': 2}), M37_crate, _shelf_food], [_goods_center], 0.6),
+    "shop": (["T42", "T44", "T45", "T46", "T47", "T48", "T49", "T50"], [(M15_rack, {'n': 3}), (M55_showcase, {'n': 2}), M37_crate, _shelf_food], [_goods_center], 0.55),
+    "flat_hall": (["T37"], [M19_cloakroom, (M08_bench, {'n': 2}), M17_commode, plant, M11_wardrobe], [M07_coffee], 0.66),
+    "wc": (["T26", "T41"], [M46_washstand, M11_wardrobe, (M68_toilets, {'n': 1})], [M44_trolley], 0.68),
     "hall": (["T01", "T28", "T34", "T51"], [(M08_bench, {'n': 3}), plant, M05_armchair, floor_lamp], [M09_folding], 0.72),
 }
 EXTRA = {t: (w, c, tgt) for (ts, w, c, tgt) in EXTRA_GROUPS.values() for t in ts}
 
 
+ISLANDS = {
+    "T02": (I_desks, 2, 4, {}), "T12": (I_desks, 2, 4, {}), "T14": (I_desks, 2, 4, {}), "T16": (I_desks, 2, 4, {}),
+    "T15": (I_bookrow, 3, 2, {}), "T45": (I_bookrow, 3, 2, {}),
+    "T42": (I_rack, 3, 2, {'goods': ["bread", "apple", "carrot", "potato", "cookie", "beetroot", "pumpkin_pie", "melon_slice"]}),
+    "T09": (I_rack, 3, 2, {'goods': ["bread", "potato", "beetroot", "carrot", "apple"]}),
+    "T44": (I_rack, 3, 2, {'goods': ["glass_bottle", "potion", "paper", "honey_bottle"]}),
+    "T47": (I_rack, 3, 2, {'goods': ["leather_boots"]}), "T48": (I_rack, 3, 2, {'goods': ["shears", "bucket", "iron_shovel", "lead", "brush"]}),
+    "T49": (I_rack, 3, 2, {'goods': ["flower_pot", "book", "paper", "bowl"]}), "T50": (I_rack, 3, 2, {}),
+    "T46": (I_mannequins, 3, 1, {}), "T04": (I_mannequins, 3, 1, {}),
+    "T17": (I_medbay, 3, 2, {}), "T18": (I_medbay, 3, 2, {}), "T19": (I_medbay, 3, 2, {}), "T20": (I_medbay, 3, 2, {}),
+    "T43": (I_cafe, 3, 1, {}), "T25": (I_cafe, 3, 1, {}), "T05": (M20_stack, 2, 2, {}), "T27": (M20_stack, 2, 2, {}),
+    "T21": (I_rack, 3, 2, {'goods': ["glass_bottle", "paper"]}), "T03": (M20_stack, 2, 2, {}),
+}
+
+
 def fill_extra(L, tid):
-    """Дозаполнение до нормы свободного пола (ТЗ 21.2: свободно 50–65%): тематическая мебель у стен и в центре."""
+    """Дозаполнение до нормы свободного пола (ТЗ 21.2: свободно 50–65%): сначала островная мебель в центре,
+    потом тематическая мебель у стен."""
     if tid not in EXTRA: return
     walls_m, center_m, target = EXTRA[tid]
+    if tid in ISLANDS and L.free_ratio() > target:
+        fn, cw, cd, kw = ISLANDS[tid]
+        run_center(L, fn, cw, cd, gap=(2, 2), margin=(2, 2), maxn=6, min_free=target, **kw)
     tries = 0
     while L.free_ratio() > target + 0.03 and tries < 14:
         tries += 1
@@ -989,7 +1088,9 @@ def finish(L, tid, paint=None, npaint=1, light="L03", sconce=0, rug_=False, curt
             if F.wallframe(a, 2 if L.h >= 4 else 1, "clock"): break
     hang_paintings(L, paint, npaint)
     if rug_ and L.W >= 5 and L.D >= 5:
-        rug(L, 1, 1, L.W - 2, L.D - 2)
+        rw, rd = min(L.W - 2, 5), min(L.D - 2, 6)
+        u1 = (L.W - rw) // 2; v1 = max(1, (L.D - rd) // 2)
+        rug(L, u1, v1, u1 + rw - 1, v1 + rd - 1)
     if curt: curtains(L)
     place_lights(L, light)
     if sconce: sconces(L, sconce)

@@ -288,7 +288,10 @@ def export(path):
         out += struct.pack('>HHH', x, y, z); wstr(out, snbt)
     out += struct.pack('>H', len(S.ents))
     for e in S.ents:
-        if e[0] == 'painting':
+        if e[0] == 'stand':
+            _, x, y, z, f, rgb, mask = e
+            out += struct.pack('>BHHHB', 4, x, y, z, DIR3[f]); wstr(out, rgb); out += struct.pack('>B', mask)
+        elif e[0] == 'painting':
             _, x, y, z, f, var = e
             out += struct.pack('>BHHHB', 1, x, y, z, DIR3[f]); wstr(out, var); out += struct.pack('>B', 0)
         else:

@@ -113,7 +113,7 @@ def light_check_and_fix(core_mask, rounds=8, report=True):
         placed = 0
         for k in order:
             x, y, z = int(xs[k]), int(ys[k]), int(zs[k])
-            key = (x // 6, y // 4, z // 6) if covered[x, y, z] else (x // 14, y // 6, z // 14, 'o')
+            key = (x // 6, y // 4, z // 6) if covered[x, y, z] else (x // 18, y // 6, z // 18, 'o')
             if key in taken: continue
             taken.add(key)
             kind = add_light(x, y, z, covered[x, y, z], allow_hidden=nd > 0)

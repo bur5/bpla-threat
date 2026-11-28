@@ -97,7 +97,26 @@ public final class MaidanPlacer {
             net.minecraft.core.Direction dir = rot.rotate(net.minecraft.core.Direction.from3DDataValue(d.facing()));
             net.minecraft.server.level.ServerLevel sl = level.getLevel();
             try {
-                if (d.kind() == 1) {
+                if (d.kind() == 4) {
+                    // манекен (стойка для брони) в окрашенной кожаной одежде: id — цвет RRGGBB, rot — набор вещей
+                    var st = new net.minecraft.world.entity.decoration.ArmorStand(sl, wp.getX() + 0.5, wp.getY(), wp.getZ() + 0.5);
+                    st.setYRot(dir.toYRot());
+                    st.setYBodyRot(dir.toYRot());
+                    st.setYHeadRot(dir.toYRot());
+                    int rgb = Integer.parseInt(d.id(), 16);
+                    var color = new net.minecraft.world.item.component.DyedItemColor(rgb);
+                    net.minecraft.world.item.Item[] items = {net.minecraft.world.item.Items.LEATHER_HELMET, net.minecraft.world.item.Items.LEATHER_CHESTPLATE,
+                            net.minecraft.world.item.Items.LEATHER_LEGGINGS, net.minecraft.world.item.Items.LEATHER_BOOTS};
+                    net.minecraft.world.entity.EquipmentSlot[] slots = {net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                            net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+                    for (int k = 0; k < 4; k++) {
+                        if ((d.rot() >> k & 1) == 0) continue;
+                        var stack = new net.minecraft.world.item.ItemStack(items[k]);
+                        stack.set(net.minecraft.core.component.DataComponents.DYED_COLOR, color);
+                        st.setItemSlot(slots[k], stack);
+                    }
+                    level.addFreshEntity(st);
+                } else if (d.kind() == 1) {
                     var holder = paintings.get(ResourceKey.create(Registries.PAINTING_VARIANT, Identifier.parse(d.id())));
                     if (holder.isEmpty()) continue;
                     var pt = new net.minecraft.world.entity.decoration.painting.Painting(sl, wp, dir, holder.get());
