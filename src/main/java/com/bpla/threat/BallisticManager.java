@@ -1,5 +1,7 @@
 package com.bpla.threat;
 
+import com.bpla.threat.entity.DroneEntity;
+
 import com.bpla.threat.entity.MissileEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -156,19 +158,64 @@ public final class BallisticManager {
         ServerLevel level = server.overworld();
         for (int i = 0; i < missilesPending; i++) {
             ServerPlayer tp = targets.get(r.nextInt(targets.size()));
-            Vec3 aim;
-            BlockPos aa = AirDefense.findActiveAirDefense(level, tp.position(), 64);
-            if (aa != null && r.nextDouble() < 0.3) {
-                aim = Vec3.atCenterOf(aa);
-            } else {
-                double a = r.nextDouble(Math.PI * 2), d = r.nextDouble(4, 22);
-                double x = tp.getX() + Math.cos(a) * d, z = tp.getZ() + Math.sin(a) * d;
-                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
-                aim = new Vec3(x, y, z);
-            }
+            Vec3 aim = chooseAim(level, tp, cfg, r);
             scheduleMissile(server, level, aim, cfg);
         }
         missilesPending = 0;
+    }
+
+    /**
+     * Куда бить: 1) здания в радиусе ballisticBuildingRadius от игрока; 2) сам игрок (точка рядом с ним на поверхности);
+     * 3) скопления мобов/животных; 4) просто земля. Засветившееся ПВО — иногда приоритетнее всего.
+     */
+    private static Vec3 chooseAim(ServerLevel level, ServerPlayer tp, BplaConfig cfg, ThreadLocalRandom r) {
+        BlockPos aa = AirDefense.findActiveAirDefense(level, tp.position(), cfg.ballisticBuildingRadius);
+        if (aa != null && r.nextDouble() < 0.3) return Vec3.atCenterOf(aa);
+        int rad = cfg.ballisticBuildingRadius;
+        // 1. здания: случайные столбцы, верхний блок — часть постройки
+        BlockPos best = null;
+        int bestScore = 0;
+        for (int i = 0; i < 160; i++) {
+            int x = Mth.floor(tp.getX()) + r.nextInt(-rad, rad + 1);
+            int z = Mth.floor(tp.getZ()) + r.nextInt(-rad, rad + 1);
+            if ((x - tp.getX()) * (x - tp.getX()) + (z - tp.getZ()) * (z - tp.getZ()) > rad * rad) continue;
+            if (!level.isLoaded(new BlockPos(x, 0, z))) continue;
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
+            BlockPos top = new BlockPos(x, y, z);
+            if (!DroneEntity.isBuildingBlock(level, top, level.getBlockState(top))) continue;
+            // предпочитаем крупные здания: считаем соседние столбцы-постройки
+            int score = 1;
+            for (int k = 0; k < 6; k++) {
+                int nx = x + r.nextInt(-4, 5), nz = z + r.nextInt(-4, 5);
+                BlockPos nt = new BlockPos(nx, level.getHeight(Heightmap.Types.MOTION_BLOCKING, nx, nz) - 1, nz);
+                if (DroneEntity.isBuildingBlock(level, nt, level.getBlockState(nt))) score++;
+            }
+            if (score > bestScore) { bestScore = score; best = top; }
+        }
+        if (best != null) return Vec3.atCenterOf(best);
+        // 2. игрок: точка рядом с ним на поверхности
+        if (!tp.isCreative() && !tp.isSpectator()) {
+            double a = r.nextDouble(Math.PI * 2), d = r.nextDouble(2, 12);
+            double x = tp.getX() + Math.cos(a) * d, z = tp.getZ() + Math.sin(a) * d;
+            return new Vec3(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z)), z);
+        }
+        // 3. скопление мобов/животных: тот, у кого больше всего соседей
+        var box = tp.getBoundingBox().inflate(rad, 48, rad);
+        java.util.List<net.minecraft.world.entity.Mob> mobs = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box,
+                m -> m.isAlive() && !(m instanceof DroneEntity));
+        net.minecraft.world.entity.Mob center = null;
+        int most = 0;
+        for (int i = 0; i < Math.min(mobs.size(), 40); i++) {
+            net.minecraft.world.entity.Mob m = mobs.get(r.nextInt(mobs.size()));
+            int n = 0;
+            for (net.minecraft.world.entity.Mob o : mobs) if (o.distanceToSqr(m) < 64) n++;
+            if (n > most) { most = n; center = m; }
+        }
+        if (center != null) return new Vec3(center.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING, center.getBlockX(), center.getBlockZ()), center.getZ());
+        // 4. земля
+        double a = r.nextDouble(Math.PI * 2), d = r.nextDouble(8, rad);
+        double x = tp.getX() + Math.cos(a) * d, z = tp.getZ() + Math.sin(a) * d;
+        return new Vec3(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z)), z);
     }
 
     private static int pickVariant() {

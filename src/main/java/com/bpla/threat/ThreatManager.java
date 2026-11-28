@@ -434,6 +434,7 @@ public class ThreatManager {
         double y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, bp.getX(), bp.getZ()) + cfg.cruiseHeight;
         DroneEntity d = new DroneEntity(ModEntities.DRONE, level);
         d.setPos(x, y, z);
+        d.setHomePlayer(p);
         level.addFreshEntity(d);
     }
 

@@ -57,14 +57,18 @@ public final class AirDefense {
     private static final class Guided {
         final FireworkRocketEntity rocket;
         final Entity target;
+        final boolean sam;
+        final boolean dark;
         int age;
         double lastDist = 999;
         Vec3 lastRocket, lastTarget;
         double minDist = 999;
 
-        Guided(FireworkRocketEntity rocket, Entity target) {
+        Guided(FireworkRocketEntity rocket, Entity target, boolean sam, boolean dark) {
             this.rocket = rocket;
             this.target = target;
+            this.sam = sam;
+            this.dark = dark;
         }
     }
 
@@ -91,7 +95,7 @@ public final class AirDefense {
         if (threats.isEmpty()) return;
 
         BplaConfig cfg = BplaConfig.get();
-        int r = (int) Math.ceil(Math.max(cfg.aaArrowRange, cfg.aaFireworkRange) / 16.0) + 1;
+        int r = (int) Math.ceil(Math.max(Math.max(cfg.aaArrowRange, cfg.aaFireworkRange), cfg.samRange) / 16.0) + 1;
         Set<Long> chunks = new HashSet<>();
         for (Entity t : threats) {
             int cx = Mth.floor(t.getX()) >> 4, cz = Mth.floor(t.getZ()) >> 4;
@@ -132,6 +136,16 @@ public final class AirDefense {
         }
         if (arrowSlot < 0 && fireworkSlot < 0) return;
 
+        // ЗРК: раздатчик на магнетите (или на «радаре» из модов) бьёт дальше и лучше сбивает баллистику
+        boolean sam = isSamBase(level, pos.below());
+        // ночью без прожектора ПВО почти слепое: меньше дальность, хуже точность
+        boolean night = !level.isBrightOutside();
+        BlockPos light = night ? findSearchlight(level, pos, cfg) : null;
+        boolean dark = night && light == null && cfg.searchlightsMatter;
+        double rangeK = dark ? cfg.darkRangeFactor : 1.0;
+        double fwRange = (sam ? cfg.samRange : cfg.aaFireworkRange) * rangeK;
+        double arrowRange = cfg.aaArrowRange * rangeK;
+
         Vec3 muzzle = Vec3.atCenterOf(pos).add(0, 1.0, 0);
         Entity best = null;
         double bestD = Double.MAX_VALUE;
@@ -139,8 +153,8 @@ public final class AirDefense {
         for (Entity t : threats) {
             double d = t.position().distanceTo(muzzle);
             boolean missile = t instanceof MissileEntity;
-            boolean canArrow = !missile && arrowSlot >= 0 && d <= cfg.aaArrowRange;
-            boolean canFw = fireworkSlot >= 0 && d <= cfg.aaFireworkRange;
+            boolean canArrow = !missile && arrowSlot >= 0 && d <= arrowRange;
+            boolean canFw = fireworkSlot >= 0 && d <= fwRange;
             if (!canArrow && !canFw) continue;
             // баллистика важнее дронов
             double score = missile ? d - 1000 : d;
@@ -154,17 +168,19 @@ public final class AirDefense {
             if (cfg.debug) BplaThreat.LOG.info("[AA] {} arrows={} fw={} threats={} — цель вне досягаемости", pos.toShortString(), arrowSlot, fireworkSlot, threats.size());
             return;
         }
-        if (cfg.debug) BplaThreat.LOG.info("[AA] {} стреляет {} по {} ({} м)", pos.toShortString(), useFirework ? "ракетой" : "стрелой",
-                best.getType().toShortString(), (int) best.position().distanceTo(muzzle));
+        if (cfg.debug) BplaThreat.LOG.info("[AA] {} стреляет {} по {} ({} м){}{}", pos.toShortString(), useFirework ? "ракетой" : "стрелой",
+                best.getType().toShortString(), (int) best.position().distanceTo(muzzle), sam ? " [ЗРК]" : "",
+                dark ? " [темно, нет прожектора]" : light != null ? " [прожектор]" : "");
+        if (light != null) searchlightBeam(level, Vec3.atCenterOf(light).add(0, 0.6, 0), best);
 
         if (useFirework) {
             ItemStack shot = disp.removeItem(fireworkSlot, 1);
-            fireRocket(level, muzzle, shot, best, cfg);
+            fireRocket(level, muzzle, shot, best, cfg, sam, dark);
             cd.put(pos.asLong(), now + cfg.aaFireworkCooldownTicks);
             level.playSound(null, pos, ModSounds.AA_LAUNCH, SoundSource.BLOCKS, 3.0f, 0.9f + ThreadLocalRandom.current().nextFloat() * 0.2f);
         } else {
             disp.removeItem(arrowSlot, 1);
-            fireArrow(level, muzzle, best, cfg);
+            fireArrow(level, muzzle, best, cfg, dark);
             cd.put(pos.asLong(), now + cfg.aaArrowCooldownTicks);
             level.playSound(null, pos, ModSounds.AA_SHOT, SoundSource.BLOCKS, 2.0f, 0.9f + ThreadLocalRandom.current().nextFloat() * 0.2f);
         }
@@ -188,7 +204,7 @@ public final class AirDefense {
         return pred;
     }
 
-    private static void fireArrow(ServerLevel level, Vec3 muzzle, Entity target, BplaConfig cfg) {
+    private static void fireArrow(ServerLevel level, Vec3 muzzle, Entity target, BplaConfig cfg, boolean dark) {
         Vec3 aim = lead(muzzle, target, cfg.aaArrowSpeed);
         double t = muzzle.distanceTo(aim) / cfg.aaArrowSpeed;
         aim = aim.add(0, 0.5 * 0.05 * t * t, 0); // поправка на падение стрелы
@@ -197,17 +213,17 @@ public final class AirDefense {
         arrow.pickup = AbstractArrow.Pickup.ALLOWED;
         arrow.setBaseDamage(cfg.aaArrowDamage);
         AA_PROJECTILES.add(arrow);
-        arrow.shoot(dir.x, dir.y, dir.z, (float) cfg.aaArrowSpeed, (float) cfg.aaInaccuracy);
+        arrow.shoot(dir.x, dir.y, dir.z, (float) cfg.aaArrowSpeed, (float) (cfg.aaInaccuracy * (dark ? cfg.darkInaccuracyFactor : 1.0)));
         level.addFreshEntity(arrow);
     }
 
-    private static void fireRocket(ServerLevel level, Vec3 muzzle, ItemStack stack, Entity target, BplaConfig cfg) {
+    private static void fireRocket(ServerLevel level, Vec3 muzzle, ItemStack stack, Entity target, BplaConfig cfg, boolean sam, boolean dark) {
         FireworkRocketEntity rocket = new FireworkRocketEntity(level, stack, muzzle.x, muzzle.y, muzzle.z, true);
         Vec3 dir = lead(muzzle, target, cfg.aaRocketSpeed).subtract(muzzle).normalize();
         rocket.setDeltaMovement(dir.scale(cfg.aaRocketSpeed));
         AA_PROJECTILES.add(rocket);
         level.addFreshEntity(rocket);
-        GUIDED.add(new Guided(rocket, target));
+        GUIDED.add(new Guided(rocket, target, sam, dark));
     }
 
     /** Наведение зенитных ракет каждый тик. */
@@ -227,7 +243,7 @@ public final class AirDefense {
             }
             Vec3 tp = t.position().add(0, t.getBbHeight() * 0.5, 0);
             // у ракеты-перехватчика неконтактный взрыватель: баллистика очень быстрая, прямого попадания почти не бывает
-            double fuse = t instanceof MissileEntity ? 20.0 : 2.5;
+            double fuse = t instanceof MissileEntity ? 20.0 : (g.dark ? 1.2 : 2.5);
             boolean hit;
             if (g.rocket.isRemoved()) {
                 hit = g.lastDist < 4.0; // ракета взорвалась сама рядом с целью
@@ -259,12 +275,91 @@ public final class AirDefense {
                 if (t instanceof DroneEntity drone) {
                     drone.shotDownByAirDefense(level);
                 } else if (t instanceof MissileEntity missile
-                        && ThreadLocalRandom.current().nextDouble() < cfg.missileInterceptChance) {
+                        && ThreadLocalRandom.current().nextDouble() < (g.sam ? cfg.samInterceptChance : cfg.missileInterceptChance)) {
                     missile.intercept(level);
                 }
             }
             it.remove();
         }
+    }
+
+    // ================= ЗРК, прожекторы, ложные цели =================
+
+    private static boolean isSamBase(ServerLevel level, BlockPos pos) {
+        var st = level.getBlockState(pos);
+        if (st.is(Blocks.LODESTONE)) return true;
+        String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath();
+        return id.contains("radar");
+    }
+
+    /** Источник света, бьющий в небо: маяк, концевой стержень, лампа, морской фонарь, светокамень, прожекторы из модов. */
+    private static boolean isSearchlight(net.minecraft.world.level.block.state.BlockState st) {
+        if (st.is(Blocks.BEACON) || st.is(Blocks.SEA_LANTERN) || st.is(Blocks.GLOWSTONE) || st.is(Blocks.SHROOMLIGHT)
+                || st.is(Blocks.PEARLESCENT_FROGLIGHT) || st.is(Blocks.VERDANT_FROGLIGHT) || st.is(Blocks.OCHRE_FROGLIGHT)) return true;
+        if (st.is(Blocks.END_ROD)) return true;
+        if (st.is(Blocks.REDSTONE_LAMP)) return st.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT);
+        String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath();
+        return id.contains("searchlight") || id.contains("spotlight") || id.contains("floodlight");
+    }
+
+    private static final Map<Long, long[]> LIGHT_CACHE = new HashMap<>();
+
+    /** Прожектор рядом с ПВО (до 8 блоков), светящий в открытое небо. */
+    private static BlockPos findSearchlight(ServerLevel level, BlockPos aa, BplaConfig cfg) {
+        long now = level.getGameTime();
+        long[] c = LIGHT_CACHE.get(aa.asLong());
+        if (c != null && now - c[0] < 100) return c[1] == Long.MIN_VALUE ? null : BlockPos.of(c[1]);
+        BlockPos found = null;
+        int rad = cfg.searchlightRadius;
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        outer:
+        for (int dy = -3; dy <= 6; dy++)
+            for (int dx = -rad; dx <= rad; dx++)
+                for (int dz = -rad; dz <= rad; dz++) {
+                    m.set(aa.getX() + dx, aa.getY() + dy, aa.getZ() + dz);
+                    if (!isSearchlight(level.getBlockState(m))) continue;
+                    int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, m.getX(), m.getZ());
+                    if (top <= m.getY() + 1) { found = m.immutable(); break outer; }
+                }
+        LIGHT_CACHE.put(aa.asLong(), new long[]{now, found == null ? Long.MIN_VALUE : found.asLong()});
+        return found;
+    }
+
+    /** Луч прожектора, который «ловит» цель. */
+    private static void searchlightBeam(ServerLevel level, Vec3 from, Entity target) {
+        Vec3 to = target.position().add(0, target.getBbHeight() * 0.5, 0);
+        Vec3 d = to.subtract(from);
+        int n = (int) Math.min(40, d.length() / 1.5);
+        for (int i = 1; i <= n; i++) {
+            Vec3 p = from.add(d.scale(i / (double) n));
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
+        }
+    }
+
+    /** Ложная цель: стойка для брони, на которой надета хоть какая-то броня. */
+    public static boolean isDecoy(Entity e) {
+        if (!(e instanceof net.minecraft.world.entity.LivingEntity le) || e.getType() != net.minecraft.world.entity.EntityTypes.ARMOR_STAND) return false;
+        for (net.minecraft.world.entity.EquipmentSlot s : new net.minecraft.world.entity.EquipmentSlot[]{
+                net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
+            if (!le.getItemBySlot(s).isEmpty()) return true;
+        }
+        return false;
+    }
+
+    /** Ближайшая ложная цель возле игрока. */
+    public static net.minecraft.world.entity.LivingEntity findDecoy(ServerLevel level, Vec3 near, BplaConfig cfg) {
+        if (!cfg.decoysEnabled) return null;
+        var box = new net.minecraft.world.phys.AABB(near, near).inflate(cfg.decoyRadius, 32, cfg.decoyRadius);
+        net.minecraft.world.entity.LivingEntity best = null;
+        double bd = Double.MAX_VALUE;
+        for (net.minecraft.world.entity.LivingEntity e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, box, AirDefense::isDecoy)) {
+            int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(e.getX()), Mth.floor(e.getZ()));
+            if (top > Mth.floor(e.getEyeY())) continue; // стоит под крышей — сверху не видно
+            double d = e.position().distanceToSqr(near);
+            if (d < bd) { bd = d; best = e; }
+        }
+        return best;
     }
 
     // ================= Для дронов: где работает ПВО =================

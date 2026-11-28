@@ -42,6 +42,15 @@ import java.util.concurrent.ThreadLocalRandom;
 public class DroneEntity extends Creeper {
     private enum Kind { PLAYER, BUILDING, MOB }
 
+    /** Игрок, к которому летит налёт (дроны волн). Цели ищутся вокруг него, а не вокруг точки появления дрона. */
+    private java.util.UUID homePlayer;
+    /** Цель — просто точка на земле/дерево (низший приоритет), без проверки «постройка ли это». */
+    private boolean groundTarget;
+
+    public void setHomePlayer(Player p) {
+        this.homePlayer = p == null ? null : p.getUUID();
+    }
+
     private Vec3 waypoint;
     private int waypointTimer;
     private int targetCheckTimer;
@@ -167,8 +176,8 @@ public class DroneEntity extends Creeper {
         if (!(this.level() instanceof ServerLevel level)) return false;
         if (e instanceof Player p) {
             if (p.isCreative() || p.isSpectator()) return false;
-        } else if (!(e instanceof Mob)) {
-            return false; // стойки для брони и т.п.
+        } else if (!(e instanceof Mob) && !AirDefense.isDecoy(e)) {
+            return false; // стойки для брони без брони и т.п.
         }
         BplaConfig cfg = BplaConfig.get();
         if (e.distanceToSqr(this) > cfg.detectRange * cfg.detectRange * 2.25) return false;
@@ -180,6 +189,7 @@ public class DroneEntity extends Creeper {
     private boolean isValidBlockTarget(ServerLevel level, BlockPos pos) {
         if (!level.isLoaded(pos) || nearLightningRod(level, pos)) return false;
         if (aaTarget) return level.getBlockState(pos).is(Blocks.DISPENSER);
+        if (groundTarget) return true;
         return isBuildingBlock(level, pos, level.getBlockState(pos));
     }
 
@@ -191,11 +201,19 @@ public class DroneEntity extends Creeper {
                 && !nearLightningRod(level, e.blockPosition());
     }
 
+    /** Центр поиска целей: игрок налёта (если он в игре и в этом мире), иначе сам дрон. */
+    private Vec3 searchCenter(ServerLevel level) {
+        Player hp = homePlayer == null ? null : level.getPlayerByUUID(homePlayer);
+        if (hp != null && hp.isAlive() && hp.distanceToSqr(this) < 300 * 300) return hp.position();
+        return this.position();
+    }
+
     private void pickTarget(ServerLevel level, BplaConfig cfg) {
         ThreadLocalRandom r = ThreadLocalRandom.current();
+        Vec3 c = searchCenter(level);
         // Шахеды охотятся на ПВО, которое себя «засветило» выстрелами
         if (r.nextDouble() < cfg.targetWeightAA) {
-            BlockPos aa = AirDefense.findActiveAirDefense(level, this.position(), cfg.detectRange * 1.5);
+            BlockPos aa = AirDefense.findActiveAirDefense(level, c, cfg.detectRange * 1.5);
             if (aa != null && !nearLightningRod(level, aa)) {
                 setBlockTarget(aa);
                 this.aaTarget = true;
@@ -212,40 +230,60 @@ public class DroneEntity extends Creeper {
         for (Kind k : order) {
             switch (k) {
                 case PLAYER -> {
-                    Player p = level.getNearestPlayer(this.getX(), this.getY(), this.getZ(), cfg.detectRange, this::isValidEntityTarget);
-                    if (p != null) { setEntityTarget(p); return; }
+                    Player hp = homePlayer == null ? null : level.getPlayerByUUID(homePlayer);
+                    Player p = hp != null && isValidEntityTarget(hp) ? hp
+                            : level.getNearestPlayer(c.x, c.y, c.z, cfg.detectRange, this::isValidEntityTarget);
+                    if (p != null) {
+                        // ложная цель рядом с игроком (стойка в броне) перетягивает часть дронов
+                        LivingEntity decoy = AirDefense.findDecoy(level, p.position(), cfg);
+                        if (decoy != null && !nearLightningRod(level, decoy.blockPosition()) && r.nextDouble() < cfg.decoyChance) {
+                            setEntityTarget(decoy);
+                            return;
+                        }
+                        setEntityTarget(p);
+                        return;
+                    }
                 }
                 case BUILDING -> {
                     // жители, корабли/техника из модов или блоки построек — случайно из того, что нашлось
-                    var box = this.getBoundingBox().inflate(cfg.buildingSearchRadius, 64, cfg.buildingSearchRadius);
+                    var box = new net.minecraft.world.phys.AABB(c, c).inflate(cfg.buildingSearchRadius, 64, cfg.buildingSearchRadius);
                     List<LivingEntity> villagers = level.getEntitiesOfClass(LivingEntity.class, box,
                             e -> isVillagerLike(e) && isValidEntityTarget(e));
                     List<Entity> vehicles = level.getEntities((Entity) null, box, e -> isValidVehicleTarget(level, e));
-                    BlockPos block = findBuildingBlock(level, cfg);
+                    BlockPos block = findBuildingBlock(level, c, cfg);
                     java.util.ArrayList<Runnable> options = new java.util.ArrayList<>();
                     if (!villagers.isEmpty()) options.add(() -> setEntityTarget(villagers.get(r.nextInt(villagers.size()))));
                     if (!vehicles.isEmpty()) options.add(() -> setVehicleTarget(vehicles.get(r.nextInt(vehicles.size()))));
-                    if (block != null) options.add(() -> setBlockTarget(block));
+                    if (block != null) { options.add(() -> setBlockTarget(block)); options.add(() -> setBlockTarget(block)); }
                     if (!options.isEmpty()) { options.get(r.nextInt(options.size())).run(); return; }
                 }
                 case MOB -> {
+                    // остальное: мобы и животные, а если их нет — деревья/земля рядом с игроком
                     List<LivingEntity> mobs = level.getEntitiesOfClass(LivingEntity.class,
-                            this.getBoundingBox().inflate(cfg.detectRange * 0.6, 64, cfg.detectRange * 0.6),
+                            new net.minecraft.world.phys.AABB(c, c).inflate(cfg.detectRange * 0.6, 64, cfg.detectRange * 0.6),
                             e -> !(e instanceof Player) && !isVillagerLike(e) && isValidEntityTarget(e));
                     if (!mobs.isEmpty()) { setEntityTarget(mobs.get(r.nextInt(mobs.size()))); return; }
+                    double a = r.nextDouble(Math.PI * 2), d = r.nextDouble(8, 40);
+                    int gx = Mth.floor(c.x + Math.cos(a) * d), gz = Mth.floor(c.z + Math.sin(a) * d);
+                    BlockPos g = new BlockPos(gx, surfaceY(level, gx, gz) - 1, gz);
+                    if (level.isLoaded(g) && !nearLightningRod(level, g)) {
+                        setBlockTarget(g);
+                        this.groundTarget = true;
+                        return;
+                    }
                 }
             }
         }
     }
 
-    /** Случайные столбцы вокруг дрона: верхний блок — часть постройки? */
-    private BlockPos findBuildingBlock(ServerLevel level, BplaConfig cfg) {
+    /** Случайные столбцы вокруг точки: верхний блок — часть постройки? */
+    private BlockPos findBuildingBlock(ServerLevel level, Vec3 c, BplaConfig cfg) {
         ThreadLocalRandom r = ThreadLocalRandom.current();
         int rad = Math.max(8, cfg.buildingSearchRadius);
-        for (int i = 0; i < 48; i++) {
-            int x = Mth.floor(this.getX()) + r.nextInt(-rad, rad + 1);
-            int z = Mth.floor(this.getZ()) + r.nextInt(-rad, rad + 1);
-            BlockPos probe = new BlockPos(x, Mth.floor(this.getY()), z);
+        for (int i = 0; i < 64; i++) {
+            int x = Mth.floor(c.x) + r.nextInt(-rad, rad + 1);
+            int z = Mth.floor(c.z) + r.nextInt(-rad, rad + 1);
+            BlockPos probe = new BlockPos(x, Mth.floor(c.y), z);
             if (!level.isLoaded(probe)) continue;
             BlockPos top = new BlockPos(x, surfaceY(level, x, z) - 1, z);
             if (isValidBlockTarget(level, top)) return top;
@@ -254,6 +292,7 @@ public class DroneEntity extends Creeper {
     }
 
     private void setEntityTarget(LivingEntity e) {
+        this.groundTarget = false;
         this.aaTarget = false;
         this.blockTarget = null;
         this.vehicleTarget = null;
@@ -261,6 +300,7 @@ public class DroneEntity extends Creeper {
     }
 
     private void setBlockTarget(BlockPos pos) {
+        this.groundTarget = false;
         this.aaTarget = false;
         this.setTarget(null);
         this.vehicleTarget = null;
@@ -268,6 +308,7 @@ public class DroneEntity extends Creeper {
     }
 
     private void setVehicleTarget(Entity e) {
+        this.groundTarget = false;
         this.aaTarget = false;
         this.setTarget(null);
         this.blockTarget = null;

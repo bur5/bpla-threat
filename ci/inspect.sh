@@ -53,3 +53,22 @@ javap -classpath "$CP" -public net.minecraft.world.item.alchemy.PotionContents |
 javap -classpath "$CP" -public net.minecraft.util.random.WeightedList | grep static | head
 echo "=== creative tab ==="
 for j in $(find ~/.gradle -name "fabric-creative-tab-api-v1*.jar" | grep -v sources | head -1); do javap -classpath "$j:$CP" -public net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents 'net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents$ModifyOutput' net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTabOutput; done
+echo "=== v6 api ==="
+javap -classpath "$CP" -public net.minecraft.world.level.block.entity.BlockEntity | grep -E "save|load|static|Components|setChanged"
+javap -classpath "$CP" -public net.minecraft.world.level.storage.TagValueOutput | grep -E "static|public"
+javap -classpath "$CP" -public net.minecraft.world.level.storage.TagValueInput | grep -E "static"
+javap -classpath "$CP" -public net.minecraft.util.ProblemReporter | head -20
+javap -classpath "$CP" -public net.minecraft.nbt.NbtUtils | grep -E "BlockState"
+javap -classpath "$CP" -public net.minecraft.nbt.NbtIo | grep -E "static"
+javap -classpath "$CP" -public net.minecraft.world.entity.Entity | grep -E "save|load\(|setUUID|saveAsPassenger|getEncodeId"
+javap -classpath "$CP" -public net.minecraft.world.entity.EntityType | grep -E "static.*(load|create)"
+javap -classpath "$CP" -public net.minecraft.world.entity.EntitySpawnReason | head -5
+javap -classpath "$CP" -public net.minecraft.world.Clearable
+javap -classpath "$CP" -public net.minecraft.world.entity.decoration.ArmorStand | head -30
+javap -classpath "$CP" -public net.minecraft.world.level.Level | grep -E "explode\(|isBrightOutside|getDayTime"
+javap -classpath "$CP" -public net.minecraft.server.MinecraftServer | grep -E "getWorldPath|registryAccess"
+javap -classpath "$CP" -public net.minecraft.world.level.storage.LevelResource | grep static
+javap -classpath "$CP" -public net.minecraft.world.level.block.entity.BeaconBlockEntity | grep -iE "level|beam"
+javap -classpath "$CP" -protected net.minecraft.client.model.monster.illager.IllagerModel 2>&1 | head -30
+unzip -l "$K" | awk '{print $4}' | grep -iE "client/model/.*(Villager|Illager)|renderer/entity/.*(Villager|Illager|Vindicator|Pillager).*class$" | head -20
+javap -classpath "$CP" -public net.minecraft.client.model.npc.VillagerModel 2>&1 | head -30

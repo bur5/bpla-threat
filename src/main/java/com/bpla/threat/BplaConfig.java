@@ -58,8 +58,8 @@ public class BplaConfig {
 
     // --- Цели (вес = примерная доля атак) ---
     public double targetWeightPlayer = 0.70;
-    public double targetWeightBuildings = 0.25;  // постройки и жители
-    public double targetWeightMobs = 0.05;       // любые мобы: овцы, скелеты, коровы...
+    public double targetWeightBuildings = 0.20;  // постройки и жители
+    public double targetWeightMobs = 0.10;       // остальное: мобы, животные, деревья, земля
     public int buildingSearchRadius = 48;
     /** Блоки из модов (кроме природных) считаются постройками. */
     public boolean modBlocksCountAsBuildings = true;
@@ -112,8 +112,29 @@ public class BplaConfig {
     public int aaArrowCooldownTicks = 12;
     public int aaFireworkCooldownTicks = 40;
     public double aaRocketSpeed = 2.2;
+    // ЗРК: раздатчик с фейерверками на магнетите
+    public double samRange = 112.0;
+    public double samInterceptChance = 0.45;
+    // прожекторы: ночью ПВО без прожектора хуже видит
+    public boolean searchlightsMatter = true;
+    public int searchlightRadius = 8;
+    public double darkRangeFactor = 0.6;
+    public double darkInaccuracyFactor = 3.0;
+    // ложные цели: стойки для брони в броне
+    public boolean decoysEnabled = true;
+    public double decoyRadius = 40.0;
+    public double decoyChance = 0.6;
+    // антидроновые сетки: цепи, решётки, паутина над крышей
+    public boolean netsEnabled = true;
+    // восстановление разрушений после атаки
+    public boolean restoreEnabled = true;
+    public int restoreDelaySeconds = 90;
+    public int restoreBlocksPerTick = 200;
+    public boolean restoreMobs = true;
+    // баллистика: радиус поиска зданий вокруг игрока
+    public int ballisticBuildingRadius = 64;
     /** Шанс, что дрон выберет целью работающее ПВО (если оно рядом стреляло). */
-    public double targetWeightAA = 0.5;
+    public double targetWeightAA = 0.25;
     /** Сколько секунд после выстрела ПВО считается «засвеченным» для дронов. */
     public int aaActiveMemorySeconds = 60;
     /** Горящие обломки сбитых дронов поджигают траву/дерево. */
