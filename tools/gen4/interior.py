@@ -901,7 +901,49 @@ def run_center(L, fn, cw, cd, gap=(1, 1), margin=(2, 2), maxn=12, min_free=0.5, 
     return n
 
 
+def _shelf_food(F, a, var):
+    return M16_wood_rack(F, a, var, 3, "food")
+
+
+def _goods_center(F, a, var):
+    return M55_showcase(F, a, var, 3, ["bread", "apple", "cookie", "carrot", "potato", "book", "paper"])
+
+
+EXTRA_GROUPS = {
+    "office": (["T02", "T11", "T12", "T13", "T14", "T15", "T16"], [M01_desk, (M18_books, {'n': 2}), (M14_archive, {'n': 2}), plant, M17_commode, M11_wardrobe, M49_printer], [M09_folding, M02_table], 0.62),
+    "store": (["T03", "T04", "T05", "T09", "T21", "T27", "T29"], [(M16_wood_rack, {'n': 3}), (M15_rack, {'n': 3}), M37_crate, M20_stack], [M20_stack], 0.58),
+    "kitchen": (["T06", "T07", "T08", "T40"], [(M28_counter, {'n': 3}), M37_crate, M38_breadbasket, M33_fridge], [M02_table], 0.6),
+    "eat": (["T10", "T25", "T35", "T36", "T43"], [plant, (M08_bench, {'n': 2}), (M36_tea, {'n': 2}), M05_armchair], [M03_dining], 0.6),
+    "med": (["T17", "T18", "T19", "T20"], [M25_med_bed, M43_medcab, (M08_bench, {'n': 2})], [M44_trolley], 0.62),
+    "sleep": (["T22", "T23", "T24"], [(M24_cot, {}), (M23_sleeping_bag, {}), bag, M61_suitcase], [M09_folding], 0.55),
+    "hotel": (["T30", "T31", "T32", "T33", "T38", "T39"], [M17_commode, plant, M05_armchair, M61_suitcase, floor_lamp, (M18_books, {'n': 1})], [M07_coffee], 0.62),
+    "shop": (["T42", "T44", "T45", "T46", "T47", "T48", "T49", "T50"], [(M15_rack, {'n': 3}), (M55_showcase, {'n': 2}), M37_crate, _shelf_food], [_goods_center], 0.6),
+    "hall": (["T01", "T28", "T34", "T51"], [(M08_bench, {'n': 3}), plant, M05_armchair, floor_lamp], [M09_folding], 0.72),
+}
+EXTRA = {t: (w, c, tgt) for (ts, w, c, tgt) in EXTRA_GROUPS.values() for t in ts}
+
+
+def fill_extra(L, tid):
+    """Дозаполнение до нормы свободного пола (ТЗ 21.2: свободно 50–65%): тематическая мебель у стен и в центре."""
+    if tid not in EXTRA: return
+    walls_m, center_m, target = EXTRA[tid]
+    tries = 0
+    while L.free_ratio() > target + 0.03 and tries < 14:
+        tries += 1
+        before = L.free_ratio()
+        side = random.choice(['W', 'E', 'N', 'S'])
+        m = random.choice(walls_m)
+        fn, kw = (m, {}) if callable(m) else m
+        if side == 'N' and fn in (M11_wardrobe, M14_archive, M18_books): side = random.choice(['W', 'E'])
+        run_wall(L, side, [(fn, kw)], start=1)
+        if L.free_ratio() > target + 0.03 and tries % 2 == 0:
+            run_center(L, random.choice(center_m), 3 if center_m[0] in (M02_table, M03_dining, _goods_center) else 2,
+                       2 if center_m[0] in (M02_table, M20_stack) else 1, gap=(2, 2), maxn=1, min_free=target)
+        if L.free_ratio() == before and tries > 8: break
+
+
 def finish(L, tid, paint=None, npaint=1, light="L03", sconce=0, rug_=False, curt=False, clock=False):
+    fill_extra(L, tid)
     if clock:
         for side in ('S', 'W', 'E'):
             F = wall(L, side)

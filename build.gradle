@@ -103,6 +103,6 @@ if (project.hasProperty('shots')) {
 		jvmArgs.add("-Dfabric.client.gametest")
 		jvmArgs.add("-Dfabric.client.gametest.disableNetworkSynchronizer=true")
 		jvmArgs.add("-Xmx3G")
-		useXVFB = true
+		useXVFB = false   // свой xvfb-run с 24-битным экраном (иначе нет подходящего GLX visual)
 	}
 }
