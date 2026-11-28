@@ -19,7 +19,7 @@ for f in version.json \
   data/minecraft/worldgen/template_pool/village/plains/town_centers.json \
   data/minecraft/tags/worldgen/biome/has_structure/village_plains.json \
   data/minecraft/structure/village/plains/houses/plains_small_house_1.nbt data/minecraft/structure/village/plains/houses/plains_weaponsmith_1.nbt \
-  data/minecraft/loot_table/chests/village/village_plains_house.json ; do
+  data/minecraft/loot_table/chests/village/village_plains_house.json data/minecraft/loot_table/chests/stronghold_library.json data/minecraft/loot_table/chests/ancient_city.json ; do
   unzip -o -q "$C" "$f" 2>/dev/null || echo "missing $f"
 done
 ls -R /tmp/out/data | head -40
@@ -28,3 +28,14 @@ for j in $(find ~/.gradle -name "fabric-entity-events*.jar" | grep -v sources); 
 echo "=== Mob protected ==="
 javap -classpath "$CP" -protected net.minecraft.world.entity.Mob | grep -E "mobInteract|setDropChance|goalSelector|targetSelector|registerGoals|getAmbientSound|getHurtSound|getDeathSound" 
 javap -classpath "$CP" -protected net.minecraft.world.entity.LivingEntity | grep -E "getHurtSound|getDeathSound|dropCustomDeathLoot|actuallyHurt"
+echo "=== class lookup 2 ==="
+unzip -l "$C" | awk '{print $4}' | grep -E "/(Snowball|ThrowableItemProjectile|AbstractVillager|WanderingTrader|SnowballItem|ThrownItemRenderer)\.class$"
+unzip -l "$K" | awk '{print $4}' | grep -E "ThrownItemRenderer|assets/minecraft/items/snowball.json|assets/minecraft/models/item/snowball.json"
+mkdir -p /tmp/out/data/client && cd /tmp/out/data/client && unzip -o -q "$K" assets/minecraft/items/snowball.json assets/minecraft/models/item/snowball.json assets/minecraft/items/written_book.json 2>/dev/null; ls -R /tmp/out/data/client | head
+for j in $(find ~/.gradle -name "fabric-item-group*.jar" | grep -v sources); do unzip -l "$j" | awk '{print $4}' | grep -i "ItemGroupEvents"; javap -classpath "$j:$CP" -public net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents 2>&1 | head; done
+echo "=== Level time ==="
+javap -classpath "$CP" -public net.minecraft.world.level.Level | grep -iE "time|night|bright|isDay"
+javap -classpath "$CP" -public net.minecraft.world.level.LevelTimeAccess 2>&1 | head -20
+echo "=== Merchant menu ==="
+javap -classpath "$CP" -public net.minecraft.world.entity.player.Player | grep -iE "openMerchant|sendMerchantOffers"
+javap -classpath "$CP" -public net.minecraft.server.level.ServerPlayer | grep -iE "openMerchant|sendMerchantOffers|openMenu"
