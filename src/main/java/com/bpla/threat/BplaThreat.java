@@ -32,6 +32,8 @@ public class BplaThreat implements ModInitializer {
         ModSounds.init();
         ModItems.init();
         ModEntities.init();
+        net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents.modifyOutputEvent(net.minecraft.world.item.CreativeModeTabs.COMBAT)
+                .register(out -> out.accept(ModItems.MOLOTOV));
         ModStructures.init();
         FabricDefaultAttributeRegistry.register(ModEntities.DRONE, Creeper.createAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.MISSILE, Mob.createMobAttributes());
