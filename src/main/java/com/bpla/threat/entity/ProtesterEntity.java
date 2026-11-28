@@ -311,7 +311,7 @@ public class ProtesterEntity extends PathfinderMob implements net.minecraft.worl
         o.add(offer(cost(Items.OAK_LOG, 12), new ItemStack(Items.EMERALD), 16));
         o.add(offer(cost(Items.SPRUCE_LOG, 12), new ItemStack(Items.EMERALD), 16));
         o.add(offer(cost(Items.COAL, 10), new ItemStack(Items.EMERALD), 12));
-        o.add(offer(cost(Items.WHITE_WOOL, 8), new ItemStack(Items.EMERALD), 12));
+        o.add(offer(cost(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("white_wool")), 8), new ItemStack(Items.EMERALD), 12));
         o.add(offer(cost(Items.BREAD, 6), new ItemStack(Items.EMERALD), 12));
         // продаёт
         o.add(offer(cost(Items.EMERALD, 1), new ItemStack(Items.BREAD, 4), 16));
@@ -330,6 +330,11 @@ public class ProtesterEntity extends PathfinderMob implements net.minecraft.worl
     @Override
     public void setTradingPlayer(Player player) {
         this.tradingPlayer = player;
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return this.tradingPlayer == player && this.isAlive() && player.distanceToSqr(this) <= 64.0;
     }
 
     @Override

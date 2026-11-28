@@ -39,3 +39,15 @@ javap -classpath "$CP" -public net.minecraft.world.level.LevelTimeAccess 2>&1 | 
 echo "=== Merchant menu ==="
 javap -classpath "$CP" -public net.minecraft.world.entity.player.Player | grep -iE "openMerchant|sendMerchantOffers"
 javap -classpath "$CP" -public net.minecraft.server.level.ServerPlayer | grep -iE "openMerchant|sendMerchantOffers|openMenu"
+echo "=== v5 api ==="
+javap -classpath "$CP" -protected net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile
+javap -classpath "$CP" -protected net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableProjectile 2>&1 | head -40
+javap -classpath "$CP" -public net.minecraft.world.entity.projectile.Projectile | grep -E "shootFrom|shoot\("
+javap -classpath "$CP" -public net.minecraft.world.item.trading.Merchant
+javap -classpath "$CP" -public net.minecraft.world.item.Items | grep -iE "wool|_log |firework|emerald |potion " | head -30
+javap -classpath "$CP" -public net.minecraft.world.level.block.Blocks | grep -iE "wool" | head
+unzip -l "$C" | awk '{print $4}' | grep -iE "wool" | head
+for j in $(find ~/.gradle -name "fabric-item-group*.jar" -o -name "fabric-creative*.jar" | grep -v sources); do echo "JAR $j"; unzip -l "$j" | awk '{print $4}' | grep "\.class$" | head -20; done
+javap -classpath "$CP" -public net.minecraft.world.level.block.BaseFireBlock | grep -E "static"
+javap -classpath "$CP" -public net.minecraft.world.item.alchemy.PotionContents | grep -E "static|public net" | head -10
+javap -classpath "$CP" -public net.minecraft.util.random.WeightedList | grep static | head
