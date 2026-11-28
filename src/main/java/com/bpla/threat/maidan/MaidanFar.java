@@ -118,7 +118,7 @@ public final class MaidanFar {
         NEW.add(new Site(level.dimension(), origin, rot));
     }
 
-    public static void onChunkLoad(ServerLevel level, LevelChunk chunk) {
+    public static void onChunkLoad(ServerLevel level, LevelChunk chunk, boolean newChunk) {
         LOADED.add(new long[]{level.dimension().identifier().hashCode(), chunk.getPos().pack()});
     }
 

@@ -107,11 +107,18 @@ public final class MaidanPlacer {
                 if (belt > 0 && m.beltWidth > 0) {
                     // переходный пояс: поверхность плавно идёт от уровня Майдана к естественному рельефу
                     int nat = gen.getBaseHeight(wx, wz, net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, level, rs) - 1;
+                    // уровень, от которого начинается пояс: верхний твёрдый блок шаблона в этой колонке (продолжение края площади)
+                    int tTop = m.ground - 1;
+                    for (int ty = m.h - 1; ty >= 0; ty--) {
+                        int v = m.at(tx, ty, tz);
+                        if (v > MaidanData.FILL_STONE && m.palette[v] != null && m.palette[v].isSolid()) { tTop = ty; break; }
+                    }
+                    int colBase = origin.getY() + tTop;
                     double k = belt / (double) (m.beltWidth + 1);
                     double sm = k * k * (3 - 2 * k);
-                    int hTop = (int) Math.round(base + (nat - base) * sm);
-                    shift = hTop - base;
-                    boolean steep = Math.abs(nat - base) > m.beltWidth * 1.2;
+                    int hTop = (int) Math.round(colBase + (nat - colBase) * sm);
+                    shift = hTop - colBase;
+                    boolean steep = Math.abs(nat - colBase) > m.beltWidth * 1.2;
                     // срезаем то, что выше новой поверхности (холм, деревья)
                     for (int wy = hTop + 1; wy <= Math.max(nat, hTop) + 10 && wy < level.getMaxY(); wy++) {
                         p.set(wx, wy, wz);
