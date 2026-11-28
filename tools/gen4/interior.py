@@ -942,8 +942,45 @@ def fill_extra(L, tid):
         if L.free_ratio() == before and tries > 8: break
 
 
+WALL_ITEMS = {
+    "T42": ["bread", "apple", "carrot", "potato", "beetroot", "cookie", "pumpkin_pie", "melon_slice", "cooked_chicken", "milk_bucket"],
+    "T43": ["cookie", "pumpkin_pie", "bread", "honey_bottle", "glass_bottle", "cake"],
+    "T44": ["glass_bottle", "potion", "paper", "honey_bottle", "glistering_melon_slice"],
+    "T45": ["book", "writable_book", "map", "paper", "enchanted_book" if False else "book"],
+    "T46": ["leather_chestplate", "leather_leggings", "leather_helmet", "leather_boots"],
+    "T47": ["leather_boots", "leather_boots", "chainmail_boots" if False else "leather_boots"],
+    "T48": ["shears", "bucket", "brush", "iron_shovel", "iron_axe", "flint_and_steel", "iron_hoe", "lead"],
+    "T49": ["flower_pot", "book", "paper", "bowl", "painting", "map"],
+    "T50": ["paper", "bread", "apple", "cookie", "glass_bottle"],
+    "office": ["paper", "map", "book", "clock", "paper", "compass"],
+    "kitchen": ["bowl", "bread", "potato", "carrot", "beetroot", "glass_bottle", "bucket"],
+    "med": ["paper", "glass_bottle", "shears", "paper"],
+    "store": ["paper", "bread", "potato", "apple", "string"],
+}
+
+
+def wall_decor(L, tid):
+    """Настенные рамки: товар в магазинах — плотной сеткой, в остальных помещениях — 2–4 рамки по назначению."""
+    grp = next((g for g, (ts, *_r) in EXTRA_GROUPS.items() if tid in ts), None)
+    items = WALL_ITEMS.get(tid) or WALL_ITEMS.get({"eat": "kitchen", "hall": "office", "sleep": None, "hotel": None}.get(grp, grp) or "", None)
+    if not items: return
+    shop = tid in WALL_ITEMS
+    want = 40 if shop else random.randint(2, 4)
+    done = 0
+    sides = ['W', 'E', 'N', 'S'] if shop else ['W', 'E', 'S']
+    for side in sides:
+        F = wall(L, side)
+        for a in range(wall_len(L, side)):
+            if side == 'S' and abs(a - L.du) <= 1: continue
+            for dy in ((1, 2) if shop and L.h >= 4 else (2,) if L.h >= 4 else (1,)):
+                if done >= want: return
+                if not shop and random.random() < 0.7: continue
+                if F.wallframe(a, dy, random.choice(items)): done += 1
+
+
 def finish(L, tid, paint=None, npaint=1, light="L03", sconce=0, rug_=False, curt=False, clock=False):
     fill_extra(L, tid)
+    wall_decor(L, tid)
     if clock:
         for side in ('S', 'W', 'E'):
             F = wall(L, side)
