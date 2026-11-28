@@ -33,7 +33,7 @@ public class MaidanStructure extends Structure {
             }
         }
         Arrays.sort(hs);
-        if (hs[8] - hs[0] > 14) return Optional.empty();           // слишком крутой рельеф
+        if (hs[8] - hs[0] > 18) return Optional.empty();           // слишком крутой рельеф
         int seaLevel = ctx.chunkGenerator().getSeaLevel();
         int ground = hs[4] + 1;                                     // медиана, уровень ходьбы
         if (ground <= seaLevel) return Optional.empty();
