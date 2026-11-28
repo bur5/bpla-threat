@@ -966,18 +966,27 @@ def finish(L, tid, paint=None, npaint=1, light="L03", sconce=0, rug_=False, curt
 
 
 def views_for(L):
-    """Камеры для скриншотов: от входа вглубь и из дальнего угла на вход (координаты шаблона, ноги наблюдателя)."""
+    """Камеры для скриншотов: от входа вглубь и из дальнего угла на вход (координаты шаблона, ноги наблюдателя).
+    Камера ставится только в свободную клетку (ноги и голова — воздух), иначе снимок «из стены»."""
     import math
     def yaw_of(dx, dz):
         return round(math.degrees(math.atan2(-dx, dz)), 1)
+    def free(u, v):
+        if not L.inside(u, v): return False
+        x, z = L.xz(u, v)
+        return S.get(x, L.y, z) in ("#air",) and S.get(x, L.y + 1, z) in ("#air",) and (x, L.y, z) not in _ENT_CELLS
+    cells = [(u, v) for u in range(L.W) for v in range(L.D) if free(u, v)]
+    if not cells: return []
     out = []
-    x, z = L.xz(L.du, L.D - 1)
-    bx, bz = L.xz(L.du, 0)
-    out.append((x + 0.5, L.y, z + 0.5, yaw_of(bx - x, bz - z), 25.0))
-    cu, cv = (0, 0) if L.du > L.W // 2 else (L.W - 1, 0)
-    x2, z2 = L.xz(cu, cv)
+    door = min(cells, key=lambda c: (c[0] - L.du) ** 2 + (c[1] - (L.D - 1)) ** 2)
+    x, z = L.xz(*door)
+    bx, bz = L.xz(L.W // 2, 0)
+    out.append((x + 0.5, L.y, z + 0.5, yaw_of(bx - x, bz - z), 15.0))
+    cu = 0 if L.du > L.W // 2 else L.W - 1
+    corner = min(cells, key=lambda c: (c[0] - cu) ** 2 + c[1] ** 2)
+    x2, z2 = L.xz(*corner)
     fx, fz = L.xz(L.W - 1 - cu, L.D - 1)
-    out.append((x2 + 0.5, L.y, z2 + 0.5, yaw_of(fx - x2, fz - z2), 25.0))
+    out.append((x2 + 0.5, L.y, z2 + 0.5, yaw_of(fx - x2, fz - z2), 15.0))
     return out
 
 

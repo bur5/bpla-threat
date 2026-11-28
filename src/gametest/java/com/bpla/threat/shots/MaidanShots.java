@@ -43,19 +43,67 @@ public class MaidanShots implements FabricClientGameTest {
         System.out.println("[shots] hideGui not found");
     }
 
-    /** Дождаться отрисовки чанков: метод клиентского мира называется getClientLevel/getClientWorld. */
+    /** Дождаться отрисовки чанков: sp.getConnection().getClientLevel().waitForChunksRender() (имена — через отражение). */
     private static void waitRender(Object sp) {
-        for (String n : new String[]{"getClientLevel", "getClientWorld"}) {
-            try {
-                Object w = sp.getClass().getMethod(n).invoke(sp);
-                w.getClass().getMethod("waitForChunksRender").invoke(w);
-                return;
-            } catch (NoSuchMethodException ignored) {
-            } catch (Exception e) {
-                throw new RuntimeException(e);
+        Object[] roots = {sp, call(sp, "getConnection")};
+        for (Object r : roots) {
+            if (r == null) continue;
+            for (String n : new String[]{"getClientLevel", "getClientWorld"}) {
+                Object w = call(r, n);
+                if (w != null && call(w, "waitForChunksRender") != NONE) return;
             }
         }
-        System.out.println("[shots] waitForChunksRender not found");
+        if (!warned) { System.out.println("[shots] waitForChunksRender not found"); warned = true; }
+    }
+
+    private static boolean warned;
+    private static final Object NONE = new Object();
+
+    private static Object call(Object o, String name) {
+        try {
+            var m = o.getClass().getMethod(name);
+            m.setAccessible(true);
+            Object r = m.invoke(o);
+            return r == null ? Boolean.TRUE : r;
+        } catch (NoSuchMethodException e) {
+            for (Class<?> i : o.getClass().getInterfaces()) {
+                try {
+                    Object r = i.getMethod(name).invoke(o);
+                    return r == null ? Boolean.TRUE : r;
+                } catch (Exception ignored) {
+                }
+            }
+            return name.startsWith("wait") ? NONE : null;
+        } catch (Exception e) {
+            return name.startsWith("wait") ? NONE : null;
+        }
+    }
+
+    /** Спрятать интерфейс клавишей F1 через тестовый ввод. */
+    private static void pressF1(ClientGameTestContext ctx) {
+        try {
+            Object in = ctx.getInput();
+            for (var m : in.getClass().getMethods()) {
+                if (m.getName().equals("pressKey") && m.getParameterCount() == 1 && m.getParameterTypes()[0] == int.class) {
+                    m.invoke(in, 290);
+                    System.out.println("[shots] F1 pressed");
+                    return;
+                }
+            }
+            for (var m : in.getClass().getMethods()) System.out.println("[shots] input method " + m);
+        } catch (Exception e) {
+            System.out.println("[shots] F1 failed " + e);
+        }
+    }
+
+    private static void clearChat(Object mc) {
+        try {
+            Object gui = mc.getClass().getField("gui").get(mc);
+            Object chat = gui.getClass().getMethod("getChat").invoke(gui);
+            chat.getClass().getMethod("clearMessages", boolean.class).invoke(chat, false);
+        } catch (Exception e) {
+            System.out.println("[shots] clearChat failed " + e);
+        }
     }
 
     @Override
@@ -80,7 +128,7 @@ public class MaidanShots implements FabricClientGameTest {
         int ox = 0, oy = 8, oz = 0;          // origin: execute positioned 0 40 0 → y = 40 - ground(32)
         context.runOnClient(c -> {
             hideGui(c);
-            c.options.renderDistance().set(8);
+            c.options.renderDistance().set(12);
         });
         try (TestSingleplayerContext sp = context.worldBuilder().create()) {
             var server = sp.getServer();
@@ -88,6 +136,8 @@ public class MaidanShots implements FabricClientGameTest {
             server.runCommand("execute positioned 0 40 0 run bpla maidan");
             server.runCommand("time set noon");
             context.waitTicks(40);
+            pressF1(context);
+            context.runOnClient(MaidanShots::clearChat);
             boolean night = false;
             int n = 0;
             for (View v : views) {
@@ -98,9 +148,12 @@ public class MaidanShots implements FabricClientGameTest {
                 }
                 server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f",
                         ox + v.x(), oy + v.y(), oz + v.z(), v.yaw(), v.pitch()));
-                context.waitTicks(3);
+                boolean far = v.name().startsWith("over") || v.name().startsWith("street") || v.name().startsWith("monument")
+                        || v.name().startsWith("hotel_steps") || v.name().startsWith("belt") || v.name().startsWith("camp");
+                context.waitTicks(far ? 60 : 3);
                 waitRender(sp);
-                context.waitTicks(2);
+                context.waitTicks(far ? 20 : 2);
+                context.runOnClient(MaidanShots::clearChat);
                 context.takeScreenshot(v.name());
             }
             // ракеты в полёте: три типа
