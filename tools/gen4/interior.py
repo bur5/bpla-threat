@@ -965,7 +965,7 @@ def wall_decor(L, tid):
     items = WALL_ITEMS.get(tid) or WALL_ITEMS.get({"eat": "kitchen", "hall": "office", "sleep": None, "hotel": None}.get(grp, grp) or "", None)
     if not items: return
     shop = tid in WALL_ITEMS
-    want = 40 if shop else random.randint(2, 4)
+    want = 18 if shop else random.randint(1, 3)
     done = 0
     sides = ['W', 'E', 'N', 'S'] if shop else ['W', 'E', 'S']
     for side in sides:
