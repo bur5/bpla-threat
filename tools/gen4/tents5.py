@@ -81,13 +81,13 @@ def food_topup(L, tid):
             if frame(x, L.y + 1, z, 'up', random.choice(["bread", "apple", "cookie", "baked_potato", "cooked_beef", "carrot", "bowl"] if tid != "P06" else ["cookie", "bread", "honey_bottle", "apple", "glass_bottle"])):
                 need -= 1
     # нет мебели — ставим ящик с продуктами у задней стены
-    if need > 0:
-        for u in range(L.W):
-            x, z = L.xz(u, 0)
-            if S.get(x, L.y, z) == "#air" and L.occ[u, 0] == 0 and abs(u - L.du) > 0:
-                S.set(x, L.y, z, B("barrel", facing="up", open="false")); L.occ[u, 0] = 1
-                frame(x, L.y + 1, z, 'up', random.choice(["bread", "apple", "cookie"]))
-                return
+    perim = [(u, v) for v in range(L.D) for u in range(L.W) if (u in (0, L.W - 1) or v == 0) and abs(u - L.du) > 0 or (v == 0)]
+    for (u, v) in perim:
+        if need <= 0: return
+        x, z = L.xz(u, v)
+        if S.get(x, L.y, z) == "#air" and L.occ[u, v] == 0 and S.get(x, L.y + 1, z) == "#air":
+            S.set(x, L.y, z, B("barrel", facing="up", open="false")); L.occ[u, v] = 1
+            if frame(x, L.y + 1, z, 'up', random.choice(["bread", "apple", "cookie", "carrot"])): need -= 1
 
 
 def done(L, tid):
