@@ -151,7 +151,9 @@ public class BplaConfig {
     public int ballisticWarningSeconds = 20;
     public double ballisticPower = 8.0;
     public int ballisticMissilesMin = 1;
-    public int ballisticMissilesMax = 3;
+    public int ballisticMissilesMax = 5;
+    /** Веса типов ракет при случайной атаке: «Искандер», «Кинжал», «Орешник» (очень редкий). */
+    public java.util.List<Integer> ballisticTypeWeights = new java.util.ArrayList<>(java.util.List.of(80, 18, 2));
     /** Скорость ракеты, блоков за тик (7 ≈ 140 м/с). */
     public double missileSpeed = 7.0;
     public int missileAltitude = 200;

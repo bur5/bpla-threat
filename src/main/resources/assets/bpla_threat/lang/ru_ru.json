@@ -94,5 +94,11 @@
   "bpla.monitor.group_big": "МАССИРОВАННАЯ АТАКА! Рой ударных БПЛА %s, курс на %s. Будет несколько волн.",
   "subtitles.bpla_threat.ballistic.impact": "Прилёт ракеты",
   "subtitles.bpla_threat.anthem": "Звучит гимн Украины",
-  "bpla.monitor.net": "Дрон взорвался на антидроновой сетке — постройка цела."
+  "bpla.monitor.net": "Дрон взорвался на антидроновой сетке — постройка цела.",
+  "bpla.missile.iskander": "Искандер",
+  "bpla.missile.kinzhal": "Кинжал",
+  "bpla.missile.oreshnik": "Орешник",
+  "bpla.missile.warhead": "боевой блок",
+  "bpla.monitor.ballistic_types": "Пуски: %s",
+  "bpla.monitor.oreshnik_split": "«Орешник» разделился на боевые блоки!"
 }

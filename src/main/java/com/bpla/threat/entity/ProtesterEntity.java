@@ -425,18 +425,13 @@ public class ProtesterEntity extends PathfinderMob implements net.minecraft.worl
 
     @Override
     protected SoundEvent getAmbientSound() {
-        if (com.bpla.threat.maidan.MaidanLife.anthemNear(this.position())) return null; // во время гимна — тишина
-        return crowdVoice() ? ModSounds.MAIDAN_CROWD : ModSounds.PROTESTER_HUM;
-    }
-
-    /** Примерно каждый десятый «держит» фоновый гул толпы, остальные изредка бормочут. */
-    private boolean crowdVoice() {
-        return Math.floorMod(this.getUUID().hashCode(), 10) == 3;
+        // Своих «бормотаний» у людей нет: фон толпы — один тихий источник на площади (MaidanLife.crowdAmbience)
+        return null;
     }
 
     @Override
     public int getAmbientSoundInterval() {
-        return crowdVoice() ? 300 : 600;
+        return 100000;
     }
 
     @Override

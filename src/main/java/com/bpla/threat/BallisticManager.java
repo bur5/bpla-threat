@@ -32,7 +32,7 @@ public final class BallisticManager {
     private enum Phase { NONE, WARNING, INCOMING }
 
     private static Phase phase = Phase.NONE;
-    private static int ticksLeft, totalTicks, missilesPending, missilesInFlight, impacts;
+    private static int ticksLeft, totalTicks, missilesPending, missilesInFlight, impacts, forcedType = -1;
     private static double bearing;
     private static ServerBossEvent bossBar;
     private static int cooldownTicks;
@@ -58,7 +58,13 @@ public final class BallisticManager {
     }
 
     public static boolean start(MinecraftServer server, int count) {
+        return start(server, count, -1);
+    }
+
+    /** @param type -1 — случайные типы по весам, иначе 0 «Искандер», 1 «Кинжал», 2 «Орешник». */
+    public static boolean start(MinecraftServer server, int count, int type) {
         if (phase != Phase.NONE) return false;
+        forcedType = type;
         BplaConfig cfg = BplaConfig.get();
         ThreadLocalRandom r = ThreadLocalRandom.current();
         if (count <= 0) count = r.nextInt(cfg.ballisticMissilesMin, Math.max(cfg.ballisticMissilesMin, cfg.ballisticMissilesMax) + 1);
@@ -156,11 +162,28 @@ public final class BallisticManager {
             return;
         }
         ServerLevel level = server.overworld();
+        int[] byType = new int[3];
+        boolean oreshnik = false;
         for (int i = 0; i < missilesPending; i++) {
             ServerPlayer tp = targets.get(r.nextInt(targets.size()));
             Vec3 aim = chooseAim(level, tp, cfg, r);
-            scheduleMissile(server, level, aim, cfg);
+            int t = forcedType >= 0 ? forcedType : pickType(cfg, r);
+            if (forcedType < 0 && t == MissileEntity.ORESHNIK) {
+                if (oreshnik) t = MissileEntity.ISKANDER; // не больше одного «Орешника» в случайном залпе
+                oreshnik = true;
+            }
+            byType[t]++;
+            // ракеты залпа приходят не одновременно: разброс 0–3 секунды
+            int delay = i == 0 ? 0 : r.nextInt(0, 60);
+            final int ft = t;
+            TASKS.add(new Task(server.getTickCount() + delay, () -> scheduleMissile(server, level, aim, cfg, ft)));
         }
+        StringBuilder sb = new StringBuilder();
+        for (int t = 0; t < 3; t++) if (byType[t] > 0) {
+            if (sb.length() > 0) sb.append(", ");
+            sb.append(Component.translatable("bpla.missile." + MissileEntity.NAMES[t]).getString()).append(" ×").append(byType[t]);
+        }
+        ThreatManager.monitor(server, Component.translatable("bpla.monitor.ballistic_types", sb.toString()).withStyle(ChatFormatting.RED));
         missilesPending = 0;
     }
 
@@ -218,47 +241,77 @@ public final class BallisticManager {
         return new Vec3(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z)), z);
     }
 
-    private static int pickVariant() {
+    private static int pickType(BplaConfig cfg, ThreadLocalRandom r) {
+        java.util.List<Integer> w = cfg.ballisticTypeWeights;
         int total = 0;
-        for (int w : ModSounds.BALLISTIC_WEIGHT) total += w;
-        int r = ThreadLocalRandom.current().nextInt(total);
-        for (int i = 0; i < ModSounds.BALLISTIC_WEIGHT.length; i++) {
-            r -= ModSounds.BALLISTIC_WEIGHT[i];
-            if (r < 0) return i;
+        for (int i = 0; i < 3 && i < w.size(); i++) total += Math.max(0, w.get(i));
+        if (total <= 0) return MissileEntity.ISKANDER;
+        int x = r.nextInt(total);
+        for (int i = 0; i < 3 && i < w.size(); i++) {
+            x -= Math.max(0, w.get(i));
+            if (x < 0) return i;
         }
-        return 0;
+        return MissileEntity.ISKANDER;
+    }
+
+    /** Записи по типам: индексы в ModSounds.BALLISTIC (3, 7, 10, 4, 1). */
+    private static int pickRecording(int type, ThreadLocalRandom r) {
+        return switch (type) {
+            case MissileEntity.KINZHAL -> 3 + r.nextInt(2);
+            case MissileEntity.ISKANDER -> r.nextInt(3);
+            default -> r.nextInt(ModSounds.BALLISTIC.length);
+        };
     }
 
     /** Ракета летит быстрее звука: её не слышно до удара. Звук — только после взрыва (см. onImpact). */
     public static void scheduleMissile(MinecraftServer server, ServerLevel level, Vec3 aim, BplaConfig cfg) {
+        scheduleMissile(server, level, aim, cfg, MissileEntity.ISKANDER);
+    }
+
+    public static void scheduleMissile(MinecraftServer server, ServerLevel level, Vec3 aim, BplaConfig cfg, int type) {
         double alt = Math.min(level.getMaxY() - 4, aim.y + cfg.missileAltitude);
-        double back = (alt - aim.y) * 0.12;
+        // «Кинжал» заходит круче, «Искандер» — с небольшим наклоном
+        double back = (alt - aim.y) * (type == MissileEntity.KINZHAL ? 0.06 : 0.14);
         Vec3 from = new Vec3(aim.x + Math.cos(bearing) * back, alt, aim.z + Math.sin(bearing) * back);
         missilesInFlight++;
         MissileEntity m = new MissileEntity(ModEntities.MISSILE, level);
-        m.launch(from, aim, cfg.missileSpeed);
+        m.setMissileType(type);
+        m.launch(from, aim, cfg.missileSpeed * MissileEntity.speedFactor(type));
         level.addFreshEntity(m);
+    }
+
+    public static void onSplitChild() {
+        missilesInFlight++;
+    }
+
+    /** «Орешник» разделился: корпус больше не летит, в воздухе — вспышка и хлопок. */
+    public static void onSplit(ServerLevel level, Vec3 pos) {
+        missilesInFlight = Math.max(0, missilesInFlight - 1);
+        MinecraftServer server = level.getServer();
+        if (server != null) ThreatManager.monitor(server, Component.translatable("bpla.monitor.oreshnik_split").withStyle(ChatFormatting.DARK_RED));
     }
 
     /**
      * Звук удара как в реальности: вспышка и воронка — сразу, грохот взрыва доходит до каждого игрока
      * с задержкой по скорости звука (343 блока/с), а следом — рёв полёта, который приходит уже после взрыва.
      */
-    private static void impactSound(ServerLevel level, Vec3 pos) {
+    private static void impactSound(ServerLevel level, Vec3 pos, int type) {
         BplaConfig cfg = BplaConfig.get();
-        int v = pickVariant();
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        int v = pickRecording(type, r);
         int now = level.getServer().getTickCount();
-        long seed = ThreadLocalRandom.current().nextLong();
-        float pitch = 0.97f + ThreadLocalRandom.current().nextFloat() * 0.06f;
+        long seed = r.nextLong();
+        float pitch = (type == MissileEntity.KINZHAL ? 1.04f : type == MissileEntity.WARHEAD ? 0.92f : 0.97f) + r.nextFloat() * 0.06f;
+        int extra = type == MissileEntity.WARHEAD ? r.nextInt(0, 8) : 0;
         for (ServerPlayer p : level.players()) {
             double d = p.position().distanceTo(pos);
             if (d > cfg.missileSoundRange) continue;
-            int delay = (int) Math.round(d / 343.0 * 20.0);
+            int delay = (int) Math.round(d / 343.0 * 20.0) + extra;
             // громкость: рядом — оглушает, вдали — глуше (звук ставим между игроком и взрывом, чтобы его было слышно далеко)
             Vec3 at = d < 40 ? pos : p.position().add(pos.subtract(p.position()).normalize().scale(40));
             float vol = (float) Math.max(0.25, 1.0 - d / cfg.missileSoundRange) * 3.0f;
-            TASKS.add(new Task(now + delay, () -> sendSound(p, ModSounds.BALLISTIC_BOOM[v], at, vol, pitch, seed)));
-            TASKS.add(new Task(now + delay + 6, () -> sendSound(p, ModSounds.BALLISTIC_ROAR[v], at.add(0, 12, 0), vol * 0.8f, pitch, seed + 1)));
+            // оригинальная запись целиком: вспышка и воронка уже случились, звук догоняет
+            TASKS.add(new Task(now + delay, () -> sendSound(p, ModSounds.BALLISTIC[v], at, vol, pitch, seed)));
         }
     }
 
@@ -269,9 +322,9 @@ public final class BallisticManager {
                 at.x, at.y, at.z, vol, pitch, seed));
     }
 
-    public static void onImpact(ServerLevel level, Vec3 pos) {
+    public static void onImpact(ServerLevel level, Vec3 pos, int type) {
         missilesInFlight = Math.max(0, missilesInFlight - 1);
-        impactSound(level, pos);
+        impactSound(level, pos, type);
         if (BplaConfig.get().debug) BplaThreat.LOG.info("[BAL] прилёт в {}", BlockPos.containing(pos).toShortString());
         impacts++;
         for (ServerPlayer p : level.players()) {

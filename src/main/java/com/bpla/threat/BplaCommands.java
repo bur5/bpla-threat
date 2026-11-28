@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * /bpla start [сек] | stop | status | false | ballistic [n] | spawn | stats [игрок] | top | maidan | anthem | protester | reload
+ * /bpla start [сек] | stop | status | false | ballistic [n] [iskander|kinzhal|oreshnik] | spawn | stats [игрок] | top | maidan | anthem | protester | reload
  */
 public class BplaCommands {
 
@@ -114,16 +114,20 @@ public class BplaCommands {
                     return ok ? 1 : 0;
                 }))
                 .then(op("ballistic")
-                        .executes(ctx -> ballistic(ctx.getSource(), 0))
-                        .then(Commands.argument("count", IntegerArgumentType.integer(1, 10))
-                                .executes(ctx -> ballistic(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "count")))))
-                .then(op("missile").executes(ctx -> {
-                    ServerLevel level = ctx.getSource().getLevel();
-                    Vec3 aim = ctx.getSource().getPosition();
-                    BallisticManager.scheduleMissile(ctx.getSource().getServer(), level, aim, BplaConfig.get());
-                    ctx.getSource().sendSuccess(() -> Component.literal("Ракета запущена."), false);
-                    return 1;
-                }))
+                        .executes(ctx -> ballistic(ctx.getSource(), 0, -1))
+                        .then(Commands.argument("count", IntegerArgumentType.integer(1, 20))
+                                .executes(ctx -> ballistic(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "count"), -1))
+                                .then(Commands.argument("type", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                        .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                                java.util.List.of("iskander", "kinzhal", "oreshnik", "random"), b))
+                                        .executes(ctx -> ballistic(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "count"),
+                                                missileType(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "type")))))))
+                .then(op("missile").executes(ctx -> missile(ctx.getSource(), 0))
+                        .then(Commands.argument("type", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                        java.util.List.of("iskander", "kinzhal", "oreshnik"), b))
+                                .executes(ctx -> missile(ctx.getSource(),
+                                        Math.max(0, missileType(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "type")))))))
                 .then(op("spawn").executes(ctx -> {
                     ServerLevel level = ctx.getSource().getLevel();
                     Vec3 pos = ctx.getSource().getPosition();
@@ -173,8 +177,23 @@ public class BplaCommands {
         return ok ? 1 : 0;
     }
 
-    private static int ballistic(CommandSourceStack src, int count) {
-        boolean ok = BallisticManager.start(src.getServer(), count);
+    private static int missile(CommandSourceStack src, int type) {
+        BallisticManager.scheduleMissile(src.getServer(), src.getLevel(), src.getPosition(), BplaConfig.get(), type);
+        src.sendSuccess(() -> Component.literal("Ракета запущена."), false);
+        return 1;
+    }
+
+    private static int missileType(String s) {
+        return switch (s.toLowerCase(java.util.Locale.ROOT)) {
+            case "iskander", "искандер", "1" -> 0;
+            case "kinzhal", "кинжал", "2" -> 1;
+            case "oreshnik", "орешник", "3" -> 2;
+            default -> -1;
+        };
+    }
+
+    private static int ballistic(CommandSourceStack src, int count, int type) {
+        boolean ok = BallisticManager.start(src.getServer(), count, type);
         src.sendSuccess(() -> Component.literal(ok ? "Угроза баллистики объявлена." : "Уже идёт."), true);
         return ok ? 1 : 0;
     }

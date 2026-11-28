@@ -278,7 +278,7 @@ public final class AirDefense {
                 if (t instanceof DroneEntity drone) {
                     drone.shotDownByAirDefense(level);
                 } else if (t instanceof MissileEntity missile
-                        && ThreadLocalRandom.current().nextDouble() < (g.sam ? cfg.samInterceptChance : cfg.missileInterceptChance)) {
+                        && ThreadLocalRandom.current().nextDouble() < (g.sam ? cfg.samInterceptChance : cfg.missileInterceptChance) * missile.interceptFactor()) {
                     missile.intercept(level);
                 }
             }

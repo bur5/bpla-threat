@@ -94,5 +94,11 @@
   "bpla.monitor.group_big": "МАСОВАНА АТАКА! Рій ударних БПЛА %s, курс на %s. Буде кілька хвиль.",
   "subtitles.bpla_threat.ballistic.impact": "Приліт ракети",
   "subtitles.bpla_threat.anthem": "Лунає гімн України",
-  "bpla.monitor.net": "Дрон вибухнув на антидроновій сітці — будівля ціла."
+  "bpla.monitor.net": "Дрон вибухнув на антидроновій сітці — будівля ціла.",
+  "bpla.missile.iskander": "Іскандер",
+  "bpla.missile.kinzhal": "Кинджал",
+  "bpla.missile.oreshnik": "Орєшнік",
+  "bpla.missile.warhead": "бойовий блок",
+  "bpla.monitor.ballistic_types": "Пуски: %s",
+  "bpla.monitor.oreshnik_split": "«Орєшнік» розділився на бойові блоки!"
 }

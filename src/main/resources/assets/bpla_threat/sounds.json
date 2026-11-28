@@ -141,103 +141,53 @@
       }
     ]
   },
-  "ballistic.boom.1": {
+  "ballistic.3": {
     "subtitle": "subtitles.bpla_threat.ballistic.impact",
     "sounds": [
       {
-        "name": "bpla_threat:ballistic_boom_1",
-        "stream": true,
-        "attenuation_distance": 48
+        "name": "bpla_threat:ballistic_3",
+        "attenuation_distance": 64,
+        "stream": true
       }
     ]
   },
-  "ballistic.roar.1": {
+  "ballistic.7": {
     "subtitle": "subtitles.bpla_threat.ballistic.impact",
     "sounds": [
       {
-        "name": "bpla_threat:ballistic_roar_1",
-        "stream": true,
-        "attenuation_distance": 64
+        "name": "bpla_threat:ballistic_7",
+        "attenuation_distance": 64,
+        "stream": true
       }
     ]
   },
-  "ballistic.boom.3": {
+  "ballistic.10": {
     "subtitle": "subtitles.bpla_threat.ballistic.impact",
     "sounds": [
       {
-        "name": "bpla_threat:ballistic_boom_3",
-        "stream": true,
-        "attenuation_distance": 48
+        "name": "bpla_threat:ballistic_10",
+        "attenuation_distance": 64,
+        "stream": true
       }
     ]
   },
-  "ballistic.roar.3": {
+  "ballistic.4": {
     "subtitle": "subtitles.bpla_threat.ballistic.impact",
     "sounds": [
       {
-        "name": "bpla_threat:ballistic_roar_3",
-        "stream": true,
-        "attenuation_distance": 64
+        "name": "bpla_threat:ballistic_4",
+        "attenuation_distance": 64,
+        "stream": true
       }
     ]
   },
-  "ballistic.boom.4": {
+  "ballistic.1": {
     "subtitle": "subtitles.bpla_threat.ballistic.impact",
     "sounds": [
       {
-        "name": "bpla_threat:ballistic_boom_4",
-        "stream": true,
-        "attenuation_distance": 48
-      }
-    ]
-  },
-  "ballistic.roar.4": {
-    "subtitle": "subtitles.bpla_threat.ballistic.impact",
-    "sounds": [
-      {
-        "name": "bpla_threat:ballistic_roar_4",
-        "stream": true,
-        "attenuation_distance": 64
-      }
-    ]
-  },
-  "ballistic.boom.7": {
-    "subtitle": "subtitles.bpla_threat.ballistic.impact",
-    "sounds": [
-      {
-        "name": "bpla_threat:ballistic_boom_7",
-        "stream": true,
-        "attenuation_distance": 48
-      }
-    ]
-  },
-  "ballistic.roar.7": {
-    "subtitle": "subtitles.bpla_threat.ballistic.impact",
-    "sounds": [
-      {
-        "name": "bpla_threat:ballistic_roar_7",
-        "stream": true,
-        "attenuation_distance": 64
-      }
-    ]
-  },
-  "ballistic.boom.10": {
-    "subtitle": "subtitles.bpla_threat.ballistic.impact",
-    "sounds": [
-      {
-        "name": "bpla_threat:ballistic_boom_10",
-        "stream": true,
-        "attenuation_distance": 48
-      }
-    ]
-  },
-  "ballistic.roar.10": {
-    "subtitle": "subtitles.bpla_threat.ballistic.impact",
-    "sounds": [
-      {
-        "name": "bpla_threat:ballistic_roar_10",
-        "stream": true,
-        "attenuation_distance": 64
+        "name": "bpla_threat:ballistic_1",
+        "attenuation_distance": 64,
+        "stream": true
       }
     ]
   }
