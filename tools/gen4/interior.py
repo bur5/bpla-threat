@@ -1065,6 +1065,7 @@ def fill_extra(L, tid):
     потом тематическая мебель у стен."""
     if tid not in EXTRA: return
     walls_m, center_m, target = EXTRA[tid]
+    if tid in NOFOOD: walls_m = [m for m in walls_m if m is not _shelf_food]
     if tid in ISLANDS and L.free_ratio() > target:
         fn, cw, cd, kw = ISLANDS[tid]
         run_center(L, fn, cw, cd, gap=(2, 2), margin=(2, 2), maxn=6, min_free=target, **kw)
@@ -1398,7 +1399,7 @@ def T17_med_rec(L):
 
 
 def T18_exam(L):
-    v = L.var; floor(L, "kitchen")
+    v = L.var; floor(L, "linoleum")
     run_wall(L, 'N', [M25_med_bed])
     run_wall(L, 'W', [(lambda F, a, var: (screen(*F.xyz(a, 0, 0), 'x' if F.face('pa') in ('east', 'west') else 'z', 2, "white") or 2) if need(F, a, 2) else 0)])
     run_wall(L, 'E', [M01_desk, M43_medcab, floor_lamp])
@@ -1408,7 +1409,7 @@ def T18_exam(L):
 
 
 def T19_dressing(L):
-    v = L.var; floor(L, "kitchen")
+    v = L.var; floor(L, "smooth_stone")
     run_wall(L, 'N', [M25_med_bed] + ([M25_med_bed] if v == 'C' else []))
     run_wall(L, 'W', [M43_medcab, M43_medcab])
     run_wall(L, 'E', [M46_washstand, (M28_counter, {'n': 2, 'food': False})])
@@ -1659,7 +1660,7 @@ def T40_home_kitchen(L):
 
 
 def T41_bath(L):
-    v = L.var; floor(L, "kitchen")
+    v = L.var; floor(L, "smooth_quartz")
     run_wall(L, 'N', [M69_bath, (lambda F, a, var: (F.set(a, 0, 0, stairs_st("quartz", F.face('pa'))) and 1) if need(F, a, 1) else 0)], gap=0, start=0)
     run_wall(L, 'W', [M46_washstand], start=1)
     Fw = wall(L, 'E')

@@ -95,6 +95,12 @@ def food_topup(L, tid):
 def done(L, tid):
     tent_life(L, tid)
     food_topup(L, tid)
+    if tid not in ("P03",): tent_light(L, max(1, L.D // 3))
+    for u in range(L.W):                       # свечи на бочках и столах
+        for v in range(L.D):
+            x, z = L.xz(u, v)
+            if "barrel" in (S.get(x, L.y, z) or "") and S.get(x, L.y + 1, z) == "#air" and (x, L.y + 1, z) not in _ENT_CELLS and random.random() < 0.35:
+                candle(x, L.y + 1, z, random.choice([None, "white", "yellow"]), random.randint(1, 3))
     fr = L.free_ratio()
     STATS['tents'] += 1; STATS[f"tpl_{tid}"] += 1; STATS[f"tvar_{L.var}"] += 1
     food = STATS['food_visible'] - L.food0
@@ -207,13 +213,16 @@ def P09(T):          # региональная
     done(L, "P09")
 
 
-def P10(T):          # деревянная будка
+def P10(T):          # деревянная будка: мастерская / склад
     L = TentRoom(T, 2); L.var = pick_var("P10"); v = L.var
-    if v == 'A': run_wall(L, 'N', [(M15_rack, {'n': 2}) if False else (M16_wood_rack, {'n': 2})], start=0)
-    if v == 'B': run_wall(L, 'N', [(M02_table, {'w': 2, 'items': ["shears", "iron_ingot", "string", "paper"]})], start=0)
-    if v == 'C': run_wall(L, 'N', [(M37_crate, {'item': "bread"}), (M37_crate, {'item': "potato"})], start=0, gap=0)
-    run_wall(L, 'W', [(M65_firewood, {'n': 2})], start=0)
-    run_wall(L, 'E', [M67_generator] if v != 'C' else [(M37_crate, {'item': "apple"})], start=0)
-    x, z = L.xz(L.du, 0)
+    F = wall(L, 'N')
+    first = B("crafting_table") if v != 'C' else B("barrel", facing="up", open="false")
+    if F.ok(0, 0): F.set(0, 0, 0, first)
+    if L.W > 2 and F.ok(L.W - 1, 0): F.set(L.W - 1, 0, 0, B("smithing_table") if v == 'A' else B("chest", facing=F.face('in'), type="single", waterlogged="false"))
+    for a in range(L.W):                      # инструменты на стене
+        F.wallframe(a, 1, random.choice(["iron_axe", "iron_shovel", "shears", "bucket", "iron_hoe"]))
+    for side in ('W', 'E'):
+        Fs = wall(L, side)
+        for a in range(L.D): Fs.wallframe(a, 1, random.choice(["string", "lead", "iron_ingot", "paper"]))
     tent_light(L, 1)
     done(L, "P10")
