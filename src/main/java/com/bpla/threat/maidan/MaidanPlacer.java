@@ -74,6 +74,52 @@ public final class MaidanPlacer {
         return new BlockPos(origin.getX() + o[0], origin.getY() + ty, origin.getZ() + o[1]);
     }
 
+    /** Данные блоков (еда в кострах и печах), картины и рамки, ванильные деревья — только в ядре (вне пояса). */
+    private static void placeExtras(WorldGenLevel level, BoundingBox clip, BlockPos origin, Rotation rot, RandomSource random, MaidanData m) {
+        for (MaidanData.BlockData b : m.blockData) {
+            BlockPos wp = worldPos(origin, rot, b.x(), b.y(), b.z());
+            if (!clip.isInside(wp)) continue;
+            BlockEntity be = level.getBlockEntity(wp);
+            if (be == null) continue;
+            try {
+                net.minecraft.nbt.CompoundTag t = net.minecraft.nbt.TagParser.parseCompoundFully(b.snbt());
+                be.loadCustomOnly(net.minecraft.world.level.storage.TagValueInput.create(
+                        net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), t));
+                be.setChanged();
+            } catch (Exception e) {
+                com.bpla.threat.BplaThreat.LOG.warn("Майдан: данные блока {} не прочитаны: {}", b.snbt(), e.toString());
+            }
+        }
+        var paintings = level.registryAccess().lookupOrThrow(Registries.PAINTING_VARIANT);
+        for (MaidanData.Deco d : m.decos) {
+            BlockPos wp = worldPos(origin, rot, d.x(), d.y(), d.z());
+            if (!clip.isInside(wp)) continue;
+            net.minecraft.core.Direction dir = rot.rotate(net.minecraft.core.Direction.from3DDataValue(d.facing()));
+            net.minecraft.server.level.ServerLevel sl = level.getLevel();
+            try {
+                if (d.kind() == 1) {
+                    var holder = paintings.get(ResourceKey.create(Registries.PAINTING_VARIANT, Identifier.parse(d.id())));
+                    if (holder.isEmpty()) continue;
+                    var pt = new net.minecraft.world.entity.decoration.painting.Painting(sl, wp, dir, holder.get());
+                    level.addFreshEntity(pt);
+                } else {
+                    var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Identifier.parse(d.id()));
+                    net.minecraft.world.entity.decoration.ItemFrame fr = new net.minecraft.world.entity.decoration.ItemFrame(sl, wp, dir);
+                    fr.setItem(new net.minecraft.world.item.ItemStack(item), false);
+                    fr.setRotation(d.rot());
+                    level.addFreshEntity(fr);
+                }
+            } catch (Exception e) {
+                com.bpla.threat.BplaThreat.LOG.warn("Майдан: сущность {} не поставлена: {}", d.id(), e.toString());
+            }
+        }
+        for (MaidanData.Tree t : m.trees) {
+            BlockPos wp = worldPos(origin, rot, t.x(), t.y(), t.z());
+            if (!clip.isInside(wp)) continue;
+            MaidanTrees.grow(level, wp, t.kind(), random);
+        }
+    }
+
     public static void place(WorldGenLevel level, BoundingBox clip, BlockPos origin, Rotation rot, RandomSource random, boolean spawnPeople) {
         MaidanData m = MaidanData.get();
         BoundingBox full = box(origin, rot);
@@ -139,6 +185,7 @@ public final class MaidanPlacer {
                     }
                 }
                 int topSolid = -1;
+                boolean treeCol = m.treeZone.get(tx * m.d + tz);
                 for (int ty = 0; ty < m.h; ty++) {
                     int v = m.at(tx, ty, tz);
                     if (v == MaidanData.KEEP) continue;
@@ -147,6 +194,11 @@ public final class MaidanPlacer {
                     p.set(wx, wy, wz);
                     BlockState target;
                     if (v == MaidanData.AIR) {
+                        // дерево из соседнего чанка уже выросло — не стираем его листву и ствол
+                        if (treeCol && ty >= m.ground - 2) {
+                            BlockState cur = level.getBlockState(p);
+                            if (cur.is(net.minecraft.tags.BlockTags.LEAVES) || cur.is(net.minecraft.tags.BlockTags.LOGS)) continue;
+                        }
                         target = air;
                     } else if (v == MaidanData.FILL_DIRT || v == MaidanData.FILL_STONE) {
                         BlockState cur = level.getBlockState(p);
@@ -207,6 +259,7 @@ public final class MaidanPlacer {
                         net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), t));
             }
         }
+        placeExtras(level, clip, origin, rot, random, m);
         // люди
         if (spawnPeople) {
             BlockPos rally = worldPos(origin, rot, m.rally[0], m.rally[1], m.rally[2]);

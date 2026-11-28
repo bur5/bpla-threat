@@ -1,0 +1,111 @@
+"""Сущности и данные блоков: картины, рамки с предметами, костры с едой, печи с продуктами, ванильные деревья.
+Всё в мировых координатах шаблона. Учёт для отчёта — STATS."""
+from core import *
+from collections import Counter
+
+STATS = Counter()
+FOOD_ITEMS = {"bread", "apple", "carrot", "potato", "baked_potato", "beetroot", "cooked_beef", "cooked_porkchop",
+              "cooked_chicken", "cooked_mutton", "cooked_cod", "cookie", "pumpkin_pie", "melon_slice", "beetroot_soup",
+              "mushroom_stew", "beef", "porkchop", "chicken", "mutton", "cod", "salmon", "sweet_berries", "cooked_salmon",
+              "honey_bottle", "dried_kelp", "rabbit_stew", "golden_carrot"}
+# размеры картин (ширина × высота)
+PAINT = {"kebab": (1, 1), "plant": (1, 1), "alban": (1, 1), "wasteland": (1, 1), "meditative": (1, 1), "aztec": (1, 1),
+         "wanderer": (1, 2), "graham": (1, 2), "prairie_ride": (1, 2),
+         "pool": (2, 1), "courbet": (2, 1), "sea": (2, 1), "sunset": (2, 1), "creebet": (2, 1),
+         "baroque": (2, 2), "humble": (2, 2), "bust": (2, 2), "match": (2, 2), "orb": (4, 4), "pointer": (4, 4)}
+CCW_ = {'north': 'west', 'west': 'south', 'south': 'east', 'east': 'north'}
+_ENT_CELLS = {}      # (x,y,z) -> вид сущности (чтобы не ставить две в одну клетку)
+
+
+def _airish(x, y, z):
+    v = S.get(x, y, z)
+    return v == "#air"
+
+
+def support_ok(x, y, z):
+    """Опора для рамки/картины: «твёрдый» блок (ванильный isSolid ≈ полный или почти полный блок)."""
+    v = S.get(x, y, z) or "#air"
+    if v.startswith("#"): return v in ("#fill_dirt", "#fill_stone")
+    bad = ("_sign", "lantern", "_door", "pressure_plate", "end_rod", "campfire", "torch", "_bed", "carpet", "snow[", "_pane",
+           "iron_chain", "candle", "_button", "flower_pot", "potted_", "_banner", "lever", "air", "_wall[", "fence", "trapdoor",
+           "glass_pane", "cauldron", "lectern", "brewing", "bell", "lightning_rod", "anvil", "grindstone", "cake", "decorated_pot",
+           "hopper", "_rod", "ladder", "vine", "scaffolding", "composter")
+    if any(b in v for b in bad): return False
+    if "_slab" in v and "type=bottom" in v: return False
+    return True
+
+
+def frame(x, y, z, facing, item, glow=False, rot=0, need=True):
+    """Рамка в клетке (x,y,z), прикреплена к блоку с противоположной стороны facing. facing='up' — лежит на блоке снизу."""
+    if not S.inb(x, y, z) or not _airish(x, y, z): return False
+    dx, dy, dz = {'up': (0, -1, 0), 'down': (0, 1, 0), 'north': (0, 0, 1), 'south': (0, 0, -1), 'east': (-1, 0, 0), 'west': (1, 0, 0)}[facing]
+    if not support_ok(x + dx, y + dy, z + dz): return False
+    key = (x, y, z)
+    if key in _ENT_CELLS: return False
+    _ENT_CELLS[key] = 'frame'
+    S.ents.append(('frame', x, y, z, facing, "minecraft:" + item, glow, rot))
+    STATS['frames'] += 1
+    if item in FOOD_ITEMS: STATS['food_visible'] += 1
+    return True
+
+
+def painting(x0, y0, z0, facing, variant):
+    """Картина: (x0,y0,z0) — нижняя клетка картины со стороны CCW(facing)-минимума; facing — куда смотрит картина.
+    Проверяет опору за всеми клетками и пустоту перед ними. Возвращает True при успехе."""
+    w, h = PAINT[variant]
+    ccw = CCW_[facing]
+    cdx, cdz = FACES[ccw]
+    bdx, bdz = FACES[OPP[facing]]
+    cells = []
+    for i in range(w):
+        for j in range(h):
+            X, Y, Z = x0 + cdx * i, y0 + j, z0 + cdz * i
+            if not S.inb(X, Y, Z) or not _airish(X, Y, Z) or (X, Y, Z) in _ENT_CELLS: return False
+            if not support_ok(X + bdx, Y, Z + bdz): return False
+            cells.append((X, Y, Z))
+    ai = (w // 2 - 1) if w % 2 == 0 else w // 2
+    aj = (h // 2 - 1) if h % 2 == 0 else h // 2
+    ax, ay, az = x0 + cdx * ai, y0 + aj, z0 + cdz * ai
+    for c in cells: _ENT_CELLS[c] = 'painting'
+    S.ents.append(('painting', ax, ay, az, facing, "minecraft:" + variant))
+    STATS['paintings'] += 1
+    return True
+
+
+def gbe(x, y, z, snbt):
+    S.gbes.append((x, y, z, snbt))
+
+
+def items_snbt(items):
+    """[(slot, id, count)] → список Items."""
+    return "[" + ",".join(f'{{Slot:{s}b,id:"minecraft:{i}",count:{c}}}' for (s, i, c) in items) + "]"
+
+
+def campfire_food(x, y, z, foods, soul=False):
+    """Костёр с готовящейся едой: время готовки огромное — еда не выпадает и не размножается."""
+    S.set(x, y, z, B("soul_campfire" if soul else "campfire", lit="true", signal_fire="false", facing="north", waterlogged="false"))
+    foods = foods[:4]
+    its = [(i, f, 1) for i, f in enumerate(foods)]
+    big = 2000000000
+    gbe(x, y, z, "{Items:" + items_snbt(its) + f",CookingTimes:[I;0,0,0,0],CookingTotalTimes:[I;{big},{big},{big},{big}]}}")
+    STATS['campfires_food'] += 1
+    STATS['food_visible'] += len(foods)
+
+
+def stove_food(x, y, z, facing, kind="smoker", raw=None, cooked=None, lit=True):
+    """Печь/коптильня с продуктами: горит долго, сама еду не создаёт (только готовит то, что внутри)."""
+    S.set(x, y, z, B(kind, facing=facing, lit=str(lit).lower()))
+    its = []
+    if raw: its.append((0, raw[0], raw[1]))
+    if cooked: its.append((2, cooked[0], cooked[1]))
+    lt = 1000000000 if lit else 0
+    gbe(x, y, z, "{Items:" + items_snbt(its) + f",lit_time_remaining:{lt}s,lit_total_time:{lt},cooking_time_spent:0s,cooking_total_time:200s}}"
+        .replace(f"lit_time_remaining:{lt}s", f"lit_time_remaining:{lt}"))
+    STATS['stoves_food'] += 1
+
+
+def tree(x, y, z, kind="spruce"):
+    """Ванильное дерево вырастет при генерации (y — клетка ствола, под ней — трава)."""
+    S.set(x, y - 1, z, B("grass_block", snowy="false"))
+    S.trees.append((x, y, z, kind))
+    STATS['trees'] += 1

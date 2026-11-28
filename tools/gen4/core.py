@@ -23,6 +23,10 @@ class Scene:
         s.fires = []
         s.rally = (160, G, 120)
         s.belt = np.zeros((W, D), dtype=np.uint8)
+        s.ents = []        # ('painting', x,y,z, facing, variant) | ('frame', x,y,z, facing, item, glow, rot)
+        s.gbes = []        # (x,y,z, snbt) — данные блока (костры, печи, горшки)
+        s.trees = []       # (x,y,z, kind) — ванильные деревья, выращиваются модом
+        s.bld = None       # текущее здание (для пропорций вариантов A/B/C)
 
     def idx(s, st):
         i = s.pidx.get(st)
@@ -240,18 +244,21 @@ def wstr(out, s):
     b = s.encode('utf-8'); out += struct.pack('>H', len(b)); out += b
 
 
+DIR3 = {'down': 0, 'up': 1, 'north': 2, 'south': 3, 'west': 4, 'east': 5}
+TREE_KINDS = ["oak", "spruce", "birch", "fancy_oak"]
 ROLES = {"regular": 0, "selfdefense": 1, "volunteer": 2, "trader": 3}
 
 
 def export(path):
     assert len(S.pal) < 65536
-    out = bytearray(b"MDN2")
-    out += struct.pack('>HHHH', W, H, D, G)
+    out = bytearray(b"MDN3")
+    W_, H_, D_ = S.g.shape
+    out += struct.pack('>HHHH', W_, H_, D_, G)
     out += struct.pack('>H', len(S.pal))
     for p in S.pal: wstr(out, p)
-    for x in range(W):
+    for x in range(W_):
         col_xz = S.g[x]
-        for z in range(D):
+        for z in range(D_):
             col = col_xz[:, z]
             # RLE
             change = np.flatnonzero(np.diff(col)) + 1
@@ -273,10 +280,49 @@ def export(path):
     out += struct.pack('>H', len(S.spawns))
     for (x, y, z, role) in S.spawns:
         out += struct.pack('>HHHBH', x, y, z, ROLES[role], nearest_fire(x, z))
-    out += struct.pack('>H', BELT)
+    out += struct.pack('>H', getattr(S, 'beltw', BELT))
     out += S.belt.astype(np.uint8).tobytes(order='C')   # [x][z]
+    # MDN3: данные блоков, сущности (картины и рамки), деревья
+    out += struct.pack('>H', len(S.gbes))
+    for (x, y, z, snbt) in S.gbes:
+        out += struct.pack('>HHH', x, y, z); wstr(out, snbt)
+    out += struct.pack('>H', len(S.ents))
+    for e in S.ents:
+        if e[0] == 'painting':
+            _, x, y, z, f, var = e
+            out += struct.pack('>BHHHB', 1, x, y, z, DIR3[f]); wstr(out, var); out += struct.pack('>B', 0)
+        else:
+            _, x, y, z, f, item, glow, rot = e
+            out += struct.pack('>BHHHB', 3 if glow else 2, x, y, z, DIR3[f]); wstr(out, item); out += struct.pack('>B', rot)
+    out += struct.pack('>H', len(S.trees))
+    for (x, y, z, k) in S.trees:
+        out += struct.pack('>HHHB', x, y, z, TREE_KINDS.index(k))
     open(path, 'wb').write(out)
     print("exported", path, len(out), "bytes")
+
+
+def pad_belt(extra):
+    """Расширяет переходный пояс на extra блоков с каждой стороны: колонки края копируются, всё смещается."""
+    g = np.pad(S.g, ((extra, extra), (0, 0), (extra, extra)), mode='edge')
+    W_, H_, D_ = g.shape
+    b = np.zeros((W_, D_), dtype=np.int32)
+    ox = np.arange(W_) - extra; oz = np.arange(D_) - extra
+    cx = np.clip(ox, 0, S.g.shape[0] - 1); cz = np.clip(oz, 0, S.g.shape[2] - 1)
+    base = S.belt.astype(np.int32)[cx][:, cz]
+    dx = np.maximum(0, np.maximum(-ox, ox - (S.g.shape[0] - 1)))
+    dz = np.maximum(0, np.maximum(-oz, oz - (S.g.shape[2] - 1)))
+    b = base + np.maximum(dx[:, None], dz[None, :])
+    S.g = g
+    S.belt = np.minimum(b, 255).astype(np.uint8)
+    S.beltw = BELT + extra
+    sh = lambda t: (t[0] + extra, t[1], t[2] + extra)
+    S.bes = [(b_[0], b_[1] + extra, b_[2], b_[3] + extra, b_[4]) for b_ in S.bes]
+    S.spawns = [(x + extra, y, z + extra, r) for (x, y, z, r) in S.spawns]
+    S.fires = [sh(f) for f in S.fires]
+    S.rally = sh(S.rally)
+    S.gbes = [(x + extra, y, z + extra, n) for (x, y, z, n) in S.gbes]
+    S.ents = [(e[0], e[1] + extra, e[2], e[3] + extra) + tuple(e[4:]) for e in S.ents]
+    S.trees = [(x + extra, y, z + extra, k) for (x, y, z, k) in S.trees]
 
 
 def validate():

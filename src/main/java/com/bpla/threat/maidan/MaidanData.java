@@ -41,6 +41,24 @@ public final class MaidanData {
     public record Spawn(int x, int y, int z, int role, int fire) {
     }
 
+    /** Данные блока (SNBT): костры с едой, печи с продуктами. */
+    public record BlockData(int x, int y, int z, String snbt) {
+    }
+
+    /** Картина (kind 1), рамка (2), светящаяся рамка (3). facing — 3D-индекс Direction. */
+    public record Deco(int kind, int x, int y, int z, int facing, String id, int rot) {
+    }
+
+    /** Ванильное дерево: 0 дуб, 1 ель, 2 берёза, 3 раскидистый дуб. */
+    public record Tree(int x, int y, int z, int kind) {
+    }
+
+    public final List<BlockData> blockData = new ArrayList<>();
+    public final List<Deco> decos = new ArrayList<>();
+    public final List<Tree> trees = new ArrayList<>();
+    /** Колонки шаблона рядом с деревьями: тут не стираем листву/брёвна воздухом шаблона. */
+    public java.util.BitSet treeZone;
+
     private static MaidanData INSTANCE;
 
     public static synchronized MaidanData get() {
@@ -118,7 +136,7 @@ public final class MaidanData {
             spawns.add(new Spawn(in.readUnsignedShort(), in.readUnsignedShort(), in.readUnsignedShort(),
                     in.readUnsignedByte(), in.readUnsignedShort()));
         }
-        boolean v2 = magic[3] == '2';
+        boolean v2 = magic[3] == '2' || magic[3] == '3';
         if (v2) {
             beltWidth = in.readUnsignedShort();
             belt = new byte[w * d];
@@ -127,6 +145,31 @@ public final class MaidanData {
             beltWidth = 0;
             belt = new byte[w * d];
         }
+        treeZone = new java.util.BitSet(w * d);
+        if (magic[3] == '3') {
+            int nb = in.readUnsignedShort();
+            for (int i = 0; i < nb; i++) blockData.add(new BlockData(in.readUnsignedShort(), in.readUnsignedShort(), in.readUnsignedShort(), in.readUTF()));
+            int ne = in.readUnsignedShort();
+            for (int i = 0; i < ne; i++) {
+                int kind = in.readUnsignedByte();
+                int x = in.readUnsignedShort(), y = in.readUnsignedShort(), z = in.readUnsignedShort();
+                int f = in.readUnsignedByte();
+                String id = in.readUTF();
+                int rot = in.readUnsignedByte();
+                decos.add(new Deco(kind, x, y, z, f, id, rot));
+            }
+            int nt = in.readUnsignedShort();
+            for (int i = 0; i < nt; i++) {
+                Tree t = new Tree(in.readUnsignedShort(), in.readUnsignedShort(), in.readUnsignedShort(), in.readUnsignedByte());
+                trees.add(t);
+                for (int dx = -4; dx <= 4; dx++)
+                    for (int dz = -4; dz <= 4; dz++) {
+                        int tx = t.x() + dx, tz = t.z() + dz;
+                        if (tx >= 0 && tz >= 0 && tx < w && tz < d) treeZone.set(tx * d + tz);
+                    }
+            }
+        }
+        BplaThreat.LOG.info("Майдан: данных блоков {}, картин и рамок {}, деревьев {}", blockData.size(), decos.size(), trees.size());
         BplaThreat.LOG.info("Майдан загружен: {}x{}x{}, палитра {}, сундуков {}, табличек {}, людей {}",
                 w, h, d, n, chests.size(), signs.size(), spawns.size());
     }

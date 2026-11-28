@@ -93,6 +93,11 @@ javap -classpath "$CP" -c -p net.minecraft.world.level.block.entity.AbstractFurn
 javap -classpath "$CP" -public net.minecraft.world.level.levelgen.feature.ConfiguredFeature | grep -E "place"
 javap -classpath "$CP" -public net.minecraft.server.level.ServerLevel | grep -E "sendParticles"
 javap -classpath "$CP" -public net.minecraft.core.particles.ParticleTypes | grep -E "FLASH|CAMPFIRE"
+echo "=== v8b ==="
+javap -classpath "$CP" -public net.minecraft.world.level.levelgen.feature.Feature | grep -E "place|class|static.*Feature<" | head -20
+javap -classpath "$CP" -public net.minecraft.core.registries.Registries | grep -iE "FEATURE|PAINTING"
+unzip -l "$C" | awk '{print $4}' | grep -E "levelgen/feature/[A-Za-z]*Feature(Type)?\.class$" | head -20
+javap -classpath "$CP" -c -p net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity | grep -B2 -A3 "lit_time_remaining" | head -30
 echo "=== block ids ==="
 unzip -l "$C" | awk '{print $4}' | grep -E "^data/minecraft/loot_table/blocks/.*\.json$" | sed 's#data/minecraft/loot_table/blocks/##; s#\.json##' | tr '\n' ' '
 echo
