@@ -43,16 +43,25 @@ public class BplaCommands {
                         case ACTIVE -> "Атака БПЛА, до отбоя " + ThreatManager.secondsLeft() + " сек.";
                     };
                     ctx.getSource().sendSuccess(() -> Component.literal(s), false);
+                    long t = ctx.getSource().getServer().overworld().getGameTime();
+                    BplaStats.Global g = BplaStats.global();
+                    if (g.nextSmallWave > 0) {
+                        String sch = String.format("Следующая малая волна: ~%.1f игр. дн., большая атака: ~%.1f игр. дн.",
+                                Math.max(0, g.nextSmallWave - t) / 24000.0, Math.max(0, g.nextBigAttack - t) / 24000.0);
+                        ctx.getSource().sendSuccess(() -> Component.literal(sch).withStyle(ChatFormatting.GRAY), false);
+                    }
                     return 1;
                 })));
 
         // управление — только OP (уровень 2), проверка на каждой подкоманде
         d.register(Commands.literal("bpla")
                 .then(op("start")
-                        .executes(ctx -> start(ctx.getSource(), 0, false))
+                        .executes(ctx -> start(ctx.getSource(), 0, false, ThreatManager.Kind.BIG))
+                        .then(Commands.literal("small").executes(ctx -> start(ctx.getSource(), 0, false, ThreatManager.Kind.SMALL)))
+                        .then(Commands.literal("big").executes(ctx -> start(ctx.getSource(), 0, false, ThreatManager.Kind.BIG)))
                         .then(Commands.argument("seconds", IntegerArgumentType.integer(10, 7200))
-                                .executes(ctx -> start(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "seconds"), false))))
-                .then(op("false").executes(ctx -> start(ctx.getSource(), 0, true)))
+                                .executes(ctx -> start(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "seconds"), false, ThreatManager.Kind.BIG))))
+                .then(op("false").executes(ctx -> start(ctx.getSource(), 0, true, ThreatManager.Kind.SMALL)))
                 .then(op("stop").executes(ctx -> {
                     boolean ok = ThreatManager.stop(ctx.getSource().getServer());
                     ctx.getSource().sendSuccess(() -> Component.literal(ok ? "Отбой объявлен." : "Тревоги сейчас нет."), true);
@@ -65,9 +74,7 @@ public class BplaCommands {
                 .then(op("missile").executes(ctx -> {
                     ServerLevel level = ctx.getSource().getLevel();
                     Vec3 aim = ctx.getSource().getPosition();
-                    com.bpla.threat.entity.MissileEntity m = new com.bpla.threat.entity.MissileEntity(ModEntities.MISSILE, level);
-                    m.launch(new Vec3(aim.x + 12, Math.min(level.getMaxY() - 4, aim.y + 120), aim.z), aim, BplaConfig.get().missileSpeed);
-                    level.addFreshEntity(m);
+                    BallisticManager.scheduleMissile(ctx.getSource().getServer(), level, aim, BplaConfig.get());
                     ctx.getSource().sendSuccess(() -> Component.literal("Ракета запущена."), false);
                     return 1;
                 }))
@@ -113,8 +120,8 @@ public class BplaCommands {
         return Commands.literal(name).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
     }
 
-    private static int start(CommandSourceStack src, int seconds, boolean falseAlarm) {
-        boolean ok = ThreatManager.start(src.getServer(), seconds, falseAlarm);
+    private static int start(CommandSourceStack src, int seconds, boolean falseAlarm, ThreatManager.Kind kind) {
+        boolean ok = ThreatManager.start(src.getServer(), seconds, falseAlarm, kind);
         src.sendSuccess(() -> Component.literal(ok ? (falseAlarm ? "Ложная тревога объявлена." : "Тревога объявлена.") : "Тревога уже идёт."), true);
         return ok ? 1 : 0;
     }

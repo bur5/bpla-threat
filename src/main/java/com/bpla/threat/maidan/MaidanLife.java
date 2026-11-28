@@ -5,7 +5,6 @@ import com.bpla.threat.BplaConfig;
 import com.bpla.threat.ModSounds;
 import com.bpla.threat.entity.ProtesterEntity;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -13,7 +12,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -56,20 +54,11 @@ public final class MaidanLife {
     private record Pending(int at, Runnable action) {
     }
 
-    // ---------- Гимн: первая строфа (мелодия Вербицкого, ми минор), полутона относительно си ----------
-    // b4. b8 b8 a8 b8 c8 | d4. c8 b4 a4 | g4 b4 fis4 b4 | e4. fis8 g4 a4 |
-    // b4. b8 b8 a8 b8 c8 | d4. c8 b4 a4 | g4 b4 fis4 b4 | e2.
-    private static final int[][] ANTHEM = { // {полутон, длительность в восьмых}
-            {0, 3}, {0, 1}, {0, 1}, {-2, 1}, {0, 1}, {1, 1},
-            {3, 3}, {1, 1}, {0, 2}, {-2, 2},
-            {-4, 2}, {0, 2}, {-5, 2}, {0, 2},
-            {-7, 3}, {-5, 1}, {-4, 2}, {-2, 2},
-            {0, 3}, {0, 1}, {0, 1}, {-2, 1}, {0, 1}, {1, 1},
-            {3, 3}, {1, 1}, {0, 2}, {-2, 2},
-            {-4, 2}, {0, 2}, {-5, 2}, {0, 2},
-            {-7, 6},
-    };
-    private static final int EIGHTH_TICKS = 8; // ~75 ударов в минуту
+    /** Длина дорожки гимна (инструментал + хор жителей), тиков. */
+    private static final int ANTHEM_TICKS = 2574;
+    private static List<ProtesterEntity> choir = new ArrayList<>();
+    private static net.minecraft.world.phys.Vec3 anthemCenter;
+    private static int anthemEnd = -1;
 
     private static final Map<UUID, Long> FOUND_MAIDAN = new HashMap<>();
     private static long lastAnthemTick = -1_000_000;
@@ -93,6 +82,7 @@ public final class MaidanLife {
             });
             due.forEach(p -> p.action.run());
         }
+        if (now % 5 == 0) holdChoir(now);
         if (now % 20 != 0) return;
 
         BplaConfig cfg = BplaConfig.get();
@@ -108,13 +98,13 @@ public final class MaidanLife {
                 Achievements.award(player, "maidan");
             }
             // гимн
-            if (near.size() >= 5 && level.isBrightOutside() && now - lastAnthemTick > cfg.anthemIntervalMinutes * 1200L
+            if (anthemEnd < 0 && near.size() >= 5 && level.isBrightOutside() && now - lastAnthemTick > cfg.anthemIntervalMinutes * 1200L
                     && ThreadLocalRandom.current().nextInt(30) == 0 && !com.bpla.threat.ShelterManager.anyAlert()) {
                 startAnthem(server, level, near);
                 continue;
             }
-            // выкрики
-            if (++chantTimer >= Math.max(5, cfg.chantIntervalSeconds) && ThreadLocalRandom.current().nextInt(3) == 0) {
+            // выкрики (не во время гимна)
+            if (anthemEnd < 0 && ++chantTimer >= Math.max(5, cfg.chantIntervalSeconds) && ThreadLocalRandom.current().nextInt(3) == 0) {
                 chantTimer = 0;
                 chant(server, level, near);
             }
@@ -125,6 +115,7 @@ public final class MaidanLife {
         return Component.translatable(switch (p.role()) {
             case ProtesterEntity.SELF_DEFENSE -> "bpla.protester.selfdefense";
             case ProtesterEntity.VOLUNTEER -> "bpla.protester.volunteer";
+            case ProtesterEntity.TRADER -> "bpla.protester.trader";
             default -> "bpla.protester.regular";
         });
     }
@@ -158,44 +149,43 @@ public final class MaidanLife {
         }
     }
 
-    /** Толпа «поёт» гимн — каждая нота это «хм» жителя нужной высоты. */
+    /** Гимн: со сцены звучит инструментал с хором жителей; толпа замирает и смотрит на сцену. */
     public static void startAnthem(MinecraftServer server, ServerLevel level, List<ProtesterEntity> near) {
         lastAnthemTick = server.getTickCount();
-        ProtesterEntity center = near.get(0);
-        List<ProtesterEntity> singers = new ArrayList<>(near);
-        singers.sort(Comparator.comparingDouble(p -> p.distanceToSqr(center)));
-        if (singers.size() > 12) singers = new ArrayList<>(singers.subList(0, 12));
-        final List<ProtesterEntity> choir = singers;
-
+        ProtesterEntity first = near.get(0);
+        net.minecraft.core.BlockPos rally = first.rally();
+        anthemCenter = rally != null ? net.minecraft.world.phys.Vec3.atCenterOf(rally) : first.position();
+        choir = new ArrayList<>(near);
+        anthemEnd = server.getTickCount() + ANTHEM_TICKS;
+        level.playSound(null, anthemCenter.x, anthemCenter.y + 3, anthemCenter.z, ModSounds.ANTHEM, SoundSource.RECORDS, 6.0f, 1.0f);
         for (ServerPlayer p : level.players()) {
-            if (p.distanceToSqr(center) < 64 * 64) {
+            if (p.position().distanceTo(anthemCenter) < 96) {
                 p.sendSystemMessage(Component.translatable("bpla.anthem.start").withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC));
                 Achievements.award(p, "anthem");
             }
         }
-        int t = server.getTickCount() + 20;
-        ThreadLocalRandom r = ThreadLocalRandom.current();
-        for (int[] note : ANTHEM) {
-            float pitch = (float) Math.pow(2.0, note[0] / 12.0);
-            for (int i = 0; i < choir.size(); i++) {
-                ProtesterEntity s = choir.get(i);
-                float detune = 1.0f + (r.nextFloat() - 0.5f) * 0.02f;
-                int delay = i % 2;
-                PENDING.add(new Pending(t + delay, () -> {
-                    if (s.isAlive()) {
-                        level.playSeededSound(null, s.getX(), s.getEyeY(), s.getZ(),
-                                BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.PROTESTER_HUM), SoundSource.NEUTRAL,
-                                1.2f, pitch * detune, r.nextLong());
-                    }
-                }));
-            }
-            t += note[1] * EIGHTH_TICKS;
+        if (BplaConfig.get().debug) com.bpla.threat.BplaThreat.LOG.info("[MAIDAN] гимн: {} человек", choir.size());
+        final ProtesterEntity speaker = first;
+        PENDING.add(new Pending(anthemEnd + 10, () -> say(level, speaker, speakerName(speaker), "Слава Україні!", false)));
+        PENDING.add(new Pending(anthemEnd + 35, () -> {
+            say(level, speaker, Component.translatable("bpla.protester.crowd"), "Героям слава!", true);
+            for (ProtesterEntity p : choir) if (p.isAlive()) p.playSound(ModSounds.PROTESTER_SHOUT, 1.0f, 0.95f);
+        }));
+    }
+
+    /** Во время гимна люди стоят и смотрят на сцену. */
+    private static void holdChoir(int now) {
+        if (anthemEnd < 0) return;
+        if (now > anthemEnd) {
+            anthemEnd = -1;
+            choir.clear();
+            return;
         }
-        // после гимна — «Слава Україні! — Героям слава!»
-        int end = t + 10;
-        if (BplaConfig.get().debug) com.bpla.threat.BplaThreat.LOG.info("[MAIDAN] гимн: {} голосов, {} нот, {} тиков", choir.size(), ANTHEM.length, end - server.getTickCount());
-        PENDING.add(new Pending(end, () -> say(level, center, speakerName(center), "Слава Україні!", false)));
-        PENDING.add(new Pending(end + 25, () -> say(level, center, Component.translatable("bpla.protester.crowd"), "Героям слава!", true)));
+        for (ProtesterEntity p : choir) {
+            if (!p.isAlive()) continue;
+            p.getNavigation().stop();
+            p.getLookControl().setLookAt(anthemCenter.x, anthemCenter.y + 3, anthemCenter.z);
+        }
     }
 
     private static List<ProtesterEntity> crowdAt(ServerLevel level, net.minecraft.world.phys.Vec3 pos) {

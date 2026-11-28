@@ -14,25 +14,36 @@ public class BplaConfig {
     /** Подробный лог для отладки. */
     public boolean debug = false;
 
-    // --- Случайная тревога ---
-    public boolean randomEnabled = true;
-    /** Сколько тревог в среднем за один реальный час (0.5 = примерно раз в 2 часа). */
-    public double randomAlertsPerHour = 0.5;
-    /** Минимальная пауза между случайными тревогами, сек. */
-    public int randomCooldownSeconds = 1200;
-    /** Минимум игроков онлайн для случайной тревоги. */
+    // --- Распорядок атак (игровые дни; время идёт, только когда на сервере есть игроки) ---
+    /** Малая волна: 2–3 дрона, ПВО обычно справляется. */
+    public double smallWaveDaysMin = 2.0;
+    public double smallWaveDaysMax = 5.0;
+    public int smallWaveDronesMin = 2;
+    public int smallWaveDronesMax = 3;
+    /** Большая атака: рой, несколько волн за ночь. */
+    public double bigAttackDaysMin = 10.0;
+    public double bigAttackDaysMax = 20.0;
+    public int bigAttackAlertsMin = 2;      // сколько тревог за ночь
+    public int bigAttackAlertsMax = 4;
+    public int bigWaveDronesMin = 6;        // дронов на игрока в одной тревоге
+    public int bigWaveDronesMax = 12;
+    public int bigAlertGapSecondsMin = 90;  // перерыв между тревогами большой атаки
+    public int bigAlertGapSecondsMax = 240;
+    /** Доля атак, которые подождут ночи (остальные могут начаться и днём). */
+    public double nightPreference = 0.75;
+    /** Тревога заканчивается, когда дронов в небе не осталось (но не раньше чем через столько секунд). */
+    public int alertMinSeconds = 40;
+    public int alertMaxSeconds = 420;
+
+    // --- Общее ---
+    public boolean randomEnabled = true; // включает распорядок атак выше
+    /** Минимальная пауза между тревогами, сек. */
+    public int randomCooldownSeconds = 120;
+    /** Минимум игроков онлайн для атак по расписанию. */
     public int minPlayersOnline = 1;
 
     // --- Длительность ---
     public int warningSeconds = 15;      // от сирены до появления дронов
-    public int minDurationSeconds = 180;
-    public int maxDurationSeconds = 420;
-
-    // --- Дополнительные дроны (налёт) ---
-    public boolean extraDrones = true;
-    public int extraDroneIntervalSeconds = 25;
-    public double extraDroneChance = 0.5;
-    public int maxDronesNearPlayer = 3;
 
     // --- Поведение дрона ---
     /** SHAHED — высоко летит и пикирует на цель, взрыв при ударе. FPV — догоняет на малой высоте, шипит и взрывается как крипер. */
@@ -117,10 +128,13 @@ public class BplaConfig {
     public double ballisticPower = 8.0;
     public int ballisticMissilesMin = 1;
     public int ballisticMissilesMax = 3;
-    public double missileSpeed = 3.2;
-    public int missileAltitude = 160;
+    /** Скорость ракеты, блоков за тик (7 ≈ 140 м/с). */
+    public double missileSpeed = 7.0;
+    public int missileAltitude = 200;
     /** Шанс, что ракета ПВО (фейерверк) собьёт баллистическую ракету. Стрелы её не сбивают. */
-    public double missileInterceptChance = 0.15;
+    public double missileInterceptChance = 0.10;
+    /** На каком расстоянии слышно прилёт, блоков. */
+    public double missileSoundRange = 320.0;
 
     // --- Укрытия ---
     /** Табличка с любым из этих слов — укрытие. */

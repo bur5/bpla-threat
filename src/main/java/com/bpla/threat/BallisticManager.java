@@ -37,6 +37,11 @@ public final class BallisticManager {
     /** Кто был рядом с прилётом: проверим через 3 секунды, жив ли. */
     private static final Map<UUID, Integer> SURVIVE_CHECK = new HashMap<>();
     private static final Set<UUID> DIED = new HashSet<>();
+    /** Отложенные действия (звук прилёта и запуск ракеты), чтобы взрыв совпал с ударом в записи. */
+    private record Task(int at, Runnable run) {
+    }
+
+    private static final List<Task> TASKS = new ArrayList<>();
 
     public static boolean isActive() {
         return phase != Phase.NONE;
@@ -47,6 +52,7 @@ public final class BallisticManager {
         if (bossBar != null) bossBar.removeAllPlayers();
         bossBar = null;
         SURVIVE_CHECK.clear();
+        TASKS.clear();
     }
 
     public static boolean start(MinecraftServer server, int count) {
@@ -85,6 +91,18 @@ public final class BallisticManager {
 
     public static void tick(MinecraftServer server) {
         BplaConfig cfg = BplaConfig.get();
+        if (!TASKS.isEmpty()) {
+            int now = server.getTickCount();
+            List<Task> due = new ArrayList<>();
+            TASKS.removeIf(t -> {
+                if (t.at() <= now) {
+                    due.add(t);
+                    return true;
+                }
+                return false;
+            });
+            due.forEach(t -> t.run().run());
+        }
         // проверка выживших после прилёта
         if (!SURVIVE_CHECK.isEmpty()) {
             SURVIVE_CHECK.replaceAll((k, v) -> v - 1);
@@ -148,16 +166,45 @@ public final class BallisticManager {
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
                 aim = new Vec3(x, y, z);
             }
-            // заход почти вертикально, со стороны объявленного направления
-            double alt = Math.min(level.getMaxY() - 4, aim.y + cfg.missileAltitude);
-            double back = (alt - aim.y) * 0.18;
-            Vec3 from = new Vec3(aim.x + Math.cos(bearing) * back, alt, aim.z + Math.sin(bearing) * back);
+            scheduleMissile(server, level, aim, cfg);
+        }
+        missilesPending = 0;
+    }
+
+    private static int pickVariant() {
+        int total = 0;
+        for (int w : ModSounds.BALLISTIC_WEIGHT) total += w;
+        int r = ThreadLocalRandom.current().nextInt(total);
+        for (int i = 0; i < ModSounds.BALLISTIC_WEIGHT.length; i++) {
+            r -= ModSounds.BALLISTIC_WEIGHT[i];
+            if (r < 0) return i;
+        }
+        return 0;
+    }
+
+    /**
+     * Ракета + звук прилёта. Звук — запись, в которой удар звучит через N тиков от начала;
+     * подбираем момент старта звука и ракеты так, чтобы взрыв в мире совпал с ударом в записи.
+     */
+    public static void scheduleMissile(MinecraftServer server, ServerLevel level, Vec3 aim, BplaConfig cfg) {
+        int v = pickVariant();
+        double alt = Math.min(level.getMaxY() - 4, aim.y + cfg.missileAltitude);
+        double back = (alt - aim.y) * 0.12;
+        Vec3 from = new Vec3(aim.x + Math.cos(bearing) * back, alt, aim.z + Math.sin(bearing) * back);
+        int flight = (int) Math.ceil(from.distanceTo(aim) / cfg.missileSpeed);
+        int impactInSound = ModSounds.BALLISTIC_IMPACT_TICKS[v];
+        int now = server.getTickCount();
+        int spawnAt = now + Math.max(0, impactInSound - flight);
+        int soundAt = now + Math.max(0, flight - impactInSound);
+        float vol = (float) (cfg.missileSoundRange / 16.0);
+        missilesInFlight++;
+        TASKS.add(new Task(soundAt, () -> level.playSound(null, aim.x, aim.y + 8, aim.z, ModSounds.BALLISTIC[v],
+                net.minecraft.sounds.SoundSource.HOSTILE, vol, 0.97f + ThreadLocalRandom.current().nextFloat() * 0.06f)));
+        TASKS.add(new Task(spawnAt, () -> {
             MissileEntity m = new MissileEntity(ModEntities.MISSILE, level);
             m.launch(from, aim, cfg.missileSpeed);
             level.addFreshEntity(m);
-            missilesInFlight++;
-        }
-        missilesPending = 0;
+        }));
     }
 
     public static void onImpact(ServerLevel level, Vec3 pos) {

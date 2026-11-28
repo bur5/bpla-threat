@@ -16,7 +16,14 @@ public class ModSounds {
     public static final SoundEvent AA_LAUNCH = register("aa.launch");
     public static final SoundEvent SKY_BOOM = register("sky.boom");
     public static final SoundEvent BALLISTIC_SIREN = register("ballistic.siren");
-    public static final SoundEvent MISSILE_INCOMING = register("missile.incoming");
+    public static final SoundEvent SILENT = register("silent");
+    public static final SoundEvent ANTHEM = register("anthem");
+    /** Звуки прилёта (записи), {вариант, момент удара в записи в тиках, вес}. */
+    public static final SoundEvent[] BALLISTIC = {
+            register("ballistic.impact.3"), register("ballistic.impact.7"),
+            register("ballistic.impact.10"), register("ballistic.impact.4"), register("ballistic.impact.1")};
+    public static final int[] BALLISTIC_IMPACT_TICKS = {8, 21, 23, 33, 14};
+    public static final int[] BALLISTIC_WEIGHT = {3, 3, 2, 1, 1};
     public static final SoundEvent MAIDAN_CROWD = register("maidan.crowd");
     public static final SoundEvent PROTESTER_HUM = register("protester.hum");
     public static final SoundEvent PROTESTER_SHOUT = register("protester.shout");

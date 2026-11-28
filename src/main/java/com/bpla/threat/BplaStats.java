@@ -46,6 +46,9 @@ public final class BplaStats {
         public int dronesJammed;
         public int missiles;
         public int missilesIntercepted;
+        /** Расписание (игровое время мира). */
+        public long nextSmallWave;
+        public long nextBigAttack;
     }
 
     public static class Data {

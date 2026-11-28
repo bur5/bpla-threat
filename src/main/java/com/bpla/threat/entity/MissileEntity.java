@@ -19,7 +19,6 @@ import net.minecraft.world.phys.Vec3;
 /** Баллистическая ракета: падает почти вертикально, взрыв мощнее крипера в 2–3 раза, оставляет воронку. */
 public class MissileEntity extends Mob {
     private Vec3 velocity;
-    private boolean soundStarted;
 
     public MissileEntity(EntityType<? extends Mob> type, Level level) {
         super(type, level);
@@ -60,11 +59,6 @@ public class MissileEntity extends Mob {
         super.tick();
         if (!(this.level() instanceof ServerLevel level) || this.isRemoved()) return;
         if (velocity == null) velocity = new Vec3(0, -BplaConfig.get().missileSpeed, 0); // после загрузки мира
-        if (!soundStarted) {
-            soundStarted = true;
-            level.playSeededSound(null, this, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.MISSILE_INCOMING),
-                    SoundSource.HOSTILE, 12.0f, 1.0f, this.random.nextLong());
-        }
         // огненный след
         level.sendParticles(ParticleTypes.FLAME, this.getX(), this.getY() + 2.2, this.getZ(), 6, 0.15, 0.4, 0.15, 0.02);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 2.6, this.getZ(), 3, 0.2, 0.6, 0.2, 0.01);
@@ -79,7 +73,10 @@ public class MissileEntity extends Mob {
     private void impact(ServerLevel level) {
         Vec3 p = this.position();
         this.discard();
-        level.explode(this, p.x, p.y, p.z, (float) BplaConfig.get().ballisticPower, Level.ExplosionInteraction.TNT);
+        // звук взрыва уже есть в записи прилёта — штатный звук взрыва глушим
+        level.explode(this, null, null, p.x, p.y, p.z, (float) BplaConfig.get().ballisticPower, false,
+                Level.ExplosionInteraction.TNT, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER,
+                net.minecraft.util.random.WeightedList.of(), BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.SILENT));
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, p.x, p.y + 1, p.z, 3, 2, 1, 2, 0);
         BallisticManager.onImpact(level, p);
     }

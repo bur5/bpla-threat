@@ -24,5 +24,6 @@ public class BplaThreatClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.DRONE, DroneRenderer::new);
         EntityRendererRegistry.register(ModEntities.MISSILE, MissileRenderer::new);
         EntityRendererRegistry.register(ModEntities.PROTESTER, ProtesterRenderer::new);
+        EntityRendererRegistry.register(ModEntities.MOLOTOV, net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
     }
 }

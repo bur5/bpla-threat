@@ -22,7 +22,7 @@ send "item replace block 14 -60 10 container.0 with minecraft:firework_rocket 16
 send "setblock 20 -60 20 minecraft:oak_sign[rotation=0]{front_text:{messages:[\"Укрытие\",\"\",\"\",\"\"]}}" 1
 send "summon minecraft:creeper 2 -60 2" 1
 send "summon minecraft:sheep -6 -60 -6" 1
-send "bpla start 60" 18
+send "bpla start big" 18
 for k in 1 2 3; do send "execute positioned 12 -40 30 run bpla spawn" 1; done
 send "execute positioned 30 -45 12 run bpla spawn" 25
 send "data get block 10 -60 10 Items" 1
@@ -32,6 +32,9 @@ say_if "unless items block 14 -60 10 container.0 minecraft:firework_rocket[count
 send "bpla stop" 6
 send "bpla top" 2
 # --- ложная тревога ---
+send "bpla start small" 25
+send "bpla status" 2
+send "bpla stop" 4
 send "bpla false" 20
 send "bpla status" 2
 send "bpla stop" 4
@@ -52,6 +55,10 @@ send "data get block 414 -60 33" 1
 send "execute positioned 412 -60 92 run bpla chant" 3
 send "execute positioned 412 -60 92 run bpla chant" 3
 send "execute positioned 412 -60 92 run bpla anthem" 25
+send "give @a bpla_threat:molotov 4" 1
+send "summon bpla_threat:molotov 5 -50 5 {Motion:[0.0,-0.5,0.0]}" 6
+say_if "if block 5 -60 5 minecraft:fire" "MOLOTOV_FIRE"
+say_if "if block 4 -60 5 minecraft:fire" "MOLOTOV_FIRE2"
 # --- Майдан через генерацию мира (/place structure) ---
 send "forceload add 700 0 940 190" 15
 send "place structure bpla_threat:maidan 700 -60 0" 20

@@ -90,15 +90,6 @@
       }
     ]
   },
-  "missile.incoming": {
-    "subtitle": "subtitles.bpla_threat.missile.incoming",
-    "sounds": [
-      {
-        "name": "bpla_threat:missile_incoming",
-        "attenuation_distance": 16
-      }
-    ]
-  },
   "maidan.crowd": {
     "subtitle": "subtitles.bpla_threat.maidan.crowd",
     "sounds": [
@@ -135,6 +126,69 @@
     "subtitle": "subtitles.bpla_threat.protester.death",
     "sounds": [
       "minecraft:mob/villager/death"
+    ]
+  },
+  "ballistic.impact.1": {
+    "subtitle": "subtitles.bpla_threat.ballistic.impact",
+    "sounds": [
+      {
+        "name": "bpla_threat:ballistic_1",
+        "stream": true,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "ballistic.impact.3": {
+    "subtitle": "subtitles.bpla_threat.ballistic.impact",
+    "sounds": [
+      {
+        "name": "bpla_threat:ballistic_3",
+        "stream": true,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "ballistic.impact.4": {
+    "subtitle": "subtitles.bpla_threat.ballistic.impact",
+    "sounds": [
+      {
+        "name": "bpla_threat:ballistic_4",
+        "stream": true,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "ballistic.impact.7": {
+    "subtitle": "subtitles.bpla_threat.ballistic.impact",
+    "sounds": [
+      {
+        "name": "bpla_threat:ballistic_7",
+        "stream": true,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "ballistic.impact.10": {
+    "subtitle": "subtitles.bpla_threat.ballistic.impact",
+    "sounds": [
+      {
+        "name": "bpla_threat:ballistic_10",
+        "stream": true,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "silent": {
+    "sounds": []
+  },
+  "anthem": {
+    "subtitle": "subtitles.bpla_threat.anthem",
+    "sounds": [
+      {
+        "name": "bpla_threat:anthem",
+        "stream": true,
+        "attenuation_distance": 24
+      }
     ]
   }
 }

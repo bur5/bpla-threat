@@ -25,6 +25,10 @@ public class ModEntities {
     public static final EntityType<ProtesterEntity> PROTESTER = register("protester",
             EntityType.Builder.<ProtesterEntity>of(ProtesterEntity::new, MobCategory.MISC).sized(0.6f, 1.95f).clientTrackingRange(10));
 
+    public static final EntityType<com.bpla.threat.item.MolotovEntity> MOLOTOV = register("molotov",
+            EntityType.Builder.<com.bpla.threat.item.MolotovEntity>of(com.bpla.threat.item.MolotovEntity::new, MobCategory.MISC)
+                    .sized(0.25f, 0.25f).clientTrackingRange(4).updateInterval(10));
+
     public static void init() {
     }
 }

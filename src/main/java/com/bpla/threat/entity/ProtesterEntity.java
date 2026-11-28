@@ -52,8 +52,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * обычный участник, самооборона (защищает лагерь от монстров), волонтёр (меняет дрова на еду).
  * Днём собираются у сцены, вечером греются у бочек с огнём, по тревоге прячутся под крышу.
  */
-public class ProtesterEntity extends PathfinderMob {
-    public static final int REGULAR = 0, SELF_DEFENSE = 1, VOLUNTEER = 2;
+public class ProtesterEntity extends PathfinderMob implements net.minecraft.world.item.trading.Merchant {
+    public static final int REGULAR = 0, SELF_DEFENSE = 1, VOLUNTEER = 2, TRADER = 3;
     public static final int VARIANTS = 8;
 
     private int role = -1;
@@ -84,7 +84,7 @@ public class ProtesterEntity extends PathfinderMob {
     public int role() {
         if (role < 0) {
             int h = Math.floorMod(this.getUUID().hashCode(), 10);
-            role = h < 6 ? REGULAR : h < 8 ? SELF_DEFENSE : VOLUNTEER;
+            role = h < 5 ? REGULAR : h < 7 ? SELF_DEFENSE : h < 9 ? VOLUNTEER : TRADER;
         }
         return role;
     }
@@ -242,6 +242,11 @@ public class ProtesterEntity extends PathfinderMob {
             equip(level);
         }
         if (anthemCooldown > 0) anthemCooldown--;
+        if (tradingPlayer != null && (!tradingPlayer.isAlive() || tradingPlayer.distanceToSqr(this) > 64)) tradingPlayer = null;
+        if (tradingPlayer != null) {
+            this.getNavigation().stop();
+            this.getLookControl().setLookAt(tradingPlayer);
+        }
     }
 
     private void equip(ServerLevel level) {
@@ -252,6 +257,7 @@ public class ProtesterEntity extends PathfinderMob {
                 this.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
                 if (r.nextBoolean()) this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
             }
+            case TRADER -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.EMERALD));
             case VOLUNTEER -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(r.nextBoolean() ? Items.BREAD : Items.MUSHROOM_STEW));
             default -> {
                 double v = r.nextDouble();
@@ -285,11 +291,114 @@ public class ProtesterEntity extends PathfinderMob {
         return s;
     }
 
+    // ================= Торговец =================
+
+    private Player tradingPlayer;
+    private net.minecraft.world.item.trading.MerchantOffers offers;
+    private long lastRestock;
+
+    private static net.minecraft.world.item.trading.MerchantOffer offer(net.minecraft.world.item.trading.ItemCost cost, ItemStack result, int uses) {
+        return new net.minecraft.world.item.trading.MerchantOffer(cost, java.util.Optional.empty(), result, uses, 1, 0.05f);
+    }
+
+    private static net.minecraft.world.item.trading.ItemCost cost(net.minecraft.world.level.ItemLike item, int n) {
+        return new net.minecraft.world.item.trading.ItemCost(item, n);
+    }
+
+    private net.minecraft.world.item.trading.MerchantOffers buildOffers() {
+        net.minecraft.world.item.trading.MerchantOffers o = new net.minecraft.world.item.trading.MerchantOffers();
+        // покупает: дрова, уголь, шерсть, еду
+        o.add(offer(cost(Items.OAK_LOG, 12), new ItemStack(Items.EMERALD), 16));
+        o.add(offer(cost(Items.SPRUCE_LOG, 12), new ItemStack(Items.EMERALD), 16));
+        o.add(offer(cost(Items.COAL, 10), new ItemStack(Items.EMERALD), 12));
+        o.add(offer(cost(Items.WHITE_WOOL, 8), new ItemStack(Items.EMERALD), 12));
+        o.add(offer(cost(Items.BREAD, 6), new ItemStack(Items.EMERALD), 12));
+        // продаёт
+        o.add(offer(cost(Items.EMERALD, 1), new ItemStack(Items.BREAD, 4), 16));
+        o.add(offer(cost(Items.EMERALD, 1), new ItemStack(Items.MUSHROOM_STEW, 1), 12));
+        o.add(offer(cost(Items.EMERALD, 2), new ItemStack(Items.LEATHER_CHESTPLATE), 6));
+        o.add(offer(cost(Items.EMERALD, 1), new ItemStack(Items.LEATHER_HELMET), 6));
+        o.add(offer(cost(Items.EMERALD, 2), net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION,
+                net.minecraft.world.item.alchemy.Potions.HEALING), 6));
+        o.add(offer(cost(Items.EMERALD, 3), new ItemStack(Items.SHIELD), 4));
+        o.add(offer(cost(Items.EMERALD, 2), new ItemStack(com.bpla.threat.ModItems.MOLOTOV, 2), 8));
+        o.add(offer(cost(Items.OAK_LOG, 16), new ItemStack(com.bpla.threat.ModItems.MOLOTOV, 1), 8));
+        o.add(offer(cost(Items.EMERALD, 1), new ItemStack(Items.FIREWORK_ROCKET, 3), 8));
+        return o;
+    }
+
+    @Override
+    public void setTradingPlayer(Player player) {
+        this.tradingPlayer = player;
+    }
+
+    @Override
+    public Player getTradingPlayer() {
+        return tradingPlayer;
+    }
+
+    @Override
+    public net.minecraft.world.item.trading.MerchantOffers getOffers() {
+        if (offers == null) offers = buildOffers();
+        return offers;
+    }
+
+    @Override
+    public void overrideOffers(net.minecraft.world.item.trading.MerchantOffers o) {
+        this.offers = o;
+    }
+
+    @Override
+    public void notifyTrade(net.minecraft.world.item.trading.MerchantOffer offer) {
+        offer.increaseUses();
+        this.playSound(ModSounds.PROTESTER_SHOUT, 1.0f, 1.1f);
+    }
+
+    @Override
+    public void notifyTradeUpdated(ItemStack stack) {
+    }
+
+    @Override
+    public int getVillagerXp() {
+        return 0;
+    }
+
+    @Override
+    public void overrideXp(int xp) {
+    }
+
+    @Override
+    public boolean showProgressBar() {
+        return false;
+    }
+
+    @Override
+    public SoundEvent getNotifyTradeSound() {
+        return ModSounds.PROTESTER_SHOUT;
+    }
+
+    @Override
+    public boolean isClientSide() {
+        return this.level().isClientSide();
+    }
+
     // ================= Волонтёр: дрова → еда =================
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
+        if (role() == TRADER && this.isAlive() && tradingPlayer == null) {
+            if (this.level() instanceof ServerLevel level) {
+                long day = level.getGameTime() / 24000L;
+                if (day != lastRestock) {           // раз в игровой день — новый товар
+                    lastRestock = day;
+                    getOffers().forEach(net.minecraft.world.item.trading.MerchantOffer::resetUses);
+                }
+                this.setTradingPlayer(player);
+                this.openTradingScreen(player, net.minecraft.network.chat.Component.translatable("bpla.protester.trader"), 1);
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (role() != VOLUNTEER || !held.is(ItemTags.LOGS)) return super.mobInteract(player, hand);
         if (this.level() instanceof ServerLevel level) {
             if (!player.getAbilities().instabuild) held.shrink(1);

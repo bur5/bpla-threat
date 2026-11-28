@@ -12,7 +12,6 @@
   "subtitles.bpla_threat.aa.launch": "Пуск зенітної ракети",
   "subtitles.bpla_threat.sky.boom": "Вибух у небі",
   "subtitles.bpla_threat.ballistic.siren": "Сирена: балістика",
-  "subtitles.bpla_threat.missile.incoming": "Свист ракети",
   "subtitles.bpla_threat.maidan.crowd": "Гомін натовпу",
   "subtitles.bpla_threat.protester.hum": "Протестувальник бурмоче",
   "subtitles.bpla_threat.protester.shout": "Протестувальник вигукує",
@@ -88,5 +87,11 @@
   "bpla.adv.anthem.title": "Гімн",
   "bpla.adv.anthem.description": "Почути, як натовп співає гімн",
   "bpla.adv.volunteer.title": "Волонтер",
-  "bpla.adv.volunteer.description": "Обміняти дрова на їжу у волонтера"
+  "bpla.adv.volunteer.description": "Обміняти дрова на їжу у волонтера",
+  "item.bpla_threat.molotov": "Коктейль Молотова",
+  "entity.bpla_threat.molotov": "Коктейль Молотова",
+  "bpla.protester.trader": "Торговець",
+  "bpla.monitor.group_big": "МАСОВАНА АТАКА! Рій ударних БПЛА %s, курс на %s. Буде кілька хвиль.",
+  "subtitles.bpla_threat.ballistic.impact": "Приліт ракети",
+  "subtitles.bpla_threat.anthem": "Лунає гімн України"
 }
