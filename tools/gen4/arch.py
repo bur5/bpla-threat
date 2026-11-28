@@ -332,6 +332,8 @@ def keep_door_clear(r, x, z):
 
 
 def furnish(r):
+    from interior import furnish5
+    if furnish5(r): return
     k = r.kind
     x1, z1, x2, z2, y, h = r.x1, r.z1, r.x2, r.z2, r.y, r.h
     W_ = x2 - x1 + 1; D_ = z2 - z1 + 1
@@ -672,8 +674,9 @@ def shop(r):
 # ---------- поэтажная планировка ----------
 def stair_core(sx, zc, y_floors, lane_w=2, mat="stone_brick", rail=True):
     """Парадная лестница у торца коридора: две дорожки по lane_w (zc.. и zc+lane_w+1..), между ними площадка.
-    Марши по оси x, на каждом этаже меняют направление. y_floors — уровни перекрытий снизу вверх."""
-    for i in range(len(y_floors) - 1):
+    Марши по оси x, на каждом этаже меняют направление. y_floors — уровни перекрытий снизу вверх
+    (последний — крыша: марша на крышу нет, иначе лестница упирается в кровлю)."""
+    for i in range(len(y_floors) - 2):
         yF, yN = y_floors[i], y_floors[i + 1]
         n = yN - yF
         up = i % 2 == 0

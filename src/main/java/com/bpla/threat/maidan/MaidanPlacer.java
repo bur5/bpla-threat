@@ -163,22 +163,26 @@ public final class MaidanPlacer {
                     double k = belt / (double) (m.beltWidth + 1);
                     double sm = k * k * (3 - 2 * k);
                     int hTop = (int) Math.round(colBase + (nat - colBase) * sm);
+                    // уклон круче 1:3 — террасы по 3 блока с подпорными стенками из каменного кирпича (без земляных обрывов)
+                    boolean steep = Math.abs(nat - colBase) * 3 > m.beltWidth;
+                    if (steep) hTop = colBase + Math.round((hTop - colBase) / 3.0f) * 3;
                     shift = hTop - colBase;
-                    boolean steep = Math.abs(nat - colBase) > m.beltWidth * 1.2;
                     // срезаем то, что выше новой поверхности (холм, деревья)
                     for (int wy = hTop + 1; wy <= Math.max(nat, hTop) + 10 && wy < level.getMaxY(); wy++) {
                         p.set(wx, wy, wz);
                         if (!level.getBlockState(p).isAir()) level.setBlock(p, air, 2);
                     }
-                    // досыпаем до новой поверхности
-                    for (int wy = hTop - 1; wy > nat && wy > minY; wy--) {
+                    // досыпаем до новой поверхности; у террас верхние 3 блока под газоном — кирпичная подпорная стенка
+                    for (int wy = hTop - 1; wy > Math.min(nat, hTop - 4) && wy > minY; wy--) {
                         p.set(wx, wy, wz);
                         BlockState cur = level.getBlockState(p);
-                        if (cur.isAir() || cur.canBeReplaced() || !cur.getFluidState().isEmpty())
+                        boolean wallPart = steep && hTop - wy <= 3;
+                        if (wallPart) level.setBlock(p, (wx + wy + wz) % 7 == 0 ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : stoneBricks, 2);
+                        else if (wy > nat && (cur.isAir() || cur.canBeReplaced() || !cur.getFluidState().isEmpty()))
                             level.setBlock(p, (hTop - wy) > 3 ? stone : dirt, 2);
                     }
                     p.set(wx, hTop, wz);
-                    level.setBlock(p, steep ? stoneBricks : grass, 2);
+                    level.setBlock(p, grass, 2);
                     if (snow && hTop + 1 < level.getMaxY()) {
                         p.set(wx, hTop + 1, wz);
                         if (level.getBlockState(p).isAir() && random.nextFloat() < 0.8f) level.setBlock(p, Blocks.SNOW.defaultBlockState(), 2);

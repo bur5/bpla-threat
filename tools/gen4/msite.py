@@ -37,8 +37,16 @@ def terrain_height(x, z):
         return int(round(lerp(G - 1, G + 8, t)))
     if z < 150: return G - 1
     if z < 156: return G - 1 + (z - 150)                  # парадные ступени: 6 ступеней до G+4
+    # подъём к гостинице: две террасы с подпорными стенками и парадная лестница по оси (без земляных обрывов)
+    band = HOTEL_CX - 13 <= x <= HOTEL_CX + 13
+    if band:
+        if z < 195: return G + 4
+        if z < 199: return G + 4 + (z - 194)          # первый марш: 4 ступени
+        if z < 200: return G + 8                       # площадка
+        if z < 205: return G + 8 + (z - 199)          # второй марш: 5 ступеней
+        return HOTEL_Y - 1                             # площадка перед гостиницей
     if z < 200: return G + 4
-    if z < HILL_Z: return G + 4 + int(round((z - 200) * (HOTEL_Y - 1 - (G + 4)) / (HILL_Z - 200)))
+    if z < HILL_Z: return G + 8
     return HOTEL_Y - 1
 
 
@@ -79,7 +87,7 @@ def build_terrain():
         for k in range(3):
             zz = TERR_N[3] + 1 + k
             if zz <= SW_N1 - 1:
-                HTOP[x, zz] = G - 1 + (2 - k)
+                HTOP[x, zz] = G + (2 - k)
                 S.set(x, HTOP[x, zz], zz, stairs_st("polished_andesite", 'north') if k == 2 or True else B("polished_andesite"))
                 S.set(x, HTOP[x, zz] - 1, zz, B("polished_andesite"))
     for z in range(z1, TERR_N[3] + 4):
@@ -114,6 +122,28 @@ def build_terrain():
             else:
                 st = B("grass_block", snowy="false") if random.random() < 0.9 else B("coarse_dirt")
             S.set(x, h, z, st)
+
+
+def retaining_walls():
+    """Перепады рельефа в ядре: вместо земляного откоса — подпорная стенка из каменного кирпича и ограждение сверху."""
+    x1, z1, x2, z2 = CORE
+    n = 0
+    for x in range(x1, x2 + 1):
+        for z in range(z1, z2 + 1):
+            h = HTOP[x, z]
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, nz = x + dx, z + dz
+                if not (x1 <= nx <= x2 and z1 <= nz <= z2): continue
+                hn = HTOP[nx, nz]
+                if h - hn < 2: continue
+                for y in range(hn + 1, h + 1):
+                    v = S.get(x, y, z)
+                    if v in ("#fill_dirt", "#fill_stone") or "grass_block" in (v or "") or "dirt" in (v or ""):
+                        S.set(x, y, z, B("stone_bricks") if (y + x + z) % 6 else B("mossy_stone_bricks")); n += 1
+                top = S.get(x, h, z) or ""
+                if "stairs" not in top and S.get(x, h + 1, z) == "#air":
+                    S.set(x, h + 1, z, wall_post("stone_brick"))
+    print("подпорные стенки:", n)
 
 
 def paving(x, z, h):
@@ -159,21 +189,26 @@ def grand_steps():
         for z in range(150, 157):
             for xx in (x, x + 2):
                 if xx <= PLAT[1]: S.set(xx, HTOP[xx, z] + 1, z, wall_post("granite") if z % 2 else wall_run("granite", 'z'))
-    # подъём к холму гостиницы — широкая лестница по оси гостиницы, по сторонам откосы с подпорной стенкой
+    # подъём к холму гостиницы — парадная лестница в два марша с площадкой, по сторонам террасы с подпорными стенками
     sx1, sx2 = HOTEL_CX - 13, HOTEL_CX + 13
-    for z in range(200, HILL_Z):
-        for x in range(PLAT[0], PLAT[1] + 1):
+    for z in list(range(195, 199)) + list(range(200, 205)):
+        for x in range(sx1, sx2 + 1):
             h = HTOP[x, z]
-            if sx1 <= x <= sx2:
-                S.set(x, h, z, stairs_st("polished_andesite", 'south'))
-            else:
-                S.set(x, h, z, B("grass_block", snowy="false") if (x + z) % 9 else B("coarse_dirt"))
+            S.set(x, h, z, stairs_st("polished_andesite", 'south') if (x - sx1) % 9 not in (0,) else B("polished_granite"))
+            S.set(x, h - 1, z, B("polished_andesite"))
         for x in (sx1 - 1, sx2 + 1):
-            S.set(x, HTOP[x, z] + 1, z, wall_post("andesite") if z % 2 else wall_run("andesite", 'z'))
+            S.set(x, HTOP[x, z] + 1, z, "#air")
+    for x in range(sx1, sx2 + 1):
+        for z in (199, 205):
+            S.set(x, HTOP[x, z], z, B("polished_granite") if x % 4 == 0 else B("polished_andesite"))
+    # террасы между подпорными стенками: газон, лавки, фонари
     for x in range(PLAT[0], PLAT[1] + 1):
-        S.set(x, HTOP[x, 200] + 1, 200, wall_run("stone_brick", 'x') if not (sx1 <= x <= sx2) else "#air") if HTOP[x, 199] < HTOP[x, 200] else None
-
-
+        if sx1 <= x <= sx2: continue
+        for z in range(200, HILL_Z):
+            S.set(x, HTOP[x, z], z, B("grass_block", snowy="false") if (x + z) % 11 else B("coarse_dirt"))
+    for x in range(PLAT[0] + 4, PLAT[1] - 3, 14):
+        if sx1 - 2 <= x <= sx2 + 2: continue
+        street_bench(x, 203, HTOP[x, 203] + 1, 'x') if False else None
 # ======================= Монумент Независимости (ТЗ 6.2) =======================
 def independence_monument(mx, mz):
     y0 = HTOP[mx, mz] + 1
@@ -552,14 +587,14 @@ def kiosk(x, z, y0, label, facing='south'):
 
 def metro_entrance(x1, z1, y_top, y_bot, length, axis='z', direction=1, w=4, label=("МЕТРО", "«Майдан", "Незалежності»")):
     """Вход в переход/метро: гранитные боковые стенки, лестница вниз, ограждения, светильники, указатель «М»."""
-    n = y_top - y_bot
+    n = y_top - y_bot + 1          # первая ступень — на уровне мостовой, последняя — на полу перехода
     for k in range(n):
         for i in range(w):
             if axis == 'z':
                 x, z = x1 + i, z1 + direction * k
             else:
                 x, z = x1 + direction * k, z1 + i
-            yy = y_top - 1 - k
+            yy = y_top - k
             S.set(x, yy, z, stairs_st("polished_andesite", ('north' if direction > 0 else 'south') if axis == 'z' else ('west' if direction > 0 else 'east')))
             S.fill(x, yy + 1, z, x, yy + 5, z, "#air")
             S.set(x, yy - 1, z, B("polished_andesite"))
@@ -664,7 +699,7 @@ def underground():
             S.fill(dx_, UG1 + 1, wz, dx_ + 1, UG1 + 2, wz, "#air")
             r = Room(kinds[ki % len(kinds)], x + 1, min(za, zb), x2_ - 1, max(za, zb), UG1 + 1, 4, 'south' if side == 'n' else 'north', dx_)
             ki += 1
-            shop(r)
+            furnish(r)
             label = SHOP_LABEL.get(r.kind)
             if label: sign(dx_ + 2 if dx_ + 2 < x2_ else dx_ - 1, UG1 + 3, wz + (1 if side == 'n' else -1), 'south' if side == 'n' else 'north', label) if False else None
             x = x2_ + 2
@@ -743,7 +778,7 @@ def underground():
     S.fill(vx1 - 1, UG2 + 1, ez, vx1 - 1, UG2 + 4, ez + 2, "#air")
     for z in (97, 99, 101):
         S.set(vx1 + 5, UG2 + 1, z, trap_st("iron", 'east', "bottom", True))
-    counter(vx1 + 9, UG2 + 1, 97, 'west', 3)
+    furnish(Room("metro", vx1 + 6, 96, vx1 + 11, 102, UG2 + 1, 4, 'south', vx1 + 7))
     # проход из вестибюля в нижний уровень ТЦ
     S.fill(vx1 + 6, UG2 + 1, 103, vx1 + 9, UG2 + 4, lz1, "#air")
     S.fill(vx1 + 6, UG2, 103, vx1 + 9, UG2, lz1, B("polished_andesite"))

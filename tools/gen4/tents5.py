@@ -1,0 +1,173 @@
+"""Интерьеры палаток по ТЗ №2 (P01–P10): по три варианта A/B/C на тип, модули мебели из interior.py."""
+from core import *
+from interior import *
+from interior import _ENT_CELLS
+import interior as I
+
+
+class TentRoom(Room5):
+    """Внутренность палатки как «комната»: задняя стенка — N, вход — S, боковые стенки — W/E."""
+
+    def __init__(L, T, h):
+        L.T = T
+        L.y, L.h = T.y, h
+        L.W, L.D = T.Wd - 2, T.L - 2
+        L.occ = np.zeros((L.W, L.D), np.int8)
+        L.du = min(max(T.Wd // 2 - 1, 0), L.W - 1)
+        L.food0 = STATS['food_visible']; L.ents0 = STATS['frames'] + STATS['paintings']
+        L.wood = random.choice(["spruce", "birch", "oak"])
+        L.soft = random.choice(SOFT); L.rug = random.choice(RUGS); L.lamps = []
+        for v in range(L.D - 1, max(-1, L.D // 2 - 1), -1): L.occ[L.du, v] = 2
+        x0, z0 = T.w(0, 0); x1, z1 = T.w(1, 0)
+        L._e = {(1, 0): 'east', (-1, 0): 'west', (0, 1): 'south', (0, -1): 'north'}[(x1 - x0, z1 - z0)]
+
+    def xz(L, u, v):
+        return L.T.w(u + 1, L.T.L - 2 - v)
+
+    def wf(L, f):
+        return {'n': L.T.inn, 's': L.T.face, 'e': L._e, 'w': OPP[L._e], 'up': 'up', 'down': 'down'}[f]
+
+
+def tent_light(L, n=1, garland=False):
+    """L09 — фонарь под коньком (подвешен к ткани), L10 — гирлянда из нескольких фонарей и свечей."""
+    T = L.T
+    mid = T.Wd // 2
+    for k in range(n):
+        b = int((k + 1) * T.L / (n + 1))
+        x, z = T.w(mid, b)
+        for dy in range(6, 1, -1):
+            if not S.is_air(x, T.y + dy, z) and S.is_air(x, T.y + dy - 1, z) and S.is_air(x, T.y + dy - 2, z):
+                S.set(x, T.y + dy - 1, z, lantern_st(True)); STATS['L10' if garland else 'L09'] += 1
+                break
+
+
+def tent_flag(L):
+    F = wall(L, 'N')
+    x, y, z = F.xyz(L.W // 2, 0, 1)
+    if S.is_air(x, y, z):
+        S.set(x, y, z, B(random.choice(["blue", "yellow"]) + "_wall_banner", facing=F.face('in')))
+
+
+def done(L, tid):
+    fr = L.free_ratio()
+    STATS['tents'] += 1; STATS[f"tpl_{tid}"] += 1; STATS[f"tvar_{L.var}"] += 1
+    food = STATS['food_visible'] - L.food0
+    x, z = L.xz(L.du, L.D - 1)
+    I.REPORT.append((tid, L.var, L.W, L.D, round(fr, 2), food, STATS['frames'] + STATS['paintings'] - L.ents0, "camp", I.views_for(L)))
+
+
+def P01(T):          # большая армейская
+    L = TentRoom(T, 3); L.var = pick_var("P01"); v = L.var
+    beds = {'A': 6, 'B': 7, 'C': 8}[v]
+    mods = []
+    for i in range(beds):
+        mods.append((M24_cot, {}) if (v == 'A' or i % 2 == 0) else (M23_sleeping_bag, {}))
+    run_wall(L, 'W', mods[:beds // 2] + [bag], gap=0, start=0)
+    run_wall(L, 'E', mods[beds // 2:] + [bag], gap=0, start=1)
+    run_wall(L, 'N', [M66_stove, (M65_firewood, {'n': 2}), (M36_tea, {'n': 2})], start=0)
+    run_center(L, M09_folding, 2, 1, margin=(2, 2), maxn=1 if v != 'C' else 2, min_free=0.3)
+    if v != 'A':
+        run_wall(L, 'S', [(M64_dryer, {'n': 1}), M61_suitcase], start=0)
+    if v == 'C': run_wall(L, 'S', [(M37_crate, {'item': "bread"}), (M37_crate, {'item': "potato"})])
+    tent_flag(L); tent_light(L, 3)
+    done(L, "P01")
+
+
+def P02(T):          # средняя армейская
+    L = TentRoom(T, 2); L.var = pick_var("P02"); v = L.var
+    left = [(M24_cot, {})] * 2 if v == 'A' else [(M24_cot, {}), (M23_sleeping_bag, {})]
+    right = [(M24_cot, {})] * 2 if v == 'A' else [(M23_sleeping_bag, {})] * (2 if v == 'B' else 3)
+    run_wall(L, 'W', left, gap=0, start=0)
+    run_wall(L, 'E', right, gap=0, start=0)
+    run_wall(L, 'N', [M66_stove, (M09_folding, {})], start=0)
+    run_wall(L, 'S', [bag, bag] if v != 'A' else [bag], start=0)
+    tent_light(L, 2); done(L, "P02")
+
+
+def P03(T):          # купольная
+    L = TentRoom(T, 2); L.var = pick_var("P03"); v = L.var
+    run_wall(L, 'W', [(M23_sleeping_bag, {})], start=0)
+    if v == 'B': run_wall(L, 'E', [(M23_sleeping_bag, {})], start=0)
+    else: run_wall(L, 'E', [bag] + ([bag] if v == 'C' else []), start=0)
+    F = wall(L, 'N')
+    F.top(1 if L.W > 1 else 0, 0, 0, "bread") if False else None
+    x, z = L.xz(L.W - 1, 0)
+    frame(x, L.y, z, 'up', random.choice(["bread", "apple", "cookie"])) if S.is_air(x, L.y, z) and support_ok(x, L.y - 1, z) else None
+    x, z = L.xz(0, L.D - 1)
+    S.set(x, L.y, z, lantern_st(False)) if S.is_air(x, L.y, z) else None
+    STATS['L09'] += 1
+    done(L, "P03")
+
+
+def P04(T):          # с тамбуром
+    L = TentRoom(T, 2); L.var = pick_var("P04"); v = L.var
+    run_wall(L, 'N', [(M23_sleeping_bag, {}), (M23_sleeping_bag, {})] if v != 'C' else [(M23_sleeping_bag, {})], gap=0, start=0)
+    run_wall(L, 'S', [bag, M38_breadbasket] + ([M61_suitcase] if v == 'C' else []), start=0)
+    if v == 'B': run_wall(L, 'E', [(M09_folding, {})], start=0)
+    x, z = L.xz(L.W - 1, L.D - 1)
+    if S.is_air(x, L.y, z): S.set(x, L.y, z, lantern_st(False)); STATS['L09'] += 1
+    done(L, "P04")
+
+
+def P05(T):          # шатёр полевой кухни
+    L = TentRoom(T, 3); L.var = pick_var("P05"); v = L.var
+    run_wall(L, 'N', [M40_field_station, (M36_tea, {'n': 2}), M40_field_station], start=0)
+    run_wall(L, 'W', [(M37_crate, {'item': k, 'loot': "maidan_kitchen" if k == "potato" else None}) for k in ["potato", "beetroot", "carrot", "bread", "apple"]], gap=0, start=0)
+    run_wall(L, 'E', [(M32_wash, {'n': 3}), (M28_counter, {'n': 2})], start=0)
+    run_center(L, M02_table, 3, 2, margin=(2, 2), maxn=1 if v != 'C' else 2, items=["bread", "potato", "carrot", "beetroot", "cooked_beef", "bowl"], min_free=0.3)
+    tent_light(L, 3)
+    done(L, "P05")
+
+
+def P06(T):          # чайная
+    L = TentRoom(T, 2); L.var = pick_var("P06"); v = L.var
+    run_wall(L, 'N', [(M36_tea, {'n': 3})], start=0)
+    run_wall(L, 'W', [(M37_crate, {'item': "glass_bottle"}), (M37_crate, {'item': "bread"})], gap=0, start=0)
+    run_wall(L, 'E', [(M08_bench, {'n': 2})], start=0)
+    if v != 'A': run_center(L, M09_folding, 2, 1, margin=(1, 1), maxn=1, min_free=0.3)
+    tent_light(L, 2)
+    done(L, "P06")
+
+
+def P07(T):          # медицинская
+    L = TentRoom(T, 2); L.var = pick_var("P07"); v = L.var
+    run_wall(L, 'N', [(M25_med_bed, {'stand': False})] * (2 if v != 'C' else 3), gap=1, start=0)
+    run_wall(L, 'E', [(M28_counter, {'n': 2, 'food': False}), (M44_trolley, {'d0': 0})], start=0)
+    run_wall(L, 'W', [(M26_stretcher, {})] if v == 'C' else [(M45_dressing, {})], start=0)
+    run_wall(L, 'S', [(M37_crate, {'item': "glass_bottle", 'loot': "maidan_medic"})], start=0)
+    tent_light(L, 2)
+    done(L, "P07")
+
+
+def P08(T):          # часовня
+    L = TentRoom(T, 2); L.var = pick_var("P08"); v = L.var
+    F = wall(L, 'N')
+    a = L.W // 2
+    if F.ok(a, 0):
+        F.set(a, 0, 0, slab_st("birch", "top")); x, y, z = F.xyz(a, 0, 1); candle(x, y, z, None, 3)
+    n = {'A': 1, 'B': 2, 'C': 3}[v]
+    run_wall(L, 'W', [(M08_bench, {'n': 2})] * n, gap=0, start=1)
+    run_wall(L, 'E', [(M08_bench, {'n': 2})] * n, gap=0, start=1)
+    tent_light(L, 1)
+    done(L, "P08")
+
+
+def P09(T):          # региональная
+    L = TentRoom(T, 2); L.var = pick_var("P09"); v = L.var
+    run_wall(L, 'W', [(M23_sleeping_bag, {})] * 2, gap=0, start=0)
+    run_wall(L, 'E', [(M09_folding, {}), (M37_crate, {'item': "bread"})], start=0)
+    if v != 'A': run_wall(L, 'N', [(M36_tea, {'n': 2})], start=0)
+    tent_flag(L); tent_light(L, 1)
+    done(L, "P09")
+
+
+def P10(T):          # деревянная будка
+    L = TentRoom(T, 2); L.var = pick_var("P10"); v = L.var
+    if v == 'A': run_wall(L, 'N', [(M15_rack, {'n': 2}) if False else (M16_wood_rack, {'n': 2})], start=0)
+    if v == 'B': run_wall(L, 'N', [(M02_table, {'w': 2, 'items': ["shears", "iron_ingot", "string", "paper"]})], start=0)
+    if v == 'C': run_wall(L, 'N', [(M37_crate, {'item': "bread"}), (M37_crate, {'item': "potato"})], start=0, gap=0)
+    run_wall(L, 'W', [(M65_firewood, {'n': 2})], start=0)
+    run_wall(L, 'E', [M67_generator] if v != 'C' else [(M37_crate, {'item': "apple"})], start=0)
+    x, z = L.xz(L.du, 0)
+    tent_light(L, 1)
+    done(L, "P10")

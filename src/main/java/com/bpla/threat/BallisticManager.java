@@ -176,7 +176,8 @@ public final class BallisticManager {
             // ракеты залпа приходят не одновременно: разброс 0–3 секунды
             int delay = i == 0 ? 0 : r.nextInt(0, 60);
             final int ft = t;
-            TASKS.add(new Task(server.getTickCount() + delay, () -> scheduleMissile(server, level, aim, cfg, ft)));
+            missilesInFlight++;          // считаем сразу, чтобы отбой не прозвучал раньше последней ракеты залпа
+            TASKS.add(new Task(server.getTickCount() + delay, () -> spawnMissile(level, aim, cfg, ft)));
         }
         StringBuilder sb = new StringBuilder();
         for (int t = 0; t < 3; t++) if (byType[t] > 0) {
@@ -269,11 +270,15 @@ public final class BallisticManager {
     }
 
     public static void scheduleMissile(MinecraftServer server, ServerLevel level, Vec3 aim, BplaConfig cfg, int type) {
+        missilesInFlight++;
+        spawnMissile(level, aim, cfg, type);
+    }
+
+    private static void spawnMissile(ServerLevel level, Vec3 aim, BplaConfig cfg, int type) {
         double alt = Math.min(level.getMaxY() - 4, aim.y + cfg.missileAltitude);
         // «Кинжал» заходит круче, «Искандер» — с небольшим наклоном
         double back = (alt - aim.y) * (type == MissileEntity.KINZHAL ? 0.06 : 0.14);
         Vec3 from = new Vec3(aim.x + Math.cos(bearing) * back, alt, aim.z + Math.sin(bearing) * back);
-        missilesInFlight++;
         MissileEntity m = new MissileEntity(ModEntities.MISSILE, level);
         m.setMissileType(type);
         m.launch(from, aim, cfg.missileSpeed * MissileEntity.speedFactor(type));

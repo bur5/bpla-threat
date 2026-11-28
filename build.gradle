@@ -84,3 +84,25 @@ publishing {
 tasks.named("runServer") {
 	standardInput = System.in
 }
+
+// Скриншоты из настоящего клиента (клиентские игровые тесты Fabric). Только по -Pshots, чтобы не мешать основной сборке.
+if (project.hasProperty('shots')) {
+	fabricApi {
+		configureTests {
+			createSourceSet = true
+			modId = "bpla_threat_shots"
+			enableGameTests = false
+			enableClientGameTests = true
+			eula = true
+		}
+	}
+	dependencies {
+		productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	}
+	tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+		jvmArgs.add("-Dfabric.client.gametest")
+		jvmArgs.add("-Dfabric.client.gametest.disableNetworkSynchronizer=true")
+		jvmArgs.add("-Xmx3G")
+		useXVFB = true
+	}
+}

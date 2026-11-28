@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "bpla_threat_shots",
+  "version": "1.0.0",
+  "name": "BPLA Threat screenshots",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-client-gametest": ["com.bpla.threat.shots.MaidanShots"]
+  },
+  "depends": {"bpla_threat": "*"}
+}

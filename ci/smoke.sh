@@ -46,6 +46,9 @@ send "item replace block 14 -60 10 container.1 with minecraft:firework_rocket 16
 send "execute positioned 0 -60 40 run bpla missile" 8
 say_if "unless block 0 -61 40 minecraft:grass_block" "CRATER_OK"
 for k in 1 2 3 4 5 6 7 8 9 10; do send "execute positioned $((10 + k * 3)) -60 30 run bpla missile" 5; done
+send "execute positioned 0 -60 80 run bpla missile kinzhal" 8
+send "execute positioned 30 -60 80 run bpla missile oreshnik" 12
+send "bpla ballistic 3 kinzhal" 3
 # --- восстановление после прилёта ---
 send "forceload add -112 -16 112 144" 6
 send "setblock 14 -60 10 minecraft:air" 1
@@ -70,24 +73,28 @@ send "item replace block 60 -60 -60 container.0 with minecraft:firework_rocket 1
 send "forceload add 0 -160 112 -16" 4
 send "execute positioned 60 -60 -150 run bpla missile" 10
 # --- Майдан командой ---
-send "forceload add 300 0 459 255" 8
-send "forceload add 460 0 619 255" 15
+send "forceload add 300 0 479 279" 8
+send "forceload add 480 0 655 279" 15
 send "execute positioned 300 -60 0 run bpla maidan" 45
-say_if "unless block 450 -28 184 minecraft:air" "MONUMENT_OK"
-say_if "if entity @e[type=bpla_threat:protester,x=300,y=-100,z=0,dx=320,dy=150,dz=256]" "PROTESTERS_OK"
-say_if "if entity @e[type=bpla_threat:protester,x=300,y=-100,z=0,dx=320,dy=150,dz=256,nbt={BplaRole:3}]" "TRADERS_OK"
-send "execute positioned 449 -60 140 run bpla chant" 3
-send "execute positioned 449 -60 140 run bpla chant" 3
-send "execute positioned 449 -60 140 run bpla anthem" 25
+say_if "unless block 462 -28 196 minecraft:air" "MONUMENT_OK"
+say_if "if entity @e[type=bpla_threat:protester,x=300,y=-100,z=0,dx=344,dy=150,dz=280]" "PROTESTERS_OK"
+say_if "if entity @e[type=bpla_threat:protester,x=300,y=-100,z=0,dx=344,dy=150,dz=280,nbt={BplaRole:3}]" "TRADERS_OK"
+say_if "if entity @e[type=minecraft:painting,x=300,y=-100,z=0,dx=344,dy=150,dz=280]" "PAINTINGS_OK"
+say_if "if entity @e[type=minecraft:item_frame,x=300,y=-100,z=0,dx=344,dy=150,dz=280]" "FRAMES_OK"
+send "execute if entity @e[type=minecraft:item_frame,x=300,y=-100,z=0,dx=344,dy=150,dz=280]" 1
+send "execute if entity @e[type=minecraft:painting,x=300,y=-100,z=0,dx=344,dy=150,dz=280]" 1
+send "execute positioned 461 -60 152 run bpla chant" 3
+send "execute positioned 461 -60 152 run bpla chant" 3
+send "execute positioned 461 -60 152 run bpla anthem" 25
 send "give @a bpla_threat:molotov 4" 1
 send "summon bpla_threat:molotov 5 -50 5 {Motion:[0.0,-0.5,0.0]}" 6
 say_if "if block 5 -60 5 minecraft:fire" "MOLOTOV_FIRE"
 say_if "if block 4 -60 5 minecraft:fire" "MOLOTOV_FIRE2"
 # --- Майдан через генерацию мира (/place structure) ---
-send "forceload add 536 -120 695 135" 8
-send "forceload add 696 -120 855 135" 15
+send "forceload add 528 -140 711 139" 8
+send "forceload add 712 -140 871 139" 15
 send "place structure bpla_threat:maidan 700 -60 0" 45
-say_if "if entity @e[type=bpla_threat:protester,x=536,y=-100,z=-120,dx=320,dy=150,dz=256]" "PLACE_STRUCTURE_OK"
+say_if "if entity @e[type=bpla_threat:protester,x=528,y=-100,z=-140,dx=344,dy=150,dz=280]" "PLACE_STRUCTURE_OK"
 send "locate structure bpla_threat:maidan" 5
 send "stop" 30
 exec 3>&-

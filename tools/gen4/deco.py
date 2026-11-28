@@ -98,9 +98,8 @@ def stove_food(x, y, z, facing, kind="smoker", raw=None, cooked=None, lit=True):
     its = []
     if raw: its.append((0, raw[0], raw[1]))
     if cooked: its.append((2, cooked[0], cooked[1]))
-    lt = 1000000000 if lit else 0
-    gbe(x, y, z, "{Items:" + items_snbt(its) + f",lit_time_remaining:{lt}s,lit_total_time:{lt},cooking_time_spent:0s,cooking_total_time:200s}}"
-        .replace(f"lit_time_remaining:{lt}s", f"lit_time_remaining:{lt}"))
+    lt = 1000000000 if lit else 0      # горит «вечно», но сама еду не создаёт
+    gbe(x, y, z, "{Items:" + items_snbt(its) + f",lit_time_remaining:{lt},lit_total_time:{max(lt, 1)},cooking_time_spent:0,cooking_total_time:200}}")
     STATS['stoves_food'] += 1
 
 

@@ -54,3 +54,39 @@ jobs:
           git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "build ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-log
+
+  # Скриншоты из настоящего клиента (виртуальный экран, программная отрисовка)
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - run: chmod +x ./gradlew
+      - name: packages
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers libgl1-mesa-dri > /dev/null
+      - name: client screenshots
+        continue-on-error: true
+        shell: bash
+        timeout-minutes: 75
+        run: |
+          set -o pipefail
+          ./gradlew -Pshots runProductionClientGameTest --stacktrace 2>&1 | tail -c 400000 > shots.log
+      - name: publish shots
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p /tmp/shots
+          cp shots.log /tmp/shots/ 2>/dev/null || echo "no log" > /tmp/shots/shots.log
+          find . -path ./node_modules -prune -o -name "*.png" -path "*screenshot*" -print | head -400 | while read f; do cp "$f" /tmp/shots/; done
+          find . -name "latest.log" -path "*run*" | head -3 | while read f; do cp "$f" /tmp/shots/client-$(echo $f | md5sum | cut -c1-6).log; done
+          ls /tmp/shots | head -5
+          echo "${GITHUB_SHA}" > /tmp/shots/status.txt
+          cd /tmp/shots
+          git init -q -b ci-shots
+          git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "shots ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-shots

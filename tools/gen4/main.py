@@ -1,5 +1,5 @@
 import sys, time
-sys.path.insert(0, '/home/claude/tools/gen4')
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 t0 = time.time()
 from core import *
 from furniture import *
@@ -8,10 +8,12 @@ from msite import *
 import msite as SITE
 from buildings import *
 from camp import *
+from deco import tree, STATS as DSTATS
 
 random.seed(2014)
 build_terrain()
 grand_steps()
+retaining_walls()
 print("terrain", round(time.time() - t0, 1))
 
 # ---------- северная сторона Крещатика ----------
@@ -86,16 +88,16 @@ for x in range(30, 296, 13):
     for z in (87, 122):
         if 100 <= x <= 118 or 102 <= x <= 112: continue
         if any(S.get(x, G, z + dz) not in ("#air", "#keep") for dz in (-1, 0, 1)): continue
-        winter_tree(x, z, G, kinds[ti % 3], ti); ti += 1
+        tree(x, G, z, ["oak", "fancy_oak", "oak", "birch"][ti % 4]); ti += 1
 for (x, z) in [(120, 46), (160, 44), (186, 48), (214, 58), (70, 190), (40, 200), (52, 175), (30, 220), (90, 215), (110, 228),
                (260, 150), (285, 160), (270, 175), (295, 140), (250, 238) if False else (240, 230), (226, 210)]:
     y = int(SITE.HTOP[x, z]) + 1
-    if S.is_air(x, y, z): winter_tree(x, z, y, random.choice(kinds), ti); ti += 1
+    if S.is_air(x, y, z): tree(x, y, z, random.choice(["spruce", "spruce", "oak", "birch", "fancy_oak"])); ti += 1
 for x in range(24, 300, 13):
     if 100 <= x <= 118: continue
     lamp_tall(x + 6, 91, G - 1, 'z', 1) if S.is_air(x + 6, G - 1, 91) or True else None
     lamp_tall(x + 6, 118, G - 1, 'z', -1)
-for (x, z) in [(115, 50), (135, 70), (160, 50), (190, 66), (215, 76), (80, 128), (100, 150), (125, 152), (175, 152), (200, 150),
+for (x, z) in [(115, 50), (135, 70), (160, 50), (190, 66), (215, 76), (80, 128), (100, 147), (125, 147), (175, 147), (200, 147),
                (230, 128), (236, 170), (244, 190), (236, 210), (244, 228)]:
     y = int(SITE.HTOP[x, z]) + 1
     if S.is_air(x, y, z): lamp_historic(x, z, y)
@@ -112,10 +114,47 @@ snow_pass(SITE.HTOP, SITE.ZONE, (BELT, W - BELT), (BELT, D - BELT))
 print("details", round(time.time() - t0, 1))
 
 S.rally = S.rally
+from checks import doors_check, stairs_check, light_check_and_fix
+print("проверки:")
+doors_check()
+stairs_check()
+light_check_and_fix(S.belt == 0)
 print("palette", len(S.pal), "bes", len(S.bes), "spawns", len(S.spawns), "fires", len(S.fires))
 validate()
 print("after validate: bes", len(S.bes), "spawns", len(S.spawns))
-export(sys.argv[1] if len(sys.argv) > 1 else '/tmp/maidan4.bin')
+np.save('/tmp/maidan_grid_core.npy', S.g)
+PAD = 12
+pad_belt(PAD)
+export(sys.argv[1] if len(sys.argv) > 1 else '/tmp/maidan5.bin')
 np.save('/tmp/maidan_grid.npy', S.g)
 json.dump(S.pal, open('/tmp/maidan_pal.json', 'w'))
 print("done", round(time.time() - t0, 1))
+from deco import STATS
+from interior import REPORT
+# ---------- виды для скриншотов из клиента ----------
+seen = {}
+lines = []
+for r in REPORT:
+    tid, var = r[0], r[1]
+    k = (tid, var) if tid.startswith("P") else tid
+    if k in seen or not r[-1]: continue
+    seen[k] = 1
+    for i, (x, y, z, yaw, pitch) in enumerate(r[-1]):
+        lines.append(f"{tid}{var}_{i} {x + PAD:.1f} {y} {z + PAD:.1f} {yaw} {pitch} 0")
+night = [l for l in lines if l.split()[0][:3] in ("T06", "T10", "T14", "T20", "T22", "T30", "T38", "T42", "T28", "T34") and l.split()[0].endswith("_0")]
+lines += [l.replace("_0 ", "_night ").rsplit(" ", 1)[0] + " 1" for l in night]
+for name, (x, y, z, yaw, pitch) in {"over_maidan": (160, 95, 300, 180, 30), "over_khreshchatyk_w": (-20, 70, 110, -90, 20),
+                                     "over_khreshchatyk_e": (350, 70, 110, 90, 20), "street_level": (60, 33, 105, -90, 5),
+                                     "monument": (150, 38, 140, 0, 10), "hotel_steps": (190, 37, 186, 0, 5), "camp": (90, 34, 112, -60, 15),
+                                     "globus_mall": (100, 26, 155, -90, 5), "belt_edge_n": (160, 60, -25, 0, 25), "over_night": (160, 95, 300, 180, 30)}.items():
+    lines.append(f"{name} {x + PAD} {y} {z + PAD} {yaw} {pitch} {1 if 'night' in name else 0}")
+vp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/gametest/resources/bpla_views.txt")
+open(vp, "w").write("\n".join(lines) + "\n")
+print("views", len(lines))
+import collections
+print("STATS", dict(STATS))
+tp = collections.Counter(r[0] for r in REPORT)
+print("templates used", len(tp), sorted(tp.items()))
+low = [r for r in REPORT if r[4] < 0.5]
+print("rooms", len(REPORT), "free<0.5:", len(low), low[:15])
+json.dump(REPORT, open('/tmp/maidan_rooms.json', 'w'))

@@ -19,6 +19,7 @@ def building_shell(x1, z1, x2, z2, yg, top):
 def post_office(x1, z1, x2, z2, yg=G):
     """Фасад на юг (к площади и Крещатику). Тяжёлый цоколь с рустовкой, колоссальный ордер на 2–4 этажах,
     угловая ротонда-портик со стороны площади, операционный зал двусветный."""
+    S.bld = 'post'
     floors = 5
     yl = y_levels(yg, GH, floors, FH)
     top = yl[-1]
@@ -96,6 +97,7 @@ def post_office(x1, z1, x2, z2, yg=G):
 # ======================= Сталинские дома (ТЗ 11) =======================
 def stalin_A(x1, z1, x2, z2, face='south', yg=G, floors=6, shops=None, partial=False, label=None):
     """Тип A — парадный жилой дом: пилястры, балконы, магазины внизу."""
+    S.bld = 'flat'
     yl = y_levels(yg, GH, floors, FH)
     top = yl[-1]
     building_shell(x1, z1, x2, z2, yg, top)
@@ -135,6 +137,7 @@ def stalin_A(x1, z1, x2, z2, face='south', yg=G, floors=6, shops=None, partial=F
 def stalin_B(x1, z1, x2, z2, face='south', yg=G, floors=6, tower_end='east'):
     """Тип B — угловой дом с башней: угловой объём выше на 10–18 блоков, лоджии, бельведер с колоннами и
     небольшим завершением (не средневековый шпиль)."""
+    S.bld = 'flat'
     top = stalin_A(x1, z1, x2, z2, face, yg, floors, shops=[["ТКАНИНИ"], ["ГОДИННИКИ"], ["ГАСТРОНОМ"], ["АПТЕКА"]])
     plane = z2 if face == 'south' else z1
     tw = 12
@@ -176,6 +179,7 @@ def stalin_B(x1, z1, x2, z2, face='south', yg=G, floors=6, tower_end='east'):
 
 def stalin_C(x1, z1, x2, z2, face='south', yg=G, floors=5, end_wall=None):
     """Тип C — торговый и административный корпус: крупные витрины, частые окна, пояса на каждом этаже."""
+    S.bld = 'flat'
     yl = y_levels(yg, GH, floors, FH)
     top = yl[-1]
     building_shell(x1, z1, x2, z2, yg, top)
@@ -207,6 +211,7 @@ def stalin_C(x1, z1, x2, z2, face='south', yg=G, floors=5, end_wall=None):
 def trade_unions(x1, z1, x2, z2, yg=G):
     """Регулярная сетка окон (модуль 3–4), вертикальные простенки и тонкие пояса, утопленный вход с козырьком,
     плоская кровля, угловая часть с часами/экраном. Этажи по ТЗ 8.3–8.8 (реконструкция категории C)."""
+    S.bld = 'tu'
     floors = 8
     fh = 5
     yl = [yg - 1 + k * fh for k in range(floors + 1)]
@@ -313,6 +318,7 @@ def trade_unions(x1, z1, x2, z2, yg=G):
 def hotel(x1, z1, x2, z2, yg):
     """Симметричный фасад на север (к площади), массивный низ, центральный высотный объём выше крыльев,
     ступенчатые переходы высот, вертикальный ритм окон. Без высокого шпиля."""
+    S.bld = 'hotel'
     wing_floors, mid_floors = 7, 11
     fh = 5
     yl_w = y_levels(yg, GH, wing_floors, fh)
@@ -402,6 +408,7 @@ def hotel(x1, z1, x2, z2, yg):
 # ======================= Октябрьский дворец (частичный объём на склоне) =======================
 def october_palace(x1, z1, x2, z2, yg):
     """Классицистический дворец на возвышенности: колоннада, широкая лестница; построен частичным объёмом."""
+    S.bld = None
     h = 16
     S.fill(x1, yg - 1, z1, x2, yg + h + 4, z2, "#air")
     S.fill(x1, yg - 6, z1, x2, yg - 2, z2, "#fill_stone")

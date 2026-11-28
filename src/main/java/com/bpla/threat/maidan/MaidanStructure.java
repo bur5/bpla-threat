@@ -37,10 +37,20 @@ public class MaidanStructure extends Structure {
             }
         }
         Arrays.sort(hs);
-        if (hs[13] - hs[2] > 22) return Optional.empty();          // слишком горный рельеф
+        if (hs[13] - hs[2] > 14) return Optional.empty();          // слишком неровный рельеф: ищем место ровнее
         int seaLevel = ctx.chunkGenerator().getSeaLevel();
         int ground = (hs[7] + hs[8]) / 2 + 1;                       // медиана, уровень ходьбы
         if (ground <= seaLevel) return Optional.empty();
+        // край ядра: перепад до окружающего рельефа должен уложиться в пологий переходный пояс
+        for (int k = 0; k < 16; k++) {
+            double t = k / 16.0 * 4;
+            int side = (int) t;
+            double f = t - side;
+            int x = switch (side) { case 0 -> x0 + bw + (int) (f * (sx - 2 * bw)); case 1 -> x0 + sx - bw; case 2 -> x0 + sx - bw - (int) (f * (sx - 2 * bw)); default -> x0 + bw; };
+            int z = switch (side) { case 0 -> z0 + bw; case 1 -> z0 + bw + (int) (f * (sz - 2 * bw)); case 2 -> z0 + sz - bw; default -> z0 + sz - bw - (int) (f * (sz - 2 * bw)); };
+            int h = ctx.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, ctx.heightAccessor(), ctx.randomState());
+            if (Math.abs(h - ground) > 16) return Optional.empty();
+        }
         int originY = ground - MaidanData.get().ground;
         if (originY < ctx.heightAccessor().getMinY() + 1) return Optional.empty();
         BlockPos origin = new BlockPos(x0, originY, z0);

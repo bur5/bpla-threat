@@ -364,3 +364,101 @@ def snow_pass(HTOP, ZONE, x_range, z_range):
                 S.set(x, y + 1, z, snow_st(layers))
             elif zone in (1, 3) and noise2(x, z, 77) > 0.8:
                 S.set(x, y, z, B("packed_ice") if noise2(x, z, 79) > 0.92 else B("light_gray_concrete_powder") if False else S.get(x, y, z))
+
+
+# ================= v5: оболочки палаток + интерьеры по ТЗ №2 (tents5.py) =================
+def _v5(shell, interior, outside=None):
+    def fn(T, label):
+        shell(T)
+        interior(T)
+        if outside: outside(T)
+        plaque(T, label)
+    return fn
+
+
+def _shell_army_big(T): gable_tent(T, random.choice(["khaki", "olive"]), 2, 5)
+def _shell_army_mid(T): gable_tent(T, random.choice(["dark", "faded"]), 2, 4)
+def _shell_dome(T): dome_tent(T, random.choice(["blue", "gray", "olive", "orange"]))
+
+
+def _shell_vestibule(T):
+    pal = random.choice(["gray", "blue", "olive"])
+    gable_tent(T, pal, 1, 3)
+    for a in range(T.Wd):
+        x, z = T.w(a, T.L - 1); S.set(x, T.y + 2, z, "#air"); S.set(x, T.y + 3, z, "#air")
+        S.set(x, T.y + 1, z, cloth(pal, x, 1, z))
+
+
+def _shell_kitchen(T): gable_tent(T, random.choice(["white", "faded"]), 3, 5, open_front=True, snow=0.3)
+def _shell_tea(T): gable_tent(T, random.choice(["blue", "white"]), 2, 4, open_front=True)
+def _shell_medic(T): gable_tent(T, "white", 2, 4)
+
+
+def _shell_chapel(T):
+    gable_tent(T, "white", 2, 5, snow=0.3)
+    for dy in range(5, 8):
+        x, z = T.w(T.Wd // 2, 0); S.set(x, T.y + dy, z, fence_st("dark_oak"))
+    x, z = T.w(T.Wd // 2, 0); S.set(x, T.y + 8, z, B("gold_block"))
+
+
+def _shell_region(T): gable_tent(T, random.choice(["blue", "gray", "olive"]), 2, 4, open_front=True)
+
+
+def _shell_hut(T):
+    T.clear(4)
+    for a in range(T.Wd):
+        for b in range(T.L):
+            x, z = T.w(a, b)
+            S.set(x, T.y - 1, z, B("spruce_planks"))
+            if a in (0, T.Wd - 1) or b in (0, T.L - 1):
+                for dy in range(3): S.set(x, T.y + dy, z, B(random.choice(["spruce_planks", "oak_planks", "stripped_spruce_wood", "dark_oak_planks"])))
+            S.set(x, T.y + 3, z, slab_st("spruce") if b < T.L // 2 else slab_st("spruce", "top"))
+            if noise2(x, z, 51) > 0.35: S.set(x, T.y + 4, z, snow_st(1 + (b % 2)))
+    T.set(T.Wd // 2, 0, 0, "#air"); T.set(T.Wd // 2, 1, 0, "#air")
+    T.set(1, 1, 0, pane(None, 'x' if T.face in ('north', 'south') else 'z'))
+
+
+def _out_kitchen(T):
+    # очередь у раздачи и костёр с едой снаружи (под открытым небом — по ТЗ 16.3)
+    for i in range(3):
+        x, z = T.w(T.Wd // 2, -2 - i); spawn(x, T.y, z, "regular")
+    x, z = T.w(1, -3)
+    if S.is_air(x, T.y, z) and S.is_air(x, T.y + 1, z):
+        from deco import campfire_food
+        campfire_food(x, T.y, z, random.sample(["beef", "porkchop", "chicken", "mutton", "cod", "potato"], 3))
+        S.fires.append((x, T.y + 1, z))
+    for a in (2, T.Wd - 3):
+        x, z = T.w(a, T.L - 3); spawn(x, T.y, z, "volunteer")
+
+
+def _out_tea(T):
+    for a in range(T.Wd):
+        x, z = T.w(a, -1); S.set(x, T.y + 2, z, slab_st("spruce", "top"))
+    x, z = T.w(T.Wd // 2, T.L - 2); spawn(x, T.y, z, "volunteer")
+
+
+def _out_people(role):
+    def f(T):
+        x, z = T.w(T.Wd // 2, T.L // 2)
+        if S.is_air(x, T.y, z): spawn(x, T.y, z, role)
+    return f
+
+
+def _out_region(T):
+    x, z = T.w(T.Wd - 1, -1); flag_pole(x, z, T.y, 5, 'ua')
+    _out_people("volunteer")(T)
+
+
+import tents5 as _P
+TYPES.update({
+    "army_big": (_v5(_shell_army_big, _P.P01, _out_people("selfdefense")), 12, 7),
+    "army_mid": (_v5(_shell_army_mid, _P.P02, _out_people("regular")), 8, 5),
+    "dome": (_v5(_shell_dome, _P.P03), 4, 4),
+    "vestibule": (_v5(_shell_vestibule, _P.P04), 6, 4),
+    "kitchen": (_v5(_shell_kitchen, _P.P05, _out_kitchen), 12, 8),
+    "tea": (_v5(_shell_tea, _P.P06, _out_tea), 5, 7),
+    "medic": (_v5(_shell_medic, _P.P07, _out_people("volunteer")), 9, 6),
+    "chapel": (_v5(_shell_chapel, _P.P08), 7, 5),
+    "region": (_v5(_shell_region, _P.P09, _out_region), 5, 6),
+    "hut": (_v5(_shell_hut, _P.P10), 4, 5),
+})
