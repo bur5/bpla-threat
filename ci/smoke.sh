@@ -43,7 +43,8 @@ send "bpla ballistic 2" 25
 send "bpla status" 2
 # одиночные ракеты: воронка и попытка перехвата фейерверками
 send "item replace block 14 -60 10 container.1 with minecraft:firework_rocket 16" 1
-send "execute positioned -40 -60 -30 run bpla missile" 8
+send "forceload add -96 -96 96 96" 6
+send "execute positioned -40 -60 -30 run bpla missile" 10
 say_if "unless block -40 -61 -30 minecraft:grass_block" "CRATER_OK"
 for k in 1 2 3 4 5 6 7 8 9 10; do send "execute positioned $((10 + k * 3)) -60 30 run bpla missile" 5; done
 send "execute positioned 0 -60 80 run bpla missile kinzhal" 8
