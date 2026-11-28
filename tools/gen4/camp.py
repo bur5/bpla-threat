@@ -378,11 +378,11 @@ def _v5(shell, interior, outside=None):
 
 def _shell_army_big(T): gable_tent(T, random.choice(["khaki", "olive"]), 2, 5)
 def _shell_army_mid(T): gable_tent(T, random.choice(["dark", "faded"]), 2, 4)
-def _shell_dome(T): dome_tent(T, random.choice(["blue", "gray", "olive", "orange"]))
+def _shell_dome(T): dome_tent(T, random.choice(["gray", "olive", "olive", "khaki", "blue"]))
 
 
 def _shell_vestibule(T):
-    pal = random.choice(["gray", "blue", "olive"])
+    pal = random.choice(["gray", "olive", "khaki"])
     gable_tent(T, pal, 1, 3)
     for a in range(T.Wd):
         x, z = T.w(a, T.L - 1); S.set(x, T.y + 2, z, "#air"); S.set(x, T.y + 3, z, "#air")
@@ -401,7 +401,7 @@ def _shell_chapel(T):
     x, z = T.w(T.Wd // 2, 0); S.set(x, T.y + 8, z, B("gold_block"))
 
 
-def _shell_region(T): gable_tent(T, random.choice(["blue", "gray", "olive"]), 2, 4, open_front=True)
+def _shell_region(T): gable_tent(T, random.choice(["khaki", "gray", "olive", "faded"]), 2, 4, open_front=True)
 
 
 def _shell_hut(T):
@@ -460,5 +460,5 @@ TYPES.update({
     "medic": (_v5(_shell_medic, _P.P07, _out_people("volunteer")), 9, 6),
     "chapel": (_v5(_shell_chapel, _P.P08), 7, 5),
     "region": (_v5(_shell_region, _P.P09, _out_region), 5, 6),
-    "hut": (_v5(_shell_hut, _P.P10), 4, 5),
+    "hut": (_v5(_shell_hut, _P.P10), 5, 6),
 })

@@ -144,7 +144,9 @@ def P03(T):          # купольная: спальник(и), сумка-бо
     x, z = L.xz(other, 0)
     if S.is_air(x, L.y, z) and L.occ[other, 0] == 0:
         S.set(x, L.y, z, B("barrel", facing="up", open="false")); L.occ[other, 0] = 1
-        frame(x, L.y + 1, z, 'up', random.choice(["bread", "apple", "cookie"]))
+        S.set(x, L.y + 1, z, lantern_st(False)); STATS['L09'] += 1                     # фонарь на сумке
+        xf, zf = L.xz(other, 1)
+        if S.is_air(xf, L.y, zf): frame(xf, L.y, zf, 'up', random.choice(["bread", "apple", "cookie"])) if support_ok(xf, L.y - 1, zf) else None
     if v == 'B' and L.D > 2:
         run_wall(L, 'W' if side == 0 else 'E', [(M23_sleeping_bag, {})], start=2)
     tent_light(L, 1)

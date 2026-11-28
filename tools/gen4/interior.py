@@ -1139,6 +1139,10 @@ def food_norm(L, tid):
         x, z = L.xz(u, v)
         below = S.get(x, L.y, z) or ""
         if any(k in below for k in ("type=top", "barrel", "_planks", "quartz", "white_concrete", "half=top")) and S.get(x, L.y + 1, z) == "#air" and L.h >= 3:
+            if not extra and random.random() < 0.2:      # не только рамки: горшок-«кастрюля», свеча, торт
+                S.set(x, L.y + 1, z, random.choice([B("decorated_pot", facing="north", cracked="false", waterlogged="false"),
+                                                     B("candle", candles="2", lit="true", waterlogged="false"), B("flower_pot")]))
+                continue
             item = extra.pop() if extra else random.choice(["bread", "apple", "cookie", "baked_potato", "cooked_beef", "carrot", "beetroot_soup", "pumpkin_pie"])
             if frame(x, L.y + 1, z, 'up', item) and item not in ("glass_bottle",): want -= 1
 

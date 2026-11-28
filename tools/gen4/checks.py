@@ -270,6 +270,12 @@ def stairs_check():
         lx, ly, lz = x + dx, y + 1, z + dz
         if _walk(lx, ly, lz) or _walk(lx, ly + 1, lz) or _walk(lx, ly - 1, lz):
             ok += 1; continue
+        # на выходе стоит мебель — убираем её (проход важнее)
+        furn = ("barrel", "_slab", "chest", "carpet", "trapdoor", "banner", "lantern", "pot", "candle", "composter", "stairs[")
+        if all(any(f in (S.get(lx, ly + k, lz) or "") for f in furn) or S.get(lx, ly + k, lz) == "#air" for k in (0, 1)) \
+                and S.solid(lx, ly - 1, lz):
+            S.set(lx, ly, lz, "#air"); S.set(lx, ly + 1, lz, "#air")
+            if _walk(lx, ly, lz): ok += 1; continue
         # лестница упирается в стену: если за стеной (толщиной 1–2) есть проход — прорезаем проём 1×2
         done = False
         for depth in (1, 2):
