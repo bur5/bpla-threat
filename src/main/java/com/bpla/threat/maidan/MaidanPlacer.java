@@ -192,16 +192,19 @@ public final class MaidanPlacer {
             if (level.getBlockEntity(wp) instanceof SignBlockEntity sign) {
                 List<Component> lines = new ArrayList<>();
                 for (String l : s.lines()) lines.add(Component.literal(l));
-                SignText text = new SignText(lines, lines, DyeColor.BLACK, true);
                 // при генерации мира у таблички ещё нет уровня (setText упал бы) — записываем текст через данные блока
-                var enc = SignText.DIRECT_CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, text).result();
-                if (enc.isPresent()) {
-                    net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
-                    t.put("front_text", enc.get());
-                    t.put("back_text", enc.get());
-                    sign.loadCustomOnly(net.minecraft.world.level.storage.TagValueInput.create(
-                            net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), t));
-                }
+                net.minecraft.nbt.ListTag msgs = new net.minecraft.nbt.ListTag();
+                for (String l : s.lines()) msgs.add(net.minecraft.nbt.StringTag.valueOf(l));
+                net.minecraft.nbt.CompoundTag face = new net.minecraft.nbt.CompoundTag();
+                face.put("messages", msgs);
+                face.putString("color", "black");
+                face.putBoolean("has_glowing_text", false);
+                net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+                t.put("front_text", face);
+                t.put("back_text", face.copy());
+                t.putBoolean("is_waxed", true);
+                sign.loadCustomOnly(net.minecraft.world.level.storage.TagValueInput.create(
+                        net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), t));
             }
         }
         // люди
