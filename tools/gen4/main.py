@@ -149,7 +149,8 @@ for name, (x, y, z, yaw, pitch) in {"over_maidan": (160, 95, 300, 180, 30), "ove
                                      "globus_mall": (100, 26, 155, -90, 5), "belt_edge_n": (160, 60, -25, 0, 25), "over_night": (160, 95, 300, 180, 30)}.items():
     lines.append(f"{name} {x + PAD} {y} {z + PAD} {yaw} {pitch} {1 if 'night' in name else 0}")
 vp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/gametest/resources/bpla_views.txt")
-open(vp, "w").write("\n".join(lines) + "\n")
+if len(sys.argv) > 1 and sys.argv[1].endswith("src/main/resources/bpla_threat/maidan.bin"):
+    open(vp, "w").write("\n".join(lines) + "\n")      # виды — только вместе с настоящим шаблоном мода
 print("views", len(lines))
 import collections
 print("STATS", dict(STATS))
