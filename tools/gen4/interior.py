@@ -224,7 +224,8 @@ def M06_sofa(F, a, var, n=3, d0=0):
 
 def M07_coffee(F, a, var, d0=1):
     if not F.rect_ok(a, 2, d0, 1): return 0
-    for i in range(2): F.set(a + i, d0, 0, slab_st("dark_oak"))
+    for i in range(2): F.set(a + i, d0, 0, slab_st("dark_oak", "top"))
+    F.top(a + random.randint(0, 1), d0, 1, random.choice(["book", "cookie", "apple", "paper"]))
     return 2
 
 
@@ -1051,7 +1052,7 @@ ISLANDS = {
     "T47": (I_rack, 3, 2, {'goods': ["leather_boots"]}), "T48": (I_rack, 3, 2, {'goods': ["shears", "bucket", "iron_shovel", "lead", "brush"]}),
     "T49": (I_rack, 3, 2, {'goods': ["flower_pot", "book", "paper", "bowl"]}), "T50": (I_rack, 3, 2, {}),
     "T46": (I_mannequins, 3, 1, {}), "T49": (I_rack, 3, 2, {'goods': ["flower_pot", "book", "paper", "bowl"]}), "T04": (I_mannequins, 3, 1, {}),
-    "T17": (I_medbay, 3, 2, {}), "T18": (I_medbay, 3, 2, {}), "T19": (I_medbay, 3, 2, {}), "T20": (I_medbay, 3, 2, {}),
+    "T17": (I_lounge, 3, 3, {}), "T18": (I_medbay, 3, 2, {}), "T19": (M45_dressing, 2, 1, {}), "T20": (I_medbay, 3, 2, {}),
     "T43": (I_cafe, 3, 1, {}), "T25": (I_cafe, 3, 1, {}), "T05": (M20_stack, 2, 2, {}), "T27": (M20_stack, 2, 2, {}),
     "T21": (I_rack, 3, 2, {'goods': ["glass_bottle", "paper"]}), "T03": (M20_stack, 2, 2, {}),
     "T01": (I_lounge, 3, 3, {}), "T28": (I_lounge, 3, 3, {}), "T34": (I_lounge, 3, 3, {}), "T51": (I_lounge, 3, 3, {}),
@@ -1120,9 +1121,31 @@ def wall_decor(L, tid):
                 if F.wallframe(a, dy, random.choice(items)): done += 1
 
 
+FOOD_NORM = {"T06": 15, "T07": 8, "T09": 10, "T10": 20, "T25": 6, "T22": 4, "T23": 4, "T35": 12, "T36": 12, "T42": 20, "T43": 8,
+             "T40": 4, "T30": 1, "T31": 2, "T32": 2, "T33": 2, "T38": 2, "T12": 3, "T02": 1, "T13": 2, "T50": 4, "T24": 2}
+NONFOOD_NORM = {"T11": ["glass_bottle"] * 4, "T39": ["glass_bottle"], "T20": ["glass_bottle"] * 2, "T17": ["glass_bottle"]}
+
+
+def food_norm(L, tid):
+    """Видимая еда до нормы ТЗ 16.7: рамки на столешницах, стойках, тумбах этой комнаты."""
+    want = FOOD_NORM.get(tid, 0) - (STATS['food_visible'] - L.food0)
+    extra = list(NONFOOD_NORM.get(tid, []))
+    if want <= 0 and not extra: return
+    cells = [(u, v) for u in range(L.W) for v in range(L.D)]
+    random.shuffle(cells)
+    for (u, v) in cells:
+        if want <= 0 and not extra: return
+        x, z = L.xz(u, v)
+        below = S.get(x, L.y, z) or ""
+        if any(k in below for k in ("type=top", "barrel", "_planks", "quartz", "white_concrete", "half=top")) and S.get(x, L.y + 1, z) == "#air" and L.h >= 3:
+            item = extra.pop() if extra else random.choice(["bread", "apple", "cookie", "baked_potato", "cooked_beef", "carrot", "beetroot_soup", "pumpkin_pie"])
+            if frame(x, L.y + 1, z, 'up', item) and item not in ("glass_bottle",): want -= 1
+
+
 def finish(L, tid, paint=None, npaint=1, light="L03", sconce=0, rug_=False, curt=False, clock=False):
     fill_extra(L, tid)
     wall_decor(L, tid)
+    food_norm(L, tid)
     if clock:
         for side in ('S', 'W', 'E'):
             F = wall(L, side)
@@ -1159,7 +1182,7 @@ def views_for(L):
     cells = [(u, v) for u in range(L.W) for v in range(L.D) if free(u, v)]
     if not cells: return []
     out = []
-    door = min(cells, key=lambda c: (c[0] - L.du) ** 2 + (c[1] - (L.D - 1)) ** 2)
+    door = min(cells, key=lambda c: (c[0] - L.du) ** 2 + (c[1] - (L.D - 2 if L.D > 4 else L.D - 1)) ** 2)
     x, z = L.xz(*door)
     bx, bz = L.xz(L.W // 2, 0)
     out.append((x + 0.5, L.y, z + 0.5, yaw_of(bx - x, bz - z), 15.0))
@@ -1628,18 +1651,17 @@ def T39_bedroom(L):
 
 def T40_home_kitchen(L):
     v = L.var; floor(L, "kitchen")
-    run_wall(L, 'N', [(M28_counter, {'n': min(4, L.W - 2)})])
-    F = wall(L, 'W')
-    run_wall(L, 'W', [(M29_stove, {'n': 2}), M33_fridge], gap=0)
-    run_wall(L, 'E', [M13_sideboard])
-    run_center(L, M03_dining, 2, 1, margin=(1, 1), maxn=1, min_free=0.4)
+    run_wall(L, 'N', [(M29_stove, {'n': 1}), M31_sink, (M28_counter, {'n': max(1, L.W - 3)})], gap=0, start=0)
+    run_wall(L, 'W', [M33_fridge], start=1)
+    run_wall(L, 'E', [(M09_folding, {})], start=1)
+    run_center(L, M03_dining, 2, 1, margin=(1, 1), maxn=1, min_free=0.35)
     finish(L, "T40", ["kebab", "graham"], 1, "L03", 0, curt=True)
 
 
 def T41_bath(L):
     v = L.var; floor(L, "kitchen")
-    run_wall(L, 'N', [M69_bath])
-    run_wall(L, 'W', [M46_washstand])
+    run_wall(L, 'N', [M69_bath, (lambda F, a, var: (F.set(a, 0, 0, stairs_st("quartz", F.face('pa'))) and 1) if need(F, a, 1) else 0)], gap=0, start=0)
+    run_wall(L, 'W', [M46_washstand], start=1)
     Fw = wall(L, 'E')
     for a in range(L.D):          # полотенце — белое полотнище на стене, ведро в рамке
         x, y, z = Fw.xyz(a, 0, 2 if L.h >= 4 else 1)

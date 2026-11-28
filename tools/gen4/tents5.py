@@ -58,7 +58,8 @@ def tent_life(L, tid):
         return
     if tid in ("P08",): return
     mods = [(M37_crate, {'item': random.choice(["bread", "potato", "apple"])}), bag]
-    if tid in ("P01", "P02", "P09", "P10"): mods.append((M65_firewood, {'n': 2}))
+    if tid in ("P01", "P02", "P09"): mods.append((M65_firewood, {'n': 2}))
+    if L.free_ratio() < 0.5: return
     run_wall(L, 'S', mods, start=0, gap=0)
     if tid in ("P01", "P02", "P09"):
         run_center(L, M09_folding, 2, 1, margin=(1, 1), maxn=1, min_free=0.3)
@@ -81,6 +82,7 @@ def food_topup(L, tid):
             if frame(x, L.y + 1, z, 'up', random.choice(["bread", "apple", "cookie", "baked_potato", "cooked_beef", "carrot", "bowl"] if tid != "P06" else ["cookie", "bread", "honey_bottle", "apple", "glass_bottle"])):
                 need -= 1
     # нет мебели — ставим ящик с продуктами у задней стены
+    if L.free_ratio() < 0.5: return
     perim = [(u, v) for v in range(L.D) for u in range(L.W) if (u in (0, L.W - 1) or v == 0) and abs(u - L.du) > 0 or (v == 0)]
     for (u, v) in perim:
         if need <= 0: return
