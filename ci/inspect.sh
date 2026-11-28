@@ -83,3 +83,6 @@ javap -classpath "$CP" -public net.minecraft.world.level.chunk.ChunkGenerator | 
 javap -classpath "$CP" -c net.minecraft.world.level.chunk.ChunkGenerator | grep -A12 "void createReferences" | head -14
 for j in $(find ~/.gradle -name "fabric-lifecycle-events*.jar" | grep -v sources | head -1); do javap -classpath "$j:$CP" -public 'net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents' 'net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents$Load'; done
 javap -classpath "$CP" -public net.minecraft.server.level.ServerPlayer | grep -E "hasDisconnected"
+echo "=== block ids ==="
+unzip -l "$C" | awk '{print $4}' | grep -E "^data/minecraft/loot_table/blocks/.*\.json$" | sed 's#data/minecraft/loot_table/blocks/##; s#\.json##' | tr '\n' ' '
+echo

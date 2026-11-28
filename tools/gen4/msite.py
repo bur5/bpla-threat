@@ -158,7 +158,7 @@ def grand_steps():
     for x in range(PLAT[0], PLAT[1] + 1, 30):
         for z in range(150, 157):
             for xx in (x, x + 2):
-                if xx <= PLAT[1]: S.set(xx, HTOP[xx, z] + 1, z, wall_post("polished_granite") if z % 2 else wall_run("polished_granite", 'z'))
+                if xx <= PLAT[1]: S.set(xx, HTOP[xx, z] + 1, z, wall_post("granite") if z % 2 else wall_run("granite", 'z'))
     # подъём к холму гостиницы — широкая лестница по оси гостиницы, по сторонам откосы с подпорной стенкой
     sx1, sx2 = HOTEL_CX - 13, HOTEL_CX + 13
     for z in range(200, HILL_Z):
@@ -169,7 +169,7 @@ def grand_steps():
             else:
                 S.set(x, h, z, B("grass_block", snowy="false") if (x + z) % 9 else B("coarse_dirt"))
         for x in (sx1 - 1, sx2 + 1):
-            S.set(x, HTOP[x, z] + 1, z, wall_post("polished_andesite") if z % 2 else wall_run("polished_andesite", 'z'))
+            S.set(x, HTOP[x, z] + 1, z, wall_post("andesite") if z % 2 else wall_run("andesite", 'z'))
     for x in range(PLAT[0], PLAT[1] + 1):
         S.set(x, HTOP[x, 200] + 1, 200, wall_run("stone_brick", 'x') if not (sx1 <= x <= sx2) else "#air") if HTOP[x, 199] < HTOP[x, 200] else None
 
@@ -448,45 +448,62 @@ def _branch(x, y, z, dx, dz, length, rise):
     return pts
 
 
+def _line(p0, p1):
+    x0, y0, z0 = p0; x1, y1, z1 = p1
+    n = int(max(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))) or 1
+    pts = []
+    for i in range(1, n + 1):
+        t = i / n
+        pts.append((int(round(x0 + (x1 - x0) * t)), int(round(y0 + (y1 - y0) * t)), int(round(z0 + (z1 - z0) * t))))
+    return pts
+
+
+def _axis(a, b):
+    dx, dy, dz = abs(b[0] - a[0]), abs(b[1] - a[1]), abs(b[2] - a[2])
+    return "y" if dy >= max(dx, dz) else ("x" if dx >= dz else "z")
+
+
 def winter_tree(x, z, y0, kind="chestnut", seed=0):
-    """Зимнее дерево из брёвен: ствол, асимметричные ветви (горизонтальные и вертикальные брёвна), без заборов;
-    редкие бурые листья, тонкий снег на горизонтальных ветвях."""
+    """Зимнее дерево из брёвен (ТЗ 18): ствол 3–5, основные ветви 3–5 с естественным подъёмом, вторичные 1–3,
+    асимметрия; высота 8–12, крона 5–9; без заборов; тонкий снег на горизонтальных ветвях, редкая бурая листва."""
     rng = random.Random(seed * 7919 + x * 31 + z)
     wood = "dark_oak" if kind == "chestnut" else "spruce"
     trunk_h = rng.randint(3, 4) if kind == "chestnut" else rng.randint(4, 5)
-    S.fill(x, y0, z, x, y0 + trunk_h, z, log(wood, "y"))
-    if kind == "chestnut" and rng.random() < 0.5:
-        for dx, dz in ((1, 0), (0, 1)):
-            S.set(x + dx, y0, z + dz, B(f"{wood}_wood", axis="y"))
-    top = y0 + trunk_h
-    nb = rng.randint(3, 5)
-    angs = sorted(rng.uniform(0, 2 * math.pi) for _ in range(nb))
-    for a in angs:
-        length = rng.randint(3, 5) if kind == "chestnut" else rng.randint(2, 3)
-        rise = rng.randint(1, 3) if kind == "chestnut" else rng.randint(3, 5)
-        bx, by, bz = float(x), float(top - rng.randint(0, 1)), float(z)
-        dx, dz = math.cos(a), math.sin(a)
-        for i in range(length + rise):
-            horiz = i < length
-            if horiz:
-                bx += dx; bz += dz
-                if rng.random() < (0.45 if kind == "chestnut" else 0.7): by += 1
-                axis = "x" if abs(dx) > abs(dz) else "z"
-            else:
-                by += 1; axis = "y"
-            X, Y, Z = int(round(bx)), int(round(by)), int(round(bz))
-            S.set(X, Y, Z, log(wood, axis))
-            if horiz and rng.random() < 0.3 and S.is_air(X, Y + 1, Z): S.set(X, Y + 1, Z, snow_st(1))
-            # вторичные веточки
-            if rng.random() < 0.35:
-                sx_, sz_ = X + rng.choice((-1, 1)), Z + rng.choice((-1, 1))
-                S.set(sx_, Y + 1, sz_, log(wood, "y"))
-            if rng.random() < 0.07:
-                S.set(X + rng.choice((-1, 1)), Y, Z, B("dark_oak_leaves" if kind == "chestnut" else "spruce_leaves", distance="7", persistent="true", waterlogged="false") if False else B("brown_carpet") if False else "#keep")
-    S.fill(x, top + 1, z, x, top + (2 if kind == "chestnut" else 4), z, log(wood, "y"))
+    S.fill(x, y0, z, x, y0 + trunk_h - 1, z, log(wood, "y"))
+    if kind == "chestnut" and rng.random() < 0.6:
+        S.set(x + rng.choice((-1, 1)), y0, z, B(f"{wood}_wood", axis="y"))
+    top = (x, y0 + trunk_h - 1, z)
+    # лидер (продолжение ствола)
+    lead_h = rng.randint(3, 5) if kind == "chestnut" else rng.randint(5, 7)
+    lead_end = (x + rng.choice((-1, 0, 0, 1)), top[1] + lead_h, z + rng.choice((-1, 0, 0, 1)))
+    for p in _line(top, lead_end): S.set(*p, log(wood, "y"))
+    nb = rng.randint(4, 6) if kind == "chestnut" else rng.randint(5, 7)
+    base_a = rng.uniform(0, 2 * math.pi)
+    for i in range(nb):
+        a = base_a + i * 2 * math.pi / nb + rng.uniform(-0.4, 0.4)
+        start_y = top[1] - rng.randint(0, 1) + (i * lead_h // (nb + 1) if kind != "chestnut" else rng.randint(0, 2))
+        start = (x, start_y, z)
+        L = rng.uniform(3, 5) if kind == "chestnut" else rng.uniform(2, 3.5)
+        rise = rng.uniform(1.5, 3) if kind == "chestnut" else rng.uniform(2.5, 4.5)
+        end = (int(round(x + math.cos(a) * L)), int(round(start_y + rise)), int(round(z + math.sin(a) * L)))
+        prev = start
+        for p in _line(start, end):
+            S.set(*p, log(wood, _axis(prev, p)))
+            if _axis(prev, p) != "y" and rng.random() < 0.35 and S.is_air(p[0], p[1] + 1, p[2]): S.set(p[0], p[1] + 1, p[2], snow_st(1))
+            prev = p
+        # вторичные ветви (развилка)
+        for j in range(rng.randint(1, 2)):
+            a2 = a + rng.uniform(-0.9, 0.9)
+            L2 = rng.uniform(1, 3)
+            end2 = (int(round(end[0] + math.cos(a2) * L2)), end[1] + rng.randint(1, 3), int(round(end[2] + math.sin(a2) * L2)))
+            prev = end
+            for p in _line(end, end2):
+                S.set(*p, log(wood, _axis(prev, p))); prev = p
+            if rng.random() < 0.12 and S.is_air(end2[0], end2[1] + 1, end2[2]):
+                S.set(end2[0], end2[1] + 1, end2[2], B("dark_oak_leaves", distance="1", persistent="true", waterlogged="false"))   # бурые остатки листвы
     # приствольная решётка
     for dx, dz, f in ((-1, 0, 'west'), (1, 0, 'east'), (0, -1, 'north'), (0, 1, 'south')):
-        if S.get(x + dx, y0 - 1, z + dz) not in (None,) and S.is_air(x + dx, y0, z + dz):
+        if S.is_air(x + dx, y0, z + dz):
             S.set(x + dx, y0, z + dz, trap_st("iron", f, "bottom"))
     S.set(x, y0 - 1, z, B("coarse_dirt"))
 

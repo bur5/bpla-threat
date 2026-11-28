@@ -193,7 +193,15 @@ public final class MaidanPlacer {
                 List<Component> lines = new ArrayList<>();
                 for (String l : s.lines()) lines.add(Component.literal(l));
                 SignText text = new SignText(lines, lines, DyeColor.BLACK, true);
-                sign.setText(text, SignTextSlot.FRONT);
+                // при генерации мира у таблички ещё нет уровня (setText упал бы) — записываем текст через данные блока
+                var enc = SignText.DIRECT_CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, text).result();
+                if (enc.isPresent()) {
+                    net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+                    t.put("front_text", enc.get());
+                    t.put("back_text", enc.get());
+                    sign.loadCustomOnly(net.minecraft.world.level.storage.TagValueInput.create(
+                            net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), t));
+                }
             }
         }
         // люди
