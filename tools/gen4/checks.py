@@ -113,7 +113,7 @@ def light_check_and_fix(core_mask, rounds=8, report=True):
         placed = 0
         for k in order:
             x, y, z = int(xs[k]), int(ys[k]), int(zs[k])
-            key = (x // 6, y // 4, z // 6) if covered[x, y, z] else (x // 10, y // 6, z // 10, 'o')
+            key = (x // 6, y // 4, z // 6) if covered[x, y, z] else (x // 14, y // 6, z // 14, 'o')
             if key in taken: continue
             taken.add(key)
             kind = add_light(x, y, z, covered[x, y, z], allow_hidden=nd > 0)
@@ -150,6 +150,9 @@ def add_light(x, y, z, cov, allow_hidden=True):
             S.set(x, y + 1, z, B("light", level="12", waterlogged="false")); return "L12"
         return None
     # под открытым небом: фонарь на столбике у ближайшего препятствия, иначе скрытый свет над головой
+    on_steps = "stairs" in (S.get(x, y - 1, z) or "") or any("stairs" in (S.get(x + dx, y - 1, z + dz) or "") for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+    if on_steps and allow_hidden and S.get(x, y + 2, z) == "#air":
+        S.set(x, y + 2, z, B("light", level="15", waterlogged="false")); return "L12"
     if all(S.get(x, y + k, z) == "#air" for k in range(7)) and all(S.get(x + dx, y + 4, z + dz) == "#air" for dx, dz in ((1, 0), (-1, 0))):
         from msite import lamp_historic
         lamp_historic(x, z, y)
