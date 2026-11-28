@@ -47,6 +47,7 @@ send "execute positioned 0 -60 40 run bpla missile" 8
 say_if "unless block 0 -61 40 minecraft:grass_block" "CRATER_OK"
 for k in 1 2 3 4 5 6 7 8 9 10; do send "execute positioned $((10 + k * 3)) -60 30 run bpla missile" 5; done
 # --- восстановление после прилёта ---
+send "forceload add -112 -16 112 144" 6
 send "setblock 14 -60 10 minecraft:air" 1
 send "setblock 10 -60 10 minecraft:air" 1
 send "fill -10 -60 60 -4 -56 66 minecraft:stone_bricks hollow" 1
