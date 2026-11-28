@@ -47,14 +47,17 @@ public class BplaThreat implements ModInitializer {
             MaidanLife.tick(server);
             BplaStats.tick(server);
             Restore.tick(server);
+            com.bpla.threat.maidan.MaidanFar.tick(server);
         });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             BplaStats.load(server);
             Restore.load(server);
+            com.bpla.threat.maidan.MaidanFar.load(server);
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             BplaStats.save();
             Restore.save(server);
+            com.bpla.threat.maidan.MaidanFar.save(server);
             ThreatManager.reset();
             BallisticManager.reset();
             AirDefense.reset();
@@ -71,6 +74,7 @@ public class BplaThreat implements ModInitializer {
                 }
             }
         });
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_LOAD.register(com.bpla.threat.maidan.MaidanFar::onChunkLoad);
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) -> BplaCommands.register(dispatcher));
 
         LOG.info("BPLA Threat loaded");

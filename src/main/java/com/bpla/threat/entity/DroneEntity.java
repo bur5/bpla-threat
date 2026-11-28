@@ -333,6 +333,10 @@ public class DroneEntity extends Creeper {
 
     private boolean jammed;
     private int jamCheckTimer;
+    /** Сторож застревания: дрон, который упёрся в дерево/стену и не может двигаться, взрывается. */
+    private Vec3 stuckRef;
+    private int stuckTimer;
+    private int blockedTicks;
 
     private void jammedTick(ServerLevel level) {
         this.setTarget(null);
@@ -485,6 +489,24 @@ public class DroneEntity extends Creeper {
 
         if (this.horizontalCollision && !this.isIgnited() && !diving) {
             desired = desired.add(0, 0.3, 0);
+        }
+        // застрял в кроне дерева/в стене: долго упирается или почти не сдвигается — подрыв на месте
+        if (this.horizontalCollision || this.verticalCollision && !this.onGround() || this.isInWall()) blockedTicks++;
+        else blockedTicks = Math.max(0, blockedTicks - 2);
+        if (++stuckTimer >= 40) {
+            stuckTimer = 0;
+            boolean barelyMoved = stuckRef != null && stuckRef.distanceTo(pos) < 1.5;
+            stuckRef = pos;
+            if (barelyMoved && (hasTarget() || diving)) {
+                if (cfg.debug) com.bpla.threat.BplaThreat.LOG.info("[DRONE] застрял в {} — подрыв", this.blockPosition().toShortString());
+                detonate(level);
+                return;
+            }
+        }
+        if (blockedTicks > 30) {
+            if (cfg.debug) com.bpla.threat.BplaThreat.LOG.info("[DRONE] упёрся в препятствие в {} — подрыв", this.blockPosition().toShortString());
+            detonate(level);
+            return;
         }
 
         // инерция: в пикировании дрон резче слушается руля

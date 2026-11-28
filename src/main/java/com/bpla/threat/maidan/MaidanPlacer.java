@@ -90,15 +90,52 @@ public final class MaidanPlacer {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         int minY = level.getMinY();
 
+        // естественная высота рельефа (до постройки) — по генератору мира, одинаково для любого порядка генерации чанков
+        net.minecraft.server.level.ServerLevel sl = level.getLevel();
+        net.minecraft.world.level.chunk.ChunkGenerator gen = sl.getChunkSource().getGenerator();
+        net.minecraft.world.level.levelgen.RandomState rs = sl.getChunkSource().randomState();
+        int base = origin.getY() + m.ground - 1;                 // мировой Y верхнего блока мостовой Крещатика
+        BlockState grass = Blocks.GRASS_BLOCK.defaultBlockState();
+        BlockState stoneBricks = Blocks.STONE_BRICKS.defaultBlockState();
+
         for (int wx = x0; wx <= x1; wx++) {
             for (int wz = z0; wz <= z1; wz++) {
                 int[] t = toTemplate(wx - origin.getX(), wz - origin.getZ(), rot);
                 int tx = t[0], tz = t[1];
+                int belt = m.beltAt(tx, tz);
+                int shift = 0;
+                if (belt > 0 && m.beltWidth > 0) {
+                    // переходный пояс: поверхность плавно идёт от уровня Майдана к естественному рельефу
+                    int nat = gen.getBaseHeight(wx, wz, net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, level, rs) - 1;
+                    double k = belt / (double) (m.beltWidth + 1);
+                    double sm = k * k * (3 - 2 * k);
+                    int hTop = (int) Math.round(base + (nat - base) * sm);
+                    shift = hTop - base;
+                    boolean steep = Math.abs(nat - base) > m.beltWidth * 1.2;
+                    // срезаем то, что выше новой поверхности (холм, деревья)
+                    for (int wy = hTop + 1; wy <= Math.max(nat, hTop) + 10 && wy < level.getMaxY(); wy++) {
+                        p.set(wx, wy, wz);
+                        if (!level.getBlockState(p).isAir()) level.setBlock(p, air, 2);
+                    }
+                    // досыпаем до новой поверхности
+                    for (int wy = hTop - 1; wy > nat && wy > minY; wy--) {
+                        p.set(wx, wy, wz);
+                        BlockState cur = level.getBlockState(p);
+                        if (cur.isAir() || cur.canBeReplaced() || !cur.getFluidState().isEmpty())
+                            level.setBlock(p, (hTop - wy) > 3 ? stone : dirt, 2);
+                    }
+                    p.set(wx, hTop, wz);
+                    level.setBlock(p, steep ? stoneBricks : grass, 2);
+                    if (snow && hTop + 1 < level.getMaxY()) {
+                        p.set(wx, hTop + 1, wz);
+                        if (level.getBlockState(p).isAir() && random.nextFloat() < 0.8f) level.setBlock(p, Blocks.SNOW.defaultBlockState(), 2);
+                    }
+                }
                 int topSolid = -1;
                 for (int ty = 0; ty < m.h; ty++) {
                     int v = m.at(tx, ty, tz);
                     if (v == MaidanData.KEEP) continue;
-                    int wy = origin.getY() + ty;
+                    int wy = origin.getY() + ty + shift;
                     if (wy < minY || wy >= level.getMaxY()) continue;
                     p.set(wx, wy, wz);
                     BlockState target;
@@ -114,6 +151,7 @@ public final class MaidanPlacer {
                     }
                     level.setBlock(p, target, 2);
                 }
+                if (belt > 0) continue;
                 // фундамент под сценой: досыпаем до земли, чтобы ничего не висело
                 for (int wy = origin.getY() - 1, k = 0; wy > minY && k < 24; wy--, k++) {
                     p.set(wx, wy, wz);
@@ -126,10 +164,6 @@ public final class MaidanPlacer {
                     p.set(wx, wy, wz);
                     if (level.getBlockState(p).isAir()) continue;
                     level.setBlock(p, air, 2);
-                }
-                if (snow && topSolid >= 0 && topSolid + 1 < level.getMaxY()) {
-                    p.set(wx, topSolid + 1, wz);
-                    if (level.getBlockState(p).isAir()) level.setBlock(p, Blocks.SNOW.defaultBlockState(), 2);
                 }
             }
         }

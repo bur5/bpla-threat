@@ -41,5 +41,6 @@ public class MaidanPiece extends StructurePiece {
     public void postProcess(WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator,
                             RandomSource random, BoundingBox chunkBox, ChunkPos chunkPos, BlockPos pivot) {
         MaidanPlacer.place(level, chunkBox, origin, rot, random, true);
+        MaidanFar.register(level.getLevel(), origin, rot, chunkPos, pivot);
     }
 }

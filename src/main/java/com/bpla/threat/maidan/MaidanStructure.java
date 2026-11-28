@@ -22,24 +22,29 @@ public class MaidanStructure extends Structure {
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext ctx) {
         Rotation rot = Rotation.getRandom(ctx.random());
         int sx = MaidanPlacer.sizeX(rot), sz = MaidanPlacer.sizeZ(rot);
-        int x0 = ctx.chunkPos().getMinBlockX(), z0 = ctx.chunkPos().getMinBlockZ();
-        int[] hs = new int[9];
+        // стартовый чанк — в центре площади: игра достраивает постройку на 8 чанков вокруг старта,
+        // остальное доставляет MaidanFar при загрузке дальних чанков
+        int cx = ctx.chunkPos().getMiddleBlockX(), cz = ctx.chunkPos().getMiddleBlockZ();
+        int x0 = cx - sx / 2, z0 = cz - sz / 2;
+        int bw = MaidanData.get().beltWidth;
+        int[] hs = new int[16];
         int i = 0;
-        for (int a = 0; a < 3; a++) {
-            for (int b = 0; b < 3; b++) {
-                int x = x0 + sx * (1 + 2 * a) / 6, z = z0 + sz * (1 + 2 * b) / 6;
+        for (int a = 0; a < 4; a++) {
+            for (int b = 0; b < 4; b++) {
+                int x = x0 + bw + (sx - 2 * bw) * (1 + 2 * a) / 8, z = z0 + bw + (sz - 2 * bw) * (1 + 2 * b) / 8;
                 hs[i++] = ctx.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG,
                         ctx.heightAccessor(), ctx.randomState());
             }
         }
         Arrays.sort(hs);
-        if (hs[8] - hs[0] > 18) return Optional.empty();           // слишком крутой рельеф
+        if (hs[13] - hs[2] > 22) return Optional.empty();          // слишком горный рельеф
         int seaLevel = ctx.chunkGenerator().getSeaLevel();
-        int ground = hs[4] + 1;                                     // медиана, уровень ходьбы
+        int ground = (hs[7] + hs[8]) / 2 + 1;                       // медиана, уровень ходьбы
         if (ground <= seaLevel) return Optional.empty();
         int originY = ground - MaidanData.get().ground;
+        if (originY < ctx.heightAccessor().getMinY() + 1) return Optional.empty();
         BlockPos origin = new BlockPos(x0, originY, z0);
-        return Optional.of(new GenerationStub(new BlockPos(x0 + sx / 2, ground, z0 + sz / 2),
+        return Optional.of(new GenerationStub(new BlockPos(cx, ground, cz),
                 builder -> builder.addPiece(new MaidanPiece(origin, rot))));
     }
 

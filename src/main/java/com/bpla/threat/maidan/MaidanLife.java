@@ -184,6 +184,11 @@ public final class MaidanLife {
         }));
     }
 
+    /** Идёт ли сейчас гимн рядом с этой точкой (люди молчат). */
+    public static boolean anthemNear(net.minecraft.world.phys.Vec3 pos) {
+        return anthemEnd >= 0 && anthemCenter != null && pos.distanceToSqr(anthemCenter) < 160 * 160;
+    }
+
     /** Во время гимна люди стоят и смотрят на сцену. */
     private static void holdChoir(int now) {
         if (anthemEnd < 0) return;

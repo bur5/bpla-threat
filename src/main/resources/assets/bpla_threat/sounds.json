@@ -128,56 +128,6 @@
       "minecraft:mob/villager/death"
     ]
   },
-  "ballistic.impact.1": {
-    "subtitle": "subtitles.bpla_threat.ballistic.impact",
-    "sounds": [
-      {
-        "name": "bpla_threat:ballistic_1",
-        "stream": true,
-        "attenuation_distance": 16
-      }
-    ]
-  },
-  "ballistic.impact.3": {
-    "subtitle": "subtitles.bpla_threat.ballistic.impact",
-    "sounds": [
-      {
-        "name": "bpla_threat:ballistic_3",
-        "stream": true,
-        "attenuation_distance": 16
-      }
-    ]
-  },
-  "ballistic.impact.4": {
-    "subtitle": "subtitles.bpla_threat.ballistic.impact",
-    "sounds": [
-      {
-        "name": "bpla_threat:ballistic_4",
-        "stream": true,
-        "attenuation_distance": 16
-      }
-    ]
-  },
-  "ballistic.impact.7": {
-    "subtitle": "subtitles.bpla_threat.ballistic.impact",
-    "sounds": [
-      {
-        "name": "bpla_threat:ballistic_7",
-        "stream": true,
-        "attenuation_distance": 16
-      }
-    ]
-  },
-  "ballistic.impact.10": {
-    "subtitle": "subtitles.bpla_threat.ballistic.impact",
-    "sounds": [
-      {
-        "name": "bpla_threat:ballistic_10",
-        "stream": true,
-        "attenuation_distance": 16
-      }
-    ]
-  },
   "silent": {
     "sounds": []
   },
@@ -186,6 +136,106 @@
     "sounds": [
       {
         "name": "bpla_threat:anthem",
+        "stream": true,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ballistic.boom.1": {
+    "subtitle": "subtitles.bpla_threat.ballistic.impact",
+    "sounds": [
+      {
+        "name": "bpla_threat:ballistic_boom_1",
+        "stream": true,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ballistic.roar.1": {
+    "subtitle": "subtitles.bpla_threat.ballistic.impact",
+    "sounds": [
+      {
+        "name": "bpla_threat:ballistic_roar_1",
+        "stream": true,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ballistic.boom.3": {
+    "subtitle": "subtitles.bpla_threat.ballistic.impact",
+    "sounds": [
+      {
+        "name": "bpla_threat:ballistic_boom_3",
+        "stream": true,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ballistic.roar.3": {
+    "subtitle": "subtitles.bpla_threat.ballistic.impact",
+    "sounds": [
+      {
+        "name": "bpla_threat:ballistic_roar_3",
+        "stream": true,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ballistic.boom.4": {
+    "subtitle": "subtitles.bpla_threat.ballistic.impact",
+    "sounds": [
+      {
+        "name": "bpla_threat:ballistic_boom_4",
+        "stream": true,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ballistic.roar.4": {
+    "subtitle": "subtitles.bpla_threat.ballistic.impact",
+    "sounds": [
+      {
+        "name": "bpla_threat:ballistic_roar_4",
+        "stream": true,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ballistic.boom.7": {
+    "subtitle": "subtitles.bpla_threat.ballistic.impact",
+    "sounds": [
+      {
+        "name": "bpla_threat:ballistic_boom_7",
+        "stream": true,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ballistic.roar.7": {
+    "subtitle": "subtitles.bpla_threat.ballistic.impact",
+    "sounds": [
+      {
+        "name": "bpla_threat:ballistic_roar_7",
+        "stream": true,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ballistic.boom.10": {
+    "subtitle": "subtitles.bpla_threat.ballistic.impact",
+    "sounds": [
+      {
+        "name": "bpla_threat:ballistic_boom_10",
+        "stream": true,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ballistic.roar.10": {
+    "subtitle": "subtitles.bpla_threat.ballistic.impact",
+    "sounds": [
+      {
+        "name": "bpla_threat:ballistic_roar_10",
         "stream": true,
         "attenuation_distance": 64
       }

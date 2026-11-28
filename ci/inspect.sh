@@ -76,3 +76,10 @@ echo "=== v6b ==="
 javap -classpath "$CP" -public net.minecraft.resources.ResourceKey | grep -E "public"
 javap -classpath "$CP" -public net.minecraft.nbt.CompoundTag | grep -E "getStringOr|getListOrEmpty|getCompoundOrEmpty|getLongOr|contains"
 javap -classpath "$CP" -public net.minecraft.world.entity.EntitySpawnReason | grep LOAD
+echo "=== v7 api ==="
+javap -classpath "$CP" -public net.minecraft.world.level.ChunkPos | grep -E "public|static" | head -30
+javap -classpath "$CP" -public net.minecraft.nbt.CompoundTag | grep -E "LongArray"
+javap -classpath "$CP" -public net.minecraft.world.level.chunk.ChunkGenerator | grep -E "findNearestMapStructure|getBaseHeight|getFirstOccupiedHeight"
+javap -classpath "$CP" -c net.minecraft.world.level.chunk.ChunkGenerator | grep -A12 "void createReferences" | head -14
+for j in $(find ~/.gradle -name "fabric-lifecycle-events*.jar" | grep -v sources | head -1); do javap -classpath "$j:$CP" -public 'net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents' 'net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents$Load'; done
+javap -classpath "$CP" -public net.minecraft.server.level.ServerPlayer | grep -E "hasDisconnected"

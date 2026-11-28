@@ -28,6 +28,41 @@ import java.util.Map;
  */
 public class BplaCommands {
 
+    /**
+     * Проверка естественной генерации: находит ближайший Майдан, догружает все его чанки
+     * и сверяет блоки с шаблоном в ближней (её ставит игра) и дальней (её достраивает мод) зонах.
+     */
+    private static int maidanCheck(CommandSourceStack src) {
+        ServerLevel level = src.getLevel();
+        var reg = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+        var holder = reg.getOrThrow(com.bpla.threat.maidan.ModStructures.MAIDAN_KEY);
+        var found = level.getChunkSource().getGenerator().findNearestMapStructure(level,
+                net.minecraft.core.HolderSet.direct(holder), BlockPos.containing(src.getPosition()), 100, false);
+        if (found == null) {
+            src.sendFailure(Component.literal("Майдан не найден"));
+            return 0;
+        }
+        BlockPos at = found.getFirst();
+        level.getChunk(at.getX() >> 4, at.getZ() >> 4); // догенерировать старт
+        com.bpla.threat.maidan.MaidanFar.flush(level.getServer());
+        com.bpla.threat.maidan.MaidanFar.Site site = null;
+        for (var s : com.bpla.threat.maidan.MaidanFar.sites()) if (s.covers(at.getX() >> 4, at.getZ() >> 4)) site = s;
+        if (site == null) {
+            src.sendFailure(Component.literal("Майдан найден в " + at.toShortString() + ", но не зарегистрирован"));
+            return 0;
+        }
+        var box = site.boxPublic();
+        int n = 0;
+        for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++)
+            for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) { level.getChunk(cx, cz); n++; }
+        com.bpla.threat.maidan.MaidanFar.flush(level.getServer());
+        int[] r = site.verify(level);
+        String msg = String.format("MAIDAN_CHECK at %s chunks=%d near=%d/%d far=%d/%d", at.toShortString(), n, r[0], r[1], r[2], r[3]);
+        BplaThreat.LOG.info(msg);
+        src.sendSuccess(() -> Component.literal(msg), false);
+        return 1;
+    }
+
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         // статистика — всем игрокам
         d.register(Commands.literal("bpla")
@@ -110,6 +145,7 @@ public class BplaCommands {
                     return 1;
                 }))
                 .then(op("maidan").executes(ctx -> placeMaidan(ctx.getSource())))
+                .then(op("maidancheck").executes(ctx -> maidanCheck(ctx.getSource())))
                 .then(op("anthem").executes(ctx -> {
                     int n = MaidanLife.anthemAt(ctx.getSource().getLevel(), ctx.getSource().getPosition());
                     ctx.getSource().sendSuccess(() -> Component.literal(n > 0 ? "Гимн поют " + Math.min(n, 12) + " голосов." : "Рядом нет протестующих."), false);

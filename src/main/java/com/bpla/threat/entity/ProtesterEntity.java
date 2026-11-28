@@ -425,6 +425,7 @@ public class ProtesterEntity extends PathfinderMob implements net.minecraft.worl
 
     @Override
     protected SoundEvent getAmbientSound() {
+        if (com.bpla.threat.maidan.MaidanLife.anthemNear(this.position())) return null; // во время гимна — тишина
         return crowdVoice() ? ModSounds.MAIDAN_CROWD : ModSounds.PROTESTER_HUM;
     }
 

@@ -28,6 +28,9 @@ public final class MaidanData {
     public final List<Spawn> spawns = new ArrayList<>();
     public final List<int[]> fires = new ArrayList<>();
     public final int[] rally;
+    /** Переходный пояс к окружающему рельефу: ширина и карта [x*d+z] (0 — ядро, 1..beltWidth — расстояние до ядра). */
+    public int beltWidth;
+    public byte[] belt;
 
     public record Chest(int x, int y, int z, String loot) {
     }
@@ -50,6 +53,11 @@ public final class MaidanData {
             }
         }
         return INSTANCE;
+    }
+
+    /** Расстояние колонки шаблона до ядра (0 — ядро). */
+    public int beltAt(int x, int z) {
+        return belt[x * d + z] & 0xff;
     }
 
     public int at(int x, int y, int z) {
@@ -109,6 +117,15 @@ public final class MaidanData {
         for (int i = 0; i < ns; i++) {
             spawns.add(new Spawn(in.readUnsignedShort(), in.readUnsignedShort(), in.readUnsignedShort(),
                     in.readUnsignedByte(), in.readUnsignedShort()));
+        }
+        boolean v2 = magic[3] == '2';
+        if (v2) {
+            beltWidth = in.readUnsignedShort();
+            belt = new byte[w * d];
+            in.readFully(belt);
+        } else {
+            beltWidth = 0;
+            belt = new byte[w * d];
         }
         BplaThreat.LOG.info("Майдан загружен: {}x{}x{}, палитра {}, сундуков {}, табличек {}, людей {}",
                 w, h, d, n, chests.size(), signs.size(), spawns.size());

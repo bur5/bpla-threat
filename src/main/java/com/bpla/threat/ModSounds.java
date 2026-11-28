@@ -18,11 +18,13 @@ public class ModSounds {
     public static final SoundEvent BALLISTIC_SIREN = register("ballistic.siren");
     public static final SoundEvent SILENT = register("silent");
     public static final SoundEvent ANTHEM = register("anthem");
-    /** Звуки прилёта (записи), {вариант, момент удара в записи в тиках, вес}. */
-    public static final SoundEvent[] BALLISTIC = {
-            register("ballistic.impact.3"), register("ballistic.impact.7"),
-            register("ballistic.impact.10"), register("ballistic.impact.4"), register("ballistic.impact.1")};
-    public static final int[] BALLISTIC_IMPACT_TICKS = {8, 21, 23, 33, 14};
+    /** Звуки прилёта из записей: взрыв и рёв полёта (рёв обращён во времени — так его слышно после удара). */
+    public static final SoundEvent[] BALLISTIC_BOOM = {
+            register("ballistic.boom.3"), register("ballistic.boom.7"),
+            register("ballistic.boom.10"), register("ballistic.boom.4"), register("ballistic.boom.1")};
+    public static final SoundEvent[] BALLISTIC_ROAR = {
+            register("ballistic.roar.3"), register("ballistic.roar.7"),
+            register("ballistic.roar.10"), register("ballistic.roar.4"), register("ballistic.roar.1")};
     public static final int[] BALLISTIC_WEIGHT = {3, 3, 2, 1, 1};
     public static final SoundEvent MAIDAN_CROWD = register("maidan.crowd");
     public static final SoundEvent PROTESTER_HUM = register("protester.hum");

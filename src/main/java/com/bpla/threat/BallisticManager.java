@@ -229,33 +229,49 @@ public final class BallisticManager {
         return 0;
     }
 
-    /**
-     * Ракета + звук прилёта. Звук — запись, в которой удар звучит через N тиков от начала;
-     * подбираем момент старта звука и ракеты так, чтобы взрыв в мире совпал с ударом в записи.
-     */
+    /** Ракета летит быстрее звука: её не слышно до удара. Звук — только после взрыва (см. onImpact). */
     public static void scheduleMissile(MinecraftServer server, ServerLevel level, Vec3 aim, BplaConfig cfg) {
-        int v = pickVariant();
         double alt = Math.min(level.getMaxY() - 4, aim.y + cfg.missileAltitude);
         double back = (alt - aim.y) * 0.12;
         Vec3 from = new Vec3(aim.x + Math.cos(bearing) * back, alt, aim.z + Math.sin(bearing) * back);
-        int flight = (int) Math.ceil(from.distanceTo(aim) / cfg.missileSpeed);
-        int impactInSound = ModSounds.BALLISTIC_IMPACT_TICKS[v];
-        int now = server.getTickCount();
-        int spawnAt = now + Math.max(0, impactInSound - flight);
-        int soundAt = now + Math.max(0, flight - impactInSound);
-        float vol = (float) (cfg.missileSoundRange / 16.0);
         missilesInFlight++;
-        TASKS.add(new Task(soundAt, () -> level.playSound(null, aim.x, aim.y + 8, aim.z, ModSounds.BALLISTIC[v],
-                net.minecraft.sounds.SoundSource.HOSTILE, vol, 0.97f + ThreadLocalRandom.current().nextFloat() * 0.06f)));
-        TASKS.add(new Task(spawnAt, () -> {
-            MissileEntity m = new MissileEntity(ModEntities.MISSILE, level);
-            m.launch(from, aim, cfg.missileSpeed);
-            level.addFreshEntity(m);
-        }));
+        MissileEntity m = new MissileEntity(ModEntities.MISSILE, level);
+        m.launch(from, aim, cfg.missileSpeed);
+        level.addFreshEntity(m);
+    }
+
+    /**
+     * Звук удара как в реальности: вспышка и воронка — сразу, грохот взрыва доходит до каждого игрока
+     * с задержкой по скорости звука (343 блока/с), а следом — рёв полёта, который приходит уже после взрыва.
+     */
+    private static void impactSound(ServerLevel level, Vec3 pos) {
+        BplaConfig cfg = BplaConfig.get();
+        int v = pickVariant();
+        int now = level.getServer().getTickCount();
+        long seed = ThreadLocalRandom.current().nextLong();
+        float pitch = 0.97f + ThreadLocalRandom.current().nextFloat() * 0.06f;
+        for (ServerPlayer p : level.players()) {
+            double d = p.position().distanceTo(pos);
+            if (d > cfg.missileSoundRange) continue;
+            int delay = (int) Math.round(d / 343.0 * 20.0);
+            // громкость: рядом — оглушает, вдали — глуше (звук ставим между игроком и взрывом, чтобы его было слышно далеко)
+            Vec3 at = d < 40 ? pos : p.position().add(pos.subtract(p.position()).normalize().scale(40));
+            float vol = (float) Math.max(0.25, 1.0 - d / cfg.missileSoundRange) * 3.0f;
+            TASKS.add(new Task(now + delay, () -> sendSound(p, ModSounds.BALLISTIC_BOOM[v], at, vol, pitch, seed)));
+            TASKS.add(new Task(now + delay + 6, () -> sendSound(p, ModSounds.BALLISTIC_ROAR[v], at.add(0, 12, 0), vol * 0.8f, pitch, seed + 1)));
+        }
+    }
+
+    private static void sendSound(ServerPlayer p, net.minecraft.sounds.SoundEvent s, Vec3 at, float vol, float pitch, long seed) {
+        if (p.hasDisconnected()) return;
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(s), net.minecraft.sounds.SoundSource.HOSTILE,
+                at.x, at.y, at.z, vol, pitch, seed));
     }
 
     public static void onImpact(ServerLevel level, Vec3 pos) {
         missilesInFlight = Math.max(0, missilesInFlight - 1);
+        impactSound(level, pos);
         if (BplaConfig.get().debug) BplaThreat.LOG.info("[BAL] прилёт в {}", BlockPos.containing(pos).toShortString());
         impacts++;
         for (ServerPlayer p : level.players()) {

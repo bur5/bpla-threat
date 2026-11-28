@@ -91,12 +91,13 @@ send "stop" 30
 exec 3>&-
 wait
 # --- второй запуск: обычный мир, проверка естественной генерации (locate) ---
-printf 'online-mode=false\nlevel-name=world_normal\nlevel-type=minecraft\\:normal\nspawn-protection=0\npause-when-empty-seconds=0\n' > run/server.properties
+printf 'online-mode=false\nlevel-name=world_normal\nlevel-type=minecraft\\:normal\nspawn-protection=0\npause-when-empty-seconds=0\nmax-tick-time=-1\n' > run/server.properties
 rm -f /tmp/srvin2; mkfifo /tmp/srvin2
 (timeout 600 ./gradlew runServer --console=plain < /tmp/srvin2 > server2.log 2>&1; echo "EXIT $?" >> server2.log) &
 exec 4>/tmp/srvin2
 for i in $(seq 1 150); do grep -q "Done (" server2.log && break; sleep 5; done
 echo "locate structure bpla_threat:maidan" >&4; sleep 40
+echo "bpla maidancheck" >&4; sleep 240
 echo "stop" >&4; sleep 30
 exec 4>&-
 wait
