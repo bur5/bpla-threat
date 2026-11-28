@@ -46,6 +46,28 @@ send "item replace block 14 -60 10 container.1 with minecraft:firework_rocket 16
 send "execute positioned 0 -60 40 run bpla missile" 8
 say_if "unless block 0 -61 40 minecraft:grass_block" "CRATER_OK"
 for k in 1 2 3 4 5 6 7 8 9 10; do send "execute positioned $((10 + k * 3)) -60 30 run bpla missile" 5; done
+# --- восстановление после прилёта ---
+send "setblock 14 -60 10 minecraft:air" 1
+send "setblock 10 -60 10 minecraft:air" 1
+send "fill -10 -60 60 -4 -56 66 minecraft:stone_bricks hollow" 1
+send "setblock -7 -59 63 minecraft:chest" 1
+send "item replace block -7 -59 63 container.0 with minecraft:diamond 5" 1
+send "summon minecraft:cow -2 -60 63 {Tags:[\"rtest\"]}" 1
+send "execute positioned -7 -55 63 run bpla missile" 8
+say_if "unless block -7 -56 63 minecraft:stone_bricks" "RESTORE_DAMAGED"
+say_if "unless entity @e[type=minecraft:cow,tag=rtest]" "RESTORE_COW_KILLED"
+say_if "unless entity @e[type=minecraft:item,x=-30,y=-70,z=40,dx=50,dy=40,dz=50]" "NO_DUPE_DROPS"
+send "bpla status" 2
+send "bpla restore" 8
+say_if "if block -7 -56 63 minecraft:stone_bricks" "RESTORE_BLOCKS_OK"
+say_if "if items block -7 -59 63 container.0 minecraft:diamond" "RESTORE_CHEST_OK"
+say_if "if entity @e[type=minecraft:cow,tag=rtest]" "RESTORE_COW_OK"
+# --- ЗРК на магнетите: достаёт дальше обычного ПВО ---
+send "setblock 60 -61 -60 minecraft:lodestone" 1
+send "setblock 60 -60 -60 minecraft:dispenser[facing=up]" 1
+send "item replace block 60 -60 -60 container.0 with minecraft:firework_rocket 16" 1
+send "forceload add 0 -160 112 -16" 4
+send "execute positioned 60 -60 -150 run bpla missile" 10
 # --- Майдан командой ---
 send "forceload add 300 0 540 190" 15
 send "execute positioned 300 -60 0 run bpla maidan" 15
