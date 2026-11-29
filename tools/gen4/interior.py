@@ -718,6 +718,8 @@ def M68_toilets(F, a, var, n=2):
             x, y, z = F.xyz(a + k * 2 + 1, 2, 0)
             from core import door as _door
             _door(x, y, z, F.face('out'), "birch")
+            if k % 2 == 0:                        # часть дверец приоткрыта — видно «унитаз»
+                for dy in (0, 1): S.set(x, y + dy, z, (S.get(x, y + dy, z) or "").replace("open=false", "open=true"))
             getattr(S, 'keep_doors', set()).add((x, y, z)); F.mark(a + k * 2 + 1, 2)
             F.mark(a + k * 2 + 1, 1)
         F.set(a + k * 2 + 1, 0, 0, stairs_st("quartz", F.face('out')))        # «унитаз»: белая ступень у стены

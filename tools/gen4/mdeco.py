@@ -7,6 +7,7 @@ from deco import gbe, frame, mannequin, STATS, support_ok, _ENT_CELLS
 def flag(x, y, z, facing, kind="ua"):
     """Настенный флаг: Украина — жёлтое полотнище с синей верхней половиной; ЕС — синее с жёлтым кругом звёзд."""
     if not S.is_air(x, y, z) or (x, y, z) in _ENT_CELLS: return False
+    if not S.is_air(x, y - 1, z) or (x, y - 1, z) in _ENT_CELLS: return False     # полотнище свисает на блок вниз
     if kind == "ua":
         S.set(x, y, z, B("yellow_wall_banner", facing=facing))
         gbe(x, y, z, '{patterns:[{pattern:"minecraft:half_horizontal",color:"blue"}]}')

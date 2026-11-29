@@ -43,9 +43,14 @@ def tent_light(L, n=1, garland=False):
 
 def tent_flag(L):
     F = wall(L, 'N')
-    x, y, z = F.xyz(L.W // 2, 0, 1)
     from mdeco import flag
-    flag(x, y, z, F.face('in'), 'ua' if random.random() < 0.85 else 'eu')
+    kind = 'ua' if random.random() < 0.85 else 'eu'
+    for side in ('N', 'W', 'E'):
+        F = wall(L, side)
+        n = L.W if side == 'N' else L.D
+        for a in sorted(range(n), key=lambda a: abs(a - n // 2)):
+            x, y, z = F.xyz(a, 0, 1)
+            if S.solid(*F.xyz(a, -1, 1)) and flag(x, y, z, F.face('in'), kind): return
 
 
 def walkway(L):
@@ -179,8 +184,6 @@ def P04(T):          # с тамбуром
     run_wall(L, 'N', [(M23_sleeping_bag, {}), (M23_sleeping_bag, {})] if v != 'C' else [(M23_sleeping_bag, {})], gap=0, start=0)
     run_wall(L, 'S', [bag, M38_breadbasket] + ([M61_suitcase] if v == 'C' else []), start=0)
     if v == 'B': run_wall(L, 'E', [(M09_folding, {})], start=0)
-    x, z = L.xz(L.W - 1, L.D - 1)
-    if S.is_air(x, L.y, z): S.set(x, L.y, z, lantern_st(False)); STATS['L09'] += 1
     walkway(L)
     if L.W >= 3: run_wall(L, 'W', [(M37_crate, {'item': random.choice(["bread", "apple"])})], start=1)
     tent_light(L, 1)
