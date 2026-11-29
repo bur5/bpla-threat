@@ -103,7 +103,10 @@ public final class MaidanPlacer {
                     st.setYRot(dir.toYRot());
                     st.setYBodyRot(dir.toYRot());
                     st.setYHeadRot(dir.toYRot());
-                    int rgb = Integer.parseInt(d.id(), 16);
+                    String cid = d.id();
+                    boolean helmet = cid.startsWith("h");          // каска самообороны
+                    if (helmet) cid = cid.substring(1);
+                    int rgb = Integer.parseInt(cid, 16);
                     var color = new net.minecraft.world.item.component.DyedItemColor(rgb);
                     net.minecraft.world.item.Item[] items = {net.minecraft.world.item.Items.LEATHER_HELMET, net.minecraft.world.item.Items.LEATHER_CHESTPLATE,
                             net.minecraft.world.item.Items.LEATHER_LEGGINGS, net.minecraft.world.item.Items.LEATHER_BOOTS};
@@ -115,6 +118,7 @@ public final class MaidanPlacer {
                         stack.set(net.minecraft.core.component.DataComponents.DYED_COLOR, color);
                         st.setItemSlot(slots[k], stack);
                     }
+                    if (helmet) st.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
                     level.addFreshEntity(st);
                 } else if (d.kind() == 1) {
                     var holder = paintings.get(ResourceKey.create(Registries.PAINTING_VARIANT, Identifier.parse(d.id())));

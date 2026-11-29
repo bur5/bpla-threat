@@ -125,9 +125,14 @@ class Fr:
         return True
 
     def top(F, a, d, dy, item):
-        """Рамка лёжа на блоке (a,d,dy-1)."""
+        """Рамка лёжа на блоке (a,d,dy-1); часть предметов — настоящими блоками (меньше «наклеек»)."""
         x, y, z = F.xyz(a, d, dy)
         if dy >= F.L.h - 1: return False
+        real = REAL_TOP.get(item)
+        if real and random.random() < 0.4 and S.is_air(x, y, z) and (x, y, z) not in _ENT_CELLS:
+            S.set(x, y, z, real()); STATS['real_top'] += 1
+            if item in FOODS: STATS['food_visible'] += 1
+            return True
         return frame(x, y, z, 'up', item, rot=random.randint(0, 7))
 
     def front(F, a, d, dy, item, rel='in'):
@@ -142,6 +147,19 @@ class Fr:
         """Рамка на самой стене (за d=0)."""
         x, y, z = F.xyz(a, 0, dy)
         return frame(x, y, z, F.face('in'), item)
+
+
+FOODS = {"bread", "apple", "cookie", "baked_potato", "cooked_beef", "carrot", "beetroot_soup", "pumpkin_pie", "potato", "beetroot", "bowl", "mushroom_stew"}
+REAL_TOP = {
+    "pumpkin_pie": lambda: B("cake", bites="2"), "cookie": lambda: B("cake", bites=str(random.randint(1, 5))),
+    "bowl": lambda: B("cauldron"), "beetroot_soup": lambda: B("cauldron"), "mushroom_stew": lambda: B("cauldron"),
+    "potato": lambda: B("decorated_pot", facing="north", cracked="false", waterlogged="false"),
+    "carrot": lambda: B("decorated_pot", facing="north", cracked="false", waterlogged="false"),
+    "flower_pot": lambda: B(random.choice(["potted_red_tulip", "potted_fern", "flower_pot", "potted_azure_bluet"])),
+    "decorated_pot": lambda: B("decorated_pot", facing="north", cracked="false", waterlogged="false"),
+    "glass_bottle": lambda: B("candle", candles=str(random.randint(1, 3)), lit="true", waterlogged="false"),
+    "paper": lambda: B("white_carpet"), "book": lambda: B("candle", candles="1", lit="true", waterlogged="false"),
+}
 
 
 def wall(L, side):
@@ -690,11 +708,18 @@ def M67_generator(F, a, var):
 def M68_toilets(F, a, var, n=2):
     """Кабинки: перегородки из белого бетона, внутри — «унитаз» (котёл) и дверь."""
     w = n * 2 + 1
+    deep = F.rect_ok(a, w, 0, 3) and F.L.D >= 6
     if not F.rect_ok(a, w, 0, 2) or F.L.h < 3: return 0
     for k in range(n + 1):
-        for j in range(2):
+        for j in range(3 if deep else 2):
             for dy in range(2): F.set(a + k * 2, j, dy, B("smooth_quartz"))
     for k in range(n):
+        if deep:                                  # дверца кабинки (в дверь-проверке — исключение)
+            x, y, z = F.xyz(a + k * 2 + 1, 2, 0)
+            from core import door as _door
+            _door(x, y, z, F.face('out'), "birch")
+            getattr(S, 'keep_doors', set()).add((x, y, z)); F.mark(a + k * 2 + 1, 2)
+            F.mark(a + k * 2 + 1, 1)
         F.set(a + k * 2 + 1, 0, 0, stairs_st("quartz", F.face('out')))        # «унитаз»: белая ступень у стены
         F.set(a + k * 2 + 1, 0, 1, trap_st("birch", F.face('in'), "top", False), occ=0)   # бачок
         F.wallframe(a + k * 2 + 1, 2 if F.L.h >= 4 else 1, "paper")
@@ -1139,9 +1164,11 @@ def food_norm(L, tid):
         x, z = L.xz(u, v)
         below = S.get(x, L.y, z) or ""
         if any(k in below for k in ("type=top", "barrel", "_planks", "quartz", "white_concrete", "half=top")) and S.get(x, L.y + 1, z) == "#air" and L.h >= 3:
-            if not extra and random.random() < 0.2:      # не только рамки: горшок-«кастрюля», свеча, торт
+            if not extra and random.random() < 0.45:     # не только рамки: горшок-«кастрюля», свеча, торт, котелок
                 S.set(x, L.y + 1, z, random.choice([B("decorated_pot", facing="north", cracked="false", waterlogged="false"),
-                                                     B("candle", candles="2", lit="true", waterlogged="false"), B("flower_pot")]))
+                                                     B("candle", candles="2", lit="true", waterlogged="false"), B("flower_pot"),
+                                                     B("cake", bites=str(random.randint(0, 4))), B("cauldron")]))
+                want -= 1; STATS['real_food_blocks'] += 1
                 continue
             item = extra.pop() if extra else random.choice(["bread", "apple", "cookie", "baked_potato", "cooked_beef", "carrot", "beetroot_soup", "pumpkin_pie"])
             if frame(x, L.y + 1, z, 'up', item) and item not in ("glass_bottle",): want -= 1
@@ -1158,6 +1185,8 @@ def finish(L, tid, paint=None, npaint=1, light="L03", sconce=0, rug_=False, curt
             if side == 'S' and abs(a - L.du) <= 1: continue
             if F.wallframe(a, 2 if L.h >= 4 else 1, "clock"): break
     hang_paintings(L, paint, npaint)
+    from mdeco import room_marks
+    room_marks(L, tid, wall)
     if rug_ and L.W >= 5 and L.D >= 5:
         rw, rd = min(L.W - 2, 5), min(L.D - 2, 6)
         u1 = (L.W - rw) // 2; v1 = max(1, (L.D - rd) // 2)
@@ -1249,7 +1278,8 @@ def T04_clothes(L):
     run_wall(L, 'N', [(M16_wood_rack, {'n': 3}), (M16_wood_rack, {'n': 3})])
     run_wall(L, 'W', [(M57_clothes, {'n': 3}), (M57_clothes, {'n': 2})])
     run_wall(L, 'E', [M20_stack] + ([bag, bag, bag] if v == 'C' else [bag]))
-    run_center(L, M02_table, 3, 2, maxn=2, items=["leather_chestplate", "leather_leggings", "leather_boots", "leather_helmet"])
+    run_center(L, I_piles, 2, 1, maxn=2, min_free=0.45)
+    run_center(L, I_mannequins, 3, 1, maxn=1, min_free=0.4)
     run_wall(L, 'S', [(M01_desk, {})])
     finish(L, "T04", None, 0, "L04")
 
@@ -1326,7 +1356,7 @@ def T11_press(L):
     # ряды стульев с продольным проходом
     for v_ in range(4, L.D - 2, 2):
         for u in range(1, L.W - 1):
-            if abs(u - L.W // 2) <= 0 or abs(u - L.du) == 0: continue
+            if abs(u - L.W // 2) <= 0 or abs(u - L.du) == 0 or u % 2 == 0: continue
             if L.occ[u, v_] == 0:
                 x, z = L.xz(u, v_)
                 if S.is_air(x, L.y, z): S.set(x, L.y, z, stairs_st("dark_oak", L.wf('s'))); L.occ[u, v_] = 1
@@ -1434,8 +1464,8 @@ def T20_ward(L):
 def T21_med_store(L):
     v = L.var; floor(L, "kitchen")
     run_wall(L, 'N', [M43_medcab, M43_medcab, M43_medcab])
-    run_wall(L, 'W', [(M15_rack, {'n': 3, 'goods': ["flower_pot", "decorated_pot", "barrel"]})])
-    run_wall(L, 'E', [(M28_counter, {'n': 2, 'food': False})])
+    run_wall(L, 'W', [(M_glasscab, {'n': 3}), (M_glasscab, {'n': 2})])
+    run_wall(L, 'E', [(M_brew, {'n': 2}), (M28_counter, {'n': 2, 'food': False})])
     if v == 'C': run_center(L, M20_stack, 2, 2, maxn=1)
     finish(L, "T21", None, 0, "L04")
 
@@ -1486,7 +1516,105 @@ def T26_wc(L):
     run_wall(L, 'N', [(M68_toilets, {'n': 2 if L.W < 9 else 3})])
     run_wall(L, 'W', [M46_washstand, M46_washstand], gap=1)
     run_wall(L, 'E', [M11_wardrobe if v != 'A' else None])
+    tile_walls(L)
     finish(L, "T26", None, 0, "L04")
+
+
+def _exterior(x, y, z):
+    """Клетка снаружи здания: над ней открытое небо."""
+    for k in range(1, 12):
+        if not S.is_air(x, y + k, z): return False
+    return True
+
+
+def tile_walls(L):
+    """Санузлы: стены облицованы плиткой (белый бетон, полоса голубой глазури на уровне 1) — только изнутри здания."""
+    for side in 'NSWE':
+        F = wall(L, side)
+        for a in range(-1, wall_len(L, side) + 1):
+            for dy in range(min(L.h, 3)):
+                bx, by, bz = F.xyz(a, -1, dy)
+                st = S.get(bx, by, bz) or ""
+                if not st or st in ("#air", "#keep") or "door" in st or "pane" in st or "glass" in st or not S.solid(bx, by, bz): continue
+                ox, oy, oz = F.xyz(a, -2, dy)
+                if S.is_air(ox, oy, oz) and _exterior(ox, oy, oz): continue
+                S.set(bx, by, bz, B("light_blue_glazed_terracotta", facing=F.face('in')) if dy == 1 else B("white_concrete"))
+    STATS['tiled_rooms'] += 1
+
+
+def shower_curtain(L):
+    """Шторка у ванны: белая стеклянная панель на два блока рядом с ванной."""
+    F = wall(L, 'N')
+    for a in range(L.W):
+        x, y, z = F.xyz(a, 0, 0)
+        if "water_cauldron" in (S.get(x, y, z) or ""):
+            ax = 'x' if F.face('in') in ('north', 'south') else 'z'
+            for dy in (1, 2):
+                if dy < L.h and S.is_air(*F.xyz(a, 1, dy)): F.set(a, 1, dy, pane("white", ax), occ=0)
+            STATS['shower_curtains'] += 1
+            return
+
+
+def M_parcels(F, a, var, n=3):
+    """Почтовые ячейки: стенка 3×n из бочек-ячеек с бирками-табличками у пола."""
+    if not need(F, a, n) or F.L.h < 4: return 0
+    for i in range(n):
+        for dy in range(3):
+            F.set(a + i, 0, dy, B("barrel", facing=F.face('in'), open="false") if (i + dy) % 2 == 0 else B("chiseled_bookshelf", facing=F.face('in'),
+                  slot_0_occupied="true", slot_1_occupied="false", slot_2_occupied="true", slot_3_occupied="true", slot_4_occupied="false", slot_5_occupied="true"))
+    return n
+
+
+def M_brew(F, a, var, n=2):
+    """Аптечный стол: белые тумбы с варочными стойками (склянки) сверху."""
+    if not need(F, a, n): return 0
+    for i in range(n):
+        F.set(a + i, 0, 0, B("white_concrete"))
+        if F.L.h >= 3: F.set(a + i, 0, 1, B("brewing_stand", has_bottle_0="true", has_bottle_1=random.choice(["true", "false"]), has_bottle_2="true"), occ=0)
+    return n
+
+
+def M_glasscab(F, a, var, n=2):
+    """Белый шкаф со стеклом: тумба, над ней стекло и плита."""
+    if not need(F, a, n) or F.L.h < 4: return 0
+    for i in range(n):
+        F.set(a + i, 0, 0, B("white_concrete"))
+        F.set(a + i, 0, 1, B("white_stained_glass"), occ=0)
+        F.set(a + i, 0, 2, slab_st("smooth_quartz"), occ=0)
+    return n
+
+
+def I_piles(F, a, var, d0=0, n=2):
+    """Кучи рассортированной одежды: цветная шерсть с ковриком-«свёртком» сверху."""
+    if not F.rect_ok(a, n, d0, 1): return 0
+    for i in range(n):
+        c = random.choice(["black", "gray", "brown", "blue", "red", "light_gray", "green"])
+        F.set(a + i, d0, 0, B(f"{c}_wool"))
+        if F.L.h >= 3: F.set(a + i, d0, 1, B(f"{random.choice(['white', 'gray', 'blue', 'brown'])}_carpet"), occ=0)
+    return n
+
+
+def I_showcase(F, a, var, d0=0, n=2):
+    """Островная витрина: стеклянный верх на дубовом основании, сувениры-горшки и свечи сверху."""
+    if not F.rect_ok(a, n, d0, 1) or F.L.h < 3: return 0
+    for i in range(n):
+        F.set(a + i, d0, 0, B("dark_oak_planks"))
+        F.set(a + i, d0, 1, B("glass"), occ=0)
+    return n
+
+
+def wall_banners(L, side, n=3):
+    """Ряд цветных/национальных полотнищ на стене магазина."""
+    from mdeco import flag
+    F = wall(L, side)
+    k = 0
+    for a in range(1, wall_len(L, side) - 1, 2):
+        if k >= n: break
+        x, y, z = F.xyz(a, 0, 2 if L.h >= 4 else 1)
+        if S.is_air(x, y, z) and support_ok(*F.xyz(a, -1, 2 if L.h >= 4 else 1)):
+            if k % 2 == 0: flag(x, y, z, F.face('in'), 'ua')
+            else: S.set(x, y, z, B(random.choice(["red", "blue", "green", "white", "orange"]) + "_wall_banner", facing=F.face('in')))
+            k += 1
 
 
 def T27_tech(L):
@@ -1518,7 +1646,7 @@ def T29_parcels(L):
     v = L.var; floor(L, "polished_andesite")
     run_wall(L, 'N', [(M16_wood_rack, {'n': 3, 'loot': "maidan_post"}), (M16_wood_rack, {'n': 3})])
     run_wall(L, 'W', [M20_stack, M20_stack] if v != 'A' else [M20_stack])
-    run_wall(L, 'E', [(M59_boxes, {'n': 3})])
+    run_wall(L, 'E', [(M_parcels, {'n': 3}), (M_parcels, {'n': 2})])
     run_center(L, M60_sorting, 4, 2, maxn=2, min_free=0.45)
     run_wall(L, 'S', [M01_desk])
     finish(L, "T29", None, 0, "L04")
@@ -1667,6 +1795,8 @@ def T41_bath(L):
     v = L.var; floor(L, "smooth_quartz")
     run_wall(L, 'N', [M69_bath, (lambda F, a, var: (F.set(a, 0, 0, stairs_st("quartz", F.face('pa'))) and 1) if need(F, a, 1) else 0)], gap=0, start=0)
     run_wall(L, 'W', [M46_washstand], start=1)
+    tile_walls(L)
+    shower_curtain(L)
     Fw = wall(L, 'E')
     for a in range(L.D):          # полотенце — белое полотнище на стене, ведро в рамке
         x, y, z = Fw.xyz(a, 0, 2 if L.h >= 4 else 1)
@@ -1770,6 +1900,8 @@ def T49_souvenir(L):
     run_wall(L, 'W', [(M15_rack, {'n': 2, 'goods': ["decorated_pot", "flower_pot"]})])
     run_wall(L, 'E', [(M57_clothes, {'n': 2})])
     counter_cash(L, 2)
+    run_center(L, I_showcase, 2, 1, margin=(2, 2), maxn=2, min_free=0.45)
+    wall_banners(L, 'W', 3)
     finish(L, "T49", ["plant", "wanderer"], 1, "L08")
 
 

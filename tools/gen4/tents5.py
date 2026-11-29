@@ -44,8 +44,17 @@ def tent_light(L, n=1, garland=False):
 def tent_flag(L):
     F = wall(L, 'N')
     x, y, z = F.xyz(L.W // 2, 0, 1)
-    if S.is_air(x, y, z):
-        S.set(x, y, z, B(random.choice(["blue", "yellow"]) + "_wall_banner", facing=F.face('in')))
+    from mdeco import flag
+    flag(x, y, z, F.face('in'), 'ua' if random.random() < 0.85 else 'eu')
+
+
+def walkway(L):
+    """Проход от входа: дорожка из коврика по свободным клеткам центра."""
+    c = random.choice(["brown", "gray", "green"])
+    for v in range(L.D):
+        x, z = L.xz(L.du, v)
+        if S.is_air(x, L.y, z) and L.occ[L.du, v] in (0, 2) and S.solid(x, L.y - 1, z):
+            S.set(x, L.y, z, B(f"{c}_carpet")); STATS['tent_walkway'] += 1
 
 
 def tent_life(L, tid):
@@ -121,6 +130,16 @@ def P01(T):          # большая армейская
     if v != 'A':
         run_wall(L, 'S', [(M64_dryer, {'n': 1}), M61_suitcase], start=0)
     if v == 'C': run_wall(L, 'S', [(M37_crate, {'item': "bread"}), (M37_crate, {'item': "potato"})])
+    # пост самообороны: манекен в каске у входа, щиты на стенке
+    from mdeco import selfdefense_post
+    for u in (L.du - 1, L.du + 1):
+        if 0 <= u < L.W and L.occ[u, L.D - 1] == 0:
+            x, z = L.xz(u, L.D - 1)
+            if S.is_air(x, L.y, z) and S.is_air(x, L.y + 1, z) and selfdefense_post(x, L.y, z, L.wf('n')):
+                L.occ[u, L.D - 1] = 1; break
+    F = wall(L, 'S')
+    for a in range(L.W):
+        if abs(a - L.du) > 1 and random.random() < 0.5: F.wallframe(a, 1, "shield")
     tent_flag(L); tent_light(L, 3)
     done(L, "P01")
 
@@ -149,6 +168,8 @@ def P03(T):          # купольная: спальник(и), сумка-бо
         if S.is_air(xf, L.y, zf): frame(xf, L.y, zf, 'up', random.choice(["bread", "apple", "cookie"])) if support_ok(xf, L.y - 1, zf) else None
     if v == 'B' and L.D > 2:
         run_wall(L, 'W' if side == 0 else 'E', [(M23_sleeping_bag, {})], start=2)
+    walkway(L)
+    if L.D >= 3: run_wall(L, 'N', [bag], start=0)
     tent_light(L, 1)
     done(L, "P03")
 
@@ -160,6 +181,9 @@ def P04(T):          # с тамбуром
     if v == 'B': run_wall(L, 'E', [(M09_folding, {})], start=0)
     x, z = L.xz(L.W - 1, L.D - 1)
     if S.is_air(x, L.y, z): S.set(x, L.y, z, lantern_st(False)); STATS['L09'] += 1
+    walkway(L)
+    if L.W >= 3: run_wall(L, 'W', [(M37_crate, {'item': random.choice(["bread", "apple"])})], start=1)
+    tent_light(L, 1)
     done(L, "P04")
 
 
@@ -211,6 +235,8 @@ def P09(T):          # региональная
     run_wall(L, 'W', [(M23_sleeping_bag, {})] * 2, gap=0, start=0)
     run_wall(L, 'E', [(M09_folding, {}), (M37_crate, {'item': "bread"})], start=0)
     if v != 'A': run_wall(L, 'N', [(M36_tea, {'n': 2})], start=0)
+    run_wall(L, 'N', [bag, (M37_crate, {'item': "apple"})], start=0)
+    walkway(L)
     tent_flag(L); tent_light(L, 1)
     done(L, "P09")
 

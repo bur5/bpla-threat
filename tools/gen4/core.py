@@ -21,6 +21,7 @@ class Scene:
         s.bes = []
         s.spawns = []
         s.fires = []
+        s.keep_doors = set()
         s.rally = (160, G, 120)
         s.belt = np.zeros((W, D), dtype=np.uint8)
         s.ents = []        # ('painting', x,y,z, facing, variant) | ('frame', x,y,z, facing, item, glow, rot)

@@ -77,8 +77,13 @@ for i in range(14):
 barricade(18, 84, 22, 125, G - 1, 5, 0, gate=(18, 103, 22, 107))
 barricade(297, 84, 301, 125, G - 1, 5, 1, gate=(297, 103, 301, 107))
 barricade(232, 150, 247, 153, int(SITE.HTOP[240, 150]) + 1, 4, 2, gate=(238, 150, 241, 153))
-for (x, z, f) in ((20, 88, 'east'), (299, 120, 'west')):
-    pass
+from mdeco import barricade_supplies
+barricade_supplies(18, 84, 22, 125, G - 1, 1, 0)
+barricade_supplies(297, 84, 301, 125, G - 1, -1, 0)
+barricade_supplies(232, 150, 247, 153, int(SITE.HTOP[240, 150]) + 1, 0, -1)
+for (x, z) in ((27, 95), (27, 114), (292, 95), (292, 114), (236, 146), (244, 146)):   # бочки с огнём у баррикад
+    y = int(SITE.HTOP[x, z]) + 1
+    if S.is_air(x, y, z) and S.is_air(x, y + 1, z): heating_barrel(x, y, z)
 print("camp", round(time.time() - t0, 1))
 
 # ---------- благоустройство ----------
@@ -93,7 +98,7 @@ for (x, z) in [(120, 46), (160, 44), (186, 48), (214, 58), (70, 190), (40, 200),
                (260, 150), (285, 160), (270, 175), (295, 140), (250, 238) if False else (240, 230), (226, 210)]:
     y = int(SITE.HTOP[x, z]) + 1
     if S.is_air(x, y, z): tree(x, y, z, random.choice(["spruce", "spruce", "oak", "birch", "fancy_oak"])); ti += 1
-for x in range(24, 300, 13):
+for x in range(24, 300, 26):           # фонарные столбы реже — свет перенесён к палаткам и на стены
     if 100 <= x <= 118: continue
     lamp_tall(x + 6, 91, G - 1, 'z', 1) if S.is_air(x + 6, G - 1, 91) or True else None
     lamp_tall(x + 6, 118, G - 1, 'z', -1)

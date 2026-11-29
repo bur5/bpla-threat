@@ -104,6 +104,7 @@ if (project.hasProperty('shots')) {
 			clientGameTest {
 				vmArg "-Xmx3G"
 				property "fabric.client.gametest.disableNetworkSynchronizer", "true"
+				property "bpla.quiet", "true"
 			}
 		}
 	}

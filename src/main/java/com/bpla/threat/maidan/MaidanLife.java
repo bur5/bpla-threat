@@ -86,6 +86,7 @@ public final class MaidanLife {
         if (now % 20 != 0) return;
 
         BplaConfig cfg = BplaConfig.get();
+        if (Boolean.getBoolean("bpla.quiet")) return;        // съёмка кадров: без кричалок и гимна
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ServerLevel level = (ServerLevel) player.level();
             List<ProtesterEntity> near = level.getEntitiesOfClass(ProtesterEntity.class, player.getBoundingBox().inflate(40, 20, 40),

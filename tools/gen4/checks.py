@@ -206,6 +206,7 @@ def doors_check():
     mask = np.isin(S.g, pidx)
     for x, y, z in zip(*np.nonzero(mask)):
         x, y, z = int(x), int(y), int(z)
+        if (x, y, z) in S.keep_doors: ok += 1; continue
         st = S.get(x, y, z) or ""
         if "facing=" not in st: continue
         f = st.split("facing=")[1].split(",")[0].split("]")[0]

@@ -373,7 +373,35 @@ def _v5(shell, interior, outside=None):
         interior(T)
         if outside: outside(T)
         plaque(T, label)
+        entrance_light(T)
     return fn
+
+
+def entrance_light(T):
+    """Фонарь на столбике у входа в палатку (свет у палаток вместо фонарных столбов)."""
+    for a in (0, T.Wd - 1):
+        x, z = T.w(a, -1)
+        if S.is_air(x, T.y, z) and S.is_air(x, T.y + 1, z) and S.solid(x, T.y - 1, z) and random.random() < 0.6:
+            S.set(x, T.y, z, fence_st("spruce")); S.set(x, T.y + 1, z, lantern_st(False))
+            from deco import STATS; STATS['tent_entrance_lights'] += 1
+            return
+
+
+def tent_campfire(T):
+    """Костёр у палатки с брёвнами-скамьями (снаружи, под открытым небом)."""
+    x, z = T.w(T.Wd // 2, -3)
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            if not S.is_air(x + dx, T.y, z + dz) or not S.solid(x + dx, T.y - 1, z + dz): return
+    for k in range(1, 8):
+        if not S.is_air(x, T.y + k, z): return
+    S.set(x, T.y, z, B("campfire", lit="true", signal_fire="false", facing="north", waterlogged="false"))
+    S.fires.append((x, T.y + 1, z))
+    ax = 'x' if T.face in ('north', 'south') else 'z'
+    lx, lz = (x + 0, z + 0)
+    for (dx, dz) in ((1, 0), (-1, 0)) if ax == 'z' else ((0, 1), (0, -1)):
+        if random.random() < 0.7: S.set(x + dx, T.y, z + dz, log("spruce", ax))
+    from deco import STATS; STATS['tent_campfires'] += 1
 
 
 def _shell_army_big(T): gable_tent(T, random.choice(["khaki", "olive"]), 2, 5)
@@ -420,8 +448,8 @@ def _shell_hut(T):
 
 def _out_kitchen(T):
     # очередь у раздачи и костёр с едой снаружи (под открытым небом — по ТЗ 16.3)
-    for i in range(3):
-        x, z = T.w(T.Wd // 2, -2 - i); spawn(x, T.y, z, "regular")
+    for i in range(6):                         # очередь к раздаче
+        x, z = T.w(T.Wd // 2 + (i % 2), -2 - i); spawn(x, T.y, z, random.choice(["regular", "regular", "selfdefense"]))
     x, z = T.w(1, -3)
     if S.is_air(x, T.y, z) and S.is_air(x, T.y + 1, z):
         from deco import campfire_food
@@ -441,6 +469,7 @@ def _out_people(role):
     def f(T):
         x, z = T.w(T.Wd // 2, T.L // 2)
         if S.is_air(x, T.y, z): spawn(x, T.y, z, role)
+        if role in ("selfdefense", "regular") and random.random() < 0.5: tent_campfire(T)
     return f
 
 
@@ -453,12 +482,12 @@ import tents5 as _P
 TYPES.update({
     "army_big": (_v5(_shell_army_big, _P.P01, _out_people("selfdefense")), 12, 7),
     "army_mid": (_v5(_shell_army_mid, _P.P02, _out_people("regular")), 8, 5),
-    "dome": (_v5(_shell_dome, _P.P03), 4, 4),
-    "vestibule": (_v5(_shell_vestibule, _P.P04), 6, 4),
+    "dome": (_v5(_shell_dome, _P.P03), 5, 5),
+    "vestibule": (_v5(_shell_vestibule, _P.P04), 7, 5),
     "kitchen": (_v5(_shell_kitchen, _P.P05, _out_kitchen), 12, 8),
     "tea": (_v5(_shell_tea, _P.P06, _out_tea), 5, 7),
     "medic": (_v5(_shell_medic, _P.P07, _out_people("volunteer")), 9, 6),
     "chapel": (_v5(_shell_chapel, _P.P08), 7, 5),
-    "region": (_v5(_shell_region, _P.P09, _out_region), 5, 6),
+    "region": (_v5(_shell_region, _P.P09, _out_region), 6, 7),
     "hut": (_v5(_shell_hut, _P.P10), 5, 6),
 })
