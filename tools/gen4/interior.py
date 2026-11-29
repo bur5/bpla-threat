@@ -20,7 +20,7 @@ FOODS_RAW = ["potato", "carrot", "beetroot", "apple", "bread", "beef", "chicken"
 DISHES = ["bowl", "glass_bottle", "bowl", "glass_bottle"]
 WOODS = ["spruce", "dark_oak", "oak", "birch"]
 SOFT = ["red", "brown", "green", "gray", "blue", "orange", "light_gray"]
-RUGS = [("red", "brown"), ("brown", "orange"), ("green", "brown"), ("red", "orange"), ("brown", "red"), ("green", "lime") if False else ("green", "white")]
+RUGS = [("red", "brown"), ("brown", "red"), ("green", "brown"), ("red", "black"), ("gray", "brown"), ("blue", "gray"), ("brown", "black")]
 
 
 def pick_var(tid):
