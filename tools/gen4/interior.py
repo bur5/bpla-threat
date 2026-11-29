@@ -151,7 +151,7 @@ class Fr:
 
 FOODS = {"bread", "apple", "cookie", "baked_potato", "cooked_beef", "carrot", "beetroot_soup", "pumpkin_pie", "potato", "beetroot", "bowl", "mushroom_stew"}
 REAL_TOP = {
-    "pumpkin_pie": lambda: B("cake", bites="2"), "cookie": lambda: B("cake", bites=str(random.randint(1, 5))),
+    "pumpkin_pie": lambda: B("cake", bites="2"),
     "bowl": lambda: B("cauldron"), "beetroot_soup": lambda: B("cauldron"), "mushroom_stew": lambda: B("cauldron"),
     "potato": lambda: B("decorated_pot", facing="north", cracked="false", waterlogged="false"),
     "carrot": lambda: B("decorated_pot", facing="north", cracked="false", waterlogged="false"),
@@ -1168,7 +1168,7 @@ def food_norm(L, tid):
             if not extra and random.random() < 0.45:     # не только рамки: горшок-«кастрюля», свеча, торт, котелок
                 S.set(x, L.y + 1, z, random.choice([B("decorated_pot", facing="north", cracked="false", waterlogged="false"),
                                                      B("candle", candles="2", lit="true", waterlogged="false"), B("flower_pot"),
-                                                     B("cake", bites=str(random.randint(0, 4))), B("cauldron")]))
+                                                     B("cauldron"), B("cauldron")]))
                 want -= 1; STATS['real_food_blocks'] += 1
                 continue
             item = extra.pop() if extra else random.choice(["bread", "apple", "cookie", "baked_potato", "cooked_beef", "carrot", "beetroot_soup", "pumpkin_pie"])

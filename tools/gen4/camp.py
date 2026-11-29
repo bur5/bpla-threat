@@ -6,11 +6,11 @@ CLOTH = {
     "khaki": ["green_terracotta", "green_wool", "brown_terracotta"],
     "olive": ["green_wool", "green_terracotta", "moss_block"],
     "faded": ["light_gray_wool", "gray_wool", "green_terracotta"],
-    "blue": ["blue_wool", "light_blue_wool"],
-    "gray": ["light_gray_wool", "gray_wool"],
+    "blue": ["light_blue_terracotta", "blue_terracotta", "light_gray_wool"],
+    "gray": ["gray_wool", "light_gray_wool", "green_terracotta"],
     "orange": ["orange_terracotta", "orange_wool"],
     "white": ["white_wool", "light_gray_wool"],
-    "dark": ["light_gray_wool", "gray_wool", "green_terracotta"],
+    "dark": ["gray_wool", "green_terracotta", "brown_terracotta"],
 }
 
 

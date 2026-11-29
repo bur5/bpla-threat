@@ -133,30 +133,31 @@ import math
 from interior import REPORT as _REP
 from deco import _ENT_CELLS as _EC
 _sp = [(sx, sy, sz) for (sx, sy, sz, _r) in S.spawns]
-def _view_ok(x, y, z, yaw):
+def _view_ok(x, y, z, yaw, look=3):
     xi, zi, yi = int(math.floor(x)), int(math.floor(z)), int(y)
     if not (S.is_air(xi, yi, zi) and S.is_air(xi, yi + 1, zi)) or not S.solid(xi, yi - 1, zi): return False
     dx, dz = -math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
-    for k in (1, 2):
+    for k in range(1, look + 1):
         cx, cz = int(math.floor(x + dx * k)), int(math.floor(z + dz * k))
         if not S.is_air(cx, yi + 1, cz) or (cx, yi + 1, cz) in _EC: return False
     for (sx, sy, sz) in _sp:
         if abs(sy - yi) <= 1 and (sx + 0.5 - x) ** 2 + (sz + 0.5 - z) ** 2 < 6.5: return False
     return True
-def _fix_view(v):
+def _fix_view(v, tent=False):
     x, y, z, yaw, pitch = v
-    if _view_ok(x, y, z, yaw): return v
+    look = 2 if tent else 3
+    if _view_ok(x, y, z, yaw, look): return v
     dx, dz = -math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
-    for back in (1, 2, 0, 3):
-        for side in (0, 1, -1, 2, -2):
+    for back in ((0, -1) if tent else (1, 0, -1, 2)):     # палатку не покидаем: только вбок/вперёд
+        for side in (0, 1, -1):
             nx, nz = x - dx * back + dz * side, z - dz * back - dx * side
             nx, nz = math.floor(nx) + 0.5, math.floor(nz) + 0.5
-            if _view_ok(nx, y, nz, yaw): return (nx, y, nz, yaw, pitch)
+            if _view_ok(nx, y, nz, yaw, look): return (nx, y, nz, yaw, pitch)
     return None
 _bad = 0
 GOOD_VIEWS = set()
 for i, r in enumerate(_REP):
-    vs = [_fix_view(v) for v in r[-1]]
+    vs = [_fix_view(v, r[0].startswith("P")) for v in r[-1]]
     if r[-1] and all(v is not None for v in vs):
         GOOD_VIEWS.add(i); _REP[i] = r[:-1] + (vs,)
     else: _bad += 1

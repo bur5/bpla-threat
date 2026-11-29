@@ -48,7 +48,7 @@ def _real_block(item):
     pot = B("decorated_pot", facing=random.choice(["north", "east", "south", "west"]), cracked="false", waterlogged="false")
     cnd = B(random.choice(["white_candle", "candle", "yellow_candle"]), candles=str(random.randint(1, 3)), lit="true", waterlogged="false")
     if item in FOOD_ITEMS or item in ("bowl", "honey_bottle"):
-        if item in ("pumpkin_pie", "cookie", "cake") or r < 0.15: return B("cake", bites=str(random.randint(0, 5)))
+        if (item in ("pumpkin_pie", "cake") and r < 0.5) or r < 0.03: return B("cake", bites=str(random.randint(1, 5)))
         if item in ("bowl", "beetroot_soup", "mushroom_stew") or r < 0.35: return B("cauldron")
         if r < 0.75: return pot
         return cnd
