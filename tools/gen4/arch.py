@@ -43,6 +43,15 @@ class Facade:
         return wall_run(mat, s.axis)
 
 
+from collections import Counter as _C
+STATS_EXT = _C()
+
+
+def _free_out(F, u, y, d=1):
+    x, yy, z = F.xyz(u, y, d)
+    return S.is_air(x, yy, z)
+
+
 def blk(name):
     if name in ("quartz_pillar",): return B(name, axis="y")
     return B(name)
@@ -129,6 +138,15 @@ def stalin_facade(F, yg, gh, floors, fh, P, kind="A", shops=None, door_bays=(), 
             F.stair(mid, yg - 1, 1, "polished_granite", 'out'); F.stair(mid + 1, yg - 1, 1, "polished_granite", 'out')
             x, y, z = F.xyz(b + 1, yg + 1, 1)
             if S.is_air(x, y, z): lantern(x, y, z, False)
+        # маркиза над витриной магазина: настил из люков и цветной тент сверху
+        if shops and not is_door and shops[bi % len(shops)]:
+            col = ["red", "green", "blue", "brown", "cyan"][bi % 5]
+            for u in range(b + 1, b + 1 + ww):
+                for d in (1, 2):
+                    if _free_out(F, u, yg + hh, d) or d == 1:
+                        F.set(u, yg + hh, d, trap_st("spruce", F.out, "top", False))
+                        F.set(u, yg + hh + 1, d, B(f"{col}_carpet")) if _free_out(F, u, yg + hh + 1, d) else None
+            STATS_EXT['awnings'] += 1
         # вывеска
         if shops:
             label = shops[bi % len(shops)]
@@ -163,6 +181,12 @@ def stalin_facade(F, yg, gh, floors, fh, P, kind="A", shops=None, door_bays=(), 
                 F.set(wu, yF + 1, -1, F.pane())
                 F.set(wu, yF, 1, slab_st(slabn(P['trim']), "top"))                     # подоконник
                 F.stair(wu, yF + wh + 1, 1, P['trim_st'], 'in', 'top')                    # сандрик
+            # наличник в плоскости стены и замковый камень
+            for k in range(1, wh + 1):
+                F.set(ws[0] - 1, yF + k, 0, blk(P['trim'])); F.set(ws[-1] + 1, yF + k, 0, blk(P['trim']))
+            F.set(ws[len(ws) // 2], yF + wh + 1, 0, blk(P['cap']))
+            if random.random() < 0.07 and f < floors and _free_out(F, ws[-1] + 1, yF + 1, 2):
+                F.set(ws[-1] + 1, yF + 1, 1, B("light_gray_concrete")); STATS_EXT['ac'] += 1
             # откосы: ступени по бокам проёма (на плоскости стены)
             if kind != "C":
                 for k in range(1, wh + 1):
@@ -213,24 +237,60 @@ def stalin_facade(F, yg, gh, floors, fh, P, kind="A", shops=None, door_bays=(), 
 
 
 def side_facade(F, yg, gh, floors, fh, P, every=4, top=None):
-    """Боковой/дворовый фасад: толстая стена, утопленные окна, подоконники, пояса, карниз."""
+    """Боковой/дворовый фасад: рустованный цоколь, межэтажные пояса, наличники с замковым камнем, лопатки-пилястры,
+    угловые рустованные пилоны, водосточные трубы, кондиционеры, карниз с сухариками."""
     top = top if top is not None else yg - 1 + gh + floors * fh
+    yb = yg - 1 + gh
     for u in range(F.u0, F.u1 + 1):
         for y in range(yg - 1, top + 1):
-            base = y < yg - 1 + gh
-            F.set(u, y, 0, blk(P['base'] if base else P['wall']))
+            base = y < yb
+            if base: st = blk(P['base'] if (y - yg) % 2 == 0 or (u + (y // 2)) % 4 else P['base2'])
+            else: st = blk(P['wall2'] if (u * 7 + y * 3) % 13 == 0 else P['wall'])
+            F.set(u, y, 0, st)
             F.set(u, y, -1, blk(P['wall'])); F.set(u, y, -2, blk(P['wall']))
+    wins = list(range(F.u0 + 3, F.u1 - 2, every))
     for f in range(0, floors + 1):
-        yF = yg - 1 if f == 0 else yg - 1 + gh + (f - 1) * fh
+        yF = yg - 1 if f == 0 else yb + (f - 1) * fh
         wh = 3 if f == 0 else min(3, fh - 2)
-        for u in range(F.u0 + 3, F.u1 - 2, every):
+        for u in wins:
             for wu in (u, u + 1):
                 for k in range(1, wh + 1):
                     F.set(wu, yF + k, 0, "#air"); F.set(wu, yF + k, -1, F.pane()); F.set(wu, yF + k, -2, "#air")
                 F.set(wu, yF, 1, slab_st(slabn(P['trim']), "top")) if f > 0 else None
                 F.stair(wu, yF + wh + 1, 1, P['trim_st'], 'in', 'top')
+            # наличник: боковины из отделочного камня в плоскости стены, замковый камень над проёмом
+            for k in range(1, wh + 1):
+                F.set(u - 1, yF + k, 0, blk(P['trim'])); F.set(u + 2, yF + k, 0, blk(P['trim']))
+            F.set(u - 1, yF + wh + 1, 0, blk(P['trim'])); F.set(u + 2, yF + wh + 1, 0, blk(P['trim']))
+            if f > 0:
+                F.set(u, yF + wh + 1, 0, blk(P['cap'])); F.set(u + 1, yF + wh + 1, 0, blk(P['cap']))
+                # кондиционер у части окон (Киев 2013 — повсюду)
+                if random.random() < 0.10 and _free_out(F, u - 1, yF + 1):
+                    F.set(u - 1, yF + 1, 1, B("light_gray_concrete")); STATS_EXT['ac'] += 1
+    # межэтажные пояса и цокольный карниз
+    for u in range(F.u0, F.u1 + 1):
+        F.stair(u, yg - 1, 1, P['base_st'], 'in') if _free_out(F, u, yg - 1) else None
+        if _free_out(F, u, yb): F.stair(u, yb, 1, P['trim_st'], 'in', 'top')
+        for f in range(2, floors + 1):
+            y = yb + (f - 1) * fh
+            if _free_out(F, u, y): F.set(u, y, 1, slab_st(slabn(P['trim']), "top"))
+    # лопатки между осями окон и угловые пилоны
+    for i in range(len(wins) - 1):
+        uu = (wins[i] + 1 + wins[i + 1]) // 2 + 1
+        if (i % 2) == 1:
+            for y in range(yb + 1, top):
+                if _free_out(F, uu, y): F.set(uu, y, 1, blk(P['pil']))
+    for u in (F.u0, F.u1):
+        for y in range(yg - 1, top + 1):
+            if _free_out(F, u, y): F.set(u, y, 1, blk(P['trim'] if (y - yg) % 2 == 0 else P['wall2']))
+    # водосточные трубы у углов
+    for u in (F.u0 + 1, F.u1 - 1):
+        for y in range(yg - 1, top):
+            if _free_out(F, u, y): F.set(u, y, 1, B("polished_deepslate_wall", up="true", north="none", south="none", east="none", west="none", waterlogged="false"))
+    # карниз: ступени, сухарики через блок, плита
     for u in range(F.u0 - 1, F.u1 + 2):
         F.stair(u, top, 1, P['trim_st'], 'in', 'top')
+        if u % 2 == 0: F.stair(u, top - 1, 1, P['trim_st'], 'in', 'top') if _free_out(F, u, top - 1) else None
         F.set(u, top + 1, 1, slab_st(slabn(P['trim'])))
     return top
 

@@ -170,5 +170,50 @@ public class MaidanShots implements FabricClientGameTest {
                 context.waitTicks(60);
             }
         }
+        if (Boolean.getBoolean("bpla.shots.terrain")) terrainShots(context);
+    }
+
+    /** Майдан в обычном мире (естественная генерация): вид на переходный пояс со всех четырёх сторон. */
+    private static void terrainShots(ClientGameTestContext context) {
+        try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false)
+                .adjustSettings(s -> s.setSeed("bpla-maidan-terrain")).create()) {
+            var server = sp.getServer();
+            server.runCommand("gamemode spectator @a");
+            server.runCommand("time set noon");
+            server.runCommand("gamerule doDaylightCycle false");
+            net.minecraft.core.BlockPos c = server.computeOnServer(s -> {
+                net.minecraft.server.level.ServerLevel l = s.overworld();
+                var holder = l.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                        .getOrThrow(com.bpla.threat.maidan.ModStructures.MAIDAN_KEY);
+                var pair = l.getChunkSource().getGenerator().findNearestMapStructure(l, net.minecraft.core.HolderSet.direct(holder),
+                        net.minecraft.core.BlockPos.ZERO, 150, false);
+                return pair == null ? null : pair.getFirst();
+            });
+            if (c == null) { System.out.println("[shots] terrain: maidan not found"); return; }
+            System.out.println("[shots] terrain: maidan at " + c);
+            server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %d 140 %d 0 90", c.getX(), c.getZ()));
+            context.waitTicks(400);
+            waitRender(sp);
+            int gy = server.computeOnServer(s -> s.overworld().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX(), c.getZ()));
+            int half = 190;
+            int[][] dirs = {{0, -1, 0}, {1, 0, 90}, {0, 1, 180}, {-1, 0, -90}};
+            String[] names = {"n", "e", "s", "w"};
+            for (int i = 0; i < 4; i++) {
+                double x = c.getX() + dirs[i][0] * half, z = c.getZ() + dirs[i][1] * half;
+                float yaw = dirs[i][2] + 180;
+                server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %.1f %d %.1f %.1f 20", x, gy + 28, z, yaw));
+                context.waitTicks(120);
+                waitRender(sp);
+                context.waitTicks(20);
+                context.runOnClient(MaidanShots::clearChat);
+                context.takeScreenshot("terrain_" + names[i]);
+            }
+            server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %d %d %d 0 90", c.getX(), gy + 170, c.getZ()));
+            context.waitTicks(120);
+            waitRender(sp);
+            context.takeScreenshot("terrain_top");
+        } catch (Throwable t) {
+            System.out.println("[shots] terrain failed " + t);
+        }
     }
 }

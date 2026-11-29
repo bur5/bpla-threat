@@ -185,7 +185,9 @@ lines += [l.replace("_0 ", "_night ").rsplit(" ", 1)[0] + " 1" for l in night]
 for name, (x, y, z, yaw, pitch) in {"over_maidan": (160, 95, 300, 180, 30), "over_khreshchatyk_w": (-20, 70, 110, -90, 20),
                                      "over_khreshchatyk_e": (350, 70, 110, 90, 20), "street_level": (60, 33, 105, -90, 5),
                                      "monument": (150, 38, 140, 0, 10), "hotel_steps": (190, 37, 186, 0, 5), "camp": (90, 34, 112, -60, 15),
-                                     "globus_mall": (100, 26, 155, -90, 5), "belt_edge_n": (160, 60, -25, 0, 25), "over_night": (160, 95, 300, 180, 30)}.items():
+                                     "globus_mall": (100, 26, 155, -90, 5),
+                                     "facade_A_front": (139, G + 4, 52, 180, -22), "facade_C_front": (197, G + 4, 50, 180, -22),
+                                     "facade_side_po": (108, G + 1, 66, 90, -28), "facade_B_corner": (60, G + 2, 98, 160, -18), "belt_edge_n": (160, 60, -25, 0, 25), "over_night": (160, 95, 300, 180, 30)}.items():
     lines.append(f"{name} {x + PAD} {y} {z + PAD} {yaw} {pitch} {1 if 'night' in name else 0}")
 vp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/gametest/resources/bpla_views.txt")
 if len(sys.argv) > 1 and sys.argv[1].endswith("src/main/resources/bpla_threat/maidan.bin"):

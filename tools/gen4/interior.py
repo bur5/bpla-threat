@@ -1176,6 +1176,11 @@ def food_norm(L, tid):
 
 
 def finish(L, tid, paint=None, npaint=1, light="L03", sconce=0, rug_=False, curt=False, clock=False):
+    import wallfin
+    if tid not in ("T26", "T41", "T51"):
+        wallfin.wall_finish(L, tid, wall, wall_len)
+        if tid in wallfin.OFFICE + wallfin.HOTEL + ("T10",): wallfin.ceiling_cornice(L, wall, wall_len, "dark_oak" if L.var == 'C' else "smooth_quartz")
+        if tid in ("T13", "T14", "T01", "T32", "T34") and L.W >= 6 and L.D >= 6: rug_ = True
     fill_extra(L, tid)
     wall_decor(L, tid)
     food_norm(L, tid)
