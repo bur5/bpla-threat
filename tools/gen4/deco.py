@@ -37,6 +37,27 @@ def support_ok(x, y, z):
     return True
 
 
+REAL_ON = True
+WALL_THIN = {"bread", "apple", "carrot", "potato", "cookie", "paper", "book", "flower_pot", "decorated_pot", "beetroot", "baked_potato",
+             "leather_chestplate", "leather_leggings", "leather_helmet", "leather_boots", "glass_bottle"}
+
+
+def _real_block(item):
+    """Настоящий блок вместо лежачей рамки: посуда, торт, горшки, свечи, стопка бумаги."""
+    r = random.random()
+    pot = B("decorated_pot", facing=random.choice(["north", "east", "south", "west"]), cracked="false", waterlogged="false")
+    cnd = B(random.choice(["white_candle", "candle", "yellow_candle"]), candles=str(random.randint(1, 3)), lit="true", waterlogged="false")
+    if item in FOOD_ITEMS or item in ("bowl", "honey_bottle"):
+        if item in ("pumpkin_pie", "cookie", "cake") or r < 0.15: return B("cake", bites=str(random.randint(0, 5)))
+        if item in ("bowl", "beetroot_soup", "mushroom_stew") or r < 0.35: return B("cauldron")
+        if r < 0.75: return pot
+        return cnd
+    if item in ("paper", "map", "writable_book"): return B(random.choice(["white_carpet", "light_gray_carpet"]))
+    if item in ("book", "glass_bottle", "honey_bottle"): return cnd
+    if item in ("flower_pot", "decorated_pot"): return B(random.choice(["potted_fern", "potted_red_tulip", "flower_pot", "potted_azure_bluet"])) if r < 0.6 else pot
+    return None
+
+
 def frame(x, y, z, facing, item, glow=False, rot=0, need=True):
     """Рамка в клетке (x,y,z), прикреплена к блоку с противоположной стороны facing. facing='up' — лежит на блоке снизу."""
     if not S.inb(x, y, z) or not _airish(x, y, z): return False
@@ -45,6 +66,15 @@ def frame(x, y, z, facing, item, glow=False, rot=0, need=True):
     if not support_ok(x + dx, y + dy, z + dz): return False
     key = (x, y, z)
     if key in _ENT_CELLS: return False
+    if REAL_ON and facing == 'up' and need and random.random() < 0.5 and S.is_air(x, y, z):
+        blk = _real_block(item)
+        if blk:
+            S.set(x, y, z, blk); STATS['frames_to_blocks'] += 1
+            if item in FOOD_ITEMS: STATS['food_visible'] += 1
+            return True
+    if REAL_ON and facing not in ('up', 'down') and need and item in WALL_THIN and random.random() < 0.35:
+        STATS['frames_skipped'] += 1
+        return False
     _ENT_CELLS[key] = 'frame'
     S.ents.append(('frame', x, y, z, facing, "minecraft:" + item, glow, rot))
     STATS['frames'] += 1

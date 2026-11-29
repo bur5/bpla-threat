@@ -37,7 +37,10 @@ def tent_light(L, n=1, garland=False):
         x, z = T.w(mid, b)
         for dy in range(6, 1, -1):
             if not S.is_air(x, T.y + dy, z) and S.is_air(x, T.y + dy - 1, z) and S.is_air(x, T.y + dy - 2, z):
-                S.set(x, T.y + dy - 1, z, lantern_st(True)); STATS['L10' if garland else 'L09'] += 1
+                if dy - 1 >= 2:
+                    S.set(x, T.y + dy - 1, z, lantern_st(True)); STATS['L10' if garland else 'L09'] += 1
+                else:      # низкая палатка: фонарь не на уровне глаз — скрытый свет под тканью
+                    S.set(x, T.y + dy - 1, z, B("light", level="13", waterlogged="false")); STATS['tent_hidden_light'] += 1
                 break
 
 
@@ -51,6 +54,18 @@ def tent_flag(L):
         for a in sorted(range(n), key=lambda a: abs(a - n // 2)):
             x, y, z = F.xyz(a, 0, 1)
             if S.solid(*F.xyz(a, -1, 1)) and flag(x, y, z, F.face('in'), kind): return
+
+
+def lamp_on_furniture(L):
+    """Настоящий фонарь на ящике/столе/бочке внутри палатки — видимый источник света."""
+    cells = [(u, v) for u in range(L.W) for v in range(L.D)]
+    random.shuffle(cells)
+    for (u, v) in cells:
+        x, z = L.xz(u, v)
+        below = S.get(x, L.y, z) or ""
+        if any(k in below for k in ("barrel", "_planks", "type=top", "crafting")) and S.is_air(x, L.y + 1, z) and (x, L.y + 1, z) not in _ENT_CELLS:
+            S.set(x, L.y + 1, z, lantern_st(False)); STATS['tent_table_lamp'] += 1
+            return
 
 
 def walkway(L):
@@ -109,7 +124,8 @@ def food_topup(L, tid):
 def done(L, tid):
     tent_life(L, tid)
     food_topup(L, tid)
-    if tid not in ("P03",): tent_light(L, max(1, L.D // 3))
+    if tid not in ("P03",): tent_light(L, max(2, L.D // 2))
+    lamp_on_furniture(L)
     for u in range(L.W):                       # свечи на бочках и столах
         for v in range(L.D):
             x, z = L.xz(u, v)
@@ -173,6 +189,9 @@ def P03(T):          # купольная: спальник(и), сумка-бо
         if S.is_air(xf, L.y, zf): frame(xf, L.y, zf, 'up', random.choice(["bread", "apple", "cookie"])) if support_ok(xf, L.y - 1, zf) else None
     if v == 'B' and L.D > 2:
         run_wall(L, 'W' if side == 0 else 'E', [(M23_sleeping_bag, {})], start=2)
+    if v == 'C':                                # туристическая: раскладушка вместо второго спальника, ящик-столик с книгой
+        run_wall(L, 'N', [(M24_cot, {})], start=0)
+        run_wall(L, 'W' if side != 0 else 'E', [(M37_crate, {'item': "book"})], start=1)
     walkway(L)
     if L.D >= 3: run_wall(L, 'N', [bag], start=0)
     tent_light(L, 1)
@@ -181,7 +200,9 @@ def P03(T):          # купольная: спальник(и), сумка-бо
 
 def P04(T):          # с тамбуром
     L = TentRoom(T, 2); L.var = pick_var("P04"); v = L.var
-    run_wall(L, 'N', [(M23_sleeping_bag, {}), (M23_sleeping_bag, {})] if v != 'C' else [(M23_sleeping_bag, {})], gap=0, start=0)
+    run_wall(L, 'N', [(M23_sleeping_bag, {}), (M23_sleeping_bag, {})] if v == 'A' else [(M24_cot, {}), (M23_sleeping_bag, {})] if v == 'B' else [(M24_cot, {})], gap=0, start=0)
+    if v == 'A': run_wall(L, 'E', [(M64_dryer, {'n': 1})], start=0)
+    if v == 'C': run_wall(L, 'E', [(M65_firewood, {'n': 1}), M66_stove], start=0)
     run_wall(L, 'S', [bag, M38_breadbasket] + ([M61_suitcase] if v == 'C' else []), start=0)
     if v == 'B': run_wall(L, 'E', [(M09_folding, {})], start=0)
     walkway(L)
@@ -216,6 +237,8 @@ def P07(T):          # медицинская
     run_wall(L, 'E', [(M28_counter, {'n': 2, 'food': False}), (M44_trolley, {'d0': 0})], start=0)
     run_wall(L, 'W', [(M26_stretcher, {})] if v == 'C' else [(M45_dressing, {})], start=0)
     run_wall(L, 'S', [(M37_crate, {'item': "glass_bottle", 'loot': "maidan_medic"})], start=0)
+    if v == 'B': run_center(L, I_medbay, 3, 2, margin=(1, 1), maxn=1, min_free=0.3)
+    if v == 'A': run_wall(L, 'W', [(M_brew, {'n': 1})], start=2)
     tent_light(L, 2)
     done(L, "P07")
 
@@ -229,6 +252,15 @@ def P08(T):          # часовня
     n = {'A': 1, 'B': 2, 'C': 3}[v]
     run_wall(L, 'W', [(M08_bench, {'n': 2})] * n, gap=0, start=1)
     run_wall(L, 'E', [(M08_bench, {'n': 2})] * n, gap=0, start=1)
+    if v == 'A':                                 # иконостас: свечи вдоль задней стенки
+        for a in range(L.W):
+            x, y, z = F.xyz(a, 0, 0)
+            if S.is_air(x, y, z) and F.ok(a, 0): S.set(x, y, z, B("white_candle", candles=str(random.randint(2, 4)), lit="true", waterlogged="false")); F.mark(a, 0)
+    if v == 'C':
+        x, y, z = F.xyz(a, 1, 0) if L.D > 3 else (None, None, None)
+        if x is not None and F.ok(a, 1): F.set(a, 1, 0, B("lectern", facing=F.face('out'), has_book="true", powered="false"))
+    for a2 in range(L.W):                         # иконы на задней стенке
+        if abs(a2 - a) == 1 or (L.W <= 3 and a2 != a): F.wallframe(a2, 1, random.choice(["painting", "map"])) if False else None
     tent_light(L, 1)
     done(L, "P08")
 

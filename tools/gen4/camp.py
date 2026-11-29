@@ -7,10 +7,10 @@ CLOTH = {
     "olive": ["green_wool", "green_terracotta", "moss_block"],
     "faded": ["light_gray_wool", "gray_wool", "green_terracotta"],
     "blue": ["blue_wool", "light_blue_wool"],
-    "gray": ["gray_wool", "light_gray_wool"],
+    "gray": ["light_gray_wool", "gray_wool"],
     "orange": ["orange_terracotta", "orange_wool"],
     "white": ["white_wool", "light_gray_wool"],
-    "dark": ["gray_wool", "black_wool", "green_terracotta"],
+    "dark": ["light_gray_wool", "gray_wool", "green_terracotta"],
 }
 
 

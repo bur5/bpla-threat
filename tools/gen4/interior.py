@@ -414,9 +414,8 @@ def M22_double_bed(F, a, var, color=None):
 
 def M23_sleeping_bag(F, a, var, d0=0, color=None):
     if not F.rect_ok(a, 1, d0, 2): return 0
-    c = color or random.choice(["green", "blue", "gray", "brown", "red", "cyan", "orange", "purple", "lime"])
-    head = {"green": "lime", "blue": "light_blue", "gray": "light_gray", "brown": "orange", "red": "pink", "cyan": "light_blue",
-            "orange": "yellow", "purple": "magenta", "lime": "green"}[c]
+    c = color or random.choice(["green", "blue", "gray", "brown", "cyan", "green", "blue"])
+    head = random.choice(["white", "light_gray"])
     F.set(a, d0, 0, B(f"{head}_carpet"), occ=4); F.set(a, d0 + 1, 0, B(f"{c}_carpet"), occ=4)
     return 1
 
