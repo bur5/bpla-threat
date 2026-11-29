@@ -1,0 +1,874 @@
+CP: /home/runner/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-common-deobf/26.3/minecraft-common-deobf-26.3.jar:/home/runner/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-clientonly-deobf/26.3/minecraft-clientonly-deobf-26.3.jar
+=== class lookup ===
+net/minecraft/world/entity/npc/villager/Villager.class
+net/minecraft/world/entity/monster/zombie/Zombie.class
+net/minecraft/world/entity/projectile/arrow/AbstractArrow.class
+net/minecraft/world/entity/monster/Monster.class
+net/minecraft/world/entity/projectile/arrow/Arrow.class
+net/minecraft/sounds/SoundEvents.class
+net/minecraft/world/level/block/Blocks.class
+net/minecraft/world/item/Items.class
+net/minecraft/world/entity/projectile/FireworkRocketEntity.class
+/tmp/out/data:
+data
+version.json
+
+/tmp/out/data/data:
+minecraft
+
+/tmp/out/data/data/minecraft:
+advancement
+loot_table
+structure
+tags
+worldgen
+
+/tmp/out/data/data/minecraft/advancement:
+story
+
+/tmp/out/data/data/minecraft/advancement/story:
+mine_stone.json
+root.json
+
+/tmp/out/data/data/minecraft/loot_table:
+chests
+
+/tmp/out/data/data/minecraft/loot_table/chests:
+ancient_city.json
+stronghold_library.json
+village
+
+/tmp/out/data/data/minecraft/loot_table/chests/village:
+village_plains_house.json
+
+/tmp/out/data/data/minecraft/structure:
+village
+
+/tmp/out/data/data/minecraft/structure/village:
+plains
+
+/tmp/out/data/data/minecraft/structure/village/plains:
+houses
+=== fabric events ===
+net/fabricmc/fabric/api/entity/event/v1/ServerLivingEntityEvents$AfterDamage.class
+net/fabricmc/fabric/api/entity/event/v1/ServerLivingEntityEvents$AfterDeath.class
+net/fabricmc/fabric/api/entity/event/v1/ServerLivingEntityEvents$AllowDamage.class
+net/fabricmc/fabric/api/entity/event/v1/ServerLivingEntityEvents$AllowDeath.class
+net/fabricmc/fabric/api/entity/event/v1/ServerLivingEntityEvents$MobConversion.class
+net/fabricmc/fabric/api/entity/event/v1/ServerLivingEntityEvents.class
+net/fabricmc/fabric/api/entity/event/v1/ServerPlayerEvents$AfterRespawn.class
+net/fabricmc/fabric/api/entity/event/v1/ServerPlayerEvents$AllowDeath.class
+net/fabricmc/fabric/api/entity/event/v1/ServerPlayerEvents$CopyFrom.class
+net/fabricmc/fabric/api/entity/event/v1/ServerPlayerEvents$Join.class
+net/fabricmc/fabric/api/entity/event/v1/ServerPlayerEvents$Leave.class
+net/fabricmc/fabric/api/entity/event/v1/ServerPlayerEvents.class
+Compiled from "ServerLivingEntityEvents.java"
+public final class net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents {
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents$AllowDamage> ALLOW_DAMAGE;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents$AfterDamage> AFTER_DAMAGE;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents$AllowDeath> ALLOW_DEATH;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents$AfterDeath> AFTER_DEATH;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents$MobConversion> MOB_CONVERSION;
+}
+=== Mob protected ===
+  protected final net.minecraft.world.entity.ai.goal.GoalSelector goalSelector;
+  protected final net.minecraft.world.entity.ai.goal.GoalSelector targetSelector;
+  protected void registerGoals();
+  public int getAmbientSoundInterval();
+  protected net.minecraft.sounds.SoundEvent getAmbientSound();
+  public void setDropChance(net.minecraft.world.entity.EquipmentSlot, float);
+  protected net.minecraft.world.InteractionResult mobInteract(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand);
+  protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel, net.minecraft.world.damagesource.DamageSource, boolean);
+  protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource);
+  protected net.minecraft.sounds.SoundEvent getDeathSound();
+  protected void actuallyHurt(net.minecraft.server.level.ServerLevel, net.minecraft.world.damagesource.DamageSource, float);
+=== class lookup 2 ===
+net/minecraft/world/entity/npc/villager/AbstractVillager.class
+net/minecraft/world/entity/projectile/throwableitemprojectile/Snowball.class
+net/minecraft/world/entity/npc/wanderingtrader/WanderingTrader.class
+net/minecraft/world/entity/projectile/throwableitemprojectile/ThrowableItemProjectile.class
+net/minecraft/world/item/SnowballItem.class
+assets/minecraft/items/snowball.json
+assets/minecraft/models/item/snowball.json
+net/minecraft/client/renderer/entity/ThrownItemRenderer.class
+/tmp/out/data/client:
+assets
+
+/tmp/out/data/client/assets:
+minecraft
+
+/tmp/out/data/client/assets/minecraft:
+items
+models
+
+=== Level time ===
+  public static final int MAX_BRIGHTNESS;
+  public boolean isBrightOutside();
+  public void updateSkyBrightness();
+  public long getOverworldClockTime();
+  public long getDefaultClockTime();
+  public void setSkyFlashTime(int);
+Error: class not found: net.minecraft.world.level.LevelTimeAccess
+=== Merchant menu ===
+  public void sendMerchantOffers(int, net.minecraft.world.item.trading.MerchantOffers, int, int, boolean, boolean);
+  public java.util.OptionalInt openMenu(net.minecraft.world.MenuProvider);
+  public void sendMerchantOffers(int, net.minecraft.world.item.trading.MerchantOffers, int, int, boolean, boolean);
+=== v5 api ===
+Compiled from "ThrowableItemProjectile.java"
+public abstract class net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile extends net.minecraft.world.entity.projectile.ThrowableProjectile implements net.minecraft.world.entity.projectile.ItemSupplier {
+  public net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile>, net.minecraft.world.level.Level);
+  public net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile>, double, double, double, net.minecraft.world.level.Level, net.minecraft.world.item.ItemStack);
+  public net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile>, net.minecraft.world.entity.LivingEntity, net.minecraft.world.level.Level, net.minecraft.world.item.ItemStack);
+  public void setItem(net.minecraft.world.item.ItemStack);
+  protected abstract net.minecraft.world.item.Item getDefaultItem();
+  public net.minecraft.world.item.ItemStack getItem();
+  protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData$Builder);
+  protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput);
+  protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput);
+}
+Error: class not found: net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableProjectile
+  public void shoot(double, double, double, float, float);
+  public void shootFromRotation(net.minecraft.world.entity.Entity, float, float, float, float, float);
+Compiled from "Merchant.java"
+public interface net.minecraft.world.item.trading.Merchant {
+  public abstract void setTradingPlayer(net.minecraft.world.entity.player.Player);
+  public abstract net.minecraft.world.entity.player.Player getTradingPlayer();
+  public abstract net.minecraft.world.item.trading.MerchantOffers getOffers();
+  public abstract void overrideOffers(net.minecraft.world.item.trading.MerchantOffers);
+  public abstract void notifyTrade(net.minecraft.world.item.trading.MerchantOffer);
+  public abstract void notifyTradeUpdated(net.minecraft.world.item.ItemStack);
+  public abstract int getVillagerXp();
+  public abstract void overrideXp(int);
+  public abstract boolean showProgressBar();
+  public abstract net.minecraft.sounds.SoundEvent getNotifyTradeSound();
+  public default boolean canRestock();
+  public default void openTradingScreen(net.minecraft.world.entity.player.Player, net.minecraft.network.chat.Component, int);
+  public abstract boolean isClientSide();
+  public abstract boolean stillValid(net.minecraft.world.entity.player.Player);
+}
+  public static final net.minecraft.world.level.block.ColorCollection<net.minecraft.world.item.Item> WOOL;
+  public static final net.minecraft.world.level.block.ColorCollection<net.minecraft.world.item.Item> WOOL_STAIRS;
+  public static final net.minecraft.world.level.block.ColorCollection<net.minecraft.world.item.Item> WOOL_SLAB;
+  public static final net.minecraft.world.item.Item FIREWORK_ROCKET;
+  public static final net.minecraft.world.item.Item FIREWORK_STAR;
+  public static final net.minecraft.world.level.block.ColorCollection<net.minecraft.world.level.block.Block> WOOL;
+  public static final net.minecraft.world.level.block.ColorCollection<net.minecraft.world.level.block.Block> WOOL_STAIRS;
+  public static final net.minecraft.world.level.block.ColorCollection<net.minecraft.world.level.block.Block> WOOL_SLAB;
+data/minecraft/advancement/recipes/building_blocks/dye_red_wool.json
+data/minecraft/villager_trade/shepherd/2/emerald_black_wool.json
+data/minecraft/loot_table/blocks/blue_wool_stairs.json
+data/minecraft/recipe/orange_wool_stairs.json
+data/minecraft/advancement/recipes/building_blocks/purple_wool_slab.json
+data/minecraft/recipe/dye_green_wool.json
+data/minecraft/recipe/dye_green_wool_slab.json
+data/minecraft/recipe/dye_pink_wool_slab.json
+data/minecraft/recipe/black_wool_slab.json
+data/minecraft/recipe/magenta_wool_stairs.json
+grep: write error: Broken pipe
+JAR /home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-creative-tab-api-v1/5.0.22+fcdff87f5d/371df7f8dc913a39cf671333b76f9bae303f081d/fabric-creative-tab-api-v1-5.0.22+fcdff87f5d.jar
+net/fabricmc/fabric/api/creativetab/v1/CreativeModeTabEvents$ModifyOutput.class
+net/fabricmc/fabric/api/creativetab/v1/CreativeModeTabEvents$ModifyOutputAll.class
+net/fabricmc/fabric/api/creativetab/v1/CreativeModeTabEvents.class
+net/fabricmc/fabric/api/creativetab/v1/FabricCreativeModeTab.class
+net/fabricmc/fabric/api/creativetab/v1/FabricCreativeModeTabOutput$1.class
+net/fabricmc/fabric/api/creativetab/v1/FabricCreativeModeTabOutput.class
+net/fabricmc/fabric/api/creativetab/v1/package-info.class
+net/fabricmc/fabric/impl/creativetab/CreativeModeTabEventsImpl.class
+net/fabricmc/fabric/impl/creativetab/FabricCreativeModeTabBuilderImpl.class
+net/fabricmc/fabric/impl/creativetab/FabricCreativeModeTabImpl.class
+net/fabricmc/fabric/impl/creativetab/package-info.class
+net/fabricmc/fabric/mixin/creativetab/CreativeModeTabAccessor.class
+net/fabricmc/fabric/mixin/creativetab/CreativeModeTabMixin.class
+net/fabricmc/fabric/mixin/creativetab/CreativeModeTabsMixin$1CreativeModeTabPosition.class
+net/fabricmc/fabric/mixin/creativetab/CreativeModeTabsMixin.class
+net/fabricmc/fabric/mixin/creativetab/package-info.class
+net/fabricmc/fabric/api/client/creativetab/v1/FabricCreativeModeInventoryScreen.class
+net/fabricmc/fabric/api/client/creativetab/v1/package-info.class
+net/fabricmc/fabric/impl/client/creativetab/FabricCreativeGuiComponents$CreativeModeTabButton.class
+net/fabricmc/fabric/impl/client/creativetab/FabricCreativeGuiComponents$Type.class
+  public static net.minecraft.world.level.block.state.BlockState getState(net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos);
+  public static void fireIgnite(net.minecraft.world.entity.Entity);
+  public static boolean canBePlacedAt(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.core.Direction);
+  public static final net.minecraft.world.item.alchemy.PotionContents EMPTY;
+  public static final int BASE_POTION_COLOR;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.item.alchemy.PotionContents> CODEC;
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.world.item.alchemy.PotionContents> STREAM_CODEC;
+  public net.minecraft.world.item.alchemy.PotionContents(net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>);
+  public net.minecraft.world.item.alchemy.PotionContents(java.util.Optional<net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>>, java.util.Optional<java.lang.Integer>, java.util.List<net.minecraft.world.effect.MobEffectInstance>, java.util.Optional<java.lang.String>);
+  public static net.minecraft.world.item.ItemStack createItemStack(net.minecraft.world.item.Item, net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>);
+  public net.minecraft.world.item.alchemy.PotionContents withPotion(net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>);
+  public net.minecraft.world.item.alchemy.PotionContents withEffectAdded(net.minecraft.world.effect.MobEffectInstance);
+  public net.minecraft.network.chat.Component getName(java.lang.String);
+  public static <E> net.minecraft.util.random.WeightedList<E> of();
+  public static <E> net.minecraft.util.random.WeightedList<E> of(E);
+  public static <E> net.minecraft.util.random.WeightedList<E> of(E...);
+  public static <E> net.minecraft.util.random.WeightedList<E> of(net.minecraft.util.random.Weighted<E>...);
+  public static <E> net.minecraft.util.random.WeightedList<E> of(java.util.List<net.minecraft.util.random.Weighted<E>>);
+  public static <E> net.minecraft.util.random.WeightedList$Builder<E> builder();
+  public static <E> com.mojang.serialization.Codec<net.minecraft.util.random.WeightedList<E>> codec(com.mojang.serialization.Codec<E>);
+  public static <E> com.mojang.serialization.Codec<net.minecraft.util.random.WeightedList<E>> codec(com.mojang.serialization.MapCodec<E>);
+  public static <E> com.mojang.serialization.Codec<net.minecraft.util.random.WeightedList<E>> nonEmptyCodec(com.mojang.serialization.Codec<E>);
+  public static <E> com.mojang.serialization.Codec<net.minecraft.util.random.WeightedList<E>> nonEmptyCodec(com.mojang.serialization.MapCodec<E>);
+=== creative tab ===
+Compiled from "CreativeModeTabEvents.java"
+public final class net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents {
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents$ModifyOutputAll> MODIFY_OUTPUT_ALL;
+  public static net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents$ModifyOutput> modifyOutputEvent(net.minecraft.resources.ResourceKey<net.minecraft.world.item.CreativeModeTab>);
+}
+Compiled from "CreativeModeTabEvents.java"
+public interface net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents$ModifyOutput {
+  public abstract void modifyOutput(net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTabOutput);
+}
+Compiled from "FabricCreativeModeTabOutput.java"
+public class net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTabOutput implements net.minecraft.world.item.CreativeModeTab$Output {
+  public net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTabOutput(net.minecraft.world.item.CreativeModeTab$ItemDisplayParameters, java.util.List<net.minecraft.world.item.ItemStack>, java.util.List<net.minecraft.world.item.ItemStack>);
+  public net.minecraft.world.item.CreativeModeTab$ItemDisplayParameters getContext();
+  public net.minecraft.world.flag.FeatureFlagSet getEnabledFeatures();
+  public boolean shouldShowOpRestrictedItems();
+  public java.util.List<net.minecraft.world.item.ItemStack> getDisplayStacks();
+  public java.util.List<net.minecraft.world.item.ItemStack> getSearchTabStacks();
+  public void accept(net.minecraft.world.item.ItemStack, net.minecraft.world.item.CreativeModeTab$TabVisibility);
+  public void prepend(net.minecraft.world.item.ItemStack);
+  public void prepend(net.minecraft.world.item.ItemStack, net.minecraft.world.item.CreativeModeTab$TabVisibility);
+  public void prepend(net.minecraft.world.level.ItemLike);
+  public void prepend(net.minecraft.world.level.ItemLike, net.minecraft.world.item.CreativeModeTab$TabVisibility);
+  public void insertAfter(net.minecraft.world.level.ItemLike, net.minecraft.world.item.ItemStack...);
+  public void insertAfter(net.minecraft.world.item.ItemStack, net.minecraft.world.item.ItemStack...);
+  public void insertAfter(net.minecraft.world.level.ItemLike, net.minecraft.world.level.ItemLike...);
+  public void insertAfter(net.minecraft.world.item.ItemStack, net.minecraft.world.level.ItemLike...);
+  public void insertAfter(net.minecraft.world.level.ItemLike, java.util.Collection<net.minecraft.world.item.ItemStack>);
+  public void insertAfter(net.minecraft.world.item.ItemStack, java.util.Collection<net.minecraft.world.item.ItemStack>);
+  public void insertAfter(net.minecraft.world.level.ItemLike, java.util.Collection<net.minecraft.world.item.ItemStack>, net.minecraft.world.item.CreativeModeTab$TabVisibility);
+  public void insertAfter(net.minecraft.world.item.ItemStack, java.util.Collection<net.minecraft.world.item.ItemStack>, net.minecraft.world.item.CreativeModeTab$TabVisibility);
+  public void insertAfter(java.util.function.Predicate<net.minecraft.world.item.ItemStack>, java.util.Collection<net.minecraft.world.item.ItemStack>, net.minecraft.world.item.CreativeModeTab$TabVisibility);
+  public void insertBefore(net.minecraft.world.level.ItemLike, net.minecraft.world.item.ItemStack...);
+  public void insertBefore(net.minecraft.world.item.ItemStack, net.minecraft.world.item.ItemStack...);
+  public void insertBefore(net.minecraft.world.level.ItemLike, net.minecraft.world.level.ItemLike...);
+  public void insertBefore(net.minecraft.world.item.ItemStack, net.minecraft.world.level.ItemLike...);
+  public void insertBefore(net.minecraft.world.level.ItemLike, java.util.Collection<net.minecraft.world.item.ItemStack>);
+  public void insertBefore(net.minecraft.world.item.ItemStack, java.util.Collection<net.minecraft.world.item.ItemStack>);
+  public void insertBefore(net.minecraft.world.level.ItemLike, java.util.Collection<net.minecraft.world.item.ItemStack>, net.minecraft.world.item.CreativeModeTab$TabVisibility);
+  public void insertBefore(net.minecraft.world.item.ItemStack, java.util.Collection<net.minecraft.world.item.ItemStack>, net.minecraft.world.item.CreativeModeTab$TabVisibility);
+  public void insertBefore(java.util.function.Predicate<net.minecraft.world.item.ItemStack>, java.util.Collection<net.minecraft.world.item.ItemStack>, net.minecraft.world.item.CreativeModeTab$TabVisibility);
+}
+=== v6 api ===
+  public static net.minecraft.core.BlockPos getPosFromTag(net.minecraft.world.level.ChunkPos, net.minecraft.nbt.CompoundTag);
+  public final void loadWithComponents(net.minecraft.world.level.storage.ValueInput);
+  public final void loadCustomOnly(net.minecraft.world.level.storage.ValueInput);
+  public final net.minecraft.nbt.CompoundTag saveWithFullMetadata(net.minecraft.core.HolderLookup$Provider);
+  public void saveWithFullMetadata(net.minecraft.world.level.storage.ValueOutput);
+  public void saveWithId(net.minecraft.world.level.storage.ValueOutput);
+  public final net.minecraft.nbt.CompoundTag saveWithoutMetadata(net.minecraft.core.HolderLookup$Provider);
+  public void saveWithoutMetadata(net.minecraft.world.level.storage.ValueOutput);
+  public final net.minecraft.nbt.CompoundTag saveCustomOnly(net.minecraft.core.HolderLookup$Provider);
+  public void saveCustomOnly(net.minecraft.world.level.storage.ValueOutput);
+  public static void addEntityType(net.minecraft.world.level.storage.ValueOutput, net.minecraft.world.level.block.entity.BlockEntityType<?>);
+  public static net.minecraft.world.level.block.entity.BlockEntity loadStatic(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.nbt.CompoundTag, net.minecraft.core.HolderLookup$Provider);
+  public void setChanged();
+  public final void applyComponentsFromItemStack(net.minecraft.world.item.ItemStack);
+  public final void applyComponents(net.minecraft.core.component.DataComponentMap, net.minecraft.core.component.DataComponentPatch);
+  public void removeComponentsFromTag(net.minecraft.world.level.storage.ValueOutput);
+  public final net.minecraft.core.component.DataComponentMap collectComponents();
+  public void setComponents(net.minecraft.core.component.DataComponentMap);
+  public static net.minecraft.network.chat.Component parseCustomNameSafe(net.minecraft.world.level.storage.ValueInput, java.lang.String);
+public class net.minecraft.world.level.storage.TagValueOutput implements net.minecraft.world.level.storage.ValueOutput {
+  public static net.minecraft.world.level.storage.TagValueOutput createWithContext(net.minecraft.util.ProblemReporter, net.minecraft.core.HolderLookup$Provider);
+  public static net.minecraft.world.level.storage.TagValueOutput createWithoutContext(net.minecraft.util.ProblemReporter);
+  public <T> void store(java.lang.String, com.mojang.serialization.Codec<T>, T);
+  public <T> void storeNullable(java.lang.String, com.mojang.serialization.Codec<T>, T);
+  public <T> void store(com.mojang.serialization.MapCodec<T>, T);
+  public void putBoolean(java.lang.String, boolean);
+  public void putByte(java.lang.String, byte);
+  public void putShort(java.lang.String, short);
+  public void putInt(java.lang.String, int);
+  public void putLong(java.lang.String, long);
+  public void putFloat(java.lang.String, float);
+  public void putDouble(java.lang.String, double);
+  public void putString(java.lang.String, java.lang.String);
+  public void putIntArray(java.lang.String, int[]);
+  public net.minecraft.world.level.storage.ValueOutput child(java.lang.String);
+  public net.minecraft.world.level.storage.ValueOutput$ValueOutputList childrenList(java.lang.String);
+  public <T> net.minecraft.world.level.storage.ValueOutput$TypedOutputList<T> list(java.lang.String, com.mojang.serialization.Codec<T>);
+  public void discard(java.lang.String);
+  public boolean isEmpty();
+  public net.minecraft.nbt.CompoundTag buildResult();
+  public static net.minecraft.world.level.storage.ValueInput create(net.minecraft.util.ProblemReporter, net.minecraft.core.HolderLookup$Provider, net.minecraft.nbt.CompoundTag);
+  public static net.minecraft.world.level.storage.ValueInput$ValueInputList create(net.minecraft.util.ProblemReporter, net.minecraft.core.HolderLookup$Provider, java.util.List<net.minecraft.nbt.CompoundTag>);
+Compiled from "ProblemReporter.java"
+public interface net.minecraft.util.ProblemReporter {
+  public static final net.minecraft.util.ProblemReporter DISCARDING;
+  public abstract net.minecraft.util.ProblemReporter forChild(net.minecraft.util.ProblemReporter$PathElement);
+  public abstract void report(net.minecraft.util.ProblemReporter$Problem);
+}
+  public static net.minecraft.world.level.block.state.BlockState readBlockState(net.minecraft.core.HolderGetter<net.minecraft.world.level.block.Block>, net.minecraft.nbt.CompoundTag);
+  public static net.minecraft.nbt.CompoundTag writeBlockState(net.minecraft.world.level.block.state.BlockState);
+  public static net.minecraft.nbt.CompoundTag readCompressed(java.nio.file.Path, net.minecraft.nbt.NbtAccounter) throws java.io.IOException;
+  public static net.minecraft.nbt.CompoundTag readCompressed(java.io.InputStream, net.minecraft.nbt.NbtAccounter) throws java.io.IOException;
+  public static void parseCompressed(java.nio.file.Path, net.minecraft.nbt.StreamTagVisitor, net.minecraft.nbt.NbtAccounter) throws java.io.IOException;
+  public static void parseCompressed(java.io.InputStream, net.minecraft.nbt.StreamTagVisitor, net.minecraft.nbt.NbtAccounter) throws java.io.IOException;
+  public static void writeCompressed(net.minecraft.nbt.CompoundTag, java.nio.file.Path) throws java.io.IOException;
+  public static void writeCompressed(net.minecraft.nbt.CompoundTag, java.io.OutputStream) throws java.io.IOException;
+  public static void write(net.minecraft.nbt.CompoundTag, java.nio.file.Path) throws java.io.IOException;
+  public static net.minecraft.nbt.CompoundTag read(java.nio.file.Path) throws java.io.IOException;
+  public static net.minecraft.nbt.CompoundTag read(java.io.DataInput) throws java.io.IOException;
+  public static net.minecraft.nbt.CompoundTag read(java.io.DataInput, net.minecraft.nbt.NbtAccounter) throws java.io.IOException;
+  public static void write(net.minecraft.nbt.CompoundTag, java.io.DataOutput) throws java.io.IOException;
+  public static void parse(java.io.DataInput, net.minecraft.nbt.StreamTagVisitor, net.minecraft.nbt.NbtAccounter) throws java.io.IOException;
+  public static net.minecraft.nbt.Tag readAnyTag(java.io.DataInput, net.minecraft.nbt.NbtAccounter) throws java.io.IOException;
+  public static void writeAnyTag(net.minecraft.nbt.Tag, java.io.DataOutput) throws java.io.IOException;
+  public static void writeUnnamedTag(net.minecraft.nbt.Tag, java.io.DataOutput) throws java.io.IOException;
+  public static void writeUnnamedTagWithFallback(net.minecraft.nbt.Tag, java.io.DataOutput) throws java.io.IOException;
+  public static net.minecraft.nbt.Tag readUnnamedTag(java.io.DataInput, net.minecraft.nbt.NbtAccounter) throws java.io.IOException;
+  public boolean saveAsPassenger(net.minecraft.world.level.storage.ValueOutput);
+  public boolean save(net.minecraft.world.level.storage.ValueOutput);
+  public void saveWithoutId(net.minecraft.world.level.storage.ValueOutput);
+  public void load(net.minecraft.world.level.storage.ValueInput);
+  public void setUUID(java.util.UUID);
+  public static <T extends net.minecraft.world.entity.Entity> net.minecraft.world.entity.PostSpawnProcessor<T> createDefaultStackConfig(net.minecraft.world.level.Level, net.minecraft.world.item.ItemStack, net.minecraft.world.entity.LivingEntity);
+  public static java.util.Optional<net.minecraft.world.entity.Entity> create(net.minecraft.world.level.storage.ValueInput, net.minecraft.world.level.Level, net.minecraft.world.entity.EntitySpawnRequest);
+  public static java.util.Optional<net.minecraft.world.entity.Entity> create(net.minecraft.world.entity.EntityType<?>, net.minecraft.world.level.storage.ValueInput, net.minecraft.world.level.Level, net.minecraft.world.entity.EntitySpawnReason);
+  public static net.minecraft.world.entity.Entity loadEntityRecursive(net.minecraft.nbt.CompoundTag, net.minecraft.world.level.Level, net.minecraft.world.entity.EntitySpawnRequest, net.minecraft.world.entity.EntityProcessor);
+  public static net.minecraft.world.entity.Entity loadEntityRecursive(net.minecraft.world.entity.EntityType<?>, net.minecraft.nbt.CompoundTag, net.minecraft.world.level.Level, net.minecraft.world.entity.EntitySpawnReason, net.minecraft.world.entity.EntityProcessor);
+  public static net.minecraft.world.entity.Entity loadEntityRecursive(net.minecraft.world.level.storage.ValueInput, net.minecraft.world.level.Level, net.minecraft.world.entity.EntitySpawnReason, net.minecraft.world.entity.EntityProcessor);
+  public static net.minecraft.world.entity.Entity loadEntityRecursive(net.minecraft.world.level.storage.ValueInput, net.minecraft.world.level.Level, net.minecraft.world.entity.EntitySpawnRequest, net.minecraft.world.entity.EntityProcessor);
+  public static net.minecraft.world.entity.Entity loadEntityRecursive(net.minecraft.world.entity.EntityType<?>, net.minecraft.world.level.storage.ValueInput, net.minecraft.world.level.Level, net.minecraft.world.entity.EntitySpawnReason, net.minecraft.world.entity.EntityProcessor);
+  public static java.util.stream.Stream<net.minecraft.world.entity.Entity> loadEntitiesRecursive(net.minecraft.world.level.storage.ValueInput$ValueInputList, net.minecraft.world.level.Level, net.minecraft.world.entity.EntitySpawnReason);
+Compiled from "EntitySpawnReason.java"
+public final class net.minecraft.world.entity.EntitySpawnReason extends java.lang.Enum<net.minecraft.world.entity.EntitySpawnReason> {
+  public static final net.minecraft.world.entity.EntitySpawnReason NATURAL;
+  public static final net.minecraft.world.entity.EntitySpawnReason CHUNK_GENERATION;
+  public static final net.minecraft.world.entity.EntitySpawnReason SPAWNER;
+Compiled from "Clearable.java"
+public interface net.minecraft.world.Clearable {
+  public abstract void clearContent();
+}
+Compiled from "ArmorStand.java"
+public class net.minecraft.world.entity.decoration.ArmorStand extends net.minecraft.world.entity.LivingEntity {
+  public static final int WOBBLE_TIME;
+  public static final net.minecraft.core.Rotations DEFAULT_HEAD_POSE;
+  public static final net.minecraft.core.Rotations DEFAULT_BODY_POSE;
+  public static final net.minecraft.core.Rotations DEFAULT_LEFT_ARM_POSE;
+  public static final net.minecraft.core.Rotations DEFAULT_RIGHT_ARM_POSE;
+  public static final net.minecraft.core.Rotations DEFAULT_LEFT_LEG_POSE;
+  public static final net.minecraft.core.Rotations DEFAULT_RIGHT_LEG_POSE;
+  public static final int DISABLE_TAKING_OFFSET;
+  public static final int DISABLE_PUTTING_OFFSET;
+  public static final int CLIENT_FLAG_SMALL;
+  public static final int CLIENT_FLAG_SHOW_ARMS;
+  public static final int CLIENT_FLAG_NO_BASEPLATE;
+  public static final int CLIENT_FLAG_MARKER;
+  public static final net.minecraft.network.syncher.EntityDataAccessor<java.lang.Byte> DATA_CLIENT_FLAGS;
+  public static final net.minecraft.network.syncher.EntityDataAccessor<net.minecraft.core.Rotations> DATA_HEAD_POSE;
+  public static final net.minecraft.network.syncher.EntityDataAccessor<net.minecraft.core.Rotations> DATA_BODY_POSE;
+  public static final net.minecraft.network.syncher.EntityDataAccessor<net.minecraft.core.Rotations> DATA_LEFT_ARM_POSE;
+  public static final net.minecraft.network.syncher.EntityDataAccessor<net.minecraft.core.Rotations> DATA_RIGHT_ARM_POSE;
+  public static final net.minecraft.network.syncher.EntityDataAccessor<net.minecraft.core.Rotations> DATA_LEFT_LEG_POSE;
+  public static final net.minecraft.network.syncher.EntityDataAccessor<net.minecraft.core.Rotations> DATA_RIGHT_LEG_POSE;
+  public long lastHit;
+  public net.minecraft.world.entity.decoration.ArmorStand(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.decoration.ArmorStand>, net.minecraft.world.level.Level);
+  public net.minecraft.world.entity.decoration.ArmorStand(net.minecraft.world.level.Level, double, double, double);
+  public static net.minecraft.world.entity.ai.attributes.AttributeSupplier$Builder createAttributes();
+  public void refreshDimensions();
+  public boolean isEffectiveAi();
+  public boolean canUseSlot(net.minecraft.world.entity.EquipmentSlot);
+  public boolean isPushable();
+  public boolean isBrightOutside();
+  public void explode(net.minecraft.world.entity.Entity, double, double, double, float, net.minecraft.world.level.Level$ExplosionInteraction);
+  public void explode(net.minecraft.world.entity.Entity, double, double, double, float, boolean, net.minecraft.world.level.Level$ExplosionInteraction);
+  public void explode(net.minecraft.world.entity.Entity, net.minecraft.world.damagesource.DamageSource, net.minecraft.world.level.ExplosionDamageCalculator, net.minecraft.world.phys.Vec3, float, boolean, net.minecraft.world.level.Level$ExplosionInteraction);
+  public void explode(net.minecraft.world.entity.Entity, net.minecraft.world.damagesource.DamageSource, net.minecraft.world.level.ExplosionDamageCalculator, double, double, double, float, boolean, net.minecraft.world.level.Level$ExplosionInteraction);
+  public abstract void explode(net.minecraft.world.entity.Entity, net.minecraft.world.damagesource.DamageSource, net.minecraft.world.level.ExplosionDamageCalculator, double, double, double, float, boolean, net.minecraft.world.level.Level$ExplosionInteraction, net.minecraft.core.particles.ParticleOptions, net.minecraft.core.particles.ParticleOptions, net.minecraft.util.random.WeightedList<net.minecraft.core.particles.ExplosionParticleInfo>, net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>);
+  public java.nio.file.Path getWorldPath(net.minecraft.world.level.storage.LevelResource);
+  public net.minecraft.core.RegistryAccess$Frozen registryAccess();
+  public static final net.minecraft.world.level.storage.LevelResource PLAYER_ADVANCEMENTS_DIR;
+  public static final net.minecraft.world.level.storage.LevelResource PLAYER_STATS_DIR;
+  public static final net.minecraft.world.level.storage.LevelResource PLAYER_DATA_DIR;
+  public static final net.minecraft.world.level.storage.LevelResource PLAYER_OLD_DATA_DIR;
+  public static final net.minecraft.world.level.storage.LevelResource LEVEL_DATA_FILE;
+  public static final net.minecraft.world.level.storage.LevelResource OLD_LEVEL_DATA_FILE;
+  public static final net.minecraft.world.level.storage.LevelResource ICON_FILE;
+  public static final net.minecraft.world.level.storage.LevelResource LOCK_FILE;
+  public static final net.minecraft.world.level.storage.LevelResource GENERATED_DIR;
+  public static final net.minecraft.world.level.storage.LevelResource DATAPACK_DIR;
+  public static final net.minecraft.world.level.storage.LevelResource MAP_RESOURCE_FILE;
+  public static final net.minecraft.world.level.storage.LevelResource DATA;
+  public static final net.minecraft.world.level.storage.LevelResource ROOT;
+public class net.minecraft.world.level.block.entity.BeaconBlockEntity extends net.minecraft.world.level.block.entity.BlockEntity implements net.minecraft.world.MenuProvider,net.minecraft.world.Nameable,net.minecraft.world.level.block.entity.BeaconBeamOwner {
+  public static final int DATA_LEVELS;
+  public net.minecraft.world.level.block.entity.BeaconBlockEntity(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  public static void tick(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.block.entity.BeaconBlockEntity);
+  public static void playSound(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.sounds.SoundEvent);
+  public java.util.List<net.minecraft.world.level.block.entity.BeaconBeamOwner$Section> getBeamSections();
+  public void removeComponentsFromTag(net.minecraft.world.level.storage.ValueOutput);
+  public void setLevel(net.minecraft.world.level.Level);
+Compiled from "IllagerModel.java"
+public class net.minecraft.client.model.monster.illager.IllagerModel<S extends net.minecraft.client.renderer.entity.state.IllagerRenderState> extends net.minecraft.client.model.EntityModel<S> implements net.minecraft.client.model.ArmedModel<S>, net.minecraft.client.model.HeadedModel {
+  public net.minecraft.client.model.monster.illager.IllagerModel(net.minecraft.client.model.geom.ModelPart);
+  public static net.minecraft.client.model.geom.builders.LayerDefinition createBodyLayer();
+  public void setupAnim(S);
+  public net.minecraft.client.model.geom.ModelPart getHat();
+  public net.minecraft.client.model.geom.ModelPart getHead();
+  public void translateToHand(net.minecraft.client.renderer.entity.state.IllagerRenderState, net.minecraft.world.entity.HumanoidArm, com.mojang.blaze3d.vertex.PoseStack);
+  public void setupAnim(java.lang.Object);
+  public void translateToHand(net.minecraft.client.renderer.entity.state.EntityRenderState, net.minecraft.world.entity.HumanoidArm, com.mojang.blaze3d.vertex.PoseStack);
+}
+net/minecraft/client/model/monster/zombie/ZombieVillagerModel.class
+net/minecraft/client/model/monster/illager/
+net/minecraft/client/model/monster/illager/package-info.class
+net/minecraft/client/model/npc/BabyVillagerModel.class
+net/minecraft/client/model/VillagerLikeModel.class
+net/minecraft/client/renderer/entity/VindicatorRenderer.class
+net/minecraft/client/renderer/entity/state/VillagerRenderState.class
+net/minecraft/client/model/npc/VillagerModel.class
+net/minecraft/client/renderer/entity/layers/VillagerProfessionLayer.class
+net/minecraft/client/renderer/entity/ZombieVillagerRenderer.class
+net/minecraft/client/renderer/entity/VillagerRenderer.class
+net/minecraft/client/renderer/entity/IllagerRenderer.class
+net/minecraft/client/renderer/entity/state/ZombieVillagerRenderState.class
+net/minecraft/client/renderer/entity/state/VillagerDataHolderRenderState.class
+net/minecraft/client/model/monster/illager/IllagerModel.class
+net/minecraft/client/renderer/entity/VindicatorRenderer$1.class
+net/minecraft/client/model/monster/zombie/BabyZombieVillagerModel.class
+net/minecraft/client/renderer/entity/PillagerRenderer.class
+net/minecraft/client/renderer/entity/state/IllagerRenderState.class
+Compiled from "VillagerModel.java"
+public class net.minecraft.client.model.npc.VillagerModel extends net.minecraft.client.model.EntityModel<net.minecraft.client.renderer.entity.state.VillagerRenderState> implements net.minecraft.client.model.HeadedModel, net.minecraft.client.model.VillagerLikeModel<net.minecraft.client.renderer.entity.state.VillagerRenderState> {
+  public net.minecraft.client.model.npc.VillagerModel(net.minecraft.client.model.geom.ModelPart);
+  public static net.minecraft.client.model.geom.builders.MeshDefinition createBodyModel();
+  public static net.minecraft.client.model.geom.builders.MeshDefinition createNoHatModel();
+  public void setupAnim(net.minecraft.client.renderer.entity.state.VillagerRenderState);
+  public net.minecraft.client.model.geom.ModelPart getHead();
+  public void translateToArms(net.minecraft.client.renderer.entity.state.VillagerRenderState, com.mojang.blaze3d.vertex.PoseStack);
+  public void setupAnim(java.lang.Object);
+  public void translateToArms(net.minecraft.client.renderer.entity.state.EntityRenderState, com.mojang.blaze3d.vertex.PoseStack);
+}
+=== v6b ===
+public class net.minecraft.resources.ResourceKey<T> {
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>> REGISTRY_STREAM_CODEC;
+  public static <T> com.mojang.serialization.Codec<net.minecraft.resources.ResourceKey<T>> codec(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>>);
+  public static <T> net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.resources.ResourceKey<T>> streamCodec(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>>);
+  public static <T> net.minecraft.resources.ResourceKey<T> create(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>>, net.minecraft.resources.Identifier);
+  public static <T> net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<T>> createRegistryKey(net.minecraft.resources.Identifier);
+  public java.lang.String toString();
+  public boolean isFor(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>);
+  public <E> java.util.Optional<net.minecraft.resources.ResourceKey<E>> cast(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<E>>);
+  public <E> net.minecraft.resources.ResourceKey<E> dependent(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<E>>, java.lang.String);
+  public <E> net.minecraft.resources.ResourceKey<E> dependent(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<E>>, java.util.function.UnaryOperator<java.lang.String>);
+  public net.minecraft.resources.Identifier identifier();
+  public net.minecraft.resources.Identifier registry();
+  public net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<T>> registryKey();
+  public boolean contains(java.lang.String);
+  public long getLongOr(java.lang.String, long);
+  public java.lang.String getStringOr(java.lang.String, java.lang.String);
+  public net.minecraft.nbt.CompoundTag getCompoundOrEmpty(java.lang.String);
+  public net.minecraft.nbt.ListTag getListOrEmpty(java.lang.String);
+  public static final net.minecraft.world.entity.EntitySpawnReason LOAD;
+=== v7 api ===
+public final class net.minecraft.world.level.ChunkPos extends java.lang.Record {
+  public static final com.mojang.serialization.Codec<net.minecraft.world.level.ChunkPos> CODEC;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.world.level.ChunkPos> STREAM_CODEC;
+  public static final long INVALID_CHUNK_POS;
+  public static final net.minecraft.world.level.ChunkPos ZERO;
+  public static final int REGION_SIZE;
+  public static final int REGION_MAX_INDEX;
+  public net.minecraft.world.level.ChunkPos(int, int);
+  public static net.minecraft.world.level.ChunkPos containing(net.minecraft.core.BlockPos);
+  public static net.minecraft.world.level.ChunkPos unpack(long);
+  public static net.minecraft.world.level.ChunkPos minFromRegion(int, int);
+  public static net.minecraft.world.level.ChunkPos maxFromRegion(int, int);
+  public boolean isValid();
+  public static boolean isValid(int, int);
+  public long pack();
+  public static long pack(int, int);
+  public static long fromSectionNode(long);
+  public static long pack(net.minecraft.core.BlockPos);
+  public static int getX(long);
+  public static int getZ(long);
+  public int hashCode();
+  public static int hash(int, int);
+  public int getMiddleBlockX();
+  public int getMiddleBlockZ();
+  public int getMinBlockX();
+  public int getMinBlockZ();
+  public int getMaxBlockX();
+  public int getMaxBlockZ();
+  public int getRegionX();
+  public int getRegionZ();
+  public void putLongArray(java.lang.String, long[]);
+  public java.util.Optional<long[]> getLongArray(java.lang.String);
+  public com.mojang.datafixers.util.Pair<net.minecraft.core.BlockPos, net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure>> findNearestMapStructure(net.minecraft.server.level.ServerLevel, net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure>, net.minecraft.core.BlockPos, int, boolean);
+  public abstract int getBaseHeight(int, int, net.minecraft.world.level.levelgen.Heightmap$Types, net.minecraft.world.level.LevelHeightAccessor, net.minecraft.world.level.levelgen.RandomState);
+  public int getFirstOccupiedHeight(int, int, net.minecraft.world.level.levelgen.Heightmap$Types, net.minecraft.world.level.LevelHeightAccessor, net.minecraft.world.level.levelgen.RandomState);
+  public void createReferences(net.minecraft.world.level.WorldGenLevel, net.minecraft.world.level.StructureManager, net.minecraft.world.level.chunk.ChunkAccess);
+    Code:
+         0: bipush        8
+         2: istore        4
+         4: aload_3
+         5: invokevirtual #134                // Method net/minecraft/world/level/chunk/ChunkAccess.getPos:()Lnet/minecraft/world/level/ChunkPos;
+         8: astore        5
+        10: aload         5
+        12: invokevirtual #345                // Method net/minecraft/world/level/ChunkPos.x:()I
+        15: istore        6
+        17: aload         5
+        19: invokevirtual #352                // Method net/minecraft/world/level/ChunkPos.z:()I
+        22: istore        7
+Compiled from "ServerChunkEvents.java"
+public final class net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents {
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents$Load> CHUNK_LOAD;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents$Generate> CHUNK_GENERATE;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents$Unload> CHUNK_UNLOAD;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents$FullChunkStatusChange> FULL_CHUNK_STATUS_CHANGE;
+}
+Compiled from "ServerChunkEvents.java"
+public interface net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents$Load {
+  public abstract void onChunkLoad(net.minecraft.server.level.ServerLevel, net.minecraft.world.level.chunk.LevelChunk, boolean);
+}
+  public boolean hasDisconnected();
+=== v8 api ===
+Compiled from "Painting.java"
+public class net.minecraft.world.entity.decoration.painting.Painting extends net.minecraft.world.entity.decoration.HangingEntity {
+  public static final float DEPTH;
+  public net.minecraft.world.entity.decoration.painting.Painting(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.decoration.painting.Painting>, net.minecraft.world.level.Level);
+  public void onSyncedDataUpdated(net.minecraft.network.syncher.EntityDataAccessor<?>);
+  public net.minecraft.core.Holder<net.minecraft.world.entity.decoration.painting.PaintingVariant> getVariant();
+  public <T> T get(net.minecraft.core.component.DataComponentType<? extends T>);
+  public static java.util.Optional<net.minecraft.world.entity.decoration.painting.Painting> create(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.core.Direction);
+  public net.minecraft.world.entity.decoration.painting.Painting(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.core.Holder<net.minecraft.world.entity.decoration.painting.PaintingVariant>);
+  public void dropItem(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.Entity);
+  public void playPlacementSound();
+  public void snapTo(double, double, double, float, float);
+  public net.minecraft.world.phys.Vec3 trackingPosition();
+  public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getAddEntityPacket(net.minecraft.server.level.ServerEntity);
+  public void recreateFromPacket(net.minecraft.network.protocol.game.ClientboundAddEntityPacket);
+  public net.minecraft.world.item.ItemStack getPickResult();
+}
+Error: class not found: net.minecraft.world.entity.decoration.Painting
+net/minecraft/world/entity/decoration/ItemFrame.class
+net/minecraft/world/entity/decoration/painting/PaintingVariant.class
+net/minecraft/nbt/TagParser.class
+net/minecraft/world/entity/decoration/painting/Painting.class
+net/minecraft/world/entity/decoration/painting/PaintingVariants.class
+net/minecraft/world/level/block/entity/CampfireBlockEntity.class
+net/minecraft/world/entity/decoration/GlowItemFrame.class
+net/minecraft/world/entity/decoration/HangingEntity.class
+net/minecraft/data/worldgen/features/TreeFeatures.class
+net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.class
+--- net.minecraft.world.entity.decoration.ItemFrame
+Compiled from "ItemFrame.java"
+public class net.minecraft.world.entity.decoration.ItemFrame extends net.minecraft.world.entity.decoration.HangingEntity {
+  public static final int NUM_ROTATIONS;
+  public net.minecraft.world.entity.decoration.ItemFrame(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.decoration.ItemFrame>, net.minecraft.world.level.Level);
+  public net.minecraft.world.entity.decoration.ItemFrame(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.core.Direction);
+  public net.minecraft.world.entity.decoration.ItemFrame(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.decoration.ItemFrame>, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.core.Direction);
+  public boolean survives();
+  public void move(net.minecraft.world.entity.MoverType, net.minecraft.world.phys.Vec3);
+  public void push(double, double, double);
+  public boolean hurtClient(net.minecraft.world.damagesource.DamageSource);
+  public boolean hurtServer(net.minecraft.server.level.ServerLevel, net.minecraft.world.damagesource.DamageSource, float);
+  public net.minecraft.sounds.SoundEvent getRemoveItemSound();
+  public boolean shouldRenderAtSqrDistance(double);
+  public void dropItem(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.Entity);
+  public net.minecraft.sounds.SoundEvent getBreakSound();
+  public void playPlacementSound();
+  public net.minecraft.sounds.SoundEvent getPlaceSound();
+  public net.minecraft.world.item.ItemStack getItem();
+  public net.minecraft.world.level.saveddata.maps.MapId getFramedMapId(net.minecraft.world.item.ItemStack);
+  public boolean hasFramedMap();
+  public void setItem(net.minecraft.world.item.ItemStack);
+  public void setItem(net.minecraft.world.item.ItemStack, boolean);
+  public net.minecraft.sounds.SoundEvent getAddItemSound();
+  public net.minecraft.world.entity.SlotAccess getSlot(int);
+  public void onSyncedDataUpdated(net.minecraft.network.syncher.EntityDataAccessor<?>);
+  public int getRotation();
+  public void setRotation(int);
+  public net.minecraft.world.InteractionResult interact(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand, net.minecraft.world.phys.Vec3);
+  public net.minecraft.sounds.SoundEvent getRotateItemSound();
+  public int getAnalogOutput();
+  public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getAddEntityPacket(net.minecraft.server.level.ServerEntity);
+  public void recreateFromPacket(net.minecraft.network.protocol.game.ClientboundAddEntityPacket);
+  public net.minecraft.world.item.ItemStack getPickResult();
+  public float getVisualRotationYInDegrees();
+}
+--- net.minecraft.nbt.TagParser
+Compiled from "TagParser.java"
+public class net.minecraft.nbt.TagParser<T> {
+  public static final com.mojang.brigadier.exceptions.SimpleCommandExceptionType ERROR_TRAILING_DATA;
+  public static final com.mojang.brigadier.exceptions.SimpleCommandExceptionType ERROR_EXPECTED_COMPOUND;
+  public static final char ELEMENT_SEPARATOR;
+  public static final char NAME_VALUE_SEPARATOR;
+  public static final com.mojang.serialization.Codec<net.minecraft.nbt.CompoundTag> FLATTENED_CODEC;
+  public static final com.mojang.serialization.Codec<net.minecraft.nbt.CompoundTag> LENIENT_CODEC;
+  public com.mojang.serialization.DynamicOps<T> getOps();
+  public static <T> net.minecraft.nbt.TagParser<T> create(com.mojang.serialization.DynamicOps<T>);
+  public static net.minecraft.nbt.CompoundTag parseCompoundFully(java.lang.String) throws com.mojang.brigadier.exceptions.CommandSyntaxException;
+  public T parseFully(java.lang.String) throws com.mojang.brigadier.exceptions.CommandSyntaxException;
+  public T parseFully(com.mojang.brigadier.StringReader) throws com.mojang.brigadier.exceptions.CommandSyntaxException;
+  public T parseAsArgument(com.mojang.brigadier.StringReader) throws com.mojang.brigadier.exceptions.CommandSyntaxException;
+  public static net.minecraft.nbt.CompoundTag parseCompoundAsArgument(com.mojang.brigadier.StringReader) throws com.mojang.brigadier.exceptions.CommandSyntaxException;
+}
+--- net.minecraft.world.entity.decoration.painting.Painting
+Compiled from "Painting.java"
+public class net.minecraft.world.entity.decoration.painting.Painting extends net.minecraft.world.entity.decoration.HangingEntity {
+  public static final float DEPTH;
+  public net.minecraft.world.entity.decoration.painting.Painting(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.decoration.painting.Painting>, net.minecraft.world.level.Level);
+  public void onSyncedDataUpdated(net.minecraft.network.syncher.EntityDataAccessor<?>);
+  public net.minecraft.core.Holder<net.minecraft.world.entity.decoration.painting.PaintingVariant> getVariant();
+  public <T> T get(net.minecraft.core.component.DataComponentType<? extends T>);
+  public static java.util.Optional<net.minecraft.world.entity.decoration.painting.Painting> create(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.core.Direction);
+  public net.minecraft.world.entity.decoration.painting.Painting(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.core.Holder<net.minecraft.world.entity.decoration.painting.PaintingVariant>);
+  public void dropItem(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.Entity);
+  public void playPlacementSound();
+  public void snapTo(double, double, double, float, float);
+  public net.minecraft.world.phys.Vec3 trackingPosition();
+  public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getAddEntityPacket(net.minecraft.server.level.ServerEntity);
+  public void recreateFromPacket(net.minecraft.network.protocol.game.ClientboundAddEntityPacket);
+  public net.minecraft.world.item.ItemStack getPickResult();
+}
+--- net.minecraft.world.entity.decoration.painting.PaintingVariants
+Compiled from "PaintingVariants.java"
+public class net.minecraft.world.entity.decoration.painting.PaintingVariants {
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> KEBAB;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> AZTEC;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> ALBAN;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> AZTEC2;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> BOMB;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> PLANT;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> WASTELAND;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> POOL;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> COURBET;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> SEA;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> SUNSET;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> CREEBET;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> WANDERER;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> GRAHAM;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> MATCH;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> BUST;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> STAGE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> VOID;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> SKULL_AND_ROSES;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> WITHER;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> FIGHTERS;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> POINTER;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> PIGSCENE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> BURNING_SKULL;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> SKELETON;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> DONKEY_KONG;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> EARTH;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> WIND;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> WATER;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> FIRE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> BAROQUE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> HUMBLE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> MEDITATIVE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> PRAIRIE_RIDE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> UNPACKED;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> BACKYARD;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> BOUQUET;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> CAVEBIRD;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> CHANGING;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> COTAN;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> ENDBOSS;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> FERN;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> FINDING;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> LOWMIST;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> ORB;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> OWLEMONS;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> PASSAGE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> POND;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> SUNFLOWERS;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> TIDES;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.entity.decoration.painting.PaintingVariant> DENNIS;
+  public net.minecraft.world.entity.decoration.painting.PaintingVariants();
+  public static void bootstrap(net.minecraft.data.worldgen.BootstrapContext<net.minecraft.world.entity.decoration.painting.PaintingVariant>);
+}
+--- net.minecraft.world.entity.decoration.HangingEntity
+Compiled from "HangingEntity.java"
+public abstract class net.minecraft.world.entity.decoration.HangingEntity extends net.minecraft.world.entity.decoration.BlockAttachedEntity {
+  public void onSyncedDataUpdated(net.minecraft.network.syncher.EntityDataAccessor<?>);
+  public net.minecraft.core.Direction getDirection();
+  public boolean survives();
+  public abstract void playPlacementSound();
+  public net.minecraft.world.entity.item.ItemEntity spawnAtLocation(net.minecraft.server.level.ServerLevel, net.minecraft.world.item.ItemStack, float);
+  public float rotate(net.minecraft.world.level.block.Rotation);
+  public float mirror(net.minecraft.world.level.block.Mirror);
+}
+--- net.minecraft.data.worldgen.features.TreeFeatures
+Compiled from "TreeFeatures.java"
+public class net.minecraft.data.worldgen.features.TreeFeatures {
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> CRIMSON_FUNGUS;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> CRIMSON_FUNGUS_PLANTED;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> WARPED_FUNGUS;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> WARPED_FUNGUS_PLANTED;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> HUGE_BROWN_MUSHROOM;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> HUGE_RED_MUSHROOM;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> OAK;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> DARK_OAK;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> PALE_OAK;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> PALE_OAK_BONEMEAL;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> PALE_OAK_CREAKING;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> BIRCH;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> ACACIA;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> SPRUCE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> PINE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> JUNGLE_TREE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> FANCY_OAK;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> JUNGLE_TREE_NO_VINE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> MEGA_JUNGLE_TREE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> MEGA_SPRUCE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> MEGA_PINE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> SUPER_BIRCH_BEES_0002;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> SUPER_BIRCH_BEES;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> SWAMP_OAK;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> JUNGLE_BUSH;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> AZALEA_TREE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> MANGROVE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> TALL_MANGROVE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> CHERRY;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> OAK_BEES_0002_LEAF_LITTER;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> OAK_BEES_002;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> OAK_BEES_005;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> BIRCH_BEES_0002;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> BIRCH_BEES_0002_LEAF_LITTER;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> BIRCH_BEES_002;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> BIRCH_BEES_005;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> FANCY_OAK_BEES_0002_LEAF_LITTER;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> FANCY_OAK_BEES_002;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> FANCY_OAK_BEES_005;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> FANCY_OAK_BEES;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> CHERRY_BEES_005;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> OAK_LEAF_LITTER;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> DARK_OAK_LEAF_LITTER;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> BIRCH_LEAF_LITTER;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> FANCY_OAK_LEAF_LITTER;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> RED_POPLAR;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> ORANGE_POPLAR;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> YELLOW_POPLAR;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> RED_POPLAR_LEAF_LITTER;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> ORANGE_POPLAR_LEAF_LITTER;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> YELLOW_POPLAR_LEAF_LITTER;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> FALLEN_OAK_TREE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> FALLEN_JUNGLE_TREE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> FALLEN_SPRUCE_TREE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> FALLEN_BIRCH_TREE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> FALLEN_SUPER_BIRCH_TREE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.Feature> FALLEN_POPLAR_TREE;
+  public net.minecraft.data.worldgen.features.TreeFeatures();
+public class net.minecraft.world.level.block.entity.CampfireBlockEntity extends net.minecraft.world.level.block.entity.BlockEntity implements net.minecraft.world.Clearable {
+  private static final org.slf4j.Logger LOGGER;
+  private static final int BURN_COOL_SPEED;
+  private static final int NUM_SLOTS;
+  private final net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> items;
+  private final int[] cookingProgress;
+  private final int[] cookingTime;
+  public net.minecraft.world.level.block.entity.CampfireBlockEntity(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  public static void cookTick(net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.block.entity.CampfireBlockEntity, net.minecraft.world.item.crafting.RecipeManager$CachedCheck<net.minecraft.world.item.crafting.SingleRecipeInput, net.minecraft.world.item.crafting.CampfireCookingRecipe>);
+  public static void cooldownTick(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.block.entity.CampfireBlockEntity);
+  public static void particleTick(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.block.entity.CampfireBlockEntity);
+        13: ldc           #150                // float 0.11f
+       117: ldc           #185                // float 0.2f
+       137: ldc           #196                // float 0.3125f
+       146: ldc2_w        #197                // double 0.5d
+       156: ldc           #196                // float 0.3125f
+       170: ldc           #196                // float 0.3125f
+       182: ldc2_w        #197                // double 0.5d
+       193: ldc2_w        #197                // double 0.5d
+       203: ldc           #196                // float 0.3125f
+       217: ldc           #196                // float 0.3125f
+       244: ldc2_w        #215                // double 5.0E-4d
+  public net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> getItems();
+         2: invokespecial #221                // Method net/minecraft/world/level/block/entity/BlockEntity.loadAdditional:(Lnet/minecraft/world/level/storage/ValueInput;)V
+        17: invokestatic  #229                // Method net/minecraft/world/ContainerHelper.loadAllItems:(Lnet/minecraft/world/level/storage/ValueInput;Lnet/minecraft/core/NonNullList;)V
+        21: ldc           #235                // String CookingTimes
+        44: ldc           #255                // String CookingTotalTimes
+         2: invokespecial #259                // Method net/minecraft/world/level/block/entity/BlockEntity.saveAdditional:(Lnet/minecraft/world/level/storage/ValueOutput;)V
+        11: invokestatic  #263                // Method net/minecraft/world/ContainerHelper.saveAllItems:(Lnet/minecraft/world/level/storage/ValueOutput;Lnet/minecraft/core/NonNullList;Z)V
+        15: ldc           #235                // String CookingTimes
+        27: ldc           #255                // String CookingTotalTimes
+  public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket();
+  public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup$Provider);
+        27: invokestatic  #263                // Method net/minecraft/world/ContainerHelper.saveAllItems:(Lnet/minecraft/world/level/storage/ValueOutput;Lnet/minecraft/core/NonNullList;Z)V
+  public boolean placeFood(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack);
+  private void markUpdated();
+  public void clearContent();
+  public void preRemoveSideEffects(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  public void removeComponentsFromTag(net.minecraft.world.level.storage.ValueOutput);
+         1: ldc_w         #415                // String Items
+  public net.minecraft.network.protocol.Packet getUpdatePacket();
+  private void lambda$loadAdditional$3();
+  private void lambda$loadAdditional$2(int[]);
+  private void lambda$loadAdditional$1();
+  private void lambda$loadAdditional$0(int[]);
+  private static net.minecraft.world.item.ItemStack lambda$cookTick$0(net.minecraft.world.item.crafting.SingleRecipeInput, net.minecraft.world.item.crafting.RecipeHolder);
+        29: ldc           #73                 // String cooking_time_spent
+        42: ldc           #85                 // String cooking_total_time
+        55: ldc           #90                 // String lit_time_remaining
+        68: ldc           #95                 // String lit_total_time
+        81: ldc           #100                // String speed_multiplier
+       104: ldc           #109                // String RecipesUsed
+         6: ldc           #73                 // String cooking_time_spent
+        18: ldc           #85                 // String cooking_total_time
+        30: ldc           #90                 // String lit_time_remaining
+        42: ldc           #95                 // String lit_total_time
+        54: ldc           #100                // String speed_multiplier
+        74: ldc           #109                // String RecipesUsed
+Error: class not found: net.minecraft.world.level.levelgen.feature.ConfiguredFeature
+  public <T extends net.minecraft.core.particles.ParticleOptions> int sendParticles(T, double, double, double, int, double, double, double, double);
+  public <T extends net.minecraft.core.particles.ParticleOptions> int sendParticles(T, double, double, double, int, double, double, double, double, net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket$RandomizationType);
+  public <T extends net.minecraft.core.particles.ParticleOptions> int sendParticles(T, double, double, double, int, double, double, double, double, double, double);
+  public <T extends net.minecraft.core.particles.ParticleOptions> int sendParticles(T, double, double, double, int, double, double, double, double, double, double, net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket$RandomizationType);
+  public <T extends net.minecraft.core.particles.ParticleOptions> int sendParticles(T, boolean, boolean, double, double, double, int, double, double, double, double);
+  public <T extends net.minecraft.core.particles.ParticleOptions> int sendParticles(T, boolean, boolean, double, double, double, int, double, double, double, double, net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket$RandomizationType);
+  public <T extends net.minecraft.core.particles.ParticleOptions> int sendParticles(T, boolean, boolean, double, double, double, int, double, double, double, double, double, double, net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket$RandomizationType);
+  public <T extends net.minecraft.core.particles.ParticleOptions> boolean sendParticles(net.minecraft.server.level.ServerPlayer, T, boolean, boolean, double, double, double, int, double, double, double, double);
+  public static final net.minecraft.core.particles.ParticleType<net.minecraft.core.particles.ColorParticleOption> FLASH;
+  public static final net.minecraft.core.particles.SimpleParticleType CAMPFIRE_COSY_SMOKE;
+  public static final net.minecraft.core.particles.SimpleParticleType CAMPFIRE_SIGNAL_SMOKE;
+=== v8b ===
+  public abstract boolean place(net.minecraft.world.level.WorldGenLevel, net.minecraft.world.level.chunk.ChunkGenerator, net.minecraft.util.RandomSource, net.minecraft.core.BlockPos);
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider>>> BLOCK_STATE_PROVIDER_TYPE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<net.minecraft.world.level.levelgen.feature.featuresize.FeatureSizeType<?>>> FEATURE_SIZE_TYPE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.levelgen.feature.Feature>>> FEATURE_TYPE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType<?>>> FOLIAGE_PLACER_TYPE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<net.minecraft.world.level.levelgen.feature.rootplacers.RootPlacerType<?>>> ROOT_PLACER_TYPE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType<?>>> TREE_DECORATOR_TYPE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType<?>>> TRUNK_PLACER_TYPE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider>> BLOCK_STATE_PROVIDER;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<net.minecraft.world.level.levelgen.feature.Feature>> FEATURE;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<net.minecraft.world.entity.decoration.painting.PaintingVariant>> PAINTING_VARIANT;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<net.minecraft.world.level.levelgen.placement.PlacedFeature>> PLACED_FEATURE;
+net/minecraft/world/level/levelgen/feature/IcebergFeature.class
+net/minecraft/world/level/levelgen/feature/SnowAndFreezeFeature.class
+net/minecraft/world/level/levelgen/feature/VinesFeature.class
+net/minecraft/world/level/levelgen/feature/FillLayerFeature.class
+net/minecraft/world/level/levelgen/feature/FossilFeature.class
+net/minecraft/world/level/levelgen/feature/SpringFeature.class
+net/minecraft/world/level/levelgen/feature/VoidStartPlatformFeature.class
+net/minecraft/world/level/levelgen/feature/ReplaceBlobsFeature.class
+net/minecraft/world/level/levelgen/feature/EndPodiumFeature.class
+net/minecraft/world/level/levelgen/feature/SpeleothemClusterFeature.class
+net/minecraft/world/level/levelgen/feature/HugeFungusFeature.class
+net/minecraft/world/level/levelgen/feature/SingleBlockPillarFeature.class
+net/minecraft/world/level/levelgen/feature/OreFeature.class
+net/minecraft/world/level/levelgen/feature/TreeFeature.class
+net/minecraft/world/level/levelgen/feature/BonusChestFeature.class
+net/minecraft/world/level/levelgen/feature/DiskFeature.class
+net/minecraft/world/level/levelgen/feature/SpeleothemFeature.class
+net/minecraft/world/level/levelgen/feature/LargeDripstoneFeature.class
+net/minecraft/world/level/levelgen/feature/HugeRedMushroomFeature.class
+net/minecraft/world/level/levelgen/feature/GeodeFeature.class
+grep: write error: Broken pipe
+        53: aload_0
+        54: aload_1
+        55: ldc           #90                 // String lit_time_remaining
+        57: iconst_0
+        58: invokeinterface #75,  3           // InterfaceMethod net/minecraft/world/level/storage/ValueInput.getIntOr:(Ljava/lang/String;I)I
+        63: putfield      #92                 // Field litTimeRemaining:I
+--
+        24: invokeinterface #139,  3          // InterfaceMethod net/minecraft/world/level/storage/ValueOutput.putInt:(Ljava/lang/String;I)V
+        29: aload_1
+        30: ldc           #90                 // String lit_time_remaining
+        32: aload_0
+        33: getfield      #92                 // Field litTimeRemaining:I
+        36: invokeinterface #139,  3          // InterfaceMethod net/minecraft/world/level/storage/ValueOutput.putInt:(Ljava/lang/String;I)V
+=== block ids ===
+waxed_oxidized_cut_copper_slab firefly_bush warped_planks heavy_weighted_pressure_plate polished_cinnabar_stairs short_dry_grass blue_concrete_stairs red_glazed_terracotta quartz_block wildflowers deepslate_brick_stairs small_dripleaf white_concrete_slab bamboo pink_candle pink_stained_glass pale_oak_hanging_sign blue_concrete_powder spruce_stairs light_blue_stained_glass yellow_shulker_box mossy_stone_bricks crimson_stairs water_cauldron blue_wool_stairs cyan_candle_cake nether_wart_block frogspawn lectern mangrove_slab green_terracotta stripped_mangrove_log light_blue_candle magenta_stained_glass_pane rooted_dirt waxed_oxidized_copper_bars calibrated_sculk_sensor mangrove_planks tuff_slab red_stained_glass weathered_copper_chain red_sandstone_wall quartz_bricks light_gray_stained_glass_pane fire stripped_acacia_log white_glazed_terracotta mud_brick_slab stone_brick_slab snow yellow_carpet soul_sand jungle_button cyan_concrete_slab stripped_jungle_wood soul_fire birch_sign dead_brain_coral_block composter light_gray_concrete_slab chorus_plant cut_copper green_stained_glass poplar_hanging_sign poplar_stairs dead_bubble_coral deepslate_tile_slab stripped_spruce_wood diamond_ore oak_sapling dead_bubble_coral_block deepslate_brick_slab pink_candle_cake wet_sponge end_stone_brick_stairs magenta_candle light_gray_candle stripped_cherry_log orange_concrete_powder chiseled_deepslate chiseled_bookshelf cyan_banner crimson_door bubble_coral_fan waxed_exposed_copper_golem_statue pink_petals coal_block weathered_copper pink_carpet white_tulip waxed_weathered_cut_copper crimson_hanging_sign bamboo_block mangrove_fence candle orange_concrete_stairs cherry_fence potted_azure_bluet sulfur_wall magenta_wool_stairs acacia_hanging_sign crimson_button poplar_slab exposed_copper_golem_statue soul_torch sand smooth_quartz_stairs bamboo_trapdoor polished_deepslate_wall waxed_exposed_cut_copper_stairs honeycomb_block waxed_oxidized_copper_bulb spruce_trapdoor pale_moss_carpet blue_bed gold_ore brown_glazed_terracotta shulker_box mangrove_shelf polished_blackstone_pressure_plate cave_vines waxed_copper_chain gray_concrete_slab exposed_copper_door poplar_button purple_stained_glass_pane redstone_block jack_o_lantern light_gray_candle_cake pale_oak_trapdoor warped_slab peony fire_coral bubble_coral_block warped_sign oxidized_copper_bars stripped_oak_log white_bed creaking_heart warped_nylium soul_campfire orange_wool_stairs pale_oak_sapling green_concrete fire_coral_block snow_block polished_andesite lime_bed raw_iron_block sulfur_brick_stairs sweet_berry_bush potted_flowering_azalea_bush lime_glazed_terracotta blue_concrete_slab trapped_chest poplar_sign potted_fern bamboo_door slime_block cyan_concrete_stairs potted_orange_tulip cherry_button dead_fire_coral yellow_concrete chiseled_quartz_block magenta_carpet mangrove_leaves light_gray_bed short_grass green_glazed_terracotta note_block cyan_concrete_powder waxed_exposed_chiseled_copper red_nether_brick_stairs stripped_jungle_log yellow_candle coal_ore green_concrete_stairs azalea_leaves iron_bars polished_granite yellow_concrete_slab spawner vault bamboo_planks potted_spruce_sapling polished_diorite_slab beetroots green_concrete_slab jungle_sapling green_concrete_powder deepslate chiseled_tuff mangrove_trapdoor waxed_weathered_chiseled_copper waxed_lightning_rod cobbled_deepslate_wall bamboo_mosaic carved_pumpkin polished_cinnabar_slab resin_bricks polished_blackstone_wall activator_rail observer copper_block redstone_lamp gray_concrete poplar_pressure_plate lapis_block turtle_egg blue_stained_glass yellow_wool_stairs lime_banner granite_wall oak_button potted_golden_dandelion waxed_oxidized_copper_chain potted_white_tulip sandstone_slab azure_bluet spruce_hanging_sign light_blue_stained_glass_pane white_candle dead_brain_coral_fan potted_oak_sapling smooth_stone_slab pitcher_crop granite cactus purple_glazed_terracotta orange_poplar_leaves light_blue_concrete_slab polished_basalt oak_pressure_plate bamboo_fence pink_concrete_slab dark_oak_planks chiseled_tuff_bricks quartz_slab rail sandstone_wall oak_trapdoor andesite gilded_blackstone blue_glazed_terracotta bamboo_pressure_plate torch cherry_door jungle_stairs crimson_slab moss_carpet exposed_cut_copper light_blue_wool_slab cracked_deepslate_tiles waxed_weathered_copper_chain purple_banner dead_tube_coral_block gray_glazed_terracotta waxed_weathered_copper_trapdoor red_nether_brick_wall lime_concrete_slab warped_pressure_plate acacia_slab cartography_table pale_oak_pressure_plate dark_oak_door warped_fence deepslate_tile_stairs chiseled_resin_bricks prismarine_wall melon polished_blackstone_bricks dirt_path potted_crimson_roots weathered_copper_golem_statue gray_concrete_powder nether_brick_slab gray_concrete_stairs smoker jukebox netherrack bamboo_shelf weeping_vines_plant pale_oak_shelf allium spruce_sign oak_sign black_bed golden_dandelion muddy_mangrove_roots white_carpet purple_wool lime_wool daylight_detector dead_horn_coral light_gray_wool deepslate_coal_ore bone_block mangrove_door crimson_stem podzol bell gray_candle mangrove_wood brown_bed mud_brick_stairs infested_stone_bricks crimson_trapdoor packed_mud gold_block oak_hanging_sign gray_shulker_box poplar_log red_wool stripped_oak_wood cyan_stained_glass_pane smooth_sandstone_stairs tinted_glass light_gray_stained_glass tuff lime_concrete acacia_fence_gate potted_torchflower tall_grass potted_poplar_sapling green_carpet poplar_sapling wheat pumpkin smooth_red_sandstone waxed_exposed_copper_trapdoor ladder warped_door stripped_mangrove_wood deepslate_copper_ore creeper_head light_weighted_pressure_plate magma_block chipped_anvil red_wool_stairs potent_sulfur birch_trapdoor crimson_nylium brewing_stand petrified_oak_slab weathered_copper_bars brown_wool_slab shroomlight cobblestone_stairs brain_coral cherry_stairs sugar_cane piston white_terracotta oxidized_cut_copper green_wool_slab oxidized_copper_golem_statue grindstone cocoa red_terracotta iron_ore pale_oak_slab lightning_rod potted_dark_oak_sapling waxed_cut_copper_slab acacia_button waxed_chiseled_copper orange_glazed_terracotta weathered_copper_chest black_concrete_slab oak_slab acacia_sign blue_shulker_box amethyst_cluster dead_brain_coral stripped_poplar_log orange_candle trial_spawner dark_oak_leaves anvil pale_oak_stairs mangrove_hanging_sign bamboo_sign cinnabar_stairs soul_soil polished_andesite_slab dragon_egg weathered_copper_trapdoor diorite_stairs cobblestone_slab purple_bed yellow_banner cinnabar magenta_glazed_terracotta polished_blackstone_brick_wall chorus_flower yellow_wool oxidized_copper_bulb cactus_flower cobbled_deepslate_stairs pink_terracotta cherry_leaves cyan_candle oak_log sandstone stripped_cherry_wood white_concrete torchflower oak_fence_gate cobblestone_wall brown_terracotta birch_stairs purpur_pillar potted_blue_orchid warped_trapdoor magenta_wool crafting_table chiseled_red_sandstone purple_wool_slab waxed_exposed_copper_bulb cyan_bed infested_deepslate furnace warped_shelf oak_stairs potted_red_mushroom cinnabar_brick_stairs stripped_crimson_stem pink_concrete blue_orchid red_stained_glass_pane nether_brick_wall gray_wool_stairs gray_candle_cake enchanting_table waxed_weathered_copper_bars damaged_anvil cherry_planks magenta_shulker_box large_fern oak_fence purpur_block polished_sulfur_wall poplar_trapdoor tnt mushroom_stem waxed_copper_block red_sandstone_slab sniffer_egg mossy_cobblestone_stairs bush deepslate_redstone_ore crimson_fungus mangrove_fence_gate magenta_terracotta mangrove_log polished_granite_slab potted_warped_fungus bamboo_button potted_bamboo dark_oak_stairs orange_bed end_rod waxed_oxidized_copper_grate pale_hanging_moss waxed_oxidized_chiseled_copper cyan_concrete nether_bricks light_gray_concrete polished_tuff cyan_glazed_terracotta tuff_wall brown_stained_glass_pane brain_coral_block copper_trapdoor dispenser spruce_sapling prismarine blackstone dirt jungle_slab red_sandstone_stairs polished_andesite_stairs skeleton_skull birch_wood diorite_wall black_shulker_box weathered_copper_grate blue_candle target oxidized_chiseled_copper acacia_door sculk_vein fire_coral_fan smooth_red_sandstone_stairs brown_shulker_box tall_seagrass quartz_stairs ice jungle_sign sculk_catalyst waxed_oxidized_copper pale_oak_log dead_bush exposed_chiseled_copper calcite light_blue_concrete_stairs light_blue_concrete_powder blackstone_stairs budding_amethyst obsidian lily_of_the_valley carrots red_shulker_box oak_leaves red_shrub dark_prismarine red_candle_cake crimson_hyphae cauldron waxed_oxidized_copper_chest cyan_shulker_box red_concrete_powder red_concrete_stairs gray_stained_glass blue_concrete cherry_trapdoor potted_allium infested_stone blast_furnace deepslate_lapis_ore brown_candle_cake mossy_cobblestone_wall black_wool_stairs horn_coral_fan cyan_stained_glass bricks mossy_cobblestone_slab cherry_pressure_plate cracked_deepslate_bricks cherry_sapling yellow_concrete_powder waxed_copper_golem_statue cornflower cut_copper_stairs nether_wart azalea light_blue_bed oxidized_copper_lantern yellow_concrete_stairs comparator smooth_red_sandstone_slab deepslate_tiles bamboo_hanging_sign dead_tube_coral_fan pink_wool decorated_pot black_stained_glass_pane black_concrete waxed_copper_bulb orange_terracotta lime_wool_slab verdant_froglight birch_fence_gate infested_chiseled_stone_bricks potted_pale_oak_sapling waxed_weathered_copper_door resin_block melon_stem dark_oak_pressure_plate pumpkin_stem pointed_dripstone repeater bamboo_slab pink_tulip polished_sulfur red_nether_bricks dead_bubble_coral_fan granite_stairs chiseled_cinnabar black_stained_glass oxidized_cut_copper_stairs birch_pressure_plate dark_oak_fence blue_banner copper_chest green_bed mossy_stone_brick_stairs warped_fence_gate oxidized_copper_trapdoor ender_chest cracked_nether_bricks sculk_sensor purple_candle_cake white_concrete_powder magenta_bed white_concrete_stairs hay_block flower_pot smooth_quartz_slab cherry_sign cyan_wool_stairs fern sulfur_bricks jungle_fence poplar_fence potted_open_eyeblossom exposed_copper_grate mangrove_button potted_lily_of_the_valley sculk_shrieker red_candle reinforced_deepslate powder_snow warped_button glass_pane straw_bed waxed_oxidized_lightning_rod powered_rail polished_sulfur_slab lime_shulker_box polished_diorite brown_concrete jungle_fence_gate waxed_exposed_cut_copper_slab andesite_wall waxed_copper_chest stone_button cobblestone iron_chain yellow_stained_glass_pane magenta_candle_cake weathered_lightning_rod chiseled_stone_bricks cut_sandstone_slab dark_oak_wood black_candle_cake diorite_slab dark_oak_hanging_sign sculk granite_slab weeping_vines iron_door twisting_vines_plant dried_kelp_block lava_cauldron yellow_poplar_leaves emerald_block waxed_weathered_lightning_rod black_banner purple_concrete dried_ghast dropper purple_carpet purple_candle light_blue_shulker_box light_gray_wool_stairs crimson_fence waxed_exposed_copper jungle_planks spruce_leaves polished_blackstone_slab exposed_copper honey_block cherry_hanging_sign zombie_head potted_dandelion polished_blackstone crimson_shelf oxidized_lightning_rod yellow_bed brown_mushroom_block white_banner polished_granite_stairs pitcher_plant gray_bed emerald_ore pink_bed dark_oak_shelf waxed_oxidized_copper_door brown_mushroom oxidized_copper_door weathered_copper_lantern smooth_sandstone acacia_leaves candle_cake potted_birch_sapling birch_log spruce_log red_wool_slab cinnabar_bricks cinnabar_brick_slab magenta_stained_glass mangrove_stairs lodestone cherry_slab tube_coral_block oak_planks acacia_trapdoor waxed_exposed_copper_chain magenta_wool_slab packed_ice poplar_shelf jungle_log waxed_weathered_copper_golem_statue warped_roots stripped_pale_oak_log spruce_fence_gate warped_stem blue_stained_glass_pane stripped_dark_oak_wood mud_bricks pink_shulker_box sulfur_slab deepslate_bricks cut_red_sandstone_slab polished_deepslate_slab terracotta exposed_cut_copper_slab dark_prismarine_stairs stone_stairs bamboo_stairs brown_carpet brown_wool_stairs birch_sapling chest jungle_shelf blue_candle_cake weathered_cut_copper_slab yellow_glazed_terracotta dark_oak_trapdoor dark_oak_button potted_closed_eyeblossom scaffolding stripped_poplar_wood red_concrete oxidized_copper grass_block small_amethyst_bud cracked_stone_bricks exposed_copper_bulb brown_candle vine green_banner conduit polished_cinnabar stripped_pale_oak_wood exposed_copper_bars crying_obsidian waxed_copper_trapdoor light_gray_wool_slab light_gray_shulker_box brown_concrete_slab yellow_terracotta glow_lichen tube_coral birch_leaves torchflower_crop potted_acacia_sapling red_mushroom_block green_stained_glass_pane rose_bush sulfur gray_stained_glass_pane mangrove_roots poplar_planks dead_tube_coral copper_bulb magenta_concrete_slab spruce_fence sulfur_spike orange_carpet stripped_bamboo_block magenta_banner beacon light_gray_terracotta light_blue_wool spruce_door polished_blackstone_brick_slab orange_candle_cake ancient_debris dark_oak_sapling flowering_azalea_leaves sponge oak_door brick_wall gray_wool_slab black_wool_slab sulfur_stairs deepslate_diamond_ore potted_cherry_sapling orange_stained_glass_pane spruce_slab warped_hanging_sign lime_concrete_powder birch_shelf stripped_birch_wood mud_brick_wall spruce_planks yellow_stained_glass resin_brick_stairs smooth_stone dandelion netherite_block copper_bars weathered_copper_door crafter jungle_leaves infested_cracked_stone_bricks lime_concrete_stairs orange_tulip gray_terracotta deepslate_tile_wall pale_oak_leaves heavy_core end_stone lily_pad oxidized_copper_chest iron_block cracked_polished_blackstone_bricks acacia_planks pink_wool_stairs bamboo_mosaic_slab flowering_azalea crimson_planks pale_oak_wood oak_shelf crimson_pressure_plate soul_lantern polished_deepslate polished_blackstone_brick_stairs stripped_acacia_wood oxeye_daisy acacia_fence wither_skeleton_skull bamboo_sapling stripped_crimson_hyphae nether_portal red_carpet gray_carpet redstone_ore sandstone_stairs ochre_froglight poplar_wood chiseled_polished_blackstone waxed_copper_grate nether_brick_fence poppy end_stone_bricks red_nether_brick_slab dead_fire_coral_block brown_stained_glass pink_banner warped_stairs seagrass blue_terracotta dripstone_block orange_shulker_box pale_oak_sign birch_door deepslate_iron_ore oxidized_copper_grate exposed_copper_chest gray_wool exposed_cut_copper_stairs copper_ore dark_prismarine_slab andesite_stairs lime_candle mangrove_pressure_plate jungle_door loom brown_wool stonecutter polished_blackstone_stairs stripped_dark_oak_log red_tulip diorite smooth_basalt tall_dry_grass oxidized_cut_copper_slab potted_crimson_fungus prismarine_slab stripped_warped_stem chiseled_nether_bricks mud acacia_pressure_plate blue_carpet iron_trapdoor waxed_oxidized_copper_golem_statue gravel white_stained_glass_pane exposed_copper_lantern campfire dead_horn_coral_fan waxed_exposed_copper_lantern diamond_block warped_wart_block copper_door green_candle_cake player_head dead_horn_coral_block stripped_birch_log birch_planks end_stone_brick_wall attached_melon_stem bee_nest respawn_anchor large_amethyst_bud potted_azalea_bush closed_eyeblossom kelp_plant bubble_coral potted_dead_bush black_carpet prismarine_brick_stairs light_blue_terracotta pale_oak_fence green_wool cobbled_deepslate brick_slab stone_brick_stairs exposed_copper_trapdoor mossy_stone_brick_slab cobbled_deepslate_slab nether_quartz_ore cut_copper_slab stone_pressure_plate medium_amethyst_bud cyan_wool green_candle pale_oak_button leaf_litter lever white_candle_cake smithing_table pale_oak_planks powder_snow_cauldron purple_concrete_powder purple_concrete_stairs polished_cinnabar_wall copper_torch weathered_copper_bulb beehive cyan_wool_slab lapis_ore big_dripleaf birch_button prismarine_brick_slab brown_banner jungle_trapdoor piglin_head potted_mangrove_propagule potted_cornflower light_gray_concrete_stairs bamboo_mosaic_stairs pink_concrete_stairs pink_concrete_powder light_blue_glazed_terracotta deepslate_brick_wall weathered_cut_copper_stairs suspicious_gravel light_gray_concrete_powder farmland cyan_carpet oxidized_copper_chain fletching_table nether_sprouts crimson_sign weathered_cut_copper kelp warped_fungus light_blue_concrete weathered_chiseled_copper light_blue_banner quartz_pillar lilac sea_pickle exposed_copper_chain pearlescent_froglight red_concrete_slab jungle_hanging_sign potted_wither_rose magenta_concrete_powder polished_sulfur_stairs cinnabar_brick_wall dark_oak_slab black_candle waxed_weathered_copper_grate white_wool tuff_brick_stairs open_eyeblossom waxed_oxidized_copper_lantern potted_oxeye_daisy black_concrete_powder spore_blossom pale_oak_fence_gate yellow_candle_cake smooth_quartz exposed_lightning_rod black_concrete_stairs pale_moss_block lime_wool_stairs red_sandstone potted_poppy acacia_wood light_blue_wool_stairs light_gray_glazed_terracotta crimson_fence_gate orange_concrete_slab waxed_weathered_cut_copper_stairs pink_glazed_terracotta pink_stained_glass_pane cinnabar_wall jungle_pressure_plate lime_stained_glass cinnabar_slab polished_deepslate_stairs dark_oak_log green_wool_stairs glowstone polished_tuff_wall bamboo_fence_gate shelf_mushroom cut_red_sandstone potted_red_tulip waxed_weathered_copper horn_coral_block hopper frosted_ice polished_tuff_slab mossy_cobblestone stone_bricks waxed_weathered_copper_lantern light_gray_banner tripwire birch_slab brown_concrete_stairs tuff_bricks purple_shulker_box acacia_sapling light_gray_carpet lime_terracotta birch_fence pink_wool_slab acacia_shelf chiseled_sandstone end_stone_brick_slab polished_tuff_stairs lime_stained_glass_pane cherry_log spruce_pressure_plate acacia_stairs suspicious_sand orange_banner waxed_exposed_copper_grate potted_pink_tulip stripped_spruce_log cherry_shelf tripwire_hook copper_chain mycelium copper_golem_statue crimson_roots purple_stained_glass raw_gold_block big_dripleaf_stem spruce_shelf redstone_wire dark_oak_sign waxed_cut_copper_stairs warped_hyphae glass green_shulker_box twisting_vines potted_warped_roots sunflower copper_grate copper_lantern sticky_piston orange_wool acacia_log light_blue_candle_cake polished_diorite_stairs bookshelf brick_stairs magenta_concrete_stairs potatoes smooth_sandstone_slab andesite_slab orange_concrete mangrove_sign waxed_weathered_copper_chest purpur_slab blue_wool nether_brick_stairs blue_ice gray_banner red_mushroom jungle_wood cake deepslate_emerald_ore blue_wool_slab yellow_wool_slab brown_concrete_powder hanging_roots polished_blackstone_button white_shulker_box white_stained_glass waxed_oxidized_cut_copper_stairs stone_brick_wall poplar_fence_gate waxed_copper_lantern potted_cactus waxed_oxidized_copper_trapdoor moss_block detector_rail nether_gold_ore cherry_fence_gate spruce_button potted_brown_mushroom infested_cobblestone sulfur_brick_slab resin_clump stripped_warped_hyphae dragon_head stone birch_hanging_sign black_glazed_terracotta resin_brick_wall stone_slab dark_oak_fence_gate light_blue_carpet chiseled_copper sulfur_brick_wall waxed_copper_bars lantern barrel cave_vines_plant resin_brick_slab mangrove_propagule brain_coral_fan red_sand redstone_torch cut_sandstone cobweb spruce_wood black_wool amethyst_block cherry_wood mossy_stone_brick_wall pale_oak_door oak_wood infested_mossy_stone_bricks waxed_exposed_copper_bars tuff_brick_wall orange_wool_slab horn_coral waxed_exposed_lightning_rod tuff_stairs coarse_dirt raw_copper_block waxed_exposed_copper_door tuff_brick_slab sea_lantern waxed_exposed_copper_chest chiseled_sulfur waxed_weathered_cut_copper_slab purple_terracotta waxed_weathered_copper_bulb wither_rose red_poplar_leaves red_banner waxed_copper_door lime_candle_cake purpur_stairs poplar_door deepslate_gold_ore dead_fire_coral_fan potted_jungle_sapling blackstone_slab cyan_terracotta red_bed white_wool_slab lime_carpet waxed_oxidized_cut_copper blackstone_wall orange_stained_glass white_wool_stairs prismarine_stairs magenta_concrete prismarine_bricks waxed_cut_copper purple_concrete_slab waxed_exposed_cut_copper basalt clay black_terracotta tube_coral_fan attached_pumpkin_stem purple_wool_stairs 
