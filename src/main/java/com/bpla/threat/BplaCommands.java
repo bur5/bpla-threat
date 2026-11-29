@@ -60,7 +60,48 @@ public class BplaCommands {
         String msg = String.format("MAIDAN_CHECK at %s chunks=%d near=%d/%d far=%d/%d", at.toShortString(), n, r[0], r[1], r[2], r[3]);
         BplaThreat.LOG.info(msg);
         src.sendSuccess(() -> Component.literal(msg), false);
+        edgeProfile(level, box);
         return 1;
+    }
+
+    /** Рельеф вокруг Майдана: карта высот (PNG) и статистика обрывов на переходном поясе. */
+    private static void edgeProfile(ServerLevel level, net.minecraft.world.level.levelgen.structure.BoundingBox box) {
+        int m = 40;
+        int x0 = box.minX() - m, z0 = box.minZ() - m, w = box.getXSpan() + 2 * m, d = box.getZSpan() + 2 * m;
+        int[][] h = new int[w][d];
+        for (int i = 0; i < w; i++)
+            for (int j = 0; j < d; j++) {
+                level.getChunk((x0 + i) >> 4, (z0 + j) >> 4);
+                h[i][j] = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x0 + i, z0 + j);
+            }
+        int cliffs = 0, maxStep = 0, ring = 0;
+        java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(w, d, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+        for (int[] row : h) for (int v : row) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+        for (int i = 0; i < w; i++)
+            for (int j = 0; j < d; j++) {
+                int v = h[i][j];
+                int step = 0;
+                if (i + 1 < w) step = Math.max(step, Math.abs(v - h[i + 1][j]));
+                if (j + 1 < d) step = Math.max(step, Math.abs(v - h[i][j + 1]));
+                // пояс: полоса шириной 30 блоков вокруг края коробки (внутри и снаружи)
+                int dx = Math.max(box.minX() - (x0 + i), (x0 + i) - box.maxX()), dz = Math.max(box.minZ() - (z0 + j), (z0 + j) - box.maxZ());
+                int dist = Math.max(dx, dz);
+                boolean inRing = dist > -30 && dist < 10;
+                if (inRing) { ring++; if (step > 3) cliffs++; maxStep = Math.max(maxStep, step); }
+                int g = hi == lo ? 128 : 40 + (v - lo) * 200 / (hi - lo);
+                int shade = i > 0 && j > 0 ? Math.max(-40, Math.min(40, (v - h[i - 1][j - 1]) * 12)) : 0;
+                int c = Math.max(0, Math.min(255, g + shade));
+                int rgb = step > 3 && inRing ? 0xff2020 : (c << 16) | (c << 8) | c;
+                if (dist == 0) rgb = 0x2060ff;
+                img.setRGB(i, j, rgb);
+            }
+        try {
+            javax.imageio.ImageIO.write(img, "png", new java.io.File("maidan_edge.png"));
+        } catch (Exception e) {
+            BplaThreat.LOG.warn("edge png: " + e);
+        }
+        BplaThreat.LOG.info(String.format("MAIDAN_EDGE ring=%d cliffs(step>3)=%d maxStep=%d heights %d..%d", ring, cliffs, maxStep, lo, hi));
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {

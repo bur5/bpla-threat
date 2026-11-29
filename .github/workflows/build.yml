@@ -46,6 +46,7 @@ jobs:
         run: |
           mkdir -p /tmp/out
           cp api.txt server.log server2.log smoke.txt /tmp/out/ 2>/dev/null || true
+          cp run/maidan_edge.png /tmp/out/ 2>/dev/null || true
           cp build.log /tmp/out/ 2>/dev/null || echo "no log" > /tmp/out/build.log
           cp build/libs/*.jar /tmp/out/ 2>/dev/null || true
           echo "${{ job.status }} ${GITHUB_SHA}" > /tmp/out/status.txt
