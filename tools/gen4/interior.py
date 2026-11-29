@@ -1265,6 +1265,13 @@ def T02_info(L):
 
 def T03_aid(L):
     v = L.var; floor(L, "polished_andesite")
+    if v == 'B':          # приём помощи: длинный стол приёма, мешки и поддоны с пожертвованиями
+        run_wall(L, 'E', [(M10_reception, {'n': 4, 'd0': 0})])
+        run_center(L, I_pallet, 2, 2, gap=(2, 2), maxn=3, min_free=0.45)
+        run_wall(L, 'N', [(M_sacks, {'n': 4})])
+        run_wall(L, 'W', [(M57_clothes, {'n': 3})])
+        M51_board(wall(L, 'E'), 3, v, 2)
+        finish(L, "T03", None, 0, "L04"); return
     run_wall(L, 'N', [(M16_wood_rack, {'n': 3, 'loot': "maidan_storage"}), (M16_wood_rack, {'n': 3})])
     run_wall(L, 'W', [(M20_stack, {'labels': ["bread", "potato", "apple", "carrot"]}), M20_stack])
     run_wall(L, 'E', [(M10_reception, {'n': 3, 'd0': 0})])
@@ -1285,13 +1292,64 @@ def T04_clothes(L):
     finish(L, "T04", None, 0, "L04")
 
 
+def I_pallet(F, a, var, d0=0, goods=None):
+    """Поддон 2×2: деревянный настил, мешки/тюки/коробки в 1–2 яруса — складская «площадка»."""
+    if not F.rect_ok(a, 2, d0, 2): return 0
+    goods = goods or ["white_wool", "light_gray_wool", "brown_wool", "hay_block", "barrel"]
+    for i in range(2):
+        for j in range(2):
+            g = random.choice(goods)
+            st = B(g, axis="y") if g == "hay_block" else B("barrel", facing="up", open="false") if g == "barrel" else B(g)
+            F.set(a + i, d0 + j, 0, st)
+            if F.L.h >= 4 and random.random() < 0.55: F.set(a + i, d0 + j, 1, st, occ=0)
+    STATS['pallets'] += 1
+    return 2
+
+
+def M_tallshelf(F, a, var, n=3, goods=None):
+    """Высокий стеллаж на строительных лесах: три яруса коробок/бочек до потолка."""
+    if not need(F, a, n) or F.L.h < 4: return 0
+    goods = goods or ["barrel", "white_wool", "brown_wool", "chest"]
+    for i in range(n):
+        for dy in range(min(3, F.L.h - 1)):
+            if dy % 2 == 0:
+                g = random.choice(goods)
+                st = B("barrel", facing=F.face('in'), open="false") if g == "barrel" else B("chest", facing=F.face('in'), type="single", waterlogged="false") if g == "chest" else B(g)
+                F.set(a + i, 0, dy, st, occ=1 if dy == 0 else 0)
+            else:
+                F.set(a + i, 0, dy, B("scaffolding", distance="0", bottom="false", waterlogged="false"), occ=0)
+    return n
+
+
+def M_sacks(F, a, var, n=3, top=None):
+    """Мешки у стены горкой: шерсть/сено, верхний ряд реже."""
+    if not need(F, a, n): return 0
+    for i in range(n):
+        c = top or random.choice(["white_wool", "light_gray_wool", "brown_wool", "hay_block"])
+        F.set(a + i, 0, 0, B(c, axis="y") if c == "hay_block" else B(c))
+        if i % 2 == 0 and F.L.h >= 3: F.set(a + i, 0, 1, B(random.choice(["white_wool", "light_gray_wool"])), occ=0)
+    return n
+
+
 def T05_store(L):
-    v = L.var; floor(L, "polished_andesite")
-    run_wall(L, 'N', [(M15_rack, {'n': 3}), (M15_rack, {'n': 3})], gap=1)
-    run_wall(L, 'W', [(M16_wood_rack, {'n': 3, 'loot': "maidan_storage"})])
-    run_wall(L, 'E', [M20_stack] + ([M20_stack] if v == 'C' else []))
-    run_center(L, M20_stack, 2, 2, maxn=1 if v != 'C' else 2, min_free=0.5)
-    run_wall(L, 'S', [(M01_desk, {})] if v != 'C' else [M37_crate, M37_crate])
+    """Склад: A — стеллажные проходы, B — поддоны с мешками, C — высокие стеллажи на лесах и стол учёта."""
+    v = L.var; floor(L, "polished_andesite" if v != 'B' else "smooth_stone")
+    if v == 'A':
+        run_wall(L, 'N', [(M15_rack, {'n': 3}), (M15_rack, {'n': 3})], gap=1)
+        run_center(L, I_rack, 3, 2, gap=(2, 2), maxn=3, min_free=0.45, goods=["paper", "book", "bread", "apple"])
+        run_wall(L, 'W', [(M16_wood_rack, {'n': 3, 'loot': "maidan_storage"})])
+        run_wall(L, 'S', [(M01_desk, {})])
+    elif v == 'B':
+        run_center(L, I_pallet, 2, 2, gap=(2, 2), maxn=4, min_free=0.45)
+        run_wall(L, 'N', [(M_sacks, {'n': 4}), (M_sacks, {'n': 3})], gap=1)
+        run_wall(L, 'W', [(M16_wood_rack, {'n': 3, 'loot': "maidan_storage"})])
+        run_wall(L, 'E', [M20_stack])
+    else:
+        run_wall(L, 'N', [(M_tallshelf, {'n': 3}), (M_tallshelf, {'n': 3})], gap=0)
+        run_wall(L, 'E', [(M_tallshelf, {'n': 3})])
+        run_wall(L, 'W', [(M16_wood_rack, {'n': 3, 'loot': "maidan_storage"})])
+        run_center(L, M02_table, 3, 2, maxn=1, items=["paper", "writable_book", "paper"])
+        run_wall(L, 'S', [M37_crate, M37_crate])
     finish(L, "T05", None, 0, "L04")
 
 
@@ -1327,6 +1385,18 @@ def T08_wash(L):
 
 def T09_food_store(L):
     v = L.var; floor(L, "polished_andesite")
+    if v == 'B':          # овощной склад: мешки с картошкой на поддонах, ящики, тыквы и дыни горкой
+        run_center(L, I_pallet, 2, 2, gap=(2, 2), maxn=4, min_free=0.45, goods=["brown_wool", "hay_block", "brown_wool", "white_wool"])
+        run_wall(L, 'N', [(M_sacks, {'n': 4, 'top': "brown_wool"}), (M15_rack, {'n': 3, 'goods': ["pumpkin", "melon", "hay_block"]})])
+        run_wall(L, 'W', [(M37_crate, {'item': k}) for k in ["potato", "beetroot", "carrot", "apple"]], gap=0)
+        run_wall(L, 'E', [M33_fridge, M34_freezer])
+        finish(L, "T09", None, 0, "L04"); return
+    if v == 'C':          # холодный склад: холодильники вдоль обеих стен, стеллажи в центре
+        run_wall(L, 'E', [M33_fridge, M34_freezer, M33_fridge, M34_freezer], gap=0)
+        run_wall(L, 'W', [M33_fridge, M33_fridge, M34_freezer], gap=0)
+        run_center(L, I_rack, 3, 2, gap=(2, 2), maxn=2, min_free=0.45)
+        run_wall(L, 'N', [(M_sacks, {'n': 3})])
+        finish(L, "T09", None, 0, "L03"); return
     run_wall(L, 'N', [(M16_wood_rack, {'n': 3, 'decor': "food", 'loot': "maidan_kitchen"}), (M15_rack, {'n': 3, 'goods': ["hay_block", "barrel", "melon"]})])
     run_wall(L, 'W', [(M37_crate, {'item': k}) for k in ["bread", "potato", "beetroot", "apple", "carrot", "cookie"]], gap=0)
     run_wall(L, 'E', [M33_fridge, M34_freezer, M33_fridge], gap=0)
@@ -1620,6 +1690,14 @@ def wall_banners(L, side, n=3):
 
 def T27_tech(L):
     v = L.var; floor(L, "smooth_stone")
+    if v == 'A':          # мастерская: верстаки, наковальня, инструменты на стене
+        F = wall(L, 'N')
+        for i, b in enumerate([B("crafting_table"), B("smithing_table"), B("anvil", facing=F.face('pa')), B("grindstone", face="floor", facing=F.face('in'))]):
+            if F.ok(1 + i, 0): F.set(1 + i, 0, 0, b)
+        for i in range(min(5, L.W - 2)): F.wallframe(1 + i, 2 if L.h >= 4 else 1, random.choice(["iron_axe", "iron_shovel", "shears", "iron_pickaxe"]))
+        run_wall(L, 'W', [(M_tallshelf, {'n': 3, 'goods': ["barrel", "chest", "iron_block" if False else "barrel"]})])
+        run_wall(L, 'E', [M67_generator, (M_sacks, {'n': 2})])
+        finish(L, "T27", None, 0, "L04"); return
     run_wall(L, 'N', [(M71_tech, {'n': 3}), M67_generator])
     run_wall(L, 'W', [(M15_rack, {'n': 3, 'goods': ["barrel", "lightning_rod" if False else "flower_pot"]})])
     run_wall(L, 'E', [(M28_counter, {'n': 2, 'food': False})])
