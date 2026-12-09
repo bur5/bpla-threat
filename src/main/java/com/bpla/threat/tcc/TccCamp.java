@@ -595,7 +595,10 @@ public final class TccCamp {
         long t = now(server);
         CampBuses.tick(camp);
         if (camp.players().isEmpty()) {                    // в учебке никого: ничего не грузим и не двигаем
-            if (!LIGHTS.isEmpty()) LIGHTS.clear();
+            if (!LIGHTS.isEmpty()) {
+                for (BlockPos l : LIGHTS) if (camp.getBlockState(l).is(Blocks.LIGHT)) camp.setBlock(l, Blocks.AIR.defaultBlockState(), 3);
+                LIGHTS.clear();
+            }
         } else {
             if (server.getTickCount() % 10 == 0) tickSearchlights(camp);
             if (server.getTickCount() % 200 == 0) CampWorld.sweepMonsters(camp);
