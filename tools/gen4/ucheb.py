@@ -63,19 +63,22 @@ def curb(x1, z1, x2, z2, y=G - 1):
         S.set(x, y + 1, z, B("smooth_stone_slab", type="bottom", waterlogged="false") if (i // 2) % 2 == 0 else B("white_concrete"))
 
 
+def _curb_cell(x, z, i):
+    v = S.get(x, G - 1, z) or "#keep"
+    if not (v == "#keep" or "grass_block" in v or "dirt" in v or "podzol" in v): return
+    if not S.is_air(x, G, z): return
+    S.set(x, G - 1, z, B("white_concrete") if (i // 2) % 2 == 0 else B("black_concrete"))     # побелённый бордюр «зеброй»
+
+
 def road(x1, z1, x2, z2, curbs=True):
     asphalt(x1, z1, x2, z2)
     if not curbs: return
     if x2 - x1 > z2 - z1:      # вдоль x
-        for x in range(x1, x2 + 1):
-            for z in (z1 - 1, z2 + 1):
-                if (S.get(x, G - 1, z) or "#keep") in ("#keep", B("grass_block"), B("dirt")) and S.is_air(x, G, z):
-                    S.set(x, G - 1, z, B("smooth_stone"))
+        for i, x in enumerate(range(x1, x2 + 1)):
+            for z in (z1 - 1, z2 + 1): _curb_cell(x, z, i)
     else:
-        for z in range(z1, z2 + 1):
-            for x in (x1 - 1, x2 + 1):
-                if (S.get(x, G - 1, z) or "#keep") in ("#keep", B("grass_block"), B("dirt")) and S.is_air(x, G, z):
-                    S.set(x, G - 1, z, B("smooth_stone"))
+        for i, z in enumerate(range(z1, z2 + 1)):
+            for x in (x1 - 1, x2 + 1): _curb_cell(x, z, i)
 
 
 def lawn(x1, z1, x2, z2):
@@ -425,6 +428,7 @@ _I.MAP['canteen'] = 'T10'
 import ucheb_rooms as R
 import ucheb_bld as BL
 from arch import parquet, wall_line, Room, furnish
+from furniture import ceiling_light
 
 
 def door_to_iron(rooms, kind):
@@ -562,6 +566,17 @@ def kpp():
     S.set(162, G + 2, 195, B("dark_oak_wall_sign", facing="south", waterlogged="false"))
     S.bes.append(('sign', 162, G + 2, 195, ["ВІЙСЬКОВО-", "ЛІКАРСЬКА", "КОМІСІЯ", ""]))
     zone("vlk", 162, 195, 166, 205, G - 1, top, restricted=False)
+    # свет, лавки ожидания, доски с плакатами, дорожка в коридоре ВЛК и в вестибюле
+    for z in range(196, 206, 3): ceiling_light(164, top, z)
+    for (x, z) in ((165, 209), (165, 213), (168, 211)): ceiling_light(x, top, z)
+    ceiling_light(158, top, 211)
+    for z in (201, 202): S.set(162, G, z, stairs_st("spruce", 'east')); S.set(166, G, z, stairs_st("spruce", 'west'))
+    for z in range(195, 206):
+        if S.is_air(164, G, z): S.set(164, G, z, B("green_carpet")) if (z % 2) else S.set(164, G, z, B("lime_carpet")) if False else S.set(164, G, z, B("green_carpet"))
+    for (x, z, f, lines) in ((162, 198, 'east', ["МЕДИЧНИЙ", "ОГЛЯД", "черга →", ""]), (166, 199, 'west', ["ВЛК", "з 8:00", "до 17:00", ""]),
+                             (166, 204, 'west', ["ПОВІСТКУ", "пред'являти", "лікарю", ""])):
+        S.set(x, G + 2, z, B("birch_wall_sign", facing=f, waterlogged="false")); S.bes.append(('sign', x, G + 2, z, lines))
+    for (x, z) in ((163, 214), (167, 214)): S.set(x, G, z, stairs_st("spruce", 'north'))
     M["vlk_stamp"] = [162, G - 1, 195, 167, G + 3, 198]
     spot("arrive", 164, G, 222, 0)
     spot("kpp_south_door", 164, G, 217, 0)
@@ -794,7 +809,22 @@ def shooting_range():
     x1, z1, x2, z2 = 40, 116, 110, 162
     for x in range(x1, x2 + 1):
         for z in range(z1, z2 + 1):
-            S.set(x, G - 1, z, B("sand") if noise(x, z, 6) > 0.6 else B("grass_block", snowy="false") if noise(x, z, 6) > 0.3 else B("coarse_dirt"))
+            S.set(x, G - 1, z, B("grass_block", snowy="false") if noise(x * 1.7, z * 1.7, 6) > 0.2 else B("coarse_dirt"))
+    # навес над огневым рубежом и деревянные перегородки между доступами
+    fx = x2 - 10
+    for z in range(z1 + 1, z2):
+        for x in range(fx - 1, fx + 4): S.set(x, G - 1, z, B("spruce_planks") if x != fx + 3 else B("stripped_spruce_log", axis="z"))
+        S.set(fx + 2, G + 3, z, B("spruce_slab", type="bottom", waterlogged="false")); S.set(fx + 1, G + 3, z, B("spruce_slab", type="bottom", waterlogged="false"))
+        S.set(fx, G + 3, z, B("spruce_slab", type="bottom", waterlogged="false")); S.set(fx - 1, G + 3, z, B("spruce_slab", type="bottom", waterlogged="false"))
+    for z in range(z1 + 1, z2, 5):
+        for y in range(G, G + 3): S.set(fx + 3, y, z, B("spruce_log", axis="y")); S.set(fx - 1, y, z, B("spruce_log", axis="y"))
+        for x in range(fx - 4, fx): S.set(x, G, z, B("spruce_fence", east="true", west="true", north="false", south="false", waterlogged="false"))
+    # дорожки к мишеням (утоптанная земля) и таблички-дистанции
+    for z in range(z1 + 3, z2, 5):
+        for x in range(x1 + 8, fx - 4):
+            if (x // 2) % 6 == 0: S.set(x, G - 1, z, B("coarse_dirt"))
+    for (x, txt) in ((x1 + 20, "100 м"), (x1 + 40, "50 м")):
+        post_sign(x, G, z1 + 1, 0, [txt, "", "", ""])
     # вал за мишенями
     for x in range(x1, x1 + 4):
         for z in range(z1, z2 + 1):
@@ -921,9 +951,75 @@ def defenses():
     # сетка над стоянкой у гаража
     for x in range(93, 99):
         for z in range(176, 197):
-            if S.is_air(x, G + 4, z) and random.random() < 0.85: S.set(x, G + 4, z, B(random.choice(["green_carpet", "brown_carpet", "lime_carpet"])))
-    for (x, z) in ((93, 176), (98, 176), (93, 196), (98, 196)):
+            n = noise2(x * 2.1, z * 2.1, 13)
+            if S.is_air(x, G + 4, z): S.set(x, G + 4, z, B("green_carpet" if n > 0.55 else "brown_carpet" if n > 0.3 else "black_carpet" if n < 0.12 else "green_carpet"))
+    for (x, z) in ((93, 176), (98, 176), (93, 196), (98, 196), (93, 186), (98, 186)):
         for y in range(G, G + 4): S.set(x, y, z, B("spruce_fence", east="false", west="false", north="false", south="false", waterlogged="false"))
+
+
+def truck(x, z, face='east', body="green"):
+    """Армейский грузовик из блоков (КрАЗ/Урал): кабина, кузов под тентом, колёса, фары, запаска."""
+    dx, dz = FACES[face]
+    ux, uz = -dz, dx                       # вправо
+    def P(a, b, y, st):                    # a — вперёд, b — вбок
+        S.set(x + dx * a + ux * b, G + y, z + dz * a + uz * b, st)
+    col = {"green": "green_concrete", "olive": "green_terracotta"}[body]
+    for a in range(-6, 3):
+        for b in (-1, 0, 1):
+            P(a, b, 0, B("black_concrete") if a in (-5, -4, -1, 1) and b != 0 else B("gray_concrete"))   # рама и колёса
+    for b in (-1, 0, 1):
+        for y in (1, 2): P(2, b, y, B(col)); P(1, b, y, B(col))
+        P(2, b, 1, B(col)); P(3, b, 1, B(col))
+        P(2, b, 2, pane(None, 'x' if face in ('east', 'west') else 'z') if b != 0 else B(col))
+        P(1, b, 3, B(col)); P(2, b, 3, B(f"{col}"))
+    P(3, -1, 1, B("redstone_lamp", lit="false")); P(3, 1, 1, B("redstone_lamp", lit="false")); P(3, 0, 1, B("iron_bars", east="true", west="true", north="true", south="true", waterlogged="false"))
+    for a in range(-6, 0):
+        for b in (-1, 0, 1):
+            P(a, b, 1, B("spruce_planks") if b == 0 else B(col))
+            P(a, b, 2, B("green_wool") if b != 0 else "#air")
+            P(a, b, 3, B("green_wool"))
+    P(-7, 0, 1, B("black_concrete"))
+
+
+def extras():
+    """Штаб: герб и флаги над входом, антенна; столовая: контейнеры для мусора, ящики у чёрного хода;
+    оружейка — своё ограждение; стела «Навчальний центр» у дороги; грузовики в автопарке."""
+    for x in (221, 224, 227, 230):
+        S.set(x, G + 6, 63, B("blue_wall_banner", facing="south") if x in (221, 230) else B("yellow_wall_banner", facing="south"))
+    for y in range(G + 16, G + 22): S.set(244, y, 42, B("iron_bars", east="false", west="false", north="false", south="false", waterlogged="false"))
+    S.set(244, G + 22, 42, B("lightning_rod", facing="up", powered="false", waterlogged="false"))
+    S.set(206, G + 17, 44, B("light_gray_concrete")); S.set(206, G + 18, 44, B("white_concrete")); S.set(207, G + 18, 44, B("end_rod", facing="east"))
+    # мусорные контейнеры у столовой
+    for x in (250, 252):
+        for z in (78, 79):
+            S.set(x, G, z, B("dark_prismarine") if False else B("green_terracotta"))
+        S.set(x, G + 1, 78, B("dark_oak_trapdoor", facing="north", half="bottom", open="false", powered="false", waterlogged="false"))
+    for z in range(82, 90, 2):
+        S.set(250, G, z, B("barrel", facing="up", open="false")); S.set(251, G, z, B("spruce_planks")) if z % 4 == 0 else None
+    # ограждение оружейки (решётка с калиткой к двери)
+    ax1, az1, ax2, az2 = 203, 115, 229, 140
+    for x in range(ax1, ax2 + 1):
+        for z in (az1, az2):
+            if az2 == z and 209 <= x <= 212: continue
+            for y in (G, G + 1): bars(x, y, z, 'x')
+    for z in range(az1, az2 + 1):
+        for x in (ax1, ax2):
+            for y in (G, G + 1): bars(x, y, z, 'z')
+    for x in (208, 213):
+        for y in range(G, G + 3): S.set(x, y, az2, B("polished_andesite"))
+    zone("armory", ax1, az1, ax2, az2)
+    # стела у дороги
+    sx, sz = 140, 238
+    for x in range(sx, sx + 7):
+        for y in range(G, G + 4):
+            S.set(x, y, sz, B("polished_andesite") if y < G + 3 else B("polished_andesite_slab", type="bottom", waterlogged="false"))
+    for x in range(sx + 1, sx + 6):
+        S.set(x, G + 2, sz + 1, B("yellow_wall_banner", facing="south") if x % 2 else B("blue_wall_banner", facing="south"))
+    S.set(sx + 3, G + 1, sz + 1, B("dark_oak_wall_sign", facing="south", waterlogged="false"))
+    S.bes.append(('sign', sx + 3, G + 1, sz + 1, ["НАВЧАЛЬНИЙ", "ЦЕНТР", "в/ч А-0000", ""]))
+    # грузовики на стоянке у гаража (под сеткой)
+    truck(95, 187, 'north')
+    truck(76, 203, 'west', "olive")
 
 
 def spawns_outdoor():
@@ -963,6 +1059,7 @@ if __name__ == "__main__":
     smoking_area()
     graffiti()
     props()
+    extras()
     defenses()
     lamps()
     trees()

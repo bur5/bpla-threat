@@ -192,9 +192,26 @@ public final class TccRaids {
     // Жители: поймать, побить, взять на поводок, отвести
     // ======================================================================
 
+    /** Сколько работников сейчас ведут жителя к бусу. */
+    private static int escorting(Raid r) {
+        int n = 0;
+        for (UUID u : r.members)
+            if (r.level.getEntity(u) instanceof TccEntity t && t.isAlive() && t.captive != null && !(r.level.getEntity(t.captive) instanceof Player)) n++;
+        return n;
+    }
+
+    /** Сколько работников сейчас ловят (уже выбрали жителя). */
+    private static int hunting(Raid r) {
+        int n = 0;
+        for (UUID u : r.claims.values()) if (r.level.getEntity(u) instanceof TccEntity t && t.isAlive() && t.captive == null) n++;
+        return n;
+    }
+
     public static Mob pickVillager(ServerLevel level, TccEntity t) {
         Raid r = of(t);
         if (r == null || r.phase != Phase.ACTIVE) return null;
+        if (level.getGameTime() < t.nextCapture) return null;                 // передышка после прошлого задержания
+        if (r.taken + escorting(r) >= r.quota || hunting(r) >= 2) return null; // норму не превышают, ловят по двое
         Mob best = null;
         double bd = Double.MAX_VALUE;
         for (Mob m : level.getEntitiesOfClass(Mob.class, t.getBoundingBox().inflate(28, 8, 28), TccRaids::isResident)) {
@@ -283,6 +300,7 @@ public final class TccRaids {
                     Component.translatable("bpla.tcc.bus.sub"));
             BplaThreat.LOG.info("[TCC] player {} put into the bus", p.getName().getString());
         } else if (c instanceof Mob v) {
+            t.nextCapture = level.getGameTime() + 500 + ThreadLocalRandom.current().nextInt(600);
             if (v instanceof Leashable l) l.removeLeash();
             CompoundTag tag = saveEntity(level, v);
             if (tag != null) r.villagersTaken.add(new TccStore.Taken(level.dimension().identifier().toString(), tag, v.blockPosition(), 0));
@@ -623,6 +641,7 @@ public final class TccRaids {
         t.raidId = r.id;
         t.huntsPlayers = role == TccEntity.COMMANDER || r.spawned == 1 || r.spawned == 2 && rnd.nextBoolean();
         t.snapTo(at.x, y, at.z, bus.getYRot() - 90f, 0f);
+        t.nextCapture = level.getGameTime() + 120 + rnd.nextInt(400);         // сначала расходятся по деревне
         level.addFreshEntity(t);
         r.members.add(t.getUUID());
         r.spawned++;

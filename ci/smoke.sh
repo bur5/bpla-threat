@@ -94,7 +94,10 @@ say_if "unless entity @e[type=bpla_threat:bus]" "TCC_BUS_GONE"
 send "bpla tcc return" 12
 send "bpla tcc status" 2
 # --- Учебка: постройка в своём измерении, люди, бусы ---
-send "bpla camp build" 60
+send "bpla camp build" 30
+send "execute in bpla_threat:training_camp run forceload add -124 -100 -108 -84" 4
+send "execute in bpla_threat:training_camp run forceload add 0 80 16 96" 4
+send "execute in bpla_threat:training_camp run forceload add -80 48 -60 72" 8
 send "bpla camp status" 2
 send "execute in bpla_threat:training_camp if entity @e[type=bpla_threat:tcc]" 1
 say_if "in bpla_threat:training_camp if entity @e[type=bpla_threat:tcc]" "CAMP_PEOPLE_OK"

@@ -259,9 +259,9 @@ public class MaidanShots implements FabricClientGameTest {
                 {"camp_parade", 158.5, 16, 172, 180f, 10f, false},
                 {"camp_garage", 104, 14, 187.5, 90f, 6f, false},
                 {"camp_weak", 41, 13, 187.5, 90f, 6f, false},
-                {"camp_tower", 44, 15, 42, 135f, -12f, false},
+                {"camp_tower", 41, 22, 37, 135f, 10f, false},
                 {"camp_canteen", 225.5, 12.6, 98.5, 180f, 6f, false},
-                {"camp_hq", 225.5, 13, 76, 180f, 8f, false},
+                {"camp_hq", 225.5, 14, 71, 180f, 10f, false},
                 {"camp_range", 108.5, 13, 139.5, 90f, 6f, false},
                 {"camp_night", 150, 34, 168, 180f, 24f, true},
         };
@@ -282,6 +282,52 @@ public class MaidanShots implements FabricClientGameTest {
             context.takeScreenshot((String) v[0]);
         }
         server.runCommand("time set noon");
+        // сценарий игрока: привезли в учебку (бус во двор КПП), ВЛК, затем побег командой
+        server.runCommand("gamemode survival @a");
+        server.runCommand("execute as @a run bpla camp go");
+        context.waitTicks(60);
+        context.takeScreenshot("camp_bus_ride");
+        context.waitTicks(400);
+        pressF1(context);                       // интерфейс виден: полоса «до отправки», титры
+        context.takeScreenshot("camp_arrived");
+        server.runCommand(String.format(java.util.Locale.ROOT, "execute in bpla_threat:training_camp run tp @a %.2f %.2f %.2f 180 0", ox + 164.5, oy + 10.0, oz + 197.5));
+        context.waitTicks(30);
+        context.takeScreenshot("camp_fit");
+        server.runCommand("execute as @a run bpla camp status");
+        server.runCommand("execute as @a run bpla camp escape");
+        context.waitTicks(60);
+        context.takeScreenshot("camp_escaped");
+        pressF1(context);
+        server.runCommand("gamemode spectator @a");
+        // облава с игроком рядом: жители, бус, работники ТЦК
+        raidScene(context, sp);
+    }
+
+    private static void raidScene(ClientGameTestContext context, TestSingleplayerContext sp) {
+        var server = sp.getServer();
+        int X = 400, Z = 400;
+        server.runCommand(String.format("forceload add %d %d %d %d", X - 80, Z - 80, X + 80, Z + 80));
+        server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %d 120 %d", X, Z));
+        context.waitTicks(80);
+        int g = server.computeOnServer(s -> {
+            var l = s.overworld();
+            l.getChunk(X >> 4, Z >> 4);
+            return l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, X, Z);
+        });
+        for (int i = 0; i < 7; i++) server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:villager %d %d %d", X - 6 + i * 2, g, Z + (i % 3) * 3));
+        server.runCommand(String.format(java.util.Locale.ROOT, "execute positioned %d %d %d run bpla tcc raid", X, g, Z));
+        server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %d %d %d 0 45", X, g + 22, Z - 20));
+        context.waitTicks(120);
+        context.takeScreenshot("raid_bus_coming");
+        context.waitTicks(300);
+        context.takeScreenshot("raid_active");
+        context.waitTicks(500);
+        context.takeScreenshot("raid_leash");
+        server.runCommand("bpla tcc status");
+        server.runCommand("bpla tcc retreat");
+        context.waitTicks(500);
+        context.takeScreenshot("raid_leaving");
+        server.runCommand("bpla tcc status");
     }
 
     /** Майдан в обычном мире (естественная генерация): вид на переходный пояс со всех четырёх сторон. */

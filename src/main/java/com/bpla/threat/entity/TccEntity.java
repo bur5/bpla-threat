@@ -65,6 +65,8 @@ public class TccEntity extends PathfinderMob implements Enemy {
     /** Патруль «У розшуку»: за кем охотится. */
     public UUID hunting;
     public long bornAt;
+    /** Облава: когда снова можно ловить жителя (после доставки — передышка). */
+    public long nextCapture;
 
     public TccEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -271,6 +273,8 @@ public class TccEntity extends PathfinderMob implements Enemy {
     public void setTarget(LivingEntity target) {
         if (target != null && TccRaids.isResident(target)) return;
         if (target instanceof TccEntity) return;
+        int r = role();
+        if (target != null && (r == RECRUIT || r == COOK || r == DOCTOR || r == OFFICER || r == DRIVER || r == TOWER)) return;   // не воюют
         super.setTarget(target);
     }
 
@@ -322,9 +326,9 @@ public class TccEntity extends PathfinderMob implements Enemy {
         @Override
         public void start() {
             hits = 0;
-            hitTimer = 10;
-            giveUp = 600;
-            needHits = 1 + mob.getRandom().nextInt(3);
+            hitTimer = 20;
+            giveUp = 900;
+            needHits = 2 + mob.getRandom().nextInt(3);
             TccRaids.claim(villager, mob);
             mob.getNavigation().moveTo(villager, 1.1);
         }
@@ -352,7 +356,7 @@ public class TccEntity extends PathfinderMob implements Enemy {
             }
             mob.getNavigation().stop();
             if (--hitTimer > 0) return;
-            hitTimer = 16 + mob.getRandom().nextInt(8);
+            hitTimer = 30 + mob.getRandom().nextInt(16);
             ServerLevel level = (ServerLevel) mob.level();
             mob.swingMain();
             if (hits < needHits) {

@@ -130,7 +130,8 @@ def flat_roof(x1, z1, x2, z2, y, P):
     """Плоская кровля с парапетом: рубероид (тёмный бетон с заплатками), вентшахты, антенна."""
     for x in range(x1, x2 + 1):
         for z in range(z1, z2 + 1):
-            S.set(x, y, z, B("gray_concrete" if noise2(x, z, 9) > 0.3 else "black_concrete"))
+            n = noise2(x * 1.3, z * 1.3, 9)
+            S.set(x, y, z, B("gray_concrete" if n > 0.25 else "light_gray_concrete" if n > 0.12 else "andesite"))
     for x in range(x1, x2 + 1):
         for z in (z1, z2): S.set(x, y + 1, z, B(f"{P['trim']}_slab", type="bottom", waterlogged="false") if P['trim'] != "smooth_quartz" else B("smooth_quartz_slab", type="bottom", waterlogged="false"))
     for z in range(z1, z2 + 1):

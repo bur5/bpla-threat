@@ -282,6 +282,7 @@ public final class CampBuses {
     /** Привезти игрока: бус въезжает с дороги во двор КПП с игроком внутри. */
     public static void arrive(ServerLevel level, ServerPlayer p) {
         Vec3 start = CampWorld.w(149.5, CampWorld.ground, 262.5);
+        level.getChunk(BlockPos.containing(start));
         BusEntity bus = new BusEntity(ModEntities.BUS, level);
         bus.snapTo(start.x, start.y, start.z, 180f, 0f);
         level.addFreshEntity(bus);
