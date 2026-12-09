@@ -27,6 +27,11 @@ stalin_C(285, 52, 303, 83, 'south', G, 5)
 stalin_A(16, 126, 62, 157, 'north', G, 6, shops=[["АПТЕКА"], ["ГАСТРОНОМ"], ["КАВ'ЯРНЯ"], ["ГОДИННИКИ"]])
 hotel(*SITE.HOTEL, HOTEL_Y)
 october_palace(254, 196, 300, 226, int(SITE.HTOP[270, 196]) + 1)
+# вставки между домами Крещатика (вместо щелей шириной 3–4 блока)
+from buildings import gap_infill
+gap_infill(52, 55, 50, 83, G, 'south')
+gap_infill(167, 169, 16, 36, G + 3, 'south')
+gap_infill(282, 284, 52, 83, G, 'south')
 print("buildings", round(time.time() - t0, 1))
 
 # ---------- площадь ----------
@@ -122,6 +127,7 @@ S.rally = S.rally
 from checks import doors_check, stairs_check, light_check_and_fix
 print("проверки:")
 doors_check()
+from checks import fix_double_doors; fix_double_doors()
 stairs_check()
 light_check_and_fix(S.belt == 0)
 print("palette", len(S.pal), "bes", len(S.bes), "spawns", len(S.spawns), "fires", len(S.fires))

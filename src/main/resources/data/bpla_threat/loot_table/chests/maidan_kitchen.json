@@ -1,199 +1,744 @@
 {
-  "type": "minecraft:chest",
-  "pools": [
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": {
+    "type": "minecraft:uniform",
+    "min": 5,
+    "max": 9
+   },
+   "entries": [
     {
-      "rolls": {
-        "type": "minecraft:uniform",
-        "min": 4,
-        "max": 8
-      },
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:bread",
-          "weight": 10,
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 2,
-              "max": 6
-            }
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:mushroom_stew",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:rabbit_stew",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:beetroot_soup",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:baked_potato",
-          "weight": 8,
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 2,
-              "max": 6
-            }
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:cooked_beef",
-          "weight": 5,
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 4
-            }
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:cooked_chicken",
-          "weight": 5,
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 4
-            }
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:cookie",
-          "weight": 5,
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 2,
-              "max": 8
-            }
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:pumpkin_pie",
-          "weight": 3,
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 2
-            }
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:honey_bottle",
-          "weight": 5,
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 3
-            }
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:milk_bucket",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:sugar",
-          "weight": 4,
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 4
-            }
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:potato",
-          "weight": 6,
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 2,
-              "max": 8
-            }
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:beetroot",
-          "weight": 5,
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 2,
-              "max": 8
-            }
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:bowl",
-          "weight": 3,
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 4
-            }
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:written_book",
-          "weight": 1,
-          "modifier": {
-            "type": "minecraft:set_components",
-            "components": {
-              "minecraft:written_book_content": {
-                "title": "Пам'ятка майданівця",
-                "author": "Волонтери Майдану",
-                "pages": [
-                  "ПАМ'ЯТКА\nМАЙДАНІВЦЯ\n\nТи прийшов не сам — нас багато. Тримайся своїх, не ходи поодинці вночі.",
-                  "ДЕ ЩО:\n• Кухня — Будинок профспілок, 1 поверх\n• Медпункт — там само, східне крило\n• Ночівля — намети на Хрещатику, поверхи 3–6",
-                  "ПРАВИЛА:\n• Жодного алкоголю\n• Не піддавайся на провокації\n• Бережи себе й інших\n• Почув сирену — до ТЦ «Глобус», там укриття",
-                  "ХОЛОД:\n• Одягайся шарами\n• Пий гарячий чай на кухні\n• Грійся біля бочок, але не засинай поряд\n• Мокрі шкарпетки — одразу міняй",
-                  "Допоможи волонтерам: принеси дрова — отримаєш гарячу їжу.\n\nРазом нас багато!\nНас не подолати!"
-                ],
-                "resolved": true
-              }
-            }
-          }
-        }
-      ]
+     "type": "minecraft:item",
+     "name": "minecraft:bread",
+     "weight": 10,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 2,
+       "max": 8
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:baked_potato",
+     "weight": 8,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 2,
+       "max": 8
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:cooked_beef",
+     "weight": 6,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 1,
+       "max": 5
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:cooked_porkchop",
+     "weight": 6,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 1,
+       "max": 5
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:cooked_chicken",
+     "weight": 5,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 1,
+       "max": 4
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:apple",
+     "weight": 6,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 2,
+       "max": 6
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:carrot",
+     "weight": 5,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 3,
+       "max": 10
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:potato",
+     "weight": 5,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 3,
+       "max": 12
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:beetroot",
+     "weight": 4,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 2,
+       "max": 8
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:cookie",
+     "weight": 3,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 3,
+       "max": 10
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:pumpkin_pie",
+     "weight": 3,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 1,
+       "max": 3
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:honey_bottle",
+     "weight": 3,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 1,
+       "max": 3
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:mushroom_stew",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:beetroot_soup",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:cooked_salmon",
+     "weight": 3,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 1,
+       "max": 4
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:milk_bucket",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:sugar",
+     "weight": 3,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 2,
+       "max": 8
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:egg",
+     "weight": 3,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 2,
+       "max": 8
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:wheat",
+     "weight": 3,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 4,
+       "max": 12
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:cake",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:bowl",
+     "weight": 3,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 2,
+       "max": 6
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:smoker",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:cauldron",
+     "weight": 1
     }
-  ]
+   ]
+  },
+  {
+   "rolls": {
+    "type": "minecraft:uniform",
+    "min": 1,
+    "max": 2
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:bread",
+     "weight": 4,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 12,
+       "max": 24
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:potato",
+     "weight": 3,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 16,
+       "max": 32
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:baked_potato",
+     "weight": 3,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 8,
+       "max": 16
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:carrot",
+     "weight": 2,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 12,
+       "max": 24
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:apple",
+     "weight": 2,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 8,
+       "max": 16
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:cooked_beef",
+     "weight": 2,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 6,
+       "max": 12
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rolls": {
+    "type": "minecraft:uniform",
+    "min": 1,
+    "max": 1
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:diamond",
+     "weight": 3,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 1,
+       "max": 3
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:golden_apple",
+     "weight": 3,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 1,
+       "max": 2
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:emerald",
+     "weight": 4,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 4,
+       "max": 12
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:enchanted_book",
+     "weight": 2,
+     "modifier": {
+      "type": "minecraft:set_components",
+      "components": {
+       "minecraft:stored_enchantments": {
+        "minecraft:mending": 1
+       }
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:enchanted_book",
+     "weight": 2,
+     "modifier": {
+      "type": "minecraft:set_components",
+      "components": {
+       "minecraft:stored_enchantments": {
+        "minecraft:protection": 4
+       }
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:enchanted_book",
+     "weight": 2,
+     "modifier": {
+      "type": "minecraft:set_components",
+      "components": {
+       "minecraft:stored_enchantments": {
+        "minecraft:unbreaking": 3
+       }
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:enchanted_golden_apple",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:totem_of_undying",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:netherite_scrap",
+     "weight": 1,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 1,
+       "max": 2
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:experience_bottle",
+     "weight": 3,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 4,
+       "max": 12
+      }
+     }
+    },
+    {
+     "type": "minecraft:empty",
+     "weight": 528
+    }
+   ]
+  },
+  {
+   "rolls": {
+    "type": "minecraft:uniform",
+    "min": 1,
+    "max": 1
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:leather_chestplate",
+     "weight": 1,
+     "modifier": {
+      "type": "minecraft:set_components",
+      "components": {
+       "minecraft:custom_name": {
+        "text": "Вишиванка",
+        "color": "gold",
+        "italic": false
+       },
+       "minecraft:lore": [
+        {
+         "text": "Біла сорочка з червоним узором.",
+         "color": "gray",
+         "italic": true
+        },
+        {
+         "text": "Її шили для свята, а вдягли на барикади.",
+         "color": "gray",
+         "italic": true
+        }
+       ],
+       "minecraft:dyed_color": 15921906,
+       "minecraft:trim": {
+        "pattern": "minecraft:flow",
+        "material": "minecraft:redstone"
+       },
+       "minecraft:enchantments": {
+        "minecraft:protection": 4,
+        "minecraft:unbreaking": 3,
+        "minecraft:mending": 1
+       },
+       "minecraft:attribute_modifiers": [
+        {
+         "type": "minecraft:armor",
+         "id": "bpla_threat:vyshyvanka_armor",
+         "amount": 8.0,
+         "operation": "add_value",
+         "slot": "chest"
+        },
+        {
+         "type": "minecraft:armor_toughness",
+         "id": "bpla_threat:vyshyvanka_toughness",
+         "amount": 2.0,
+         "operation": "add_value",
+         "slot": "chest"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:leather_helmet",
+     "weight": 1,
+     "modifier": {
+      "type": "minecraft:set_components",
+      "components": {
+       "minecraft:custom_name": {
+        "text": "Каска сотника",
+        "color": "gold",
+        "italic": false
+       },
+       "minecraft:lore": [
+        {
+         "text": "Жовта, з синьою смугою — розмалювали фарбою з балончика.",
+         "color": "gray",
+         "italic": true
+        },
+        {
+         "text": "Пережила не один штурм.",
+         "color": "gray",
+         "italic": true
+        }
+       ],
+       "minecraft:dyed_color": 16373276,
+       "minecraft:trim": {
+        "pattern": "minecraft:flow",
+        "material": "minecraft:lapis"
+       },
+       "minecraft:enchantments": {
+        "minecraft:protection": 4,
+        "minecraft:projectile_protection": 4,
+        "minecraft:unbreaking": 3
+       },
+       "minecraft:attribute_modifiers": [
+        {
+         "type": "minecraft:armor",
+         "id": "bpla_threat:helmet_armor",
+         "amount": 3.0,
+         "operation": "add_value",
+         "slot": "head"
+        },
+        {
+         "type": "minecraft:armor_toughness",
+         "id": "bpla_threat:helmet_toughness",
+         "amount": 2.0,
+         "operation": "add_value",
+         "slot": "head"
+        },
+        {
+         "type": "minecraft:knockback_resistance",
+         "id": "bpla_threat:helmet_kb",
+         "amount": 0.1,
+         "operation": "add_value",
+         "slot": "head"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:shield",
+     "weight": 1,
+     "modifier": {
+      "type": "minecraft:set_components",
+      "components": {
+       "minecraft:custom_name": {
+        "text": "Щит Майдану",
+        "color": "gold",
+        "italic": false
+       },
+       "minecraft:lore": [
+        {
+         "text": "Саморобний щит самооборони.",
+         "color": "gray",
+         "italic": true
+        },
+        {
+         "text": "На ньому — синьо-жовтий прапор.",
+         "color": "gray",
+         "italic": true
+        }
+       ],
+       "minecraft:base_color": "yellow",
+       "minecraft:banner_patterns": [
+        {
+         "pattern": "minecraft:half_horizontal",
+         "color": "blue"
+        }
+       ],
+       "minecraft:enchantments": {
+        "minecraft:unbreaking": 3,
+        "minecraft:mending": 1
+       }
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:stick",
+     "weight": 1,
+     "modifier": {
+      "type": "minecraft:set_components",
+      "components": {
+       "minecraft:custom_name": {
+        "text": "Кийок сотні",
+        "color": "gold",
+        "italic": false
+       },
+       "minecraft:lore": [
+        {
+         "text": "Звичайна палиця. Але в руках сотні — зброя.",
+         "color": "gray",
+         "italic": true
+        }
+       ],
+       "minecraft:enchantments": {
+        "minecraft:knockback": 2,
+        "minecraft:sharpness": 5,
+        "minecraft:unbreaking": 3
+       },
+       "minecraft:enchantment_glint_override": true,
+       "minecraft:attribute_modifiers": [
+        {
+         "type": "minecraft:attack_damage",
+         "id": "bpla_threat:club_damage",
+         "amount": 8.0,
+         "operation": "add_value",
+         "slot": "mainhand"
+        },
+        {
+         "type": "minecraft:attack_speed",
+         "id": "bpla_threat:club_speed",
+         "amount": -2.4,
+         "operation": "add_value",
+         "slot": "mainhand"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:written_book",
+     "weight": 1,
+     "modifier": {
+      "type": "minecraft:set_components",
+      "components": {
+       "minecraft:written_book_content": {
+        "title": "Літопис Майдану",
+        "author": "Свідки",
+        "pages": [
+         "ЛІТОПИС МАЙДАНУ\n2013–2014\n\nЗаписано тими, хто стояв на площі.",
+         "21 листопада 2013\nУряд зупинив підготовку угоди про асоціацію з ЄС. Увечері на Майдан вийшли перші люди.",
+         "30 листопада\nНа світанку силовики розігнали студентів. 1 грудня на вулиці Києва вийшли сотні тисяч.",
+         "Грудень\nНамети, барикади, польові кухні, сцена, медпункти. Майдан став містом у місті.",
+         "16 січня 2014\nУхвалено закони, що обмежували протести. За кілька днів почалися сутички на Грушевського.",
+         "18–20 лютого\nНайтрагічніші дні протесту. Загинули десятки людей — їх назвали Небесною сотнею.",
+         "22 лютого\nВерховна Рада проголосувала за усунення Януковича з посади президента.\n\nПам'ятаємо."
+        ]
+       },
+       "minecraft:enchantment_glint_override": true
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:yellow_banner",
+     "weight": 1,
+     "modifier": {
+      "type": "minecraft:set_components",
+      "components": {
+       "minecraft:custom_name": {
+        "text": "Прапор з барикад",
+        "color": "gold",
+        "italic": false
+       },
+       "minecraft:lore": [
+        {
+         "text": "Простріляний вітром і часом.",
+         "color": "gray",
+         "italic": true
+        },
+        {
+         "text": "Його тримали на барикаді Інститутської.",
+         "color": "gray",
+         "italic": true
+        }
+       ],
+       "minecraft:banner_patterns": [
+        {
+         "pattern": "minecraft:half_horizontal",
+         "color": "blue"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "type": "minecraft:empty",
+     "weight": 1994
+    }
+   ]
+  }
+ ]
 }

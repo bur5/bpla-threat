@@ -274,7 +274,11 @@ def stairs_check():
         # верхняя ступень: куда выходим
         if "_stairs" in nxt: ok += 1; continue
         lx, ly, lz = x + dx, y + 1, z + dz
-        if _walk(lx, ly, lz) or _walk(lx, ly + 1, lz) or _walk(lx, ly - 1, lz):
+        if not _walk(lx, ly, lz) and _walk(lx, ly + 1, lz) and S.solid(lx, ly, lz):
+            # выход на этаж на блок выше верха ступени — пришлось бы прыгать: добавляем ступень в перекрытие
+            S.set(lx, ly, lz, stairs_st(st.split("[")[0].replace("minecraft:", "").replace("_stairs", ""), f))
+            STATS['stairs_extended'] += 1; ok += 1; continue
+        if _walk(lx, ly, lz) or _walk(lx, ly - 1, lz):
             ok += 1; continue
         # на выходе стоит мебель — убираем её (проход важнее)
         furn = ("barrel", "_slab", "chest", "carpet", "trapdoor", "banner", "lantern", "pot", "candle", "composter", "stairs[")
@@ -301,3 +305,31 @@ def stairs_check():
                 if blocked <= 15: print("   WARN лестница в стену", (x, y, z), f)
     STATS['stairs_ok'] = ok; STATS['stairs_headroom_fixed'] = headroom; STATS['stairs_blocked'] = blocked
     print(f"  лестницы: верхних ступеней в порядке {ok}, вырезан просвет {headroom}, тупиков {blocked}")
+
+
+# ---------------- двустворчатые двери: петли по внешним краям, проход посередине ----------------
+_LEFT = {'north': (-1, 0), 'south': (1, 0), 'east': (0, -1), 'west': (0, 1)}
+
+
+def fix_double_doors():
+    import re
+    ids = [i for i, n in enumerate(S.pal) if "_door[" in n and "half=lower" in n and "trapdoor" not in n]
+    if not ids: return
+    xs, ys, zs = np.nonzero(np.isin(S.g, ids))
+    fixed = 0
+    for x, y, z in zip(xs.tolist(), ys.tolist(), zs.tolist()):
+        st = S.get(x, y, z)
+        f = re.search(r"facing=(\w+)", st).group(1)
+        lx, lz = _LEFT[f]
+        hinge = None
+        for sgn, h in ((1, "right"), (-1, "left")):     # напарник слева → эта створка правая (петля справа)
+            n = S.get(x + lx * sgn, y, z + lz * sgn) or ""
+            if "_door[" in n and "half=lower" in n and f"facing={f}" in n and "trapdoor" not in n:
+                hinge = h
+        if hinge is None: continue
+        for dy in (0, 1):
+            cur = S.get(x, y + dy, z) or ""
+            if "_door[" not in cur: continue
+            new = re.sub(r"hinge=\w+", f"hinge={hinge}", cur)
+            if new != cur: S.set(x, y + dy, z, new); fixed += 1
+    STATS['double_doors_fixed'] = fixed

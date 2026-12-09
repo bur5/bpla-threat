@@ -439,3 +439,55 @@ def october_palace(x1, z1, x2, z2, yg):
         S.fill(x, yg, z1 + 7, x, yg + h - 1, z1 + 7, B("quartz_pillar", axis="y"))
     coat_rack(x1 + 3, yg, z2 - 2, 'x', 6)
     bench(x1 + 2, yg, z1 + 10, 'x', 4)
+
+
+def gap_infill(xa, xb, z1, z2, yg, street='south'):
+    """Вставка между соседними домами (xa..xb): сплошной фронт улицы вместо щели. Высота — по более низкому соседу,
+    окна по этажам, карниз; на первом этаже — арка-подворотня во двор."""
+    def top_at(x, z):
+        for y in range(H - 1, yg, -1):
+            if S.solid(x, y, z): return y
+        return yg
+    zm = (z1 + z2) // 2
+    top = min(top_at(xa - 1, zm), top_at(xb + 1, zm)) - 2
+    zf = z2 if street == 'south' else z1           # плоскость уличного фасада
+    zb = z1 if street == 'south' else z2
+    out = 1 if street == 'south' else -1
+    wall_b = S.get(xa - 1, yg + 6, zf) or "minecraft:smooth_sandstone"
+    if not S.solid(xa - 1, yg + 6, zf): wall_b = B("smooth_sandstone")
+    base_b = B("polished_granite")
+    for x in range(xa, xb + 1):
+        for z in range(z1, z2 + 1):
+            for y in range(yg - 1, top + 1):
+                S.set(x, y, z, base_b if y < yg + 4 and z in (zf, zb) else wall_b if z in (zf, zb) or x in (xa, xb) else B("stone_bricks"))
+            S.set(x, top + 1, z, slab_st("smooth_stone"))
+    # подворотня: арка 3×4 насквозь
+    xm = (xa + xb) // 2
+    aw = [x for x in (xm - 1, xm, xm + 1) if xa <= x <= xb]
+    for x in aw:
+        for z in range(z1, z2 + 1):
+            for y in range(yg, yg + 4): S.set(x, y, z, "#air")
+            S.set(x, yg - 1, z, B("cobblestone") if (x + z) % 3 else B("andesite"))
+    for z in (zf, zb):
+        for x in aw: S.set(x, yg + 4, z, stairs_st("polished_granite", "south" if z == zf and street == 'north' else "north" if z == zf else "south", "top"))
+    for z in range(z1 + 2, z2 - 1, 6):
+        S.set(xm, yg + 3, z, lantern_st(True))
+    for z in (zf, zb):                               # кованая решётка-ворота на въезде (открытая створка сбоку)
+        x0 = aw[0]
+        S.set(x0, yg, z, B("iron_bars", east="true", west="true", north="false", south="false", waterlogged="false"))
+        S.set(x0, yg + 1, z, B("iron_bars", east="true", west="true", north="false", south="false", waterlogged="false"))
+    # окна по этажам на фасадах
+    for z in (zf, zb):
+        d = out if z == zf else -out
+        for y in range(yg + 6, top - 1, 4):
+            for x in range(xa + (1 if xb - xa >= 3 else 0), xb + (0 if xb - xa >= 3 else 1)):
+                if xb - xa >= 3 and x in (xa, xb): continue
+                S.set(x, y, z, B("glass_pane", east="true", west="true", north="false", south="false", waterlogged="false"))
+                S.set(x, y + 1, z, B("glass_pane", east="true", west="true", north="false", south="false", waterlogged="false"))
+                if S.is_air(x, y - 1, z + d): S.set(x, y - 1, z + d, slab_st("smooth_quartz", "top"))
+        for x in range(xa - 1, xb + 2):              # карниз
+            if S.is_air(x, top, z + d): S.set(x, top, z + d, stairs_st("smooth_quartz", "south" if d < 0 else "north", "top"))
+    STATS_B['infills'] = STATS_B.get('infills', 0) + 1
+
+
+STATS_B = {}

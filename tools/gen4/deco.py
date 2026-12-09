@@ -14,7 +14,11 @@ FOOD_ITEMS = {"bread", "apple", "carrot", "potato", "baked_potato", "beetroot", 
 PAINT = {"kebab": (1, 1), "plant": (1, 1), "alban": (1, 1), "wasteland": (1, 1), "meditative": (1, 1), "aztec": (1, 1),
          "wanderer": (1, 2), "graham": (1, 2), "prairie_ride": (1, 2),
          "pool": (2, 1), "courbet": (2, 1), "sea": (2, 1), "sunset": (2, 1), "creebet": (2, 1),
-         "baroque": (2, 2), "humble": (2, 2), "bust": (2, 2), "match": (2, 2), "orb": (4, 4), "pointer": (4, 4)}
+         "baroque": (2, 2), "humble": (2, 2), "bust": (2, 2), "match": (2, 2), "orb": (4, 4), "pointer": (4, 4),
+         "lowmist": (4, 2), "passage": (4, 2), "changing": (4, 2), "finding": (4, 2),
+         "pond": (3, 4), "backyard": (3, 4), "bouquet": (3, 3), "sunflowers": (3, 3), "fern": (3, 3), "tides": (3, 3), "cotan": (3, 3)}
+BIG_LOW = ["lowmist", "passage", "changing", "finding", "baroque", "humble", "bust", "lowmist", "passage"]
+BIG_HIGH = ["pond", "backyard", "bouquet", "sunflowers", "fern", "tides", "cotan"]
 CCW_ = {'north': 'west', 'west': 'south', 'south': 'east', 'east': 'north'}
 _ENT_CELLS = {}      # (x,y,z) -> вид сущности (чтобы не ставить две в одну клетку)
 
@@ -38,6 +42,10 @@ def support_ok(x, y, z):
 
 
 REAL_ON = True
+# рамок меньше: ресурсы и посуда теперь лежат в сундуках и бочках (доля пропуска по предмету)
+SKIP_P = {"bucket": 0.7, "milk_bucket": 0.7, "string": 0.75, "shears": 0.7, "iron_ingot": 0.7, "compass": 0.6, "lead": 0.7,
+          "bowl": 0.7, "potato": 0.6, "carrot": 0.6, "beetroot": 0.6, "cod": 0.6, "beef": 0.6, "chicken": 0.6,
+          "clock": 0.55, "paper": 0.45, "map": 0.4, "glass_bottle": 0.5, "leather_boots": 0.5, "book": 0.35}
 WALL_THIN = {"bread", "apple", "carrot", "potato", "cookie", "paper", "book", "flower_pot", "decorated_pot", "beetroot", "baked_potato",
              "leather_chestplate", "leather_leggings", "leather_helmet", "leather_boots", "glass_bottle"}
 
@@ -49,7 +57,7 @@ def _real_block(item):
     cnd = B(random.choice(["white_candle", "candle", "yellow_candle"]), candles=str(random.randint(1, 3)), lit="true", waterlogged="false")
     if item in FOOD_ITEMS or item in ("bowl", "honey_bottle"):
         if (item in ("pumpkin_pie", "cake") and r < 0.5) or r < 0.03: return B("cake", bites=str(random.randint(1, 5)))
-        if item in ("bowl", "beetroot_soup", "mushroom_stew") or r < 0.35: return B("cauldron")
+        if item in ("bowl", "beetroot_soup", "mushroom_stew"): return None
         if r < 0.75: return pot
         return cnd
     if item in ("paper", "map", "writable_book"): return B(random.choice(["white_carpet", "light_gray_carpet"]))
@@ -72,7 +80,11 @@ def frame(x, y, z, facing, item, glow=False, rot=0, need=True):
             S.set(x, y, z, blk); STATS['frames_to_blocks'] += 1
             if item in FOOD_ITEMS: STATS['food_visible'] += 1
             return True
-    if REAL_ON and facing not in ('up', 'down') and need and item in WALL_THIN and random.random() < 0.35:
+    sk = SKIP_P.get(item, 0.0)
+    if REAL_ON and need and sk and random.random() < sk:
+        STATS['frames_skipped'] += 1
+        return False
+    if REAL_ON and facing not in ('up', 'down') and need and item in WALL_THIN and random.random() < 0.6:
         STATS['frames_skipped'] += 1
         return False
     _ENT_CELLS[key] = 'frame'

@@ -742,17 +742,18 @@ def stair_core(sx, zc, y_floors, lane_w=2, mat="stone_brick", rail=True):
         up = i % 2 == 0
         lanes = range(zc, zc + lane_w) if up else range(zc + lane_w + 1, zc + 2 * lane_w + 1)
         for lz in lanes:
-            for k in range(n - 1):
-                x = sx + k if up else sx + (n - 2) - k
+            # n ступеней: последняя — в плоскости перекрытия, верх её совпадает с полом этажа (без прыжка)
+            for k in range(n):
+                x = sx + k if up else sx + (n - 1) - k
                 S.set(x, yF + 1 + k, lz, stairs_st(mat, "east" if up else "west"))
-                for yy in range(yF + 2 + k, min(yF + 5 + k, yN + 2)):
+                for yy in range(yF + 2 + k, min(yF + 5 + k, yN + 3)):
                     S.set(x, yy, lz, "#air")
-                S.set(x, yN, lz, "#air")
+                if k < n - 1: S.set(x, yN, lz, "#air")
         # перила по краю проёма в средней полосе следующего этажа
         if rail:
             mz = zc + lane_w
             for k in range(n - 1):
-                x = sx + k if up else sx + (n - 2) - k
+                x = sx + k if up else sx + (n - 1) - k
                 if S.is_air(x, yN + 1, mz):
                     S.set(x, yN + 1, mz, B("polished_blackstone_wall", east="none", west="none", north="none", south="none", up="true", waterlogged="false")) if (x - sx) % 3 == 0 else None
     return sx + max(y_floors[i + 1] - y_floors[i] for i in range(len(y_floors) - 1))
@@ -768,8 +769,12 @@ def plan_floor(x1, z1, x2, z2, yF, yN, zc, cw, north, south, stair_x, wall="whit
     S.fill(x1, yF, z1, x2, yF, z2, B("spruce_planks"))
     S.fill(x1, yN, z1, x2, yN, z2, B("smooth_stone"))
     parquet(x1, zc, x2, zc + cw - 1, yF, corridor_floor)
+    # ковровая дорожка почти во всю ширину коридора: красная середина, тёмные края
+    rz = list(range(zc + 1, zc + cw - 1)) if cw >= 4 else [zc + cw // 2]
     for x in range(x1, x2 + 1):
-        S.set(x, y, zc + cw // 2, B(f"{runner}_carpet"))
+        for z in rz:
+            edge = len(rz) >= 3 and z in (rz[0], rz[-1])
+            S.set(x, y, z, B(f"{'green' if runner == 'red' else 'brown'}_carpet" if edge else f"{runner}_carpet"))
     for x in range(x1 + 3, x2 - 1, 6):
         S.set(x, yN - 1, zc + cw // 2, lantern_st(True))
     rooms = []
@@ -819,7 +824,51 @@ def plan_floor(x1, z1, x2, z2, yF, yN, zc, cw, north, south, stair_x, wall="whit
             furnish(r)
             lz = (zA + zB) // 2
             if S.is_air((ex1 + x2) // 2, yN - 1, lz): chandelier((ex1 + x2) // 2, yN, lz)
+    corridor_decor(x1, min(x2, stair_x - 3), zc, cw, y, h)
     return rooms
+
+
+def corridor_decor(x1, x2, zc, cw, y, h):
+    """Обстановка коридора у стен между дверями: скамьи, растения, кулер, доска объявлений, тумбы, большие картины."""
+    from deco import painting
+    for z, wz, face_in in ((zc, zc - 1, 'south'), (zc + cw - 1, zc + cw, 'north')):
+        k = random.randint(0, 4)
+        x = x1 + 2
+        while x <= x2 - 2:
+            near_door = any("_door" in (S.get(xx, y, wz) or "") or "pane" in (S.get(xx, y, wz) or "") or "sign" in (S.get(xx, y + 1, z) or "")
+                            for xx in range(x - 2, x + 4))
+            if near_door or not S.solid(x, y + 1, wz):
+                x += 1; continue
+            kind = k % 5
+            k += 1
+            if kind == 0 and S.is_air(x, y + 1, z) and S.is_air(x + 1, y + 1, z) and S.solid(x + 1, y + 1, wz):
+                for xx in (x, x + 1): S.set(xx, y, z, stairs_st("spruce", OPP[face_in]))          # скамья спинкой к стене
+                if h >= 4 and random.random() < 0.7: painting(x - 1 if face_in == 'north' else x - 1, y + 2, wz + (1 if face_in == 'south' else -1), face_in, random.choice(["lowmist", "passage", "changing", "finding"])) if False else None
+                x += 4; continue
+            if kind == 1:
+                S.set(x, y, z, B("flowering_azalea" if random.random() < 0.5 else "azalea")); x += 4; continue
+            if kind == 2:
+                S.set(x, y, z, B("white_concrete")); S.set(x, y + 1, z, B("light_blue_stained_glass")) if h >= 3 else None
+                x += 4; continue
+            if kind == 3 and h >= 3:
+                S.set(x, y + 1, z, B("dark_oak_wall_sign", facing=face_in, waterlogged="false"))
+                S.bes.append(('sign', x, y + 1, z, random.choice([["ОГОЛОШЕННЯ", "Збори штабу", "щодня о 19:00", ""],
+                                                                 ["ПОТРІБНІ", "волонтери", "на кухню", "звертатись у штаб"],
+                                                                 ["ГРАФІК", "чергувань", "сотень", "див. 2 поверх"],
+                                                                 ["МЕДПУНКТ", "1 поверх", "цілодобово", ""]]))); x += 4; continue
+            if kind == 4:
+                S.set(x, y, z, B("spruce_planks")); S.set(x, y + 1, z, B("potted_fern")) if h >= 3 else None
+                x += 4; continue
+            x += 1
+        # большие картины на стенах коридора (4×2) — между дверями, на высоте глаз
+        if h >= 4:
+            x = x1 + 3
+            while x <= x2 - 5:
+                if all(S.solid(xx, y + 2, wz) and S.solid(xx, y + 3, wz) and "door" not in (S.get(xx, y, wz) or "") for xx in range(x, x + 4)):
+                    sx_ = x if face_in == 'south' else x + 3          # клетка-начало со стороны CCW(facing)
+                    if painting(sx_, y + 2, z, face_in, random.choice(["lowmist", "passage", "changing", "finding"])):
+                        x += 12; continue
+                x += 1
 
 
 def radiators_under_windows(F, y_floors, inner_d=-3):

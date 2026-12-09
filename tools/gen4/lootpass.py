@@ -57,6 +57,13 @@ def run():
     shelves = [i for i, n in enumerate(S.pal) if n.startswith("minecraft:chiseled_bookshelf")]
     if ids:
         xs, ys, zs = np.nonzero(np.isin(S.g, ids))
+        # сокровище штаба: один сундук в кабинете штаба (T01), иначе — в любом кабинете штаба
+        for want in ("T01", "T14", "T13"):
+            boxes = [r for r in ROOMS if r[6] == want]
+            cand = [(x, y, z) for x, y, z in zip(xs.tolist(), ys.tolist(), zs.tolist())
+                    if any(b[0] <= x <= b[2] and b[1] <= z <= b[3] and b[4] <= y <= b[5] for b in boxes)]
+            if cand:
+                SPECIAL[cand[0]] = "maidan_treasure"; print("loot: сокровище штаба в", cand[0], want); break
         for x, y, z in zip(xs.tolist(), ys.tolist(), zs.tolist()):
             if (x, y, z) in have: continue
             st = S.pal[S.g[x, y, z]]

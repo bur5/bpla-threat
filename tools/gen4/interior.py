@@ -152,7 +152,6 @@ class Fr:
 FOODS = {"bread", "apple", "cookie", "baked_potato", "cooked_beef", "carrot", "beetroot_soup", "pumpkin_pie", "potato", "beetroot", "bowl", "mushroom_stew"}
 REAL_TOP = {
     "pumpkin_pie": lambda: B("cake", bites="2"),
-    "bowl": lambda: B("cauldron"), "beetroot_soup": lambda: B("cauldron"), "mushroom_stew": lambda: B("cauldron"),
     "potato": lambda: B("decorated_pot", facing="north", cracked="false", waterlogged="false"),
     "carrot": lambda: B("decorated_pot", facing="north", cracked="false", waterlogged="false"),
     "flower_pot": lambda: B(random.choice(["potted_red_tulip", "potted_fern", "flower_pot", "potted_azure_bluet"])),
@@ -866,6 +865,10 @@ def floor_lamp(F, a, var):
 # ============================ КАРТИНЫ, КОВРЫ ============================
 def hang_paintings(L, variants, n):
     if not variants or n <= 0: return
+    from deco import BIG_LOW, BIG_HIGH
+    # крупнее: большинство картин — 4×2, 2×2, а в высоких залах 3×3 и 3×4
+    big = BIG_LOW + (BIG_HIGH if L.h >= 5 else [])
+    variants = [random.choice(big) if random.random() < 0.75 else v for v in variants] + random.sample(big, 2)
     done = 0
     sides = ['W', 'E', 'S']
     random.shuffle(sides)
@@ -876,7 +879,8 @@ def hang_paintings(L, variants, n):
             if done >= n: return
             w, hh = PAINT[var]
             if hh + 1 > L.h - 1 and hh > 1: continue
-            if w == 4 and (L.h < 6 or ln < 8): continue
+            if w == 4 and ((hh >= 4 and L.h < 6) or ln < 7): continue
+            if w == 3 and ln < 6: continue
             for _ in range(8):
                 a = random.randint(1, max(1, ln - w - 1))
                 y0 = 1 if hh >= 2 or L.h < 4 else 2
@@ -1162,8 +1166,7 @@ def wall_decor(L, tid):
                 if F.wallframe(a, dy, random.choice(items)): done += 1
 
 
-FOOD_NORM = {"T06": 15, "T07": 8, "T09": 10, "T10": 20, "T25": 6, "T22": 4, "T23": 4, "T35": 12, "T36": 12, "T42": 20, "T43": 8,
-             "T40": 4, "T30": 1, "T31": 2, "T32": 2, "T33": 2, "T38": 2, "T12": 3, "T02": 1, "T13": 2, "T50": 4, "T24": 2}
+FOOD_NORM = {'T06': 8, 'T07': 4, 'T09': 6, 'T10': 11, 'T25': 3, 'T22': 2, 'T23': 2, 'T35': 7, 'T36': 7, 'T42': 11, 'T43': 4, 'T40': 2, 'T30': 1, 'T31': 1, 'T32': 1, 'T33': 1, 'T38': 1, 'T12': 2, 'T02': 1, 'T13': 1, 'T50': 2, 'T24': 1}      # видимая еда умеренно: остальное — в сундуках и бочках
 NONFOOD_NORM = {"T11": ["glass_bottle"] * 4, "T39": ["glass_bottle"], "T20": ["glass_bottle"] * 2, "T17": ["glass_bottle"]}
 
 
@@ -1182,7 +1185,7 @@ def food_norm(L, tid):
             if not extra and random.random() < 0.45:     # не только рамки: горшок-«кастрюля», свеча, торт, котелок
                 S.set(x, L.y + 1, z, random.choice([B("decorated_pot", facing="north", cracked="false", waterlogged="false"),
                                                      B("candle", candles="2", lit="true", waterlogged="false"), B("flower_pot"),
-                                                     B("cauldron"), B("cauldron")]))
+                                                     B("potted_fern"), B("white_candle", candles="1", lit="true", waterlogged="false")]))
                 want -= 1; STATS['real_food_blocks'] += 1
                 continue
             item = extra.pop() if extra else random.choice(["bread", "apple", "cookie", "baked_potato", "cooked_beef", "carrot", "beetroot_soup", "pumpkin_pie"])
