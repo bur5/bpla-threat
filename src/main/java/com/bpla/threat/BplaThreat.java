@@ -59,6 +59,11 @@ public class BplaThreat implements ModInitializer {
                 LOG.error("[TCC] tick failed", e);
                 com.bpla.threat.tcc.TccRaids.abort("error");
             }
+            try {
+                com.bpla.threat.tcc.TccCamp.tick(server);
+            } catch (RuntimeException e) {
+                if (server.getTickCount() % 200 == 0) LOG.error("[CAMP] tick failed", e);
+            }
             ModDiscs.tick(server);
         });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
@@ -84,6 +89,7 @@ public class BplaThreat implements ModInitializer {
                 ThreatManager.onPlayerDeath(p);
                 BallisticManager.onPlayerDeath(p);
                 com.bpla.threat.tcc.TccRaids.onPlayerDeath(p);
+                com.bpla.threat.tcc.TccCamp.onPlayerDeath(p);
                 if (source.getEntity() instanceof DroneEntity || source.getEntity() instanceof MissileEntity
                         || source.getDirectEntity() instanceof DroneEntity || source.getDirectEntity() instanceof MissileEntity) {
                     BplaStats.player(p).deathsByDrone++;
@@ -91,6 +97,9 @@ public class BplaThreat implements ModInitializer {
             }
         });
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_LOAD.register(com.bpla.threat.maidan.MaidanFar::onChunkLoad);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register(com.bpla.threat.tcc.TccCamp::onUseBlock);
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register(
+                (player, world, hand, entity, hit) -> com.bpla.threat.tcc.TccCamp.onUseEntity(player, world, hand, entity));
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) -> BplaCommands.register(dispatcher));
 
         LOG.info("BPLA Threat loaded");

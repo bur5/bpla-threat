@@ -236,6 +236,52 @@ public class BplaCommands {
                             ctx.getSource().sendSuccess(() -> Component.literal(st), false);
                             return 1;
                         })))
+                .then(op("camp")
+                        .then(Commands.literal("build").executes(ctx -> {
+                            com.bpla.threat.tcc.CampWorld.build(ctx.getSource().getServer(), null);
+                            ctx.getSource().sendSuccess(() -> Component.literal("Учебка строится (несколько секунд)."), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("go").executes(ctx -> {
+                            ServerPlayer p = ctx.getSource().getPlayerOrException();
+                            com.bpla.threat.tcc.TccCamp.receive(p, p.level().dimension().identifier().toString(), p.position(), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("escape").executes(ctx -> {
+                            com.bpla.threat.tcc.TccCamp.escaped(ctx.getSource().getPlayerOrException(), "command");
+                            return 1;
+                        }))
+                        .then(Commands.literal("strike").executes(ctx -> {
+                            com.bpla.threat.tcc.TccCamp.forceStrike(ctx.getSource().getServer());
+                            ctx.getSource().sendSuccess(() -> Component.literal("Тревога в учебке через минуту, затем удар."), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("wanted").executes(ctx -> {
+                            com.bpla.threat.tcc.Wanted.start(ctx.getSource().getPlayerOrException(), BplaConfig.get().wantedDays);
+                            return 1;
+                        }))
+                        .then(Commands.literal("status").executes(ctx -> {
+                            String st = com.bpla.threat.tcc.TccCamp.status(ctx.getSource().getServer());
+                            BplaThreat.LOG.info("CAMP_STATUS " + st);
+                            ctx.getSource().sendSuccess(() -> Component.literal(st), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("place").executes(ctx -> {
+                            // поставить шаблон учебки в текущем мире (для скриншотов и проверки)
+                            ServerLevel level = ctx.getSource().getLevel();
+                            BlockPos at = BlockPos.containing(ctx.getSource().getPosition());
+                            var m = com.bpla.threat.tcc.CampWorld.data();
+                            for (int cx = at.getX() >> 4; cx <= (at.getX() + m.w) >> 4; cx++)
+                                for (int cz = at.getZ() >> 4; cz <= (at.getZ() + m.d) >> 4; cz++) {
+                                    level.getChunk(cx, cz);
+                                    var clip = new net.minecraft.world.level.levelgen.structure.BoundingBox(cx << 4, level.getMinY(), cz << 4, (cx << 4) + 15, level.getMaxY() - 1, (cz << 4) + 15);
+                                    MaidanPlacer.place(level, clip, at.below(m.ground), net.minecraft.world.level.block.Rotation.NONE,
+                                            level.getRandom(), false, m);
+                                }
+                            BplaThreat.LOG.info("CAMP_PLACED at " + at.toShortString());
+                            ctx.getSource().sendSuccess(() -> Component.literal("Шаблон учебки поставлен от " + at.toShortString()), true);
+                            return 1;
+                        })))
                 .then(op("reload").executes(ctx -> {
                     BplaConfig.load();
                     ctx.getSource().sendSuccess(() -> Component.literal("Конфиг bpla_threat перезагружен."), true);

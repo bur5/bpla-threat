@@ -144,8 +144,13 @@ public final class MaidanPlacer {
     }
 
     public static void place(WorldGenLevel level, BoundingBox clip, BlockPos origin, Rotation rot, RandomSource random, boolean spawnPeople) {
-        MaidanData m = MaidanData.get();
-        BoundingBox full = box(origin, rot);
+        place(level, clip, origin, rot, random, spawnPeople, MaidanData.get());
+    }
+
+    public static void place(WorldGenLevel level, BoundingBox clip, BlockPos origin, Rotation rot, RandomSource random, boolean spawnPeople, MaidanData m) {
+        BoundingBox full = rot == Rotation.NONE
+                ? new BoundingBox(origin.getX(), origin.getY(), origin.getZ(), origin.getX() + m.w - 1, origin.getY() + m.h - 1, origin.getZ() + m.d - 1)
+                : box(origin, rot);
         int x0 = Math.max(clip.minX(), full.minX()), x1 = Math.min(clip.maxX(), full.maxX());
         int z0 = Math.max(clip.minZ(), full.minZ()), z1 = Math.min(clip.maxZ(), full.maxZ());
         if (x0 > x1 || z0 > z1) return;

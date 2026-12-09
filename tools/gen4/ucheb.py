@@ -96,9 +96,9 @@ def terrain():
     for x in range(x1, x2 + 1):
         for z in range(z1, z2 + 1):
             S.set(x, G - 1, z, B("grass_block", snowy="false"))
-            n = noise(x, z, 3)
-            if n > 0.8: S.set(x, G - 1, z, B("coarse_dirt"))
-            elif n < 0.12: S.set(x, G - 1, z, B("podzol", snowy="false"))
+            n = noise(x * 2.3, z * 2.3, 3)
+            if n > 0.9: S.set(x, G - 1, z, B("coarse_dirt"))
+            elif n < 0.08: S.set(x, G - 1, z, B("podzol", snowy="false"))
     # пни на краю вырубки
     for _ in range(70):
         x = random.randint(x1, x2); z = random.randint(z1, z2)
@@ -689,7 +689,7 @@ def obstacle_course():
     x1, z1, x2, z2 = 42, 76, 118, 102
     for x in range(x1, x2 + 1):
         for z in range(z1, z2 + 1):
-            S.set(x, G - 1, z, B("coarse_dirt") if noise(x, z, 4) > 0.45 else B("dirt_path") if False else B("rooted_dirt"))
+            S.set(x, G - 1, z, B("coarse_dirt") if noise(x * 1.5, z * 1.5, 4) > 0.5 else B("dirt"))
     pts = []
     # две дорожки по 4 блока с препятствиями
     for lane, zz in enumerate((80, 92)):

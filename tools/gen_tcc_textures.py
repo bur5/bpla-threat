@@ -81,7 +81,7 @@ def skin(seed, kind):
         for dx in range(5, 11): px[fx + dx, fy + 11] = tuple(int(v * 0.6) for v in hair) + (255,)            # усы
     for dx in range(2, 14): px[fx + dx, fy + 14] = jitter(tuple(int(v * 0.92) for v in skin_c), 4, rnd)     # щетина/тень
     # кепка (слой головы 32..63): верх + 2 ряда по бокам, козырёк спереди
-    if kind != 'recruit':
+    if kind not in ('recruit', 'doctor', 'cook'):
         cap = (55, 60, 42) if kind != 'commander' else (40, 44, 32)
         camo_fill(px, *R2(40, 0, 8, 8), rnd) if kind != 'commander' else solid(px, *R2(40, 0, 8, 8), cap, rnd, 4)
         for (x, y) in ((32, 8), (40, 8), (48, 8), (56, 8)):
@@ -90,10 +90,22 @@ def skin(seed, kind):
         for dx in range(0, 16): px[80 + dx, 22] = (35, 38, 28, 255)            # козырёк — тень над глазами
         if kind == 'commander':                                                 # кокарда
             px[87, 18] = (230, 200, 40, 255); px[88, 18] = (230, 200, 40, 255)
-    # туловище, руки, ноги — камуфляж
-    for r in ((20, 16, 8, 4), (28, 16, 8, 4), (16, 20, 4, 12), (20, 20, 8, 12), (28, 20, 4, 12), (32, 20, 8, 12)): camo_fill(px, *R2(*r), rnd)
-    for r in ((44, 16, 4, 4), (48, 16, 4, 4), (40, 20, 4, 12), (44, 20, 4, 12), (48, 20, 4, 12), (52, 20, 4, 12)): camo_fill(px, *R2(*r), rnd)
-    for r in ((4, 16, 4, 4), (8, 16, 4, 4), (0, 20, 4, 12), (4, 20, 4, 12), (8, 20, 4, 12), (12, 20, 4, 12)): camo_fill(px, *R2(*r), rnd)
+    # туловище, руки, ноги — камуфляж (врач — белый халат, повар — белая куртка и фартук)
+    white = kind in ('doctor', 'cook')
+    fillf = (lambda *r: solid(px, *r, (232, 234, 236), rnd, 5)) if white else (lambda *r: camo_fill(px, *r, rnd))
+    for r in ((20, 16, 8, 4), (28, 16, 8, 4), (16, 20, 4, 12), (20, 20, 8, 12), (28, 20, 4, 12), (32, 20, 8, 12)): fillf(*R2(*r))
+    for r in ((44, 16, 4, 4), (48, 16, 4, 4), (40, 20, 4, 12), (44, 20, 4, 12), (48, 20, 4, 12), (52, 20, 4, 12)): fillf(*R2(*r))
+    for r in ((4, 16, 4, 4), (8, 16, 4, 4), (0, 20, 4, 12), (4, 20, 4, 12), (8, 20, 4, 12), (12, 20, 4, 12)):
+        if kind == 'doctor': solid(px, *R2(*r), (40, 50, 70), rnd, 4)     # тёмные брюки под халатом
+        else: camo_fill(px, *R2(*r), rnd)
+    if kind == 'doctor':
+        for y in range(40, 64): px[47, y] = (200, 202, 205, 255); px[48, y] = (200, 202, 205, 255)        # шов халата
+        for (x, y) in ((44, 46), (51, 46)): px[x, y] = (180, 30, 30, 255); px[x + 1, y] = (180, 30, 30, 255)   # крестик
+        for x in range(42, 54, 1): px[x, 41] = (60, 110, 160, 255) if 44 <= x <= 51 else px[x, 41]            # стетоскоп
+    if kind == 'cook':
+        solid(px, 42, 48, 12, 14, (245, 245, 245), rnd, 3)                # фартук
+        solid(px, 80, 0, 16, 16, (248, 248, 248), rnd, 2)                 # колпак сверху (слой шапки)
+        for (x, y) in ((64, 16), (80, 16), (96, 16), (112, 16)): solid(px, x, y, 16, 6, (248, 248, 248), rnd, 2)
     # кисти рук — кожа, ботинки — чёрные, ремень
     for x in range(80, 112):
         for y in (60, 61, 62, 63): px[x, y] = jitter(skin_c, 4, rnd)
@@ -238,5 +250,8 @@ if __name__ == "__main__":
     skin(200, 'commander').save(OUT + 'tcc/commander.png')
     for i in range(3): skin(300 + i, 'recruit').save(OUT + f'tcc/recruit_{i}.png')
     for i in range(2): skin(400 + i, 'guard').save(OUT + f'tcc/guard_{i}.png')
+    skin(500, 'doctor').save(OUT + 'tcc/doctor.png')
+    skin(600, 'cook').save(OUT + 'tcc/cook.png')
+    skin(700, 'driver').save(OUT + 'tcc/driver.png')
     bus()
     print("ok")

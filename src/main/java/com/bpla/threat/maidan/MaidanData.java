@@ -60,6 +60,19 @@ public final class MaidanData {
     public java.util.BitSet treeZone;
 
     private static MaidanData INSTANCE;
+    private static final java.util.Map<String, MaidanData> OTHERS = new java.util.HashMap<>();
+
+    /** Другой шаблон того же формата (учебный центр ТЦК). */
+    public static synchronized MaidanData load(String resource) {
+        return OTHERS.computeIfAbsent(resource, r -> {
+            try (InputStream in = MaidanData.class.getResourceAsStream(r)) {
+                if (in == null) throw new IOException(r + " not found");
+                return new MaidanData(new DataInputStream(new java.io.BufferedInputStream(in)));
+            } catch (IOException e) {
+                throw new RuntimeException("Не удалось загрузить " + r, e);
+            }
+        });
+    }
 
     public static synchronized MaidanData get() {
         if (INSTANCE == null) {

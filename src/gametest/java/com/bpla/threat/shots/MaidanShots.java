@@ -143,6 +143,7 @@ public class MaidanShots implements FabricClientGameTest {
                 context.waitTicks(200);
                 pressF1(context);
                 tccShots(context, sp);
+                if (mode.contains("camp")) campShots(context, sp);
                 if (!mode.contains("maidan")) return;
             }
             server.runCommand("execute positioned 0 40 0 run bpla maidan");
@@ -235,6 +236,52 @@ public class MaidanShots implements FabricClientGameTest {
             context.runOnClient(MaidanShots::clearChat);
             context.takeScreenshot((String) v[0]);
         }
+    }
+
+    /** Учебка в своём измерении: общий вид, КПП, ВЛК, казармы, плац, автопарк, слабое место, вышка, столовая, ночь. */
+    private static void campShots(ClientGameTestContext context, TestSingleplayerContext sp) {
+        var server = sp.getServer();
+        server.runCommand("bpla camp build");
+        for (int i = 0; i < 30; i++) {
+            context.waitTicks(40);
+            boolean ok = server.computeOnServer(s -> com.bpla.threat.tcc.CampWorld.isBuilt());
+            if (ok) break;
+        }
+        System.out.println("[shots] camp built: " + server.computeOnServer(s -> com.bpla.threat.tcc.CampWorld.isBuilt()));
+        int ox = -150, oy = 35, oz = -124;
+        Object[][] views = {
+                {"camp_over", 150, 75, 262, 180f, 38f, false},
+                {"camp_over_nw", 18, 52, 18, -45f, 28f, false},
+                {"camp_kpp_yard", 150, 13.5, 227, 180f, 6f, false},
+                {"camp_vlk", 164.5, 11.6, 204.5, 180f, 4f, false},
+                {"camp_barracks", 64, 13, 76, 180f, 6f, false},
+                {"camp_dorm", 47.5, 15.6, 44.5, -90f, 12f, false},
+                {"camp_parade", 158.5, 16, 172, 180f, 10f, false},
+                {"camp_garage", 104, 14, 187.5, 90f, 6f, false},
+                {"camp_weak", 41, 13, 187.5, 90f, 6f, false},
+                {"camp_tower", 44, 15, 42, 135f, -12f, false},
+                {"camp_canteen", 225.5, 12.6, 98.5, 180f, 6f, false},
+                {"camp_hq", 225.5, 13, 76, 180f, 8f, false},
+                {"camp_range", 108.5, 13, 139.5, 90f, 6f, false},
+                {"camp_night", 150, 34, 168, 180f, 24f, true},
+        };
+        boolean night = false;
+        for (Object[] v : views) {
+            boolean n = (Boolean) v[6];
+            if (n != night) {
+                server.runCommand(n ? "time set midnight" : "time set noon");
+                night = n;
+            }
+            double x = ox + ((Number) v[1]).doubleValue(), y = oy + ((Number) v[2]).doubleValue(), z = oz + ((Number) v[3]).doubleValue();
+            server.runCommand(String.format(java.util.Locale.ROOT, "execute in bpla_threat:training_camp run tp @a %.2f %.2f %.2f %.1f %.1f",
+                    x, y, z, (Float) v[4], (Float) v[5]));
+            context.waitTicks(((String) v[0]).contains("over") || n ? 120 : 50);
+            waitRender(sp);
+            context.waitTicks(10);
+            context.runOnClient(MaidanShots::clearChat);
+            context.takeScreenshot((String) v[0]);
+        }
+        server.runCommand("time set noon");
     }
 
     /** Майдан в обычном мире (естественная генерация): вид на переходный пояс со всех четырёх сторон. */

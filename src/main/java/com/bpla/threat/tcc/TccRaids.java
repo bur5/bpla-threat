@@ -116,12 +116,16 @@ public final class TccRaids {
         final UUID captor;
         final long raidId;
         int hits;
+        int ticks;
 
         Detention(UUID captor, long raidId) {
             this.captor = captor;
             this.raidId = raidId;
         }
     }
+
+    /** «Облава» патруля, который ловит беглеца из учебки. */
+    public static final long PATROL_RAID = -2;
 
     private static Raid raid;
     private static final Map<UUID, Detention> DETAINED = new HashMap<>();
@@ -392,7 +396,7 @@ public final class TccRaids {
     }
 
     private static void tickDetained(MinecraftServer server) {
-        List<ServerPlayer> escaped = new ArrayList<>();
+        List<ServerPlayer> escaped = new ArrayList<>(), taken = new ArrayList<>();
         Iterator<Map.Entry<UUID, Detention>> it = DETAINED.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<UUID, Detention> en = it.next();
@@ -409,6 +413,10 @@ public final class TccRaids {
                 continue;
             }
             double dist = p.distanceTo(t);
+            if (en.getValue().raidId == PATROL_RAID && ++en.getValue().ticks > 200) {   // патруль: не вырвался — увозят
+                taken.add(p);
+                continue;
+            }
             if (dist > BplaConfig.get().tccEscapeDistance) {
                 escaped.add(p);                               // отпустим после обхода
                 continue;
@@ -435,6 +443,11 @@ public final class TccRaids {
             }
         }
         for (ServerPlayer p : escaped) release(p, true);
+        for (ServerPlayer p : taken) {
+            DETAINED.remove(p.getUUID());
+            p.removeEffect(MobEffects.SLOWNESS);
+            Wanted.captured(p);
+        }
     }
 
     // ======================================================================
@@ -548,6 +561,7 @@ public final class TccRaids {
             r.bar.addPlayer(p);
             Achievements.award(p, "tcc_root");
         }
+        if (!CampWorld.isBuilt() && !CampWorld.isBuilding()) CampWorld.build(level.getServer(), null);   // учебка — заранее
         BplaThreat.LOG.info("[TCC] raid started at {} residents={} members={} quota={} route={}", BlockPos.containing(c).toShortString(),
                 residents.size(), r.toSpawn, r.quota, route.size());
         return "ok";
@@ -617,7 +631,6 @@ public final class TccRaids {
 
     public static void tick(MinecraftServer server) {
         if (!DETAINED.isEmpty()) tickDetained(server);
-        TccCamp.tick(server);
         TccStore.tick(server);
         if (raid == null) {
             if (server.getTickCount() % 400 == 0) maybeStartNatural(server);

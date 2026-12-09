@@ -1,59 +1,918 @@
 package com.bpla.threat.tcc;
 
+import com.bpla.threat.Achievements;
+import com.bpla.threat.BplaConfig;
+import com.bpla.threat.BplaStats;
+import com.bpla.threat.BplaThreat;
+import com.bpla.threat.ModSounds;
+import com.bpla.threat.ThreatManager;
+import com.bpla.threat.entity.BusEntity;
 import com.bpla.threat.entity.TccEntity;
+import com.bpla.threat.maidan.MaidanData;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Учебный центр (этап 2). Пока: увезённого игрока высаживают за деревней. */
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Учебный центр (этап 2). Привезённый игрок: вещи — в шкафчик (склад штаба), форма и повестка,
+ * ВЛК («ПРИДАТНИЙ»), распорядок, охрана с обзором (ночью и пригнувшись видят хуже). Пойманного — на гауптвахту.
+ * Побег: (1) ножницы из ремзоны + слабое место в заборе; (2) спрятаться в бусе, который уезжает по расписанию;
+ * (3) лаз под водой в водопропуске канала → река; (4) подкуп чергового на КПП изумрудами.
+ * Через 2 игровых дня (последней ночью) — тревога и удар по лагерю: кто внутри — погибает («Не встиг»).
+ */
 public final class TccCamp {
     private TccCamp() {
     }
 
+    static final class CampPlayer {
+        UUID id;
+        String homeDim = "minecraft:overworld";
+        double hx, hy = 100, hz;
+        long deadline, arrived;
+        String prevMode = "survival";
+        ListTag locker = new ListTag();
+        boolean vlk, recaptured;
+        long jailUntil, alertUntil, bribedUntil, warned;
+        boolean arrivedInCamp;
+    }
+
+    private static final Map<UUID, CampPlayer> PLAYERS = new HashMap<>();
+    private static final List<Object[]> RETURNS = new ArrayList<>();          // {UUID, ListTag, Long at}
+    private static long strikeAt = -1;
+    private static int strikeStage;                                          // 0 нет, 1 тревога, 2 удары, 3 гибель
+    private static long strikeT0;
+    private static int activeWeak = -1;
+    private static ServerBossEvent bar;
+    private static final Map<UUID, ServerBossEvent> BARS = new HashMap<>();
+    private static final List<BlockPos> LIGHTS = new ArrayList<>();
+    private static final Map<BlockPos, BlockState> CUT = new HashMap<>();
+
+    // ======================================================================
+    // Запросы
+    // ======================================================================
+
     public static boolean isCampLevel(Level level) {
-        return false;
+        return CampWorld.isCamp(level);
     }
 
     public static boolean isInCamp(Player p) {
-        return false;
+        return PLAYERS.containsKey(p.getUUID());
     }
 
+    private static long now(MinecraftServer s) {
+        return s.overworld().getGameTime();
+    }
+
+    /** Охрана преследует того, кого «засекли». */
     public static boolean canHunt(TccEntity t, ServerPlayer p) {
+        if (t.role() == TccEntity.PATROL) return Wanted.huntedBy(t, p);
+        if (!CampWorld.isCamp(t.level())) return false;
+        CampPlayer cp = PLAYERS.get(p.getUUID());
+        int r = t.role();
+        return cp != null && (r == TccEntity.GUARD || r == TccEntity.DUTY) && cp.alertUntil > now(p.level().getServer())
+                && cp.jailUntil <= now(p.level().getServer()) && t.distanceToSqr(p) < 40 * 40;
+    }
+
+    /** Охранник догнал — на гауптвахту. */
+    public static void onHitPlayer(TccEntity t, ServerPlayer p) {
+        if (t.role() == TccEntity.PATROL) {
+            Wanted.onPatrolHit(t, p);
+            return;
+        }
+        if (!CampWorld.isCamp(t.level())) return;
+        CampPlayer cp = PLAYERS.get(p.getUUID());
+        if (cp == null || cp.jailUntil > now(p.level().getServer())) return;
+        jail(p, cp);
+        t.setTarget(null);
+    }
+
+    /** Ударил кого-то из персонала — тревога. */
+    public static void onPlayerHitTcc(TccEntity t, ServerPlayer p) {
+        if (!CampWorld.isCamp(t.level())) return;
+        CampPlayer cp = PLAYERS.get(p.getUUID());
+        if (cp != null) alert(p, cp, t, "hit");
+    }
+
+    // ======================================================================
+    // Прибытие
+    // ======================================================================
+
+    /** Бус облавы уехал с игроком внутри: везём в учебку. */
+    public static void receive(ServerPlayer p, Vec3 busEnd, BlockPos home) {
+        receive(p, p.level().dimension().identifier().toString(), Vec3.atBottomCenterOf(home), false);
+    }
+
+    public static void receive(ServerPlayer p, String homeDim, Vec3 home, boolean recapture) {
+        MinecraftServer server = p.level().getServer();
+        ServerLevel camp = CampWorld.level(server);
+        if (camp == null) {
+            p.sendSystemMessage(Component.literal("Учебка недоступна (нет измерения bpla_threat:training_camp)."));
+            return;
+        }
+        if (!CampWorld.isBuilt()) {
+            if (!CampWorld.isBuilding()) CampWorld.build(server, null);
+            CampWorld.finishNow(server);
+        }
+        p.stopRiding();
+        CampPlayer cp = PLAYERS.getOrDefault(p.getUUID(), new CampPlayer());
+        cp.id = p.getUUID();
+        cp.homeDim = homeDim;
+        cp.hx = home.x;
+        cp.hy = home.y;
+        cp.hz = home.z;
+        cp.recaptured = recapture;
+        long t = now(server);
+        cp.arrived = t;
+        double days = recapture ? BplaConfig.get().campRecaptureDays : BplaConfig.get().campDays;
+        long d = t + (long) (days * 24000);
+        d += Math.floorMod(18000 - Math.floorMod(camp.getOverworldClockTime() + (d - t), 24000L), 24000L);   // последняя ночь — к полуночи
+        cp.deadline = d;
+        cp.vlk = false;
+        cp.jailUntil = 0;
+        cp.alertUntil = 0;
+        if (!PLAYERS.containsKey(p.getUUID())) cp.prevMode = p.gameMode.getGameModeForPlayer().getName();
+        PLAYERS.put(p.getUUID(), cp);
+        // вещи — в шкафчик, выдаём форму и повестку
+        stashInventory(p, cp);
+        dress(p);
+        if (p.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) p.setGameMode(GameType.ADVENTURE);
+        // в измерение учебки, к дороге перед КПП; бус везёт во двор
+        Vec3 start = CampWorld.w(149.5, CampWorld.ground, 262.5);
+        p.teleportTo(camp, start.x, start.y, start.z, java.util.Set.of(), 180f, 0f, true);
+        CampBuses.arrive(camp, p);
+        if (strikeAt < 0 || PLAYERS.size() == 1) startSession(camp);
+        strikeAt = PLAYERS.values().stream().mapToLong(c -> c.deadline).min().orElse(cp.deadline);
+        BplaThreat.LOG.info("[CAMP] player {} brought to camp, deadline in {} ticks", p.getName().getString(), cp.deadline - t);
+    }
+
+    /** Бус приехал во двор КПП. */
+    static void onArrived(ServerPlayer p) {
+        CampPlayer cp = PLAYERS.get(p.getUUID());
+        if (cp == null) return;
+        cp.arrivedInCamp = true;
+        ThreatManager.title(p, Component.translatable("bpla.camp.title").withStyle(ChatFormatting.GOLD),
+                Component.translatable("bpla.camp.sub", daysLeft(p.level().getServer(), cp)));
+        p.sendSystemMessage(Component.translatable("bpla.camp.stash").withStyle(ChatFormatting.GRAY));
+        p.sendSystemMessage(Component.translatable(cp.recaptured ? "bpla.camp.recaptured" : "bpla.camp.intro").withStyle(ChatFormatting.YELLOW));
+    }
+
+    private static String daysLeft(MinecraftServer s, CampPlayer cp) {
+        long left = Math.max(0, cp.deadline - now(s));
+        return String.format("%d д %d год", left / 24000, (left % 24000) / 1000);
+    }
+
+    private static void startSession(ServerLevel camp) {
+        chooseWeakSpot(camp);
+        BplaThreat.LOG.info("[CAMP] session started, weak spot {}", activeWeak);
+    }
+
+    // ======================================================================
+    // Вещи: шкафчик, форма, повестка, возврат
+    // ======================================================================
+
+    private static RegistryOps<Tag> ops(ServerLevel level) {
+        return RegistryOps.create(NbtOps.INSTANCE, level.registryAccess());
+    }
+
+    private static void stashInventory(ServerPlayer p, CampPlayer cp) {
+        var inv = p.getInventory();
+        RegistryOps<Tag> ops = ops((ServerLevel) p.level());
+        int n = 0;
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack s = inv.getItem(i);
+            if (s.isEmpty()) continue;
+            Tag tag = ItemStack.CODEC.encodeStart(ops, s).result().orElse(null);
+            if (tag != null) {
+                cp.locker.add(tag);
+                n++;
+            }
+            inv.setItem(i, ItemStack.EMPTY);
+        }
+        BplaThreat.LOG.info("[CAMP] stashed {} stacks", n);
+    }
+
+    private static List<ItemStack> unpack(ServerLevel level, ListTag list) {
+        List<ItemStack> out = new ArrayList<>();
+        RegistryOps<Tag> ops = ops(level);
+        for (Tag t : list) ItemStack.CODEC.parse(ops, t).result().ifPresent(out::add);
+        return out;
+    }
+
+    private static void give(ServerPlayer p, List<ItemStack> items) {
+        for (ItemStack s : items) {
+            if (!p.getInventory().add(s)) {
+                ItemEntity ie = new ItemEntity(p.level(), p.getX(), p.getY(), p.getZ(), s);
+                p.level().addFreshEntity(ie);
+            }
+        }
+    }
+
+    private static ItemStack dyed(net.minecraft.world.item.Item item, int rgb) {
+        ItemStack s = new ItemStack(item);
+        s.set(DataComponents.DYED_COLOR, new DyedItemColor(rgb));
+        return s;
+    }
+
+    private static void dress(ServerPlayer p) {
+        p.setItemSlot(EquipmentSlot.HEAD, dyed(Items.LEATHER_HELMET, 0x5B6B3A));
+        p.setItemSlot(EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, 0x66704A));
+        p.setItemSlot(EquipmentSlot.LEGS, dyed(Items.LEATHER_LEGGINGS, 0x5B6B3A));
+        p.setItemSlot(EquipmentSlot.FEET, dyed(Items.LEATHER_BOOTS, 0x2B2B2B));
+        p.getInventory().add(TccRaids.summons(p.getName().getString()));
+        p.getInventory().add(new ItemStack(Items.BREAD, 3));
+    }
+
+    /** ПКМ по шкафчику на складе штаба — забрать свои вещи. */
+    private static boolean tryLocker(ServerPlayer p, BlockPos pos) {
+        if (!CampWorld.inZone("lockers", Vec3.atCenterOf(pos))) return false;
+        CampPlayer cp = PLAYERS.get(p.getUUID());
+        if (cp == null) return false;
+        if (cp.locker.isEmpty()) {
+            p.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable("bpla.camp.locker_empty").withStyle(ChatFormatting.GRAY)));
+            return true;
+        }
+        give(p, unpack((ServerLevel) p.level(), cp.locker));
+        cp.locker = new ListTag();
+        p.level().playSound(null, pos, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 0.8f, 1.3f);
+        p.sendSystemMessage(Component.translatable("bpla.camp.locker_taken").withStyle(ChatFormatting.GREEN));
+        return true;
+    }
+
+    // ======================================================================
+    // Слабое место в заборе, ножницы
+    // ======================================================================
+
+    private static BlockState templateState(int tx, int ty, int tz) {
+        MaidanData m = CampWorld.data();
+        if (tx < 0 || ty < 0 || tz < 0 || tx >= m.w || ty >= m.h || tz >= m.d) return null;
+        int v = m.at(tx, ty, tz);
+        if (v <= MaidanData.FILL_STONE) return v == MaidanData.AIR ? Blocks.AIR.defaultBlockState() : null;
+        return m.palette[v];
+    }
+
+    private static void restoreCell(ServerLevel level, JsonArray c) {
+        BlockState st = templateState(c.get(0).getAsInt(), c.get(1).getAsInt(), c.get(2).getAsInt());
+        if (st != null) level.setBlock(CampWorld.wb(c), st, 2);
+    }
+
+    private static Block block(String id, Block fallback) {
+        Block b = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(id));
+        return b == Blocks.AIR ? fallback : b;
+    }
+
+    private static void chooseWeakSpot(ServerLevel level) {
+        JsonArray weak = CampWorld.layout().getAsJsonArray("weak");
+        activeWeak = ThreadLocalRandom.current().nextInt(weak.size());
+        Block rusty = block("exposed_copper_bars", Blocks.IRON_BARS);
+        for (int i = 0; i < weak.size(); i++) {
+            JsonObject w = weak.get(i).getAsJsonObject();
+            for (String k : new String[]{"bars", "trail", "wire", "graffiti"}) for (JsonElement e : w.getAsJsonArray(k)) restoreCell(level, e.getAsJsonArray());
+            if (i != activeWeak) continue;
+            for (JsonElement e : w.getAsJsonArray("bars")) {
+                BlockPos p = CampWorld.wb(e.getAsJsonArray());
+                level.setBlock(p, rusty.withPropertiesOf(level.getBlockState(p)), 2);
+            }
+            for (JsonElement e : w.getAsJsonArray("wire")) level.setBlock(CampWorld.wb(e.getAsJsonArray()), Blocks.AIR.defaultBlockState(), 2);
+            for (JsonElement e : w.getAsJsonArray("trail")) {
+                BlockPos p = CampWorld.wb(e.getAsJsonArray());
+                if (ThreadLocalRandom.current().nextInt(3) > 0) level.setBlock(p, Blocks.DIRT_PATH.defaultBlockState(), 2);
+            }
+            for (JsonElement e : w.getAsJsonArray("graffiti")) level.setBlock(CampWorld.wb(e.getAsJsonArray()), Blocks.RED_TERRACOTTA.defaultBlockState(), 2);
+            JsonArray hint = w.getAsJsonArray("hint");
+            String[] lines = new String[4];
+            for (int k = 0; k < 4; k++) lines[k] = k < hint.size() ? hint.get(k).getAsString() : (k == 3 ? "— Д." : "");
+            writeSign(level, CampWorld.wb(CampWorld.layout().getAsJsonArray("hint_sign")), lines);
+        }
+        CUT.clear();
+    }
+
+    private static void writeSign(ServerLevel level, BlockPos pos, String[] lines) {
+        if (!(level.getBlockEntity(pos) instanceof SignBlockEntity sign)) return;
+        net.minecraft.nbt.ListTag msgs = new net.minecraft.nbt.ListTag();
+        for (String l : lines) msgs.add(net.minecraft.nbt.StringTag.valueOf(l));
+        CompoundTag face = new CompoundTag();
+        face.put("messages", msgs);
+        face.putString("color", "black");
+        face.putBoolean("has_glowing_text", false);
+        CompoundTag t = new CompoundTag();
+        t.put("front_text", face);
+        t.put("back_text", face.copy());
+        t.putBoolean("is_waxed", true);
+        sign.loadCustomOnly(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), t));
+        sign.setChanged();
+        level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
+    }
+
+    /** Ножницы по рыжим прутьям активного слабого места: прорезать лаз (вся высота решётки в этом столбце). */
+    private static boolean tryCut(ServerPlayer p, BlockPos pos, ItemStack held) {
+        if (activeWeak < 0 || !held.is(Items.SHEARS)) return false;
+        JsonObject w = CampWorld.layout().getAsJsonArray("weak").get(activeWeak).getAsJsonObject();
+        boolean hit = false;
+        for (JsonElement e : w.getAsJsonArray("bars")) if (CampWorld.wb(e.getAsJsonArray()).equals(pos)) hit = true;
+        if (!hit) {
+            if (p.level().getBlockState(pos).is(Blocks.IRON_BARS))
+                p.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable("bpla.camp.bars_strong").withStyle(ChatFormatting.GRAY)));
+            return p.level().getBlockState(pos).is(Blocks.IRON_BARS);
+        }
+        ServerLevel level = (ServerLevel) p.level();
+        for (JsonElement e : w.getAsJsonArray("bars")) {
+            BlockPos q = CampWorld.wb(e.getAsJsonArray());
+            if (q.getX() == pos.getX() && q.getZ() == pos.getZ()) {
+                CUT.put(q, level.getBlockState(q));
+                level.setBlock(q, Blocks.AIR.defaultBlockState(), 3);
+            }
+        }
+        level.playSound(null, pos, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1f, 0.6f);
+        level.playSound(null, pos, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 0.8f, 1.3f);
+        held.hurtAndBreak(4, p, EquipmentSlot.MAINHAND);
+        // шум: охрана рядом может услышать
+        CampPlayer cp = PLAYERS.get(p.getUUID());
+        if (cp != null) {
+            for (TccEntity g : level.getEntitiesOfClass(TccEntity.class, p.getBoundingBox().inflate(CampAI.night(level) ? 8 : 14), x -> x.role() == TccEntity.GUARD)) {
+                if (ThreadLocalRandom.current().nextDouble() < 0.5) {
+                    alert(p, cp, g, "noise");
+                    break;
+                }
+            }
+        }
+        return true;
+    }
+
+    // ======================================================================
+    // Подкуп чергового
+    // ======================================================================
+
+    private static boolean tryBribe(ServerPlayer p, TccEntity t, ItemStack held) {
+        if (t.role() != TccEntity.DUTY || !held.is(Items.EMERALD)) return false;
+        CampPlayer cp = PLAYERS.get(p.getUUID());
+        if (cp == null) return false;
+        int n = held.getCount();
+        if (n < 5) {
+            p.sendSystemMessage(Component.translatable("bpla.camp.bribe_few").withStyle(ChatFormatting.GRAY));
+            return true;
+        }
+        held.shrink(n);
+        double chance = Math.min(0.85, 0.2 + n * 0.03);          // 10 → 50%, 20 → 80%
+        ServerLevel level = (ServerLevel) p.level();
+        if (ThreadLocalRandom.current().nextDouble() < chance) {
+            cp.bribedUntil = now(level.getServer()) + 600;
+            CampBuses.openGates(level, 25);
+            p.sendSystemMessage(Component.translatable("bpla.camp.bribe_ok").withStyle(ChatFormatting.GREEN));
+            BplaThreat.LOG.info("[CAMP] bribe ok ({} emeralds)", n);
+        } else {
+            p.sendSystemMessage(Component.translatable("bpla.camp.bribe_fail").withStyle(ChatFormatting.RED));
+            alert(p, cp, t, "bribe");
+            BplaThreat.LOG.info("[CAMP] bribe failed ({} emeralds)", n);
+        }
+        return true;
+    }
+
+    // ======================================================================
+    // Взаимодействия (из событий Fabric)
+    // ======================================================================
+
+    public static InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+        if (!(player instanceof ServerPlayer p) || !CampWorld.isCamp(level)) return InteractionResult.PASS;
+        BlockPos pos = hit.getBlockPos();
+        BlockState st = level.getBlockState(pos);
+        if (st.getBlock() instanceof BedBlock) {
+            p.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable("bpla.camp.no_sleep").withStyle(ChatFormatting.GRAY)));
+            return InteractionResult.FAIL;
+        }
+        if (hand == InteractionHand.MAIN_HAND && tryCut(p, pos, p.getItemInHand(hand))) return InteractionResult.SUCCESS;
+        if (hand == InteractionHand.MAIN_HAND && st.is(Blocks.LIGHT_GRAY_CONCRETE) && tryLocker(p, pos)) return InteractionResult.SUCCESS;
+        return InteractionResult.PASS;
+    }
+
+    public static InteractionResult onUseEntity(Player player, Level level, InteractionHand hand, Entity e) {
+        if (!(player instanceof ServerPlayer p) || !CampWorld.isCamp(level) || hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+        if (e instanceof TccEntity t && tryBribe(p, t, p.getItemInHand(hand))) return InteractionResult.SUCCESS;
+        if (e instanceof BusEntity bus && PLAYERS.containsKey(p.getUUID())) {
+            ServerLevel sl = (ServerLevel) level;
+            if (!CampBuses.boardable(sl, bus)) {
+                p.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable("bpla.camp.bus_closed").withStyle(ChatFormatting.GRAY)));
+                return InteractionResult.SUCCESS;
+            }
+            TccEntity seen = seenBy(sl, p, 12);
+            if (seen != null) {
+                alert(p, PLAYERS.get(p.getUUID()), seen, "bus");
+                return InteractionResult.SUCCESS;
+            }
+            CampBuses.hide(sl, bus, p);
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.PASS;
+    }
+
+    // ======================================================================
+    // Охрана: обзор, тревога, гауптвахта
+    // ======================================================================
+
+    /** Кто из охраны видит игрока (с учётом ночи, приседания и прожекторов). */
+    private static TccEntity seenBy(ServerLevel level, ServerPlayer p, double baseRange) {
+        boolean night = CampAI.night(level);
+        boolean lit = night && inBeam(p);
+        double k = (night && !lit ? 0.5 : 1.0) * (p.isShiftKeyDown() ? 0.55 : 1.0);
+        for (TccEntity g : level.getEntitiesOfClass(TccEntity.class, p.getBoundingBox().inflate(36), x -> x.isAlive())) {
+            int r = g.role();
+            double range;
+            if (r == TccEntity.TOWER) range = (lit ? 34 : 26) * k;
+            else if (r == TccEntity.GUARD || r == TccEntity.DUTY) range = baseRange * k;
+            else if (r == TccEntity.OFFICER) range = baseRange * 0.6 * k;
+            else continue;
+            if (g.distanceToSqr(p) > range * range) continue;
+            // смотрит ли в сторону игрока (вышки и охрана — 240°, остальные — 160°)
+            Vec3 look = Vec3.directionFromRotation(0, g.getYHeadRot());
+            Vec3 to = p.position().subtract(g.position()).normalize();
+            double dot = look.x * to.x + look.z * to.z;
+            if (dot < (r == TccEntity.TOWER || r == TccEntity.GUARD ? -0.5 : 0.17)) continue;
+            if (g.hasLineOfSight(p)) return g;
+        }
+        return null;
+    }
+
+    private static void alert(ServerPlayer p, CampPlayer cp, TccEntity by, String why) {
+        ServerLevel level = (ServerLevel) p.level();
+        long t = now(level.getServer());
+        if (cp.jailUntil > t) return;
+        boolean fresh = cp.alertUntil < t;
+        cp.alertUntil = t + 400;
+        // ближайшие охранники бегут к игроку (вартовий на вышке — зовёт)
+        int n = 0;
+        for (TccEntity g : level.getEntitiesOfClass(TccEntity.class, p.getBoundingBox().inflate(40), x -> x.role() == TccEntity.GUARD && x.isAlive())) {
+            if (n++ >= 3) break;
+            g.setTarget(p);
+        }
+        if (fresh) {
+            p.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable("bpla.camp.spotted." + why).withStyle(ChatFormatting.RED)));
+            level.playSound(null, by.getX(), by.getY() + 1.5, by.getZ(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, 2f, 1.8f);
+            BplaThreat.LOG.info("[CAMP] {} spotted ({})", p.getName().getString(), why);
+        }
+    }
+
+    private static void jail(ServerPlayer p, CampPlayer cp) {
+        ServerLevel level = (ServerLevel) p.level();
+        JsonArray cells = CampWorld.layout().getAsJsonArray("cells");
+        if (cells == null || cells.isEmpty()) return;
+        JsonArray c = cells.get(ThreadLocalRandom.current().nextInt(cells.size())).getAsJsonArray();
+        Vec3 at = CampWorld.wv(c);
+        if (CampBuses.isHidden(p)) CampBuses.unhide(p);
+        p.stopRiding();
+        p.teleportTo(at.x, at.y, at.z);
+        long t = now(level.getServer());
+        cp.jailUntil = t + BplaConfig.get().campJailSeconds * 20L;
+        cp.alertUntil = 0;
+        for (TccEntity g : level.getEntitiesOfClass(TccEntity.class, p.getBoundingBox().inflate(64), x -> x.getTarget() == p)) g.setTarget(null);
+        ThreatManager.title(p, Component.translatable("bpla.camp.jail.title").withStyle(ChatFormatting.RED),
+                Component.translatable("bpla.camp.jail.sub", BplaConfig.get().campJailSeconds));
+        level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1f, 0.8f);
+        BplaThreat.LOG.info("[CAMP] {} jailed", p.getName().getString());
+    }
+
+    private static void release(ServerPlayer p) {
+        JsonArray doors = CampWorld.layout().getAsJsonArray("barracks_doors");
+        Vec3 d = CampWorld.wv(doors.get(0).getAsJsonArray()).add(0, 0, 3);
+        p.teleportTo(d.x, d.y, d.z);
+        p.sendSystemMessage(Component.translatable("bpla.camp.jail.free").withStyle(ChatFormatting.GRAY));
+    }
+
+    private static boolean inBeam(ServerPlayer p) {
+        for (BlockPos l : LIGHTS) if (l.distToCenterSqr(p.position()) < 5 * 5) return true;
         return false;
     }
 
-    public static void onHitPlayer(TccEntity t, ServerPlayer p) {
+    /** Прожекторы вышек ночью: «пятно» света (световой блок) скользит по территории. */
+    private static void tickSearchlights(ServerLevel level) {
+        for (BlockPos l : LIGHTS) if (level.getBlockState(l).is(Blocks.LIGHT)) level.setBlock(l, Blocks.AIR.defaultBlockState(), 3);
+        LIGHTS.clear();
+        if (!CampAI.night(level)) return;
+        long t = level.getGameTime();
+        JsonArray towers = CampWorld.layout().getAsJsonArray("towers");
+        Vec3 c = CampWorld.w(150, CampWorld.ground, 120);
+        for (int i = 0; i < towers.size(); i++) {
+            Vec3 tw = CampWorld.wv(towers.get(i).getAsJsonArray());
+            Vec3 in = c.subtract(tw).multiply(1, 0, 1).normalize();
+            double a = Math.sin(t / 60.0 + i * 1.7) * 0.9;                  // качание ±50°
+            double cs = Math.cos(a), sn = Math.sin(a);
+            Vec3 dir = new Vec3(in.x * cs - in.z * sn, 0, in.x * sn + in.z * cs);
+            double dist = 14 + 8 * Math.sin(t / 37.0 + i);
+            Vec3 pt = tw.add(dir.scale(dist));
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(pt.x), (int) Math.floor(pt.z));
+            BlockPos lp = BlockPos.containing(pt.x, y, pt.z);
+            if (level.getBlockState(lp).isAir()) {
+                level.setBlock(lp, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 15), 3);
+                LIGHTS.add(lp);
+            }
+            if (t % 20 == 0) {
+                Vec3 from = tw.add(0, 1, 0);
+                for (int k = 2; k < 12; k += 2) {
+                    Vec3 q = from.lerp(Vec3.atBottomCenterOf(lp), k / 12.0);
+                    level.sendParticles(ParticleTypes.END_ROD, q.x, q.y, q.z, 1, 0.05, 0.05, 0.05, 0);
+                }
+            }
+        }
     }
 
-    public static void onPlayerHitTcc(TccEntity t, ServerPlayer p) {
-    }
-
-    /** Бус уехал с игроком внутри. */
-    public static void receive(ServerPlayer p, Vec3 busEnd, BlockPos home) {
-        p.stopRiding();
-        p.removeEffect(MobEffects.INVISIBILITY);
-        ServerLevel level = (ServerLevel) p.level();
-        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(busEnd.x), Mth.floor(busEnd.z));
-        p.teleportTo(busEnd.x, y, busEnd.z);
-        p.sendSystemMessage(Component.translatable("bpla.tcc.dropped").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
-    }
+    // ======================================================================
+    // Ход: побег, ВЛК, гауптвахта, обстрел
+    // ======================================================================
 
     public static void tick(MinecraftServer server) {
+        CampWorld.tick(server);
+        Wanted.tick(server);
+        tickReturns(server);
+        ServerLevel camp = CampWorld.level(server);
+        if (camp == null || !CampWorld.isBuilt()) return;
+        long t = now(server);
+        if (server.getTickCount() % 10 == 0) tickSearchlights(camp);
+        if (server.getTickCount() % 200 == 0) CampWorld.sweepMonsters(camp);
+        CampBuses.tick(camp);
+        if (PLAYERS.isEmpty()) {
+            strikeAt = -1;
+            strikeStage = 0;
+            if (bar != null) bar.removeAllPlayers();
+            return;
+        }
+        Iterator<Map.Entry<UUID, CampPlayer>> it = PLAYERS.entrySet().iterator();
+        List<ServerPlayer> escapedNow = new ArrayList<>();
+        while (it.hasNext()) {
+            CampPlayer cp = it.next().getValue();
+            ServerPlayer p = server.getPlayerList().getPlayer(cp.id);
+            if (p == null) continue;                                         // вышел из игры — ждём
+            if (!CampWorld.isCamp(p.level())) {
+                if (cp.arrivedInCamp && !CampBuses.isHidden(p)) {             // ушёл командой/порталом — считаем побегом
+                    escapedNow.add(p);
+                }
+                continue;
+            }
+            if (cp.jailUntil > 0 && cp.jailUntil <= t) {
+                cp.jailUntil = 0;
+                release(p);
+            }
+            if (cp.arrivedInCamp && CampWorld.escaped(p.position()) && !CampBuses.isHidden(p)) {
+                escapedNow.add(p);
+                continue;
+            }
+            // ВЛК: прошёл коридор комиссии
+            if (!cp.vlk && inBox(p.position(), CampWorld.layout().getAsJsonArray("vlk_stamp"))) {
+                cp.vlk = true;
+                ThreatManager.title(p, Component.translatable("bpla.camp.fit.title").withStyle(ChatFormatting.DARK_GREEN, ChatFormatting.BOLD),
+                        Component.translatable("bpla.camp.fit.sub"));
+                camp.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.7f, 1.6f);
+            }
+            // охрана: обзор каждые 10 тиков
+            if (t % 10 == 0 && cp.jailUntil <= t && cp.bribedUntil <= t && !CampBuses.isHidden(p) && strikeStage < 2
+                    && !p.isCreative() && !p.isSpectator()) {
+                String zone = CampWorld.restrictedAt(p.position());
+                boolean night = CampAI.night(camp) && camp.canSeeSky(p.blockPosition().above())
+                        && !CampWorld.inZone("barracks", p.position()) && !CampWorld.inZone("smoking", p.position());
+                if (zone != null || night) {
+                    TccEntity g = seenBy(camp, p, 18);
+                    if (g != null) alert(p, cp, g, zone != null ? "zone" : "night");
+                    else if (t - cp.warned > 200 && zone != null) {
+                        cp.warned = t;
+                        p.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable("bpla.camp.restricted").withStyle(ChatFormatting.GOLD)));
+                    }
+                }
+                if (cp.alertUntil > 0 && cp.alertUntil < t) {               // потеряли из виду
+                    cp.alertUntil = 0;
+                    for (TccEntity g : camp.getEntitiesOfClass(TccEntity.class, p.getBoundingBox().inflate(64), x -> x.getTarget() == p)) g.setTarget(null);
+                }
+            }
+        }
+        for (ServerPlayer p : escapedNow) escaped(p, "fence");
+        tickBar(server, camp, t);
+        tickStrike(server, camp, t);
     }
 
+    private static boolean inBox(Vec3 p, JsonArray b) {
+        if (b == null) return false;
+        BlockPos a = CampWorld.wb(b.get(0).getAsInt(), b.get(1).getAsInt(), b.get(2).getAsInt());
+        BlockPos c = CampWorld.wb(b.get(3).getAsInt(), b.get(4).getAsInt(), b.get(5).getAsInt());
+        return p.x >= a.getX() && p.x < c.getX() + 1 && p.y >= a.getY() && p.y < c.getY() + 1 && p.z >= a.getZ() && p.z < c.getZ() + 1;
+    }
+
+    private static void tickBar(MinecraftServer server, ServerLevel camp, long t) {
+        if (server.getTickCount() % 20 != 0) return;
+        for (CampPlayer cp : PLAYERS.values()) {
+            ServerPlayer p = server.getPlayerList().getPlayer(cp.id);
+            ServerBossEvent b = BARS.computeIfAbsent(cp.id, k -> new ServerBossEvent(UUID.randomUUID(), Component.empty(),
+                    BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS));
+            if (p == null || !CampWorld.isCamp(p.level())) {
+                b.removeAllPlayers();
+                continue;
+            }
+            long left = Math.max(0, cp.deadline - t);
+            if (strikeStage >= 1) {
+                b.setName(Component.translatable("bpla.camp.bar.alert").withStyle(ChatFormatting.RED));
+                b.setColor(BossEvent.BossBarColor.RED);
+            } else {
+                String key = cp.jailUntil > t ? "bpla.camp.bar.jail" : "bpla.camp.bar";
+                b.setName(Component.translatable(key, left / 24000, (left % 24000) / 1000));
+                b.setColor(cp.jailUntil > t ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.YELLOW);
+            }
+            double total = (cp.recaptured ? BplaConfig.get().campRecaptureDays : BplaConfig.get().campDays) * 24000 + 24000;
+            b.setProgress((float) Math.max(0, Math.min(1, left / total)));
+            b.addPlayer(p);
+        }
+    }
+
+    /** Последняя ночь: тревога, затем удар шахедов и ракет по учебке. Кто остался — погибает. */
+    private static void tickStrike(MinecraftServer server, ServerLevel camp, long t) {
+        if (strikeAt < 0) return;
+        if (strikeStage == 0 && t >= strikeAt - 1200) {
+            strikeStage = 1;
+            strikeT0 = t;
+            for (ServerPlayer p : campPlayers(server)) {
+                p.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.ALERT_SIREN), SoundSource.HOSTILE,
+                        p.getX(), p.getY() + 8, p.getZ(), 1.5f, 1f, camp.getRandom().nextLong()));
+                ThreatManager.title(p, Component.translatable("bpla.camp.alert.title").withStyle(ChatFormatting.RED),
+                        Component.translatable("bpla.camp.alert.sub"));
+            }
+            BplaThreat.LOG.info("[CAMP] strike alert");
+        }
+        if (strikeStage == 1 && t >= strikeAt) {
+            strikeStage = 2;
+            strikeT0 = t;
+            BplaThreat.LOG.info("[CAMP] strike");
+        }
+        if (strikeStage == 2) {
+            long k = t - strikeT0;
+            if (k % 25 == 0 && k <= 300) hit(camp, (int) (k / 25));
+            if (k > 320) {
+                strikeStage = 3;
+                for (ServerPlayer p : campPlayers(server)) {
+                    if (CampWorld.insideFence(p.position()) || !CampWorld.escaped(p.position())) killInStrike(camp, p);
+                }
+                // лагерь отстраивается, сессия закончена
+                PLAYERS.clear();
+                for (ServerBossEvent b : BARS.values()) b.removeAllPlayers();
+                strikeAt = -1;
+                strikeStage = 0;
+                CampAI.reset();
+                CampWorld.build(server, () -> chooseWeakSpot(camp));
+            }
+        }
+    }
+
+    private static List<ServerPlayer> campPlayers(MinecraftServer server) {
+        List<ServerPlayer> out = new ArrayList<>();
+        for (CampPlayer cp : PLAYERS.values()) {
+            ServerPlayer p = server.getPlayerList().getPlayer(cp.id);
+            if (p != null && CampWorld.isCamp(p.level())) out.add(p);
+        }
+        return out;
+    }
+
+    /** Один удар: шахед (взрыв с огнём, гул) или ракета (с неба, мощнее) по зданию лагеря. */
+    private static void hit(ServerLevel camp, int i) {
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        String[] targets = {"barracks", "hq", "canteen", "garage", "parade", "barracks", "guardhouse", "range", "barracks", "kpp_hall", "boiler", "sports", "hq"};
+        List<int[]> zs = CampWorld.zone(targets[i % targets.length]);
+        Vec3 p;
+        if (zs.isEmpty()) p = CampWorld.w(150, CampWorld.ground, 120);
+        else {
+            int[] z = zs.get(r.nextInt(zs.size()));
+            p = new Vec3(r.nextInt(z[0], z[3] + 1) + 0.5, 0, r.nextInt(z[2], z[5] + 1) + 0.5);
+        }
+        int y = camp.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) p.x, (int) p.z);
+        p = new Vec3(p.x, y, p.z);
+        boolean missile = i % 3 == 2;
+        if (missile) {
+            var m = new com.bpla.threat.entity.MissileEntity(com.bpla.threat.ModEntities.MISSILE, camp);
+            m.launch(p.add(r.nextDouble(-30, 30), 160, r.nextDouble(-30, 30)), p, BplaConfig.get().missileSpeed);
+            camp.addFreshEntity(m);
+        } else {
+            final Vec3 at = p;
+            camp.explode(null, at.x, at.y, at.z, 4.5f, true, Level.ExplosionInteraction.TNT);
+            camp.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y + 1, at.z, 2, 1.5, 1, 1.5, 0);
+            for (ServerPlayer pl : camp.players()) {
+                if (pl.position().distanceToSqr(at) < 160 * 160)
+                    pl.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.DRONE_BUZZ), SoundSource.HOSTILE,
+                            at.x, at.y + 20, at.z, 3f, 1f, r.nextLong()));
+            }
+        }
+    }
+
+    private static void killInStrike(ServerLevel camp, ServerPlayer p) {
+        Holder<DamageType> type = camp.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
+                .getOrThrow(ResourceKey.create(Registries.DAMAGE_TYPE, BplaThreat.id("camp_strike")));
+        CampPlayer cp = PLAYERS.get(p.getUUID());
+        if (cp != null && !cp.locker.isEmpty()) RETURNS.add(new Object[]{p.getUUID(), cp.locker, 0L});     // вещи вернут сразу
+        restoreMode(p, cp);
+        Achievements.award(p, "tcc_too_late");
+        p.hurtServer(camp, new DamageSource(type), 10000f);
+        BplaThreat.LOG.info("[CAMP] {} died in the strike", p.getName().getString());
+    }
+
+    private static void restoreMode(ServerPlayer p, CampPlayer cp) {
+        GameType g = GameType.byName(cp == null ? "survival" : cp.prevMode, GameType.SURVIVAL);
+        if (p.gameMode.getGameModeForPlayer() != g) p.setGameMode(g);
+    }
+
+    /** Побег удался: домой, «У розшуку» на 3 дня; вещи из шкафчика привезут через сутки. */
+    public static void escaped(ServerPlayer p, String route) {
+        CampPlayer cp = PLAYERS.remove(p.getUUID());
+        if (cp == null) return;
+        MinecraftServer server = p.level().getServer();
+        ServerBossEvent b = BARS.remove(p.getUUID());
+        if (b != null) b.removeAllPlayers();
+        if (CampBuses.isHidden(p)) CampBuses.unhide(p);
+        p.stopRiding();
+        p.removeEffect(MobEffects.INVISIBILITY);
+        restoreMode(p, cp);
+        boolean lastMoment = strikeStage >= 1;
+        ServerLevel home = server.getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.parse(cp.homeDim)));
+        if (home == null) home = server.overworld();
+        int y = home.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(cp.hx), (int) Math.floor(cp.hz));
+        p.teleportTo(home, cp.hx, Math.max(y, home.getMinY() + 1), cp.hz, java.util.Set.of(), p.getYRot(), 0f, true);
+        Achievements.award(p, "tcc_escape");
+        if (lastMoment) Achievements.award(p, "tcc_last_moment");
+        BplaStats.player(p).campEscapes++;
+        ThreatManager.title(p, Component.translatable("bpla.camp.escaped.title").withStyle(ChatFormatting.GREEN),
+                Component.translatable("bpla.camp.escaped.sub"));
+        if (!cp.locker.isEmpty()) {
+            RETURNS.add(new Object[]{p.getUUID(), cp.locker, now(server) + 24000L});
+            p.sendSystemMessage(Component.translatable("bpla.camp.items_later").withStyle(ChatFormatting.GRAY));
+        }
+        Wanted.start(p, BplaConfig.get().wantedDays);
+        BplaThreat.LOG.info("[CAMP] {} escaped via {}", p.getName().getString(), route);
+    }
+
+    /** Вещи после побега (через сутки) или после гибели (сразу при возрождении). */
+    private static void tickReturns(MinecraftServer server) {
+        if (RETURNS.isEmpty() || server.getTickCount() % 40 != 0) return;
+        long t = now(server);
+        Iterator<Object[]> it = RETURNS.iterator();
+        while (it.hasNext()) {
+            Object[] r = it.next();
+            if ((Long) r[2] > t) continue;
+            ServerPlayer p = server.getPlayerList().getPlayer((UUID) r[0]);
+            if (p == null || !p.isAlive() || CampWorld.isCamp(p.level())) continue;
+            give(p, unpack((ServerLevel) p.level(), (ListTag) r[1]));
+            p.sendSystemMessage(Component.translatable("bpla.camp.items_back").withStyle(ChatFormatting.GREEN));
+            it.remove();
+        }
+    }
+
+    /** Снова пойман (патруль) — в учебку на 1 день. */
+    public static void recapture(ServerPlayer p) {
+        Wanted.stop(p.getUUID());
+        ThreatManager.title(p, Component.translatable("bpla.camp.caught.title").withStyle(ChatFormatting.RED), Component.translatable("bpla.camp.caught.sub"));
+        receive(p, p.level().dimension().identifier().toString(), p.position(), true);
+    }
+
+    public static void onPlayerDeath(ServerPlayer p) {
+        CampPlayer cp = PLAYERS.remove(p.getUUID());
+        if (cp == null) return;
+        if (!cp.locker.isEmpty()) RETURNS.add(new Object[]{p.getUUID(), cp.locker, 0L});
+        restoreMode(p, cp);
+        ServerBossEvent b = BARS.remove(p.getUUID());
+        if (b != null) b.removeAllPlayers();
+    }
+
+    // ======================================================================
+    // Команды
+    // ======================================================================
+
+    public static String status(MinecraftServer server) {
+        long t = now(server);
+        return String.format("Учебка: построена=%s строится=%s, игроков %d, слабое место %d, обстрел через %s, этап %d, розшук %d",
+                CampWorld.isBuilt(), CampWorld.isBuilding(), PLAYERS.size(), activeWeak, strikeAt < 0 ? "—" : (strikeAt - t) + " т.", strikeStage, Wanted.count());
+    }
+
+    public static void forceStrike(MinecraftServer server) {
+        if (!PLAYERS.isEmpty()) strikeAt = now(server) + 1300;
+    }
+
+    // ======================================================================
+    // Сохранение
+    // ======================================================================
+
     static void save(CompoundTag root) {
+        CompoundTag c = new CompoundTag();
+        c.putBoolean("built", CampWorld.isBuilt());
+        c.putInt("weak", activeWeak);
+        c.putLong("strike", strikeAt);
+        ListTag ps = new ListTag();
+        for (CampPlayer cp : PLAYERS.values()) {
+            CompoundTag t = new CompoundTag();
+            t.putString("id", cp.id.toString());
+            t.putString("dim", cp.homeDim);
+            t.putDouble("hx", cp.hx);
+            t.putDouble("hy", cp.hy);
+            t.putDouble("hz", cp.hz);
+            t.putLong("deadline", cp.deadline);
+            t.putLong("arrived", cp.arrived);
+            t.putString("mode", cp.prevMode);
+            t.put("locker", cp.locker);
+            t.putBoolean("vlk", cp.vlk);
+            t.putBoolean("re", cp.recaptured);
+            t.putBoolean("in", cp.arrivedInCamp);
+            ps.add(t);
+        }
+        c.put("players", ps);
+        ListTag rs = new ListTag();
+        for (Object[] r : RETURNS) {
+            CompoundTag t = new CompoundTag();
+            t.putString("id", r[0].toString());
+            t.put("items", (ListTag) r[1]);
+            t.putLong("at", (Long) r[2]);
+            rs.add(t);
+        }
+        c.put("returns", rs);
+        Wanted.save(c);
+        root.put("camp", c);
     }
 
     static void load(MinecraftServer server, CompoundTag root) {
+        PLAYERS.clear();
+        RETURNS.clear();
+        BARS.clear();
+        LIGHTS.clear();
+        CampBuses.clear();
+        CampAI.reset();
+        strikeStage = 0;
+        CompoundTag c = root.getCompoundOrEmpty("camp");
+        CampWorld.setBuilt(c.getBooleanOr("built", false));
+        activeWeak = c.getIntOr("weak", -1);
+        strikeAt = c.getLongOr("strike", -1L);
+        for (var e : c.getListOrEmpty("players")) {
+            if (!(e instanceof CompoundTag t)) continue;
+            CampPlayer cp = new CampPlayer();
+            cp.id = UUID.fromString(t.getStringOr("id", UUID.randomUUID().toString()));
+            cp.homeDim = t.getStringOr("dim", "minecraft:overworld");
+            cp.hx = t.getDoubleOr("hx", 0);
+            cp.hy = t.getDoubleOr("hy", 100);
+            cp.hz = t.getDoubleOr("hz", 0);
+            cp.deadline = t.getLongOr("deadline", 0L);
+            cp.arrived = t.getLongOr("arrived", 0L);
+            cp.prevMode = t.getStringOr("mode", "survival");
+            cp.locker = t.getListOrEmpty("locker");
+            cp.vlk = t.getBooleanOr("vlk", false);
+            cp.recaptured = t.getBooleanOr("re", false);
+            cp.arrivedInCamp = t.getBooleanOr("in", true);
+            PLAYERS.put(cp.id, cp);
+        }
+        for (var e : c.getListOrEmpty("returns")) {
+            if (!(e instanceof CompoundTag t)) continue;
+            RETURNS.add(new Object[]{UUID.fromString(t.getStringOr("id", UUID.randomUUID().toString())), t.getListOrEmpty("items"), t.getLongOr("at", 0L)});
+        }
+        Wanted.load(c);
     }
 }

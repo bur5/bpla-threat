@@ -143,3 +143,18 @@ javap -classpath "$CP" -public net.minecraft.world.level.Level | grep -iE "time|
 echo "=== v12 api ==="
 javap -classpath "$CP" -public net.minecraft.world.item.component.SwingAnimation 2>&1 | head -30
 javap -classpath "$CP" -c net.minecraft.world.entity.ai.goal.MeleeAttackGoal | grep -E "invoke.*(swing|Swing)" | head
+echo "=== v13 api (camp) ==="
+javap -classpath "$CP" -public net.minecraft.server.level.ServerPlayer | grep -iE "gamemode|GameType|setCamera|isChangingDimension|respawn"
+javap -classpath "$CP" -public net.minecraft.server.level.ServerPlayerGameMode | head -30
+javap -classpath "$CP" -public net.minecraft.world.entity.player.Inventory | head -60
+javap -classpath "$CP" -protected net.minecraft.world.entity.LivingEntity | grep -iE "sleep|lineOfSight|hasLineOfSight"
+javap -classpath "$CP" -public net.minecraft.world.entity.Entity | grep -iE "shift|crouch|discrete|isSteppingCarefully|hasLineOfSight"
+javap -classpath "$CP" -public net.minecraft.resources.RegistryOps | head -20
+javap -classpath "$CP" -public net.minecraft.world.item.ItemStack | grep -iE "CODEC|parse|save\("
+javap -classpath "$CP" -public net.minecraft.world.damagesource.DamageSource | head -30
+javap -classpath "$CP" -public net.minecraft.world.damagesource.DamageSources | grep -iE "source\(|generic|fellOutOfWorld|explosion" | head
+javap -classpath "$CP" -public net.minecraft.core.HolderLookup\$Provider | head -20
+for j in $(find ~/.gradle -name "fabric-events-interaction*.jar" | grep -v sources | head -1); do javap -classpath "$j" -public net.fabricmc.fabric.api.event.player.UseBlockCallback net.fabricmc.fabric.api.event.player.UseEntityCallback net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents 2>&1 | head -40; done
+for j in $(find ~/.gradle -name "fabric-entity-events*.jar" | grep -v sources | head -1); do javap -classpath "$j" -public net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents 2>&1 | head -40; done
+unzip -p "$C" data/minecraft/dimension_type/overworld.json 2>/dev/null | head -40
+unzip -l "$C" | grep -E "dimension_type|worldgen/flat" | head

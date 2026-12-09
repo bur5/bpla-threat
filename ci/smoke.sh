@@ -93,6 +93,14 @@ send "bpla tcc status" 2
 say_if "unless entity @e[type=bpla_threat:bus]" "TCC_BUS_GONE"
 send "bpla tcc return" 12
 send "bpla tcc status" 2
+# --- Учебка: постройка в своём измерении, люди, бусы ---
+send "bpla camp build" 60
+send "bpla camp status" 2
+send "execute in bpla_threat:training_camp if entity @e[type=bpla_threat:tcc]" 1
+say_if "in bpla_threat:training_camp if entity @e[type=bpla_threat:tcc]" "CAMP_PEOPLE_OK"
+say_if "in bpla_threat:training_camp if entity @e[type=bpla_threat:bus]" "CAMP_BUS_OK"
+say_if "in bpla_threat:training_camp if block -116 45 -92 minecraft:iron_bars" "CAMP_FENCE_OK"
+send "execute in bpla_threat:training_camp run data get block -116 45 -92" 1
 # --- Майдан командой ---
 send "forceload add 300 0 479 279" 8
 send "forceload add 480 0 655 279" 15

@@ -47,7 +47,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * берёт на поводок и ведёт к бусу; пытается задержать игрока. Железные големы считают их врагами.
  */
 public class TccEntity extends PathfinderMob implements Enemy {
-    public static final int SHIELD = 0, SWORD = 1, COMMANDER = 2, PATROL = 3, GUARD = 4, RECRUIT = 5;
+    public static final int SHIELD = 0, SWORD = 1, COMMANDER = 2, PATROL = 3, GUARD = 4, RECRUIT = 5,
+            OFFICER = 6, COOK = 7, DOCTOR = 8, DUTY = 9, DRIVER = 10, TOWER = 11;
     private static final EntityDataAccessor<Integer> DATA_ROLE = SynchedEntityData.defineId(TccEntity.class, EntityDataSerializers.INT);
 
     /** Облава, к которой относится (0 — нет). */
@@ -58,6 +59,12 @@ public class TccEntity extends PathfinderMob implements Enemy {
     public boolean huntsPlayers;
     private boolean equipped;
     private int orphanTicks;
+    /** Учебка: своё место (пост, кабинет, кухня), маршрут патруля (−1 — нет). */
+    public net.minecraft.core.BlockPos home;
+    public int patrolRoute = -1, patrolIdx;
+    /** Патруль «У розшуку»: за кем охотится. */
+    public UUID hunting;
+    public long bornAt;
 
     public TccEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -86,7 +93,7 @@ public class TccEntity extends PathfinderMob implements Enemy {
     }
 
     public void setRole(int r) {
-        this.entityData.set(DATA_ROLE, Mth.clamp(r, 0, RECRUIT));
+        this.entityData.set(DATA_ROLE, Mth.clamp(r, 0, TOWER));
         equipped = false;
     }
 
@@ -100,6 +107,9 @@ public class TccEntity extends PathfinderMob implements Enemy {
         out.putInt("BplaRole", role());
         out.putLong("BplaRaid", raidId);
         out.putBoolean("BplaEquipped", equipped);
+        out.putLong("BplaHome", home == null ? Long.MIN_VALUE : home.asLong());
+        out.putInt("BplaPatrol", patrolRoute);
+        if (hunting != null) out.putString("BplaHunt", hunting.toString());
     }
 
     @Override
@@ -108,6 +118,21 @@ public class TccEntity extends PathfinderMob implements Enemy {
         this.entityData.set(DATA_ROLE, in.getIntOr("BplaRole", SHIELD));
         raidId = in.getLongOr("BplaRaid", 0L);
         equipped = in.getBooleanOr("BplaEquipped", false);
+        long h = in.getLongOr("BplaHome", Long.MIN_VALUE);
+        home = h == Long.MIN_VALUE ? null : net.minecraft.core.BlockPos.of(h);
+        patrolRoute = in.getIntOr("BplaPatrol", -1);
+        String hu = in.getStringOr("BplaHunt", "");
+        hunting = hu.isEmpty() ? null : UUID.fromString(hu);
+    }
+
+    public void setHome(net.minecraft.core.BlockPos p) {
+        this.home = p;
+    }
+
+    /** Люди учебки (не облава): у них свой распорядок. */
+    public boolean campRole() {
+        int r = role();
+        return r == GUARD || r == RECRUIT || r >= OFFICER;
     }
 
     // ================= ИИ =================
@@ -130,10 +155,11 @@ public class TccEntity extends PathfinderMob implements Enemy {
         });
         this.goalSelector.addGoal(4, new CaptureGoal(this));
         this.goalSelector.addGoal(5, new ReturnToBusGoal(this));
+        this.goalSelector.addGoal(5, new CampGoal(this));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.7) {
             @Override
             public boolean canUse() {
-                return role() != GUARD && super.canUse();
+                return !campRole() && super.canUse();
             }
         });
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10.0f));
@@ -145,6 +171,11 @@ public class TccEntity extends PathfinderMob implements Enemy {
 
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
+        if (target instanceof ServerPlayer sp && com.bpla.threat.tcc.CampWorld.isCamp(level)) {
+            com.bpla.threat.tcc.TccCamp.onHitPlayer(this, sp);           // охрана не бьёт — задерживает
+            com.bpla.threat.tcc.Swing.main(this);
+            return true;
+        }
         boolean ok = super.doHurtTarget(level, target);
         if (ok && target instanceof ServerPlayer sp) TccRaids.onHitPlayer(this, sp);
         if (ok && target instanceof ProtesterEntity p) ProtesterEntity.rallyAgainst(level, p, this);
@@ -178,7 +209,7 @@ public class TccEntity extends PathfinderMob implements Enemy {
             equip();
         }
         // «осиротевший» работник облавы (облава закончилась или мир перезапущен) — уходит
-        if (raidId != 0 && !TccRaids.isActive(raidId)) {
+        if (raidId > 0 && !TccRaids.isActive(raidId)) {
             if (++orphanTicks > 60) {
                 TccRaids.releaseCaptiveOf(level, this);
                 this.discard();
@@ -186,6 +217,7 @@ public class TccEntity extends PathfinderMob implements Enemy {
         } else {
             orphanTicks = 0;
         }
+        if (bornAt == 0) bornAt = level.getGameTime();
     }
 
     private void equip() {
@@ -209,15 +241,25 @@ public class TccEntity extends PathfinderMob implements Enemy {
                 this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
                 this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
             }
+            case TOWER -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.SPYGLASS));
+            case OFFICER, DUTY -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(r.nextBoolean() ? Items.PAPER : Items.BOOK));
+            case COOK -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOWL));
+            case DOCTOR -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.PAPER));
+            case DRIVER -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(r.nextBoolean() ? Items.IRON_INGOT : Items.AIR));
             default -> {
             }
         }
         for (EquipmentSlot s : EquipmentSlot.values()) this.setDropChance(s, 0f);   // добыча — своя (TccRaids.onTccDeath)
         String key = switch (role()) {
             case COMMANDER -> "entity.bpla_threat.tcc.commander";
-            case GUARD -> "entity.bpla_threat.tcc.guard";
+            case GUARD, TOWER -> "entity.bpla_threat.tcc.guard";
             case RECRUIT -> "entity.bpla_threat.tcc.recruit";
             case PATROL -> "entity.bpla_threat.tcc.patrol";
+            case OFFICER -> "entity.bpla_threat.tcc.officer";
+            case COOK -> "entity.bpla_threat.tcc.cook";
+            case DOCTOR -> "entity.bpla_threat.tcc.doctor";
+            case DUTY -> "entity.bpla_threat.tcc.duty";
+            case DRIVER -> "entity.bpla_threat.tcc.driver";
             default -> "entity.bpla_threat.tcc";
         };
         this.setCustomName(Component.translatable(key));
@@ -408,6 +450,54 @@ public class TccEntity extends PathfinderMob implements Enemy {
                 return;
             }
             if (mob.getNavigation().isDone() || mob.tickCount % 30 == 0) mob.getNavigation().moveTo(door.x, door.y, door.z, 1.0);
+        }
+    }
+
+    /** Распорядок учебки: идти туда, куда велит CampAI (строй, столовая, занятия, пост, патруль, койка). */
+    static class CampGoal extends Goal {
+        private final TccEntity mob;
+        private Vec3 dest;
+        private int repath;
+
+        CampGoal(TccEntity mob) {
+            this.mob = mob;
+            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return mob.campRole() && mob.getTarget() == null && mob.level() instanceof ServerLevel l && com.bpla.threat.tcc.CampWorld.isCamp(l);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return canUse();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            if (--repath > 0) return;
+            repath = 10 + mob.getRandom().nextInt(10);
+            dest = com.bpla.threat.tcc.CampAI.destination(mob);
+            if (dest == null) return;
+            double d = mob.position().distanceToSqr(dest);
+            if (d > 2.2) {
+                if (mob.isSleeping()) mob.stopSleeping();
+                mob.getNavigation().moveTo(dest.x, dest.y, dest.z, com.bpla.threat.tcc.CampAI.speed(mob));
+            } else {
+                mob.getNavigation().stop();
+                com.bpla.threat.tcc.CampAI.arrived(mob, dest);
+            }
+        }
+
+        @Override
+        public void stop() {
+            mob.getNavigation().stop();
         }
     }
 

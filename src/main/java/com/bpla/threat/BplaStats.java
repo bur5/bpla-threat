@@ -36,6 +36,7 @@ public final class BplaStats {
         public int liberated;       // освобождено жителей от ТЦК
         public int tccEscapes;      // вырвался от конвоира
         public int tccCaught;       // увезли в бусе
+        public int campEscapes;     // побегов из учебки
         public java.util.List<String> discs = new java.util.ArrayList<>();   // собранные пластинки
 
         public int totalDown() {

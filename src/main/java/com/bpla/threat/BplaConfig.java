@@ -202,6 +202,15 @@ public class BplaConfig {
     public double tccReturnDaysMin = 2.0;
     public double tccReturnDaysMax = 4.0;
 
+    // --- Учебка ---
+    /** Сколько игровых дней до удара по учебке (после повторной поимки — меньше). */
+    public double campDays = 2.0;
+    public double campRecaptureDays = 1.0;
+    /** Гауптвахта, сек. */
+    public int campJailSeconds = 100;
+    /** «У розшуку» после побега, игровых дней. */
+    public double wantedDays = 3.0;
+
     // --- Укрытия ---
     /** Табличка с любым из этих слов — укрытие. */
     public java.util.List<String> shelterKeywords = new java.util.ArrayList<>(java.util.List.of(

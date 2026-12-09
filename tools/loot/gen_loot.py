@@ -144,7 +144,7 @@ def table(main, main_rolls, bulk, rare_chance=0.04, legend_chance=0.003, extra=(
     rw = sum(e["weight"] for e in RARE)
     pools.append(pool(RARE + [empty(round(rw * (1 - rare_chance) / rare_chance))], 1))
     lw = len(LEGEND)
-    pools.append(pool(list(LEGEND.values()) + [empty(round(lw * (1 - legend_chance) / legend_chance))], 1))
+    if legend_chance > 0: pools.append(pool(list(LEGEND.values()) + [empty(round(lw * (1 - legend_chance) / legend_chance))], 1))
     n = len(DISC_ENTRIES)
     pools.append(pool(DISC_ENTRIES + [empty(round(n * (1 - disc_chance) / disc_chance))], 1))       # пластинка
     pools += list(extra)
@@ -219,6 +219,27 @@ T["maidan_treasure"] = {"type": "minecraft:chest", "pools": [
     pool([it("enchanted_book", 1, comps={"minecraft:stored_enchantments": {"minecraft:mending": 1}})], 1),
 ]}
 T["maidan_legend"] = {"type": "minecraft:chest", "pools": [pool(list(LEGEND.values()), 1)]}
+
+# ---- учебка ----
+CAMP_FOOD = [it("bread", 8, 1, 4), it("baked_potato", 6, 1, 4), it("cooked_porkchop", 3, 1, 2), it("apple", 4, 1, 3), it("cookie", 3, 2, 6),
+             it("beetroot_soup", 2), it("mushroom_stew", 2), it("dried_kelp", 2, 2, 6)]
+T["camp_kapterka"] = table([it("leather_chestplate", 6), it("leather_leggings", 6), it("leather_boots", 6), it("leather_helmet", 4),
+                            it("green_wool", 4, 2, 6), it("brown_wool", 3, 2, 6), it("string", 3, 2, 8), it("shears", 2), it("leather", 3, 2, 6),
+                            it("emerald", 3, 1, 3), it("paper", 3, 2, 6), it("candle", 2, 1, 2), it("compass", 1)] + CAMP_FOOD,
+                           (3, 6), [it("bread", 1, 2, 6)], rare_chance=0.02, legend_chance=0.0, disc_chance=0.01)
+T["camp_armory"] = table([it("crossbow", 4), it("bow", 4), it("arrow", 8, 8, 24), it("iron_sword", 4), it("shield", 4), it("iron_helmet", 3),
+                          it("iron_chestplate", 2), it("chainmail_chestplate", 3), it("firework_rocket", 2, 2, 6), it("spyglass", 1),
+                          it("tnt", 1), it("iron_ingot", 3, 2, 6), it("gunpowder", 3, 2, 8)], (3, 6), [it("arrow", 1, 16, 32)],
+                         rare_chance=0.03, legend_chance=0.0, disc_chance=0.005)
+T["camp_store"] = table(CAMP_FOOD + [it("paper", 5, 2, 10), it("book", 2), it("torch", 4, 4, 12), it("coal", 3, 2, 8), it("candle", 2, 1, 3),
+                                     it("emerald", 3, 1, 4), it("string", 2, 2, 6), it("bucket", 1), it("glass_bottle", 2, 1, 3),
+                                     it("white_wool", 2, 1, 4), it("lead", 1)], (3, 6), [it("bread", 1, 4, 8), it("potato", 1, 6, 12)],
+                        rare_chance=0.02, legend_chance=0.0, disc_chance=0.01)
+# ящик с инструментом в ремзоне: ножницы — всегда
+T["camp_garage_tools"] = {"type": "minecraft:chest", "pools": [
+    pool([it("shears", 1)], 1),
+    pool([it("iron_ingot", 3, 1, 4), it("iron_nugget", 3, 4, 12), it("iron_chain", 2, 1, 3), it("flint_and_steel", 1), it("bucket", 2),
+          it("lead", 2), it("string", 2, 2, 6), it("redstone", 2, 2, 6), it("coal", 3, 2, 6), it("emerald", 2, 1, 3)], 2, 4)]}
 
 for k, v in T.items():
     json.dump(v, open(os.path.join(OUT, k + ".json"), "w"), ensure_ascii=False, indent=1)
