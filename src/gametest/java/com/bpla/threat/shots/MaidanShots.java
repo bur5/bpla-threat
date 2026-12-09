@@ -323,7 +323,7 @@ public class MaidanShots implements FabricClientGameTest {
         var server = sp.getServer();
         int X = 400, Z = 400;
         server.runCommand(String.format("forceload add %d %d %d %d", X - 80, Z - 80, X + 80, Z + 80));
-        server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %d 120 %d", X, Z));
+        server.runCommand(String.format(java.util.Locale.ROOT, "execute in minecraft:overworld run tp @a %d 120 %d", X, Z));
         context.waitTicks(80);
         int g = server.computeOnServer(s -> {
             var l = s.overworld();
@@ -345,6 +345,23 @@ public class MaidanShots implements FabricClientGameTest {
         context.waitTicks(240);
         context.takeScreenshot("raid_detained");
         server.runCommand("bpla tcc status");
+        server.runCommand("gamemode spectator @a");
+        context.waitTicks(400);
+        // удар по учебке: снова в лагерь (творческий режим — чтобы пережить), тревога, удары, отстройка
+        server.runCommand("gamemode creative @a");
+        server.runCommand("execute as @a run bpla camp go");
+        context.waitTicks(420);
+        server.runCommand("bpla camp strike");
+        server.runCommand(String.format(java.util.Locale.ROOT, "execute in bpla_threat:training_camp run tp @a %.2f %.2f %.2f 180 25", -150 + 150.0, 35 + 40.0, -124 + 190.0));
+        context.waitTicks(1220);
+        context.takeScreenshot("camp_alert");
+        context.waitTicks(160);
+        context.takeScreenshot("camp_strike1");
+        context.waitTicks(160);
+        context.takeScreenshot("camp_strike2");
+        context.waitTicks(260);
+        server.runCommand("bpla camp status");
+        context.takeScreenshot("camp_after_strike");
         server.runCommand("gamemode spectator @a");
         server.runCommand("bpla tcc status");
         server.runCommand("bpla tcc retreat");
