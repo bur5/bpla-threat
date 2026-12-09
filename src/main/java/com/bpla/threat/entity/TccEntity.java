@@ -176,6 +176,10 @@ public class TccEntity extends PathfinderMob implements Enemy {
                 (target, level) -> captive == null && target instanceof ServerPlayer sp && TccRaids.canHunt(this, sp)));
     }
 
+    private static boolean isIronGolem(Entity e) {
+        return e != null && "iron_golem".equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath());
+    }
+
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
         if (target instanceof ServerPlayer sp && com.bpla.threat.tcc.CampWorld.isCamp(level)) {
@@ -194,7 +198,7 @@ public class TccEntity extends PathfinderMob implements Enemy {
             return true;
         }
         // железного голема бьют толпой и всерьёз (дубинки/мечи), иначе один голем разгоняет всю облаву без потерь
-        if (target.getType() == net.minecraft.world.entity.EntityType.IRON_GOLEM && target instanceof LivingEntity g) {
+        if (isIronGolem(target) && target instanceof LivingEntity g) {
             float dmg = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) + 4.0f;
             return g.hurtServer(level, this.damageSources().mobAttack(this), dmg);
         }
@@ -206,7 +210,7 @@ public class TccEntity extends PathfinderMob implements Enemy {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (role() == RECRUIT && source.getEntity() instanceof Player) amount *= 0.5f;
-        if (source.getEntity() != null && source.getEntity().getType() == net.minecraft.world.entity.EntityType.IRON_GOLEM) amount *= 0.45f;   // щит/бронежилет
+        if (isIronGolem(source.getEntity())) amount *= 0.45f;   // щит/бронежилет
         boolean ok = super.hurtServer(level, source, amount);
         if (ok && source.getEntity() instanceof ServerPlayer sp) TccRaids.onPlayerHitTcc(this, sp);
         return ok;
