@@ -396,7 +396,16 @@ public class MaidanShots implements FabricClientGameTest {
             } catch (Exception e) {
                 System.out.println("[shots] respawn failed: " + e);
             }
-            c.setScreen(null);
+            // экран смерти закрываем, если он ещё открыт (имя метода в 26.3 могло смениться — ищем по сигнатуре)
+            for (java.lang.reflect.Method m : c.getClass().getMethods()) {
+                if (m.getName().startsWith("setScreen") && m.getParameterCount() == 1 && !m.getParameterTypes()[0].isPrimitive()) {
+                    try {
+                        m.invoke(c, (Object) null);
+                    } catch (Exception ignored) {
+                    }
+                    break;
+                }
+            }
         });
     }
 
