@@ -244,6 +244,10 @@ public class BplaCommands {
                         }))
                         .then(Commands.literal("go").executes(ctx -> {
                             ServerPlayer p = ctx.getSource().getPlayerOrException();
+                            if (com.bpla.threat.tcc.TccCamp.isInCamp(p)) {
+                                ctx.getSource().sendFailure(Component.literal("Ты уже в учебке."));
+                                return 0;
+                            }
                             com.bpla.threat.tcc.TccCamp.receive(p, p.level().dimension().identifier().toString(), p.position(), false);
                             return 1;
                         }))

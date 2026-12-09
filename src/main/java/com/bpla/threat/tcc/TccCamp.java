@@ -222,6 +222,7 @@ public final class TccCamp {
 
     private static void startSession(ServerLevel camp) {
         chooseWeakSpot(camp);
+        restockShears(camp);
         // забранные из деревень жители — тоже здесь: стоят в строю на плацу (последний ряд)
         for (Entity e : camp.getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, CampWorld.bounds(), v -> v.entityTags().contains("bpla_camp_villager"))) e.discard();
         JsonArray form = CampWorld.layout().getAsJsonArray("formation");
@@ -357,6 +358,23 @@ public final class TccCamp {
             writeSign(level, CampWorld.wb(CampWorld.layout().getAsJsonArray("hint_sign")), lines);
         }
         CUT.clear();
+    }
+
+    /** Ножницы в ящике ремзоны — к каждому заезду (сундук мог опустеть в прошлый раз). */
+    private static void restockShears(ServerLevel camp) {
+        JsonArray a = CampWorld.layout().getAsJsonArray("shears_chest");
+        if (a == null) return;
+        BlockPos pos = CampWorld.wb(a);
+        camp.getChunk(pos);
+        if (!(camp.getBlockEntity(pos) instanceof net.minecraft.world.Container c)) return;
+        for (int i = 0; i < c.getContainerSize(); i++) if (c.getItem(i).is(Items.SHEARS)) return;
+        for (int i = 0; i < c.getContainerSize(); i++) {
+            if (c.getItem(i).isEmpty()) {
+                c.setItem(i, new ItemStack(Items.SHEARS));
+                c.setChanged();
+                return;
+            }
+        }
     }
 
     private static void writeSign(ServerLevel level, BlockPos pos, String[] lines) {
