@@ -345,12 +345,18 @@ public class MaidanShots implements FabricClientGameTest {
         context.waitTicks(240);
         context.takeScreenshot("raid_detained");
         server.runCommand("bpla tcc status");
-        server.runCommand("gamemode spectator @a");
-        context.waitTicks(400);
-        // снова в учебку; смерть внутри — не побег: очнулся в санчасти, срок прежний
-        server.runCommand("gamemode survival @a");
-        server.runCommand("execute as @a run bpla camp go");
+        // облава уезжает с задержанным: бус увозит в учебку (беглец — срок 1 сутки)
+        boolean delivered = false;
+        for (int i = 0; i < 30 && !delivered; i++) {
+            context.waitTicks(100);
+            delivered = server.computeOnServer(s -> s.getPlayerList().getPlayers().stream().anyMatch(com.bpla.threat.tcc.TccCamp::isInCamp));
+        }
+        System.out.println("[shots] delivered by raid: " + delivered);
+        context.waitTicks(60);
+        context.takeScreenshot("raid_to_camp");
+        server.runCommand("execute as @a at @s if dimension minecraft:overworld run bpla camp go");
         context.waitTicks(420);
+        // смерть внутри — не побег: очнулся в санчасти, срок прежний
         server.runCommand("kill @a");
         context.waitTicks(40);
         respawn(context);

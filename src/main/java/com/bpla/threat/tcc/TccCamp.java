@@ -171,6 +171,7 @@ public final class TccCamp {
             CampWorld.finishNow(server);
         }
         p.stopRiding();
+        p.removeEffect(MobEffects.INVISIBILITY);                 // в бусе облавы был невидим
         Wanted.stop(p.getUUID());
         CampPlayer cp = PLAYERS.getOrDefault(p.getUUID(), new CampPlayer());
         cp.id = p.getUUID();
@@ -452,8 +453,14 @@ public final class TccCamp {
             return InteractionResult.FAIL;
         }
         if (hand == InteractionHand.MAIN_HAND && tryCut(p, pos, p.getItemInHand(hand))) return InteractionResult.SUCCESS;
-        if (hand == InteractionHand.MAIN_HAND && "light_gray_concrete".equals(BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath()) && tryLocker(p, pos)) return InteractionResult.SUCCESS;
+        if (hand == InteractionHand.MAIN_HAND && isLockerBlock(st) && tryLocker(p, pos)) return InteractionResult.SUCCESS;
         return InteractionResult.PASS;
+    }
+
+    /** Шкафчик: корпус (светло-серый бетон) или его дверца (железный люк). */
+    private static boolean isLockerBlock(BlockState st) {
+        String id = BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath();
+        return "light_gray_concrete".equals(id) || "iron_trapdoor".equals(id);
     }
 
     public static InteractionResult onUseEntity(Player player, Level level, InteractionHand hand, Entity e) {
