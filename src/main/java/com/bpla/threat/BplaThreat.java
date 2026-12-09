@@ -97,6 +97,13 @@ public class BplaThreat implements ModInitializer {
                 }
             }
         });
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+            try {
+                com.bpla.threat.tcc.TccCamp.onRespawn(newPlayer);
+            } catch (Exception e) {
+                LOG.error("camp respawn", e);
+            }
+        });
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_LOAD.register(com.bpla.threat.maidan.MaidanFar::onChunkLoad);
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register(com.bpla.threat.tcc.TccCamp::onUseBlock);
         net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register(

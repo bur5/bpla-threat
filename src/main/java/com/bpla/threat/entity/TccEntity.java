@@ -237,6 +237,12 @@ public class TccEntity extends PathfinderMob implements Enemy {
         // люди прошлой постройки учебки (после обстрела лагерь отстроен заново) — исчезают
         if (campGen >= 0 && campRole() && com.bpla.threat.tcc.CampWorld.isCamp(level) && campGen != com.bpla.threat.tcc.CampWorld.generation
                 && this.tickCount % 20 == 0) this.discard();
+        // патруль, чей беглец больше не в розыске (отсидел, пойман облавой, срок вышел), — уходит, когда никто не смотрит
+        if (role() == PATROL && captive == null && this.tickCount % 40 == 0
+                && (hunting == null || !com.bpla.threat.tcc.Wanted.isWanted(hunting) || level.getGameTime() - bornAt > 20 * 60 * 6)) {
+            this.setTarget(null);
+            if (level.getNearestPlayer(this, 24) == null) this.discard();
+        }
     }
 
     /** Оптимизация: вдали от игроков ИИ работает реже (в учебке людей много). */
@@ -246,7 +252,8 @@ public class TccEntity extends PathfinderMob implements Enemy {
             Player pl = this.level().getNearestPlayer(this, 80);
             aiLod = pl == null ? 2 : pl.distanceToSqr(this) > 40 * 40 ? 1 : 0;
         }
-        if (aiLod > 0 && !this.level().isClientSide() && this.onGround() && this.hurtTime == 0 && this.getTarget() == null && captive == null) {
+        // упрощённый ИИ вдали от игрока — только для людей учебки и патрулей; облава (5–8 человек) всегда в полную силу
+        if (aiLod > 0 && raidId <= 0 && !this.level().isClientSide() && this.onGround() && this.hurtTime == 0 && this.getTarget() == null && captive == null) {
             int every = aiLod == 1 ? 3 : 10;
             if ((this.tickCount + this.getId()) % every != 0) return;
         }

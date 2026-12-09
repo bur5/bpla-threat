@@ -347,27 +347,51 @@ public class MaidanShots implements FabricClientGameTest {
         server.runCommand("bpla tcc status");
         server.runCommand("gamemode spectator @a");
         context.waitTicks(400);
-        // удар по учебке: снова в лагерь (творческий режим — чтобы пережить), тревога, удары, отстройка
-        server.runCommand("gamemode creative @a");
+        // снова в учебку; смерть внутри — не побег: очнулся в санчасти, срок прежний
+        server.runCommand("gamemode survival @a");
         server.runCommand("execute as @a run bpla camp go");
         context.waitTicks(420);
-        server.runCommand("bpla camp strike");
-        server.runCommand(String.format(java.util.Locale.ROOT, "execute in bpla_threat:training_camp run tp @a %.2f %.2f %.2f 180 25", -150 + 150.0, 35 + 40.0, -124 + 190.0));
-        context.waitTicks(1220);
-        context.takeScreenshot("camp_alert");
-        context.waitTicks(160);
-        context.takeScreenshot("camp_strike1");
-        context.waitTicks(160);
-        context.takeScreenshot("camp_strike2");
-        context.waitTicks(260);
+        server.runCommand("kill @a");
+        context.waitTicks(40);
+        respawn(context);
+        context.waitTicks(60);
+        context.takeScreenshot("camp_revived");
         server.runCommand("bpla camp status");
-        context.takeScreenshot("camp_after_strike");
+        // последняя ночь: тревога, удары, кто внутри — «Не встиг». Камера — на невидимой площадке над лагерем
+        server.runCommand("effect give @a minecraft:resistance 600 255 true");
+        server.runCommand("execute in bpla_threat:training_camp run fill -1 74 65 1 74 67 minecraft:barrier");
+        server.runCommand("execute in bpla_threat:training_camp run tp @a 0.5 75 66.5 180 25");
+        server.runCommand("bpla camp strike");
+        context.waitTicks(130);
+        context.takeScreenshot("camp_alert");
+        context.waitTicks(1250);
+        context.takeScreenshot("camp_strike1");
+        context.waitTicks(150);
+        context.takeScreenshot("camp_strike2");
+        context.waitTicks(130);
+        context.takeScreenshot("camp_too_late");
+        respawn(context);
+        context.waitTicks(100);
+        context.takeScreenshot("camp_home_after");
+        server.runCommand("bpla camp status");
         server.runCommand("gamemode spectator @a");
+        server.runCommand("execute in bpla_threat:training_camp run tp @a 0 110 138 180 38");
+        context.waitTicks(300);
+        waitRender(sp);
+        context.takeScreenshot("camp_after_strike");
         server.runCommand("bpla tcc status");
-        server.runCommand("bpla tcc retreat");
-        context.waitTicks(500);
-        context.takeScreenshot("raid_leaving");
-        server.runCommand("bpla tcc status");
+    }
+
+    /** Нажать «Возродиться» на экране смерти. */
+    private static void respawn(ClientGameTestContext context) {
+        context.runOnClient(c -> {
+            try {
+                if (c.player != null) c.player.getClass().getMethod("respawn").invoke(c.player);
+            } catch (Exception e) {
+                System.out.println("[shots] respawn failed: " + e);
+            }
+            c.setScreen(null);
+        });
     }
 
     /** Майдан в обычном мире (естественная генерация): вид на переходный пояс со всех четырёх сторон. */

@@ -89,6 +89,7 @@ public final class TccCamp {
         boolean vlk, recaptured;
         long jailUntil, alertUntil, bribedUntil, warned;
         boolean arrivedInCamp;
+        boolean revive;                    // погиб в учебке до удара: очнётся в санчастині, срок тот же
     }
 
     private static final Map<UUID, CampPlayer> PLAYERS = new HashMap<>();
@@ -154,7 +155,8 @@ public final class TccCamp {
 
     /** Бус облавы уехал с игроком внутри: везём в учебку. */
     public static void receive(ServerPlayer p, Vec3 busEnd, BlockPos home) {
-        receive(p, p.level().dimension().identifier().toString(), Vec3.atBottomCenterOf(home), false);
+        // беглеца, задержанного облавой, — как пойманного патрулём: срок 1 сутки
+        receive(p, p.level().dimension().identifier().toString(), Vec3.atBottomCenterOf(home), Wanted.isWanted(p.getUUID()));
     }
 
     public static void receive(ServerPlayer p, String homeDim, Vec3 home, boolean recapture) {
@@ -169,6 +171,7 @@ public final class TccCamp {
             CampWorld.finishNow(server);
         }
         p.stopRiding();
+        Wanted.stop(p.getUUID());
         CampPlayer cp = PLAYERS.getOrDefault(p.getUUID(), new CampPlayer());
         cp.id = p.getUUID();
         cp.homeDim = homeDim;
@@ -211,9 +214,9 @@ public final class TccCamp {
         p.sendSystemMessage(Component.translatable(cp.recaptured ? "bpla.camp.recaptured" : "bpla.camp.intro").withStyle(ChatFormatting.YELLOW));
     }
 
-    private static String daysLeft(MinecraftServer s, CampPlayer cp) {
+    private static Component daysLeft(MinecraftServer s, CampPlayer cp) {
         long left = Math.max(0, cp.deadline - now(s));
-        return String.format("%d д %d год", left / 24000, (left % 24000) / 1000);
+        return Component.translatable("bpla.camp.left", left / 24000, (left % 24000) / 1000);
     }
 
     private static void startSession(ServerLevel camp) {
@@ -615,6 +618,7 @@ public final class TccCamp {
             CampPlayer cp = it.next().getValue();
             ServerPlayer p = server.getPlayerList().getPlayer(cp.id);
             if (p == null) continue;                                         // вышел из игры — ждём
+            if (cp.revive || !p.isAlive()) continue;                          // погиб, ждёт возрождения в учебке
             if (!CampWorld.isCamp(p.level())) {
                 if (cp.arrivedInCamp && !CampBuses.isHidden(p)) {             // ушёл командой/порталом — считаем побегом
                     escapedNow.add(p);
@@ -840,12 +844,54 @@ public final class TccCamp {
     }
 
     public static void onPlayerDeath(ServerPlayer p) {
-        CampPlayer cp = PLAYERS.remove(p.getUUID());
+        CampPlayer cp = PLAYERS.get(p.getUUID());
         if (cp == null) return;
+        if (CampWorld.isCamp(p.level()) && strikeStage < 2) {
+            // смерть в учебке — не побег: очнётся в санчастині, отсчёт не сбрасывается
+            cp.revive = true;
+            cp.jailUntil = 0;
+            cp.alertUntil = 0;
+            if (CampBuses.isHidden(p)) CampBuses.unhide(p);
+            BplaThreat.LOG.info("[CAMP] {} died in camp, will revive there", p.getName().getString());
+            return;
+        }
+        PLAYERS.remove(p.getUUID());
         if (!cp.locker.isEmpty()) RETURNS.add(new Object[]{p.getUUID(), cp.locker, 0L});
         restoreMode(p, cp);
         ServerBossEvent b = BARS.remove(p.getUUID());
         if (b != null) b.removeAllPlayers();
+    }
+
+    /** Возрождение после смерти в учебке: обратно в лагерь (к КПП — если ВЛК ещё не пройдена, иначе к казарме). */
+    public static void onRespawn(ServerPlayer p) {
+        CampPlayer cp = PLAYERS.get(p.getUUID());
+        if (cp == null || !cp.revive) return;
+        cp.revive = false;
+        MinecraftServer server = p.level().getServer();
+        ServerLevel camp = CampWorld.level(server);
+        if (camp == null || !CampWorld.isBuilt()) {
+            PLAYERS.remove(p.getUUID());
+            if (!cp.locker.isEmpty()) RETURNS.add(new Object[]{p.getUUID(), cp.locker, 0L});
+            restoreMode(p, cp);
+            return;
+        }
+        Vec3 at;
+        float yaw = 180f;
+        if (cp.vlk) {
+            JsonArray doors = CampWorld.layout().getAsJsonArray("barracks_doors");
+            at = CampWorld.wv(doors.get(0).getAsJsonArray()).add(0, 0, 3);
+        } else {
+            JsonArray a = CampWorld.layout().getAsJsonObject("spots").getAsJsonArray("arrive");
+            at = CampWorld.wv(a);
+        }
+        dress(p);
+        if (p.gameMode.getGameModeForPlayer() != GameType.SPECTATOR && p.gameMode.getGameModeForPlayer() != GameType.CREATIVE) p.setGameMode(GameType.ADVENTURE);
+        p.teleportTo(camp, at.x, at.y, at.z, java.util.Set.of(), yaw, 0f, true);
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.SLOWNESS, 200, 1, false, false));
+        cp.arrivedInCamp = true;
+        ThreatManager.title(p, Component.translatable("bpla.camp.revived.title").withStyle(ChatFormatting.GRAY),
+                Component.translatable("bpla.camp.revived.sub", daysLeft(server, cp)));
+        BplaThreat.LOG.info("[CAMP] {} revived in camp", p.getName().getString());
     }
 
     // ======================================================================
@@ -887,6 +933,7 @@ public final class TccCamp {
             t.putBoolean("vlk", cp.vlk);
             t.putBoolean("re", cp.recaptured);
             t.putBoolean("in", cp.arrivedInCamp);
+            t.putBoolean("rv", cp.revive);
             ps.add(t);
         }
         c.put("players", ps);
@@ -931,6 +978,7 @@ public final class TccCamp {
             cp.vlk = t.getBooleanOr("vlk", false);
             cp.recaptured = t.getBooleanOr("re", false);
             cp.arrivedInCamp = t.getBooleanOr("in", true);
+            cp.revive = t.getBooleanOr("rv", false);
             PLAYERS.put(cp.id, cp);
         }
         for (var e : c.getListOrEmpty("returns")) {
