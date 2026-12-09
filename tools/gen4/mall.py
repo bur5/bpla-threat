@@ -260,13 +260,15 @@ def mall_shop(x, x2, za, zb, wz, side, kind):
                 for (cx, cz, f) in ((xx - 1, zz, 'east'), (xx + 1, zz, 'west')):
                     if _free(cx, y, cz): S.set(cx, y, cz, stairs_st("spruce", OPP[f]))
     else:
-        for xx in range(x + 3, x2 - 2, 2):
-            if abs(xx - dx_) <= 0: continue
-            for zz in range(z1 + 2, z2 - 2):
-                if abs(zz - front_z) <= 2: continue
+        # центральная двусторонняя горка во всю глубину; по бокам — проходы в 1 клетку до настенных стеллажей
+        free_w = (x2 - 2) - (x + 2) + 1
+        cols = [x + 3, x + 4] if free_w >= 4 else [x + 3] if free_w >= 3 else []
+        for xx in cols:
+            for zz in range(z1 + 1, z2):
+                if abs(zz - front_z) <= 2 or (zz - z1) % 6 == 5: continue      # поперечный проход через каждые 5
                 st = shop_goods(kind, pal)
                 if _free(xx, y, zz):
-                    for k, b in enumerate(st[:2]): S.set(xx, y + k, zz, b)
+                    for k, b in enumerate(st[:3] if kind == "shop_books" else st[:2]): S.set(xx, y + k, zz, b)
     # одежда — манекены у витрины
     if kind in ("shop_clothes", "shop_bags") and z2 - z1 >= 6:
         for xx in (x + 2, x2 - 2):
@@ -304,16 +306,28 @@ def puzata_khata(x1, z1, x2, z2, y, entry_z):
     # деревянные стойки-балки на стенах
     for x in range(x1, x2 + 1, 4):
         for z in (z1 - 1, z2 + 1): S.fill(x, y, z, x, y + 3, z, B("stripped_oak_log", axis="y"))
-    # рушники: вертикальные полосы белой шерсти с красным/чёрным узором
-    for x in range(x1 + 2, x2 - 1, 4):
-        for z, f in ((z1, 'south'),):
-            for k, c in enumerate(("red", "white", "black", "white")):
-                if S.is_air(x, y + 3 - k, z): S.set(x, y + 3 - k, z, B(f"{c}_wall_banner", facing=f))
+    # рушники: белые полотнища с красно-чёрным орнаментом на стенах (между балками)
+    from deco import gbe
+    RUSH = '{patterns:[{pattern:"minecraft:triangles_bottom",color:"red"},{pattern:"minecraft:triangles_top",color:"red"},' \
+           '{pattern:"minecraft:rhombus",color:"black"},{pattern:"minecraft:border",color:"red"}]}'
+    for z, f in ((z2, 'north'), (z1, 'south')):
+        for x in range(x1 + 2, x2 - 1, 4):
+            if S.is_air(x, y + 3, z) and S.is_air(x, y + 2, z) and not (z == z1 and x < x1 + 10):
+                S.set(x, y + 3, z, B("white_wall_banner", facing=f)); gbe(x, y + 3, z, RUSH)
+    for zz in range(z1 + 5, z2, 4):
+        for x, f in ((x1, 'east'), (x2, 'west')):
+            if S.is_air(x, y + 3, zz) and S.is_air(x, y + 2, zz):
+                S.set(x, y + 3, zz, B("white_wall_banner", facing=f)); gbe(x, y + 3, zz, RUSH)
+    # тын-«плетень» у входа: забор с соломой, горшки на кольях
+    for x in range(x1 + 1, x1 + 10):
+        if S.is_air(x, y, z2 - 1): S.set(x, y, z2 - 1, B("spruce_fence", north="false", south="false", east="true", west="true", waterlogged="false"))
+        if x % 2 and S.is_air(x, y + 1, z2 - 1): S.set(x, y + 1, z2 - 1, random.choice([B("flower_pot"), B("potted_dandelion"), B("potted_poppy")]))
     # раздача
     for x in range(x1 + 1, x1 + 9):
         S.set(x, y, z1 + 1, B("smoker", facing="south", lit="true") if x % 3 == 0 else B("oak_planks"))
         S.set(x, y + 1, z1 + 1, B("oak_slab", type="bottom", waterlogged="false") if x % 3 else B("air") if False else B("decorated_pot", facing="south", cracked="false", waterlogged="false"))
         S.set(x, y, z1 + 3, B("spruce_trapdoor", facing="north", half="top", open="false", powered="false", waterlogged="false")) if x % 2 else None
+        S.set(x, y + 3, z1 + 1, B("hay_block", axis="x")); S.set(x, y + 3, z1 + 2, B("hay_block", axis="x"))      # соломенный навес над раздачей
     spawn(x1 + 4, y, z1 + 2, "trader"); spawn(x1 + 7, y, z1 + 2, "volunteer")
     for k in range(3): spawn(x1 + 2 + k * 2, y, z1 + 4, "regular")
     # длинные столы с лавками

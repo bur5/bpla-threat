@@ -58,11 +58,11 @@ def _real_block(item):
     if item in FOOD_ITEMS or item in ("bowl", "honey_bottle"):
         if (item in ("pumpkin_pie", "cake") and r < 0.5) or r < 0.03: return B("cake", bites=str(random.randint(1, 5)))
         if item in ("bowl", "beetroot_soup", "mushroom_stew"): return None
-        if r < 0.75: return pot
+        if r < 0.7: return B(random.choice(["white_carpet", "white_carpet", "light_gray_carpet"]))      # тарелка/салфетка
         return cnd
     if item in ("paper", "map", "writable_book"): return B(random.choice(["white_carpet", "light_gray_carpet"]))
     if item in ("book", "glass_bottle", "honey_bottle"): return cnd
-    if item in ("flower_pot", "decorated_pot"): return B(random.choice(["potted_fern", "potted_red_tulip", "flower_pot", "potted_azure_bluet"])) if r < 0.6 else pot
+    if item in ("flower_pot", "decorated_pot"): return B(random.choice(["potted_fern", "potted_red_tulip", "flower_pot", "potted_azure_bluet"]))
     return None
 
 
@@ -84,7 +84,7 @@ def frame(x, y, z, facing, item, glow=False, rot=0, need=True):
     if REAL_ON and need and sk and random.random() < sk:
         STATS['frames_skipped'] += 1
         return False
-    if REAL_ON and facing not in ('up', 'down') and need and item in WALL_THIN and random.random() < 0.6:
+    if REAL_ON and facing not in ('up', 'down') and need and item not in ("shield", "clock", "map") and random.random() < (0.75 if item in WALL_THIN else 0.4):
         STATS['frames_skipped'] += 1
         return False
     _ENT_CELLS[key] = 'frame'

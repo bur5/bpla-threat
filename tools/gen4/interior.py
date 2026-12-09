@@ -153,10 +153,10 @@ class Fr:
 FOODS = {"bread", "apple", "cookie", "baked_potato", "cooked_beef", "carrot", "beetroot_soup", "pumpkin_pie", "potato", "beetroot", "bowl", "mushroom_stew"}
 REAL_TOP = {
     "pumpkin_pie": lambda: B("cake", bites="2"),
-    "potato": lambda: B("decorated_pot", facing="north", cracked="false", waterlogged="false"),
-    "carrot": lambda: B("decorated_pot", facing="north", cracked="false", waterlogged="false"),
+    "potato": lambda: B("white_carpet"),
+    "carrot": lambda: B("white_carpet"),
     "flower_pot": lambda: B(random.choice(["potted_red_tulip", "potted_fern", "flower_pot", "potted_azure_bluet"])),
-    "decorated_pot": lambda: B("decorated_pot", facing="north", cracked="false", waterlogged="false"),
+    "decorated_pot": lambda: B("potted_fern"),
     "glass_bottle": lambda: B("candle", candles=str(random.randint(1, 3)), lit="true", waterlogged="false"),
     "paper": lambda: B("white_carpet"), "book": lambda: B("candle", candles="1", lit="true", waterlogged="false"),
 }
@@ -543,7 +543,7 @@ def M39_serving(F, a, var, n=6, d0=1, pots=True):
         elif i % 3 == 1:
             F.set(a + i, d0, 0, stairs_st("dark_oak", F.face('out'), "top"))
             x, y, z = F.xyz(a + i, d0, 1)
-            if S.is_air(x, y, z): S.set(x, y, z, random.choice([B("cake", bites="0"), B("decorated_pot", facing="north", cracked="false", waterlogged="false"),
+            if S.is_air(x, y, z): S.set(x, y, z, random.choice([B("cake", bites="0"), B("white_carpet"),
                                                                   B("white_candle", candles="3", lit="true", waterlogged="false")]))
         else:
             F.set(a + i, d0, 0, stairs_st("dark_oak", F.face('out'), "top"))
@@ -1186,7 +1186,7 @@ def food_norm(L, tid):
         below = S.get(x, L.y, z) or ""
         if any(k in below for k in ("type=top", "barrel", "_planks", "quartz", "white_concrete", "half=top")) and S.get(x, L.y + 1, z) == "#air" and L.h >= 3:
             if not extra and random.random() < 0.45:     # не только рамки: горшок-«кастрюля», свеча, торт, котелок
-                S.set(x, L.y + 1, z, random.choice([B("decorated_pot", facing="north", cracked="false", waterlogged="false"),
+                S.set(x, L.y + 1, z, random.choice([B("white_carpet"), B("white_carpet"),
                                                      B("candle", candles="2", lit="true", waterlogged="false"), B("flower_pot"),
                                                      B("potted_fern"), B("white_candle", candles="1", lit="true", waterlogged="false")]))
                 want -= 1; STATS['real_food_blocks'] += 1

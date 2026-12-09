@@ -179,6 +179,10 @@ print("done", round(time.time() - t0, 1))
 from deco import STATS
 from interior import REPORT
 # ---------- виды для скриншотов из клиента ----------
+from arch import CORR
+def CORR_VIEW(i):
+    x1, x2, zc, cw, y, b = CORR[min(i, len(CORR) - 1)]
+    return (x1 + 1, y, zc + cw // 2, -90, 8)
 seen = {}
 lines = []
 for r in [r for i, r in enumerate(REPORT) if i in GOOD_VIEWS] + [r for i, r in enumerate(REPORT) if i not in GOOD_VIEWS]:
@@ -199,7 +203,8 @@ for name, (x, y, z, yaw, pitch) in {"over_maidan": (160, 95, 300, 180, 30), "ove
                                      "metro_nave": (34, 8, 100, -90, 5), "metro_train": (45, 8, 106, 0, 8), "metro_car_in": (40, 7, 110, -90, 5),
                                      "mall_north": (110, 27, 155, 180, 8), "mall_south": (80, 27, 156, 0, 8), "puzata": (70, 21, 154, -90, 8),
                                      "atrium_stairs": (81, 28, 152, 180, 35), "infill_post": (54, G + 2, 94, 180, -28), "lamp_close": (34, G + 2, 96, 135, -12),
-                                     "globe_dome": (114, G + 7, 162, 180, -8), "yolka_near": (178, G + 6, 88, 180, -22), "belt_edge_n": (160, 60, -25, 0, 25), "over_night": (160, 95, 300, 180, 30)}.items():
+                                     "globe_dome": (114, G + 7, 162, 180, -8), "metro_tunnel": (36, 8, 106, 90, 4), "shop_inside": (96, 27, 149, 180, 12),
+                                     "corridor_1": CORR_VIEW(0), "corridor_2": CORR_VIEW(7), "corridor_3": CORR_VIEW(15), "yolka_near": (178, G + 6, 88, 180, -22), "belt_edge_n": (160, 60, -25, 0, 25), "over_night": (160, 95, 300, 180, 30)}.items():
     lines.append(f"{name} {x + PAD} {y} {z + PAD} {yaw} {pitch} {1 if 'night' in name else 0}")
 vp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/gametest/resources/bpla_views.txt")
 if len(sys.argv) > 1 and sys.argv[1].endswith("src/main/resources/bpla_threat/maidan.bin"):

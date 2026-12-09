@@ -161,7 +161,7 @@ def add_light(x, y, z, cov, allow_hidden=True):
     on_steps = "stairs" in (S.get(x, y - 1, z) or "") or any("stairs" in (S.get(x + dx, y - 1, z + dz) or "") for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
     if on_steps and allow_hidden and S.get(x, y + 2, z) == "#air":
         S.set(x, y + 2, z, B("light", level="15", waterlogged="false")); return "L12"
-    ground = any(k in (S.get(x, y - 1, z) or "") for k in ("grass_block", "dirt", "path", "stone_bricks", "andesite", "granite", "cobble", "brick", "snow", "smooth_stone", "tuff"))
+    ground = False      # дополнительных столбов не ставим: фонари расставлены по плану, остальное — скрытый свет
     if not ground:    # не на крышах, куполах и скульптурах: только скрытый свет
         if allow_hidden and S.get(x, y + 2, z) == "#air":
             S.set(x, y + 2, z, B("light", level="15", waterlogged="false")); return "L12"

@@ -833,8 +833,8 @@ def plan_floor(x1, z1, x2, z2, yF, yN, zc, cw, north, south, stair_x, wall="whit
             furnish(r)
             if ceiling_cornice and h >= 4: cornice(rx1, min(zA, zB), rx2, max(zA, zB), yN - 1)
             lz = (zA + zB) // 2
-            if kind not in ("post_hall",):
-                if S.is_air(dx_, yN - 1, lz) and S.is_air(dx_, yN - 2, lz): chandelier(dx_, yN, lz, kind in ("meeting", "press_hall", "dining", "hotel_lobby", "banquet", "restaurant"))
+            if kind not in ("post_hall",) and getattr(r, 'lit', False) is False and False:
+                chandelier(dx_, yN, lz)            # свет ставит шаблон комнаты — без второй люстры другого вида
             if labels and kind in labels:
                 lx = dx_ + (2 if not double_doors else 3)
                 lzz = wz + (1 if side == 'n' else -1)
@@ -852,9 +852,13 @@ def plan_floor(x1, z1, x2, z2, yF, yN, zc, cw, north, south, stair_x, wall="whit
             rooms.append(r)
             furnish(r)
             lz = (zA + zB) // 2
-            if S.is_air((ex1 + x2) // 2, yN - 1, lz): chandelier((ex1 + x2) // 2, yN, lz)
+            pass                                   # свет — от шаблона комнаты
     corridor_decor(x1, min(x2, stair_x - 3), zc, cw, y, h)
+    CORR.append((x1, min(x2, stair_x - 3), zc, cw, y, S.bld))
     return rooms
+
+
+CORR = []
 
 
 def corridor_decor(x1, x2, zc, cw, y, h):

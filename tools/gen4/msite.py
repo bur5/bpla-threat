@@ -372,7 +372,8 @@ def main_stage(x1, z1, y, face='north'):
     S.fill(px - 2, y, pz - 1, px + 2, y, pz, B("dark_oak_planks"))
     for x in range(px - 2, px + 3):
         S.set(x, y + 1, pz, B("lever", face="floor", facing="north", powered="false") if x % 2 else trap_st("iron", 'north', "bottom", True))
-    S.fill(px - 3, y + 3, pz - 2, px + 3, y + 3, pz + 1, B("black_wool"))
+    for xx in range(px - 3, px + 4):
+        for zz in range(pz - 2, pz + 2): S.set(xx, y + 3, zz, slab_st("dark_oak", "bottom"))
     for (x, z) in ((px - 3, pz - 2), (px + 3, pz - 2), (px - 3, pz + 1), (px + 3, pz + 1)):
         S.fill(x, y, z, x, y + 2, z, wall_post("polished_blackstone"))
     for x in range(x1 + 3, x2 - 2, 5):
@@ -758,17 +759,20 @@ def underground():
     # эскалаторные лестницы между уровнями (рядом с атриумом)
     # парадная лестница из галереи вниз, в атриум (не через магазины): 4 шириной, с перилами
     n = UG1 - UG2
+    sx1, sx2 = 78, 86                                            # ширина марша 9
     for k in range(n):
-        for i in range(4):
-            x, y, z = 80 + i, UG1 - k, 146 - k
+        for x in range(sx1, sx2 + 1):
+            y, z = UG1 - k, 146 - k
             S.set(x, y, z, stairs_st("polished_andesite", 'south'))
-            S.set(x, y - 1, z, B("polished_andesite"))
+            S.fill(x, UG2 + 1, z, x, y - 1, z, B("polished_andesite"))
             S.fill(x, y + 1, z, x, y + 4, z, "#air")
-        for x in (79, 84):
+        for x in (sx1 - 1, sx2 + 1):
             S.set(x, UG1 - k + 1, 146 - k, wall_run("polished_blackstone", 'z'))
             S.fill(x, UG2 + 1, 146 - k, x, UG1 - k, 146 - k, B("polished_andesite"))
-    S.fill(80, UG1, 147, 83, UG1, 151, B("smooth_quartz"))       # площадка у верхней ступени на уровне галереи
-    S.fill(80, UG1 + 1, 147, 83, UG1 + 4, 151, "#air")          # проём в ограждении атриума
+    for x in range(sx1 - 1, sx2 + 2):                              # нижняя площадка
+        for z in range(137, 141): S.set(x, UG2, z, B("smooth_quartz"))
+    S.fill(sx1, UG1, 147, sx2, UG1, 151, B("smooth_quartz"))     # площадка у верхней ступени на уровне галереи
+    S.fill(sx1, UG1 + 1, 147, sx2, UG1 + 4, 151, "#air")         # проём в ограждении атриума
     # кафе «Пузата хата» на нижнем уровне
     mall.puzata_khata(67, 149, 94, 159, UG2 + 1, 148)
     # --- станция метро «Майдан Незалежності»: колонная, с вагонами у платформы ---
