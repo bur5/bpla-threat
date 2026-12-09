@@ -535,11 +535,16 @@ def M38_breadbasket(F, a, var):
     return 1
 
 
-def M39_serving(F, a, var, n=6, d0=1):
-    """Раздаточная линия: стойка, котлы с «супом», рамки с готовыми блюдами."""
+def M39_serving(F, a, var, n=6, d0=1, pots=True):
+    """Раздаточная линия: стойка, котлы с «супом» (только в столовых), блюда. В ресторане и банкетном зале — фуршетный стол."""
     if not F.rect_ok(a, n, d0, 1): return 0
     for i in range(n):
-        if i % 3 == 1: F.set(a + i, d0, 0, B("water_cauldron", level="3"))
+        if i % 3 == 1 and pots: F.set(a + i, d0, 0, B("water_cauldron", level="3"))
+        elif i % 3 == 1:
+            F.set(a + i, d0, 0, stairs_st("dark_oak", F.face('out'), "top"))
+            x, y, z = F.xyz(a + i, d0, 1)
+            if S.is_air(x, y, z): S.set(x, y, z, random.choice([B("cake", bites="0"), B("decorated_pot", facing="north", cracked="false", waterlogged="false"),
+                                                                  B("white_candle", candles="3", lit="true", waterlogged="false")]))
         else:
             F.set(a + i, d0, 0, stairs_st("dark_oak", F.face('out'), "top"))
             F.top(a + i, d0, 1, random.choice(["beetroot_soup", "mushroom_stew", "bread", "baked_potato", "cooked_beef", "cooked_chicken"]))
@@ -1835,7 +1840,7 @@ def T34_hotel_lobby(L):
 
 def T35_restaurant(L):
     v = L.var; floor(L, "dark")
-    run_wall(L, 'N', [(M39_serving, {'n': min(7, L.W - 6), 'd0': 1})])
+    run_wall(L, 'N', [(M39_serving, {'n': min(7, L.W - 6), 'd0': 1, 'pots': False})])
     run_wall(L, 'W', [M19_cloakroom, plant])
     run_wall(L, 'E', [(M36_tea, {'n': 3}), M13_sideboard])
     run_center(L, I_table4, 3, 3, gap=(1, 1), margin=(2, 3), maxn={'A': 6, 'B': 8, 'C': 10}[v], min_free=0.5)
@@ -1844,7 +1849,7 @@ def T35_restaurant(L):
 
 def T36_banquet(L):
     v = L.var; floor(L, "dark")
-    run_wall(L, 'N', [(M39_serving, {'n': min(8, L.W - 4), 'd0': 1})])
+    run_wall(L, 'N', [(M39_serving, {'n': min(8, L.W - 4), 'd0': 1, 'pots': False})])
     run_wall(L, 'W', [(M28_counter, {'n': 3}), M13_sideboard])
     run_wall(L, 'E', [(M28_counter, {'n': 3}), M13_sideboard])
     n = run_center(L, M03_dining, 5, 1, gap=(2, 2), margin=(3, 4), maxn=5, min_free=0.5, cloth="white")
