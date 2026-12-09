@@ -161,6 +161,11 @@ def add_light(x, y, z, cov, allow_hidden=True):
     on_steps = "stairs" in (S.get(x, y - 1, z) or "") or any("stairs" in (S.get(x + dx, y - 1, z + dz) or "") for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
     if on_steps and allow_hidden and S.get(x, y + 2, z) == "#air":
         S.set(x, y + 2, z, B("light", level="15", waterlogged="false")); return "L12"
+    ground = any(k in (S.get(x, y - 1, z) or "") for k in ("grass_block", "dirt", "path", "stone_bricks", "andesite", "granite", "cobble", "brick", "snow", "smooth_stone", "tuff"))
+    if not ground:    # не на крышах, куполах и скульптурах: только скрытый свет
+        if allow_hidden and S.get(x, y + 2, z) == "#air":
+            S.set(x, y + 2, z, B("light", level="15", waterlogged="false")); return "L12"
+        return None
     if all(S.get(x, y + k, z) == "#air" for k in range(7)) and all(S.get(x + dx, y + 4, z + dz) == "#air" for dx, dz in ((1, 0), (-1, 0))):
         from msite import lamp_historic
         lamp_historic(x, z, y)
@@ -333,3 +338,69 @@ def fix_double_doors():
             new = re.sub(r"hinge=\w+", f"hinge={hinge}", cur)
             if new != cur: S.set(x, y + dy, z, new); fixed += 1
     STATS['double_doors_fixed'] = fixed
+
+
+# ---------------- крепления: фонари, свечи, стержни не должны «висеть в воздухе» ----------------
+def _support_down(st):
+    """Держит ли блок над висячим фонарём (нижняя грань с опорой по центру)."""
+    if not st or st in ("#air",) or st == "#keep": return st == "#keep"
+    n = st.replace("minecraft:", "")
+    if "slab" in n: return "type=bottom" in n or "type=double" in n
+    if "stairs" in n: return "half=bottom" in n
+    if any(k in n for k in ("_wall[", "fence[", "chain[", "iron_bars", "_pane", "glass_pane")): return "chain" in n and "axis=y" in n or "_wall[" in n or "fence[" in n
+    if any(k in n for k in ("lantern", "carpet", "trapdoor", "_door", "torch", "rod", "candle", "button", "sign", "banner", "flower", "sapling",
+                            "leaves", "pot", "bed[", "rail", "lever", "head", "skull", "snow[")): return False
+    return True
+
+
+def _support_up(st):
+    """Держит ли блок под стоячим фонарём/свечой (верхняя грань с опорой по центру)."""
+    if not st or st == "#air": return False
+    if st == "#keep": return True
+    n = st.replace("minecraft:", "")
+    if "slab" in n: return "type=top" in n or "type=double" in n
+    if "stairs" in n: return "half=top" in n
+    if any(k in n for k in ("_wall[", "fence[", "chain[")): return "_wall[" in n or "fence[" in n or "axis=y" in n
+    if any(k in n for k in ("lantern", "carpet", "trapdoor[", "_door", "torch", "rod", "candle", "button", "sign", "banner", "flower", "sapling",
+                            "pane", "iron_bars", "rail", "lever", "head", "skull", "snow[", "bed[", "pressure_plate", "cake", "pot[")):
+        return "trapdoor" in n and "half=top" in n and "open=false" in n
+    return True
+
+
+REMOVED_LOG = []
+
+
+def attach_fix():
+    ids = [i for i, n in enumerate(S.pal) if n.startswith("minecraft:lantern[") or n.startswith("minecraft:soul_lantern[")
+           or n.startswith("minecraft:waxed_copper_lantern[") or "candle[" in n]
+    if not ids: return
+    xs, ys, zs = np.nonzero(np.isin(S.g, ids))
+    fixed = removed = 0
+    for x, y, z in zip(xs.tolist(), ys.tolist(), zs.tolist()):
+        st = S.get(x, y, z)
+        if "lantern" in st and "hanging=true" in st:
+            if _support_down(S.get(x, y + 1, z)): continue
+            # цепь до ближайшего потолка (до 4 блоков)
+            for k in range(1, 5):
+                above = S.get(x, y + k, z)
+                if above != "#air":
+                    if _support_down(above):
+                        for j in range(1, k): S.set(x, y + j, z, B("iron_chain", axis="y", waterlogged="false"))
+                        fixed += 1
+                        break
+                    above = None; break
+            else:
+                above = None
+            if above is not None and above != "#air": continue
+            if _support_up(S.get(x, y - 1, z)):
+                S.set(x, y, z, st.replace("hanging=true", "hanging=false")); fixed += 1
+            else:
+                S.set(x, y, z, "#air"); removed += 1
+        else:      # стоячий фонарь или свеча
+            if _support_up(S.get(x, y - 1, z)): continue
+            if "lantern" in st and _support_down(S.get(x, y + 1, z)):
+                S.set(x, y, z, st.replace("hanging=false", "hanging=true")); fixed += 1
+            else:
+                REMOVED_LOG.append((st[:30], (S.get(x, y - 1, z) or "")[:40], (S.get(x, y + 1, z) or "")[:30]))
+                S.set(x, y, z, "#air"); removed += 1
+    STATS['attach_fixed'] = fixed; STATS['attach_removed'] = removed

@@ -439,6 +439,18 @@ def october_palace(x1, z1, x2, z2, yg):
         S.fill(x, yg, z1 + 7, x, yg + h - 1, z1 + 7, B("quartz_pillar", axis="y"))
     coat_rack(x1 + 3, yg, z2 - 2, 'x', 6)
     bench(x1 + 2, yg, z1 + 10, 'x', 4)
+    # Жовтневий палац у дні протесту: ночліг у фойє (ряди ліжок уздовж стін), роздача їжі, склад речей
+    for z in range(z1 + 12, z2 - 3, 2):
+        for (hx, f) in ((x1 + 2, 'west'), (x2 - 2, 'east')):
+            if S.is_air(hx, yg, z) and S.is_air(hx + (1 if f == 'west' else -1), yg, z):
+                bed(hx, yg, z, f, random.choice(["gray", "blue", "green", "brown", "light_gray"]))
+                if random.random() < 0.35: spawn(hx + (2 if f == 'west' else -2), yg, z, "regular")
+    mx = (x1 + x2) // 2
+    dining_table(mx - 3, yg, z2 - 6, 6, 'x')
+    for k in range(4): spawn(mx - 2 + k, yg, z2 - 8, random.choice(["regular", "volunteer"]))
+    for x in range(mx - 6, mx + 7, 3):
+        if S.is_air(x, yg, z1 + 10): barrel(x, yg, z1 + 10)
+    sign(mx, yg + 2, z1 + 5, 'south', ["ЖОВТНЕВИЙ", "ПАЛАЦ", "ночліг", "для всіх"])
 
 
 def gap_infill(xa, xb, z1, z2, yg, street='south'):

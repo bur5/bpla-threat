@@ -79,6 +79,37 @@ def slabn(mat):
     return {"quartz_block": "quartz", "cut_sandstone": "cut_sandstone"}.get(mat, mat)
 
 
+# ====================== Парадный вход ======================
+def entrance_portal(F, b, ww, yg, hh, P):
+    """Портал главного входа: колонны по бокам проёма, козырёк на консолях, фронтончик, фонари под козырьком,
+    ступени-площадка и коврик перед дверью."""
+    ul, ur = b, b + ww + 1
+    for u in (ul, ur):                                        # колонны (выступают на 1–2 блока)
+        for y in range(yg - 1, yg + hh + 1):
+            F.set(u, y, 1, B("quartz_pillar", axis="y") if y >= yg else blk(P['base']))
+            F.set(u, y, 2, B("quartz_pillar", axis="y") if y >= yg else blk(P['base']))
+        F.set(u, yg + hh + 1, 1, B("chiseled_quartz_block")); F.set(u, yg + hh + 1, 2, B("chiseled_quartz_block"))
+    for u in range(ul - 1, ur + 2):                           # козырёк-антаблемент
+        for d in (1, 2, 3):
+            F.set(u, yg + hh + 2, d, B("smooth_quartz"))
+        F.stair(u, yg + hh + 2, 4, "smooth_quartz", 'in', 'top')
+        F.set(u, yg + hh + 3, 3, slab_st("smooth_quartz"))
+    mid = (ul + ur) // 2
+    for k, u in enumerate(range(mid - 2, mid + 3)):           # фронтончик
+        h = 2 - abs(u - mid)
+        for y in range(yg + hh + 3, yg + hh + 3 + h + 1):
+            F.set(u, y, 2, B("smooth_quartz") if y < yg + hh + 3 + h else B("chiseled_quartz_block") if u == mid else slab_st("smooth_quartz"))
+    for u in (ul, ur):                                        # фонари под козырьком у колонн
+        if F.get(u, yg + hh + 1, 3) in ("#air", None) or True:
+            F.set(u, yg + hh + 1, 3, B("iron_chain", axis="y", waterlogged="false"))
+            F.set(u, yg + hh, 3, lantern_st(True))
+    for u in range(ul + 1, ur):                               # площадка входа: полированная плита и коврик
+        F.set(u, yg - 1, 1, blk(P['base'])); F.set(u, yg - 1, 2, blk(P['base']))
+        F.set(u, yg, 1, "#air"); F.set(u, yg, 2, "#air")
+        if ul + 1 < u < ur - 1: F.set(u, yg, 1, B("red_carpet"))
+    STATS_EXT['portals'] += 1
+
+
 # ====================== Сталинский фасад ======================
 def stalin_facade(F, yg, gh, floors, fh, P, kind="A", shops=None, door_bays=(), balcony_floors=(3,), loggia=False):
     """kind: A — парадный жилой (пилястры, балконы), C — торговый/административный (витрины, пояса), PO — почтамт (колоссальный ордер).
@@ -133,11 +164,9 @@ def stalin_facade(F, yg, gh, floors, fh, P, kind="A", shops=None, door_bays=(), 
             for u in range(b + 1, b + 1 + ww):
                 if u not in (mid, mid + 1):
                     for y in range(yg, yg + 2): F.set(u, y, -2, blk(P['base']))
-                for y in range(yg + 2, yg + hh): F.set(u, y, -2, F.pane())
-            # фонари у входа и ступени
-            F.stair(mid, yg - 1, 1, "polished_granite", 'out'); F.stair(mid + 1, yg - 1, 1, "polished_granite", 'out')
-            x, y, z = F.xyz(b + 1, yg + 1, 1)
-            if S.is_air(x, y, z): lantern(x, y, z, False)
+                for y in range(yg + 2, yg + hh):          # фрамуга над дверями — остеклённая
+                    F.set(u, y, -2, F.pane())
+            entrance_portal(F, b, ww, yg, hh, P)
         # маркиза над витриной магазина: настил из люков и цветной тент сверху
         if shops and not is_door and shops[bi % len(shops)]:
             col = ["red", "green", "blue", "brown", "cyan"][bi % 5]

@@ -48,6 +48,7 @@ class Room5:
         L.table = random.choice(["birch", "oak"]) if L.wood in ("dark_oak", "spruce") else random.choice(["spruce", "dark_oak"])
         L.soft = random.choice(SOFT)
         L.rug = random.choice(RUGS)
+        L.mirror = random.random() < 0.5            # половина комнат — зеркальная расстановка
         L.lamps = []
         # проход от двери вглубь комнаты
         for v in range(L.D - 1, max(-1, L.D // 2 - 1), -1):
@@ -163,6 +164,7 @@ REAL_TOP = {
 
 def wall(L, side):
     W, D = L.W, L.D
+    if getattr(L, 'mirror', False) and side in 'WE': side = 'E' if side == 'W' else 'W'   # зеркальная планировка
     if side == 'N': return Fr(L, 0, 0, 'e', 's')
     if side == 'S': return Fr(L, 0, D - 1, 'e', 'n')
     if side == 'W': return Fr(L, 0, 0, 's', 'e')
@@ -793,10 +795,6 @@ def put_light(kind, x, yc, z, h, style=None):
     if kind == "L01" and h >= 5:
         S.set(x, yc - 1, z, B("iron_chain", axis="y", waterlogged="false"))
         S.set(x, yc - 2, z, lantern_st(True))
-        for side in ('north', 'south', 'east', 'west'):
-            dx, dz = FACES[side]
-            if S.is_air(x + dx, yc - 2, z + dz): S.set(x + dx, yc - 2, z + dz, B("end_rod", facing=side))
-            if S.is_air(x + dx, yc - 1, z + dz): S.set(x + dx, yc - 1, z + dz, B("gold_block") if False else slab_st("smooth_quartz", "top"))
         return True
     if kind in ("L01", "L02") and h >= 4:
         r = style
@@ -813,8 +811,8 @@ def put_light(kind, x, yc, z, h, style=None):
         return True
     if kind == "L04" or (kind in ("L01", "L02") and h < 4):
         ok = False
-        for dx in (0, 1):
-            if S.is_air(x + dx, yc - 1, z): S.set(x + dx, yc - 1, z, B("end_rod", facing="east" if dx else "west")); ok = True
+        for dx in (0, 1):     # «лампа дневного света»: стержни основанием к потолку
+            if S.is_air(x + dx, yc - 1, z): S.set(x + dx, yc - 1, z, B("end_rod", facing="down")); ok = True
         return ok
     if kind in ("L03", "L08"):
         S.set(x, yc - 1, z, B("sea_lantern") if kind == "L08" or h >= 5 else
@@ -1440,11 +1438,22 @@ def T11_press(L):
     v = L.var; floor(L, "dark")
     F = wall(L, 'N')
     a0 = max(1, L.W // 2 - 4)
+    # стол президиума: столешница, микрофоны, таблички, стулья спикеров за столом
     for i in range(min(8, L.W - 2)):
         if F.ok(a0 + i, 1):
             F.set(a0 + i, 1, 0, slab_st("dark_oak", "top"))
-            if i % 2 == 0: F.top(a0 + i, 1, 1, "glass_bottle")
-            if i % 3 == 1: F.set(a0 + i, 0, 0, stairs_st("dark_oak", F.face('in')))
+            x, y, z = F.xyz(a0 + i, 1, 1)
+            if i % 2 == 1 and S.is_air(x, y, z): S.set(x, y, z, B("lightning_rod", facing="up", powered="false", waterlogged="false"))
+            elif i % 4 == 0: F.top(a0 + i, 1, 1, "glass_bottle")
+            if i % 2 == 1 and F.ok(a0 + i, 0): F.set(a0 + i, 0, 0, stairs_st("dark_oak", F.face('in')))
+    # трибуна сбоку от президиума
+    if F.ok(a0 - 1, 2) if a0 >= 2 else False:
+        F.set(a0 - 1, 2, 0, B("lectern", facing=F.face('in'), has_book="false", powered="false"))
+    # телекамеры на штативах в конце зала
+    Fs = wall(L, 'S')
+    for a in (1, wall_len(L, 'S') - 2):
+        if abs(a - L.du) > 1 and Fs.ok(a, 1) and L.h >= 3:
+            Fs.set(a, 1, 0, fence_st("spruce")); Fs.set(a, 1, 1, B("observer", facing=Fs.face('in'), powered="false"), occ=0)
     if L.W >= 9:
         flag_ua(*F.xyz(1, -1, 1)[0:1], 0, 0) if False else None
     # ряды стульев с продольным проходом

@@ -148,10 +148,54 @@ def stove_food(x, y, z, facing, kind="smoker", raw=None, cooked=None, lit=True):
     STATS['stoves_food'] += 1
 
 
+def _leaf(x, y, z, kind):
+    if S.is_air(x, y, z):
+        S.set(x, y, z, B(f"{kind}_leaves", distance="1", persistent="true", waterlogged="false"))
+
+
 def tree(x, y, z, kind="spruce"):
-    """Ванильное дерево вырастет при генерации (y — клетка ствола, под ней — трава)."""
+    """Взрослое дерево, построенное блоками (сразу большое, а не саженец): ствол, ветви и крона из «постоянных» листьев."""
+    import math
     S.set(x, y - 1, z, B("grass_block", snowy="false"))
-    S.trees.append((x, y, z, kind))
+    r = random.random
+    if kind == "spruce":
+        h = random.randint(10, 13)
+        for k in range(h): S.set(x, y + k, z, B("spruce_log", axis="y"))
+        for k in range(2, h + 1):
+            rad = max(0, int(round((h - k) / (h - 2) * 3.4)) - (k % 2))
+            for dx in range(-rad, rad + 1):
+                for dz in range(-rad, rad + 1):
+                    if dx * dx + dz * dz <= rad * rad + 0.5 and not (dx == 0 and dz == 0 and k < h): _leaf(x + dx, y + k, z + dz, "spruce")
+        _leaf(x, y + h, z, "spruce"); _leaf(x, y + h + 1, z, "spruce")
+    elif kind == "birch":
+        h = random.randint(7, 9)
+        for k in range(h): S.set(x, y + k, z, B("birch_log", axis="y"))
+        for k in range(h - 4, h + 2):
+            rad = 2 if k < h else 1
+            for dx in range(-rad, rad + 1):
+                for dz in range(-rad, rad + 1):
+                    if abs(dx) == rad and abs(dz) == rad and r() < 0.7: continue
+                    _leaf(x + dx, y + k, z + dz, "birch")
+    else:   # oak / fancy_oak: ствол, 2–4 ветви, крупная неровная крона
+        big = kind == "fancy_oak" or r() < 0.4
+        h = random.randint(7, 9) if big else random.randint(5, 6)
+        for k in range(h): S.set(x, y + k, z, B("oak_log", axis="y"))
+        blobs = [(x, y + h, z, 3.2 if big else 2.6)]
+        if big:
+            for a in random.sample([0, 90, 180, 270], 3):
+                bx = x + int(round(2.5 * math.cos(math.radians(a)))); bz = z + int(round(2.5 * math.sin(math.radians(a))))
+                by = y + h - random.randint(1, 3)
+                for t in (1, 2):
+                    S.set(x + int(round(t * 1.2 * math.cos(math.radians(a)))), by - 2 + t, z + int(round(t * 1.2 * math.sin(math.radians(a)))),
+                          B("oak_log", axis="x" if a in (0, 180) else "z"))
+                blobs.append((bx, by + 1, bz, 2.3))
+        for (cx, cy, cz, rad) in blobs:
+            R = int(math.ceil(rad))
+            for dx in range(-R, R + 1):
+                for dy in range(-R + 1, R):
+                    for dz in range(-R, R + 1):
+                        d = math.sqrt(dx * dx + (dy * 1.3) ** 2 + dz * dz)
+                        if d <= rad and (d < rad - 0.6 or r() < 0.75): _leaf(cx + dx, cy + dy, cz + dz, "oak")
     STATS['trees'] += 1
 
 

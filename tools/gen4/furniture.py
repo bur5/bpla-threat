@@ -182,11 +182,9 @@ def chandelier(x, y_ceiling, z, big=False):
     """Люстра: цепь, рожки из концевых стержней, свечи/фонарь."""
     put(x, y_ceiling - 1, z, B("iron_chain", axis="y", waterlogged="false"))
     put(x, y_ceiling - 2, z, lantern_st(True))
-    if big:
-        for side in ('north', 'south', 'east', 'west'):
-            dx, dz = FACES[side]
-            put(x + dx, y_ceiling - 2, z + dz, B("end_rod", facing=side))
-            put(x + dx, y_ceiling - 1, z + dz, B("candle", candles="1", lit="true", waterlogged="false")) if False else None
+    if big and S.is_air(x, y_ceiling - 3, z):        # большая люстра — длиннее цепь, без «висящих» стержней
+        put(x, y_ceiling - 2, z, B("iron_chain", axis="y", waterlogged="false"))
+        put(x, y_ceiling - 3, z, lantern_st(True))
 
 
 def ceiling_light(x, y_ceiling, z):

@@ -39,7 +39,7 @@ yP = G + 5
 main_stage(138, 160, yP)
 independence_monument(150, 184)
 glass_vault(70, 132, 99, 149, G, 8)
-round_dome(114, 140, 4, G, globe=True)
+round_dome(114, 140, 7, G, globe=True)
 round_dome(84, 160, 3, G + 4) if False else None
 liadski_gate(128, 140, G)
 fountain(122, 56, G, 6, 4)
@@ -127,7 +127,7 @@ S.rally = S.rally
 from checks import doors_check, stairs_check, light_check_and_fix
 print("проверки:")
 doors_check()
-from checks import fix_double_doors; fix_double_doors()
+from checks import fix_double_doors, attach_fix; fix_double_doors(); attach_fix()
 stairs_check()
 light_check_and_fix(S.belt == 0)
 print("palette", len(S.pal), "bes", len(S.bes), "spawns", len(S.spawns), "fires", len(S.fires))

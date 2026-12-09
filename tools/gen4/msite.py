@@ -315,12 +315,20 @@ def round_dome(cx, cz, r, y0, globe=False):
                 elif d < r - 0.9:
                     S.set(x, y0 + 1 + y, z, "#air")
     if globe:
+        # «Глобус»: постамент-кольцо на вершине купола, шар R≈3.4 с материками, меридиан-обруч
         top = y0 + 1 + int(r / 1.2)
-        for x in range(cx - 2, cx + 3):
-            for y in range(top + 1, top + 6):
-                for z in range(cz - 2, cz + 3):
-                    if (x - cx) ** 2 + (y - top - 3) ** 2 + (z - cz) ** 2 <= 5:
-                        S.set(x, y, z, B("light_blue_concrete") if (x + y) % 3 else B("lime_concrete"))
+        S.fill(cx - 1, top + 1, cz - 1, cx + 1, top + 1, cz + 1, B("smooth_quartz"))
+        S.set(cx, top + 2, cz, B("quartz_pillar", axis="y"))
+        gy = top + 6
+        for x in range(cx - 4, cx + 5):
+            for y in range(gy - 4, gy + 5):
+                for z in range(cz - 4, cz + 5):
+                    d2 = (x - cx) ** 2 + (y - gy) ** 2 + (z - cz) ** 2
+                    if d2 <= 11.6:
+                        land = noise2(x * 3 + z, y * 2 - z, 71) > 0.62
+                        S.set(x, y, z, B("lime_concrete") if land else B("light_blue_concrete") if (x + y + z) % 4 else B("blue_concrete"))
+                    elif d2 <= 16.5 and x == cx and abs(y - gy) <= 4:
+                        S.set(x, y, z, B("gold_block") if (y - gy) % 2 == 0 else B("cut_copper"))
 
 
 # ======================= Сцена (ТЗ 6.6) =======================
@@ -338,7 +346,7 @@ def main_stage(x1, z1, y, face='north'):
         S.fill(x, y + 2, z, x, y + 11, z, wall_post("polished_blackstone"))
     for x in range(x1, x2 + 1):
         S.set(x, y + 11, z1, wall_run("polished_blackstone", 'x')); S.set(x, y + 11, z2, wall_run("polished_blackstone", 'x'))
-        if (x - x1) % 4 == 0: S.set(x, y + 10, z1, B("iron_chain", axis="y", waterlogged="false")); S.set(x, y + 9, z1, B("end_rod", facing="down"))
+        if (x - x1) % 4 == 0: S.set(x, y + 10, z1, B("iron_chain", axis="y", waterlogged="false")); S.set(x, y + 9, z1, lantern_st(True))
     S.fill(x1, y + 12, z1, x2, y + 12, z2, B("black_concrete"))
     # задник-экран
     S.fill(x1 + 1, y + 2, z2, x2 - 1, y + 10, z2, B("black_concrete"))
@@ -384,14 +392,23 @@ def yolka(cx, cz, y0, hgt=28):
         ring = y % 4 == 0
         for a in range(0, 360, 3):
             x = cx + int(round(r * math.cos(math.radians(a)))); z = cz + int(round(r * math.sin(math.radians(a))))
-            vert = a % 45 == 0
-            diag = (a + y * 9) % 90 < 3
-            if ring or vert or diag:
+            # каркас почти целиком завешан: флаги полосами, плакаты, транспаранты; металл виден лишь местами
+            vert = a % 90 == 0 and random.random() < 0.35
+            ring_vis = y % 8 == 0 and random.random() < 0.15
+            if y < 2 or vert or ring_vis or y >= hgt - 2:
                 S.set(x, y0 + y, z, rib)
-            elif random.random() < 0.28 and 3 < y < hgt - 4 and noise2(a, y, 13) > 0.45:
-                # полотнища, флаги, плакаты — несимметрично
-                S.set(x, y0 + y, z, random.choice([B("blue_wool"), B("yellow_wool"), B("blue_wool"), B("yellow_wool"), B("white_wool"),
-                                                   B("red_wool"), B("black_wool"), B("white_concrete"), B("light_gray_wool")]))
+            elif random.random() < 0.94:
+                band = (a // 24 + y // 6) % 7            # «полотнище» — участок одного флага/плаката
+                n = noise2(a // 12, y // 3, 29)
+                if band in (0, 1, 2, 3):                  # жёлто-синие флаги: верх синий, низ жёлтый
+                    blk = B("blue_wool") if (y // 3) % 2 else B("yellow_wool")
+                elif band == 4:                           # флаг ЕС
+                    blk = B("blue_wool") if n < 0.85 else B("yellow_wool")
+                elif band == 5:                           # плакаты и транспаранты
+                    blk = random.choice([B("white_wool"), B("white_concrete"), B("black_wool"), B("red_wool")])
+                else:
+                    blk = random.choice([B("blue_wool"), B("yellow_wool"), B("light_gray_wool"), B("white_wool")])
+                S.set(x, y0 + y, z, blk)
     S.fill(cx, y0 + hgt, cz, cx, y0 + hgt + 3, cz, rib)
     flag_ua(cx + 1, y0 + hgt + 1, cz, 4, 3)
     for k, ang in enumerate((20, 140, 260)):
@@ -544,25 +561,36 @@ def winter_tree(x, z, y0, kind="chestnut", seed=0):
 
 
 # ======================= Фонари (ТЗ 17.3) =======================
+def _wseg(mat, along, post=False):
+    """Стенка-«перекладина» вдоль оси along (x/z), без столбика — выглядит как горизонтальная балка."""
+    kw = dict(east="none", west="none", north="none", south="none", up="true" if post else "false", waterlogged="false")
+    if along == 'x': kw.update(east="low", west="low")
+    else: kw.update(north="low", south="low")
+    return B(f"{mat}_wall", **kw)
+
+
 def lamp_tall(x, z, y0, arm='z', arm_dir=1):
-    """Высокий дорожный фонарь 7: тонкий столб, горизонтальное плечо, светильник."""
+    """Высокий дорожный фонарь: столб, сплошное плечо-балка, светильник на цепи под концом плеча."""
     S.fill(x, y0, z, x, y0 + 6, z, wall_post("polished_blackstone"))
     dx, dz = (0, arm_dir) if arm == 'z' else (arm_dir, 0)
-    S.set(x + dx, y0 + 6, z + dz, slab_st("polished_blackstone", "top"))
-    S.set(x + 2 * dx, y0 + 6, z + 2 * dz, slab_st("polished_blackstone", "top"))
+    S.set(x, y0 + 7, z, B("polished_blackstone_wall", up="true", waterlogged="false",
+                          **{k: ("low" if (k in ("north", "south")) == (arm == 'z') else "none") for k in ("east", "west", "north", "south")}))
+    S.set(x + dx, y0 + 7, z + dz, _wseg("polished_blackstone", arm))
+    S.set(x + 2 * dx, y0 + 7, z + 2 * dz, _wseg("polished_blackstone", arm, post=True))
+    S.set(x + 2 * dx, y0 + 6, z + 2 * dz, B("iron_chain", axis="y", waterlogged="false"))
     S.set(x + 2 * dx, y0 + 5, z + 2 * dz, lantern_st(True))
 
 
 def lamp_historic(x, z, y0):
     """Исторический киевский фонарь 5: основание, два плафона, завершение."""
+    # чугунный столб с перекладиной: два фонаря подвешены под концами перекладины, третий стоит на навершии
     S.set(x, y0, z, B("polished_blackstone"))
     S.fill(x, y0 + 1, z, x, y0 + 3, z, wall_post("polished_blackstone"))
-    S.set(x, y0 + 4, z, B("chiseled_polished_blackstone"))
+    S.set(x, y0 + 4, z, B("polished_blackstone_wall", up="true", east="low", west="low", north="none", south="none", waterlogged="false"))
     for dx in (-1, 1):
-        S.set(x + dx, y0 + 4, z, B("end_rod", facing="east" if dx > 0 else "west")) if False else None
-        S.set(x + dx, y0 + 4, z, lantern_st(False))
+        S.set(x + dx, y0 + 4, z, _wseg("polished_blackstone", 'x'))
+        S.set(x + dx, y0 + 3, z, lantern_st(True))
     S.set(x, y0 + 5, z, lantern_st(False))
-    S.set(x, y0 + 6, z, B("polished_blackstone_button", face="floor", facing="north", powered="false"))
 
 
 # ======================= Малые формы (ТЗ 17.4–17.5) =======================
