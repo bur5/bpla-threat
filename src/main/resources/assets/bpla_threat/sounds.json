@@ -90,15 +90,6 @@
       }
     ]
   },
-  "maidan.crowd": {
-    "subtitle": "subtitles.bpla_threat.maidan.crowd",
-    "sounds": [
-      {
-        "name": "bpla_threat:maidan_crowd",
-        "attenuation_distance": 24
-      }
-    ]
-  },
   "protester.hum": {
     "subtitle": "subtitles.bpla_threat.protester.hum",
     "sounds": [

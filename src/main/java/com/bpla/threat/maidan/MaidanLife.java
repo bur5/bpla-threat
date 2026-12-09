@@ -104,32 +104,12 @@ public final class MaidanLife {
                 startAnthem(server, level, near);
                 continue;
             }
-            // тихий фон толпы: один источник на игрока, в стороне скопления людей
-            if (anthemEnd < 0 && near.size() >= 6) crowdAmbience(player, near, now);
             // выкрики (не во время гимна)
             if (anthemEnd < 0 && ++chantTimer >= Math.max(5, cfg.chantIntervalSeconds) && ThreadLocalRandom.current().nextInt(3) == 0) {
                 chantTimer = 0;
                 chant(server, level, near);
             }
         }
-    }
-
-    private static final Map<UUID, Integer> CROWD_NEXT = new HashMap<>();
-
-    private static void crowdAmbience(ServerPlayer player, List<ProtesterEntity> near, int now) {
-        Integer next = CROWD_NEXT.get(player.getUUID());
-        if (next != null && now < next) return;
-        CROWD_NEXT.put(player.getUUID(), now + 200 + ThreadLocalRandom.current().nextInt(200));
-        double x = 0, y = 0, z = 0;
-        for (ProtesterEntity p : near) { x += p.getX(); y += p.getY(); z += p.getZ(); }
-        net.minecraft.world.phys.Vec3 c = new net.minecraft.world.phys.Vec3(x / near.size(), y / near.size(), z / near.size());
-        net.minecraft.world.phys.Vec3 pp = player.position();
-        double d = pp.distanceTo(c);
-        net.minecraft.world.phys.Vec3 at = d < 10 ? c : pp.add(c.subtract(pp).normalize().scale(10));
-        float vol = (float) Math.min(0.35, 0.08 + near.size() * 0.01);
-        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-                net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.MAIDAN_CROWD), SoundSource.AMBIENT,
-                at.x, at.y + 1, at.z, vol, 0.95f + ThreadLocalRandom.current().nextFloat() * 0.1f, ThreadLocalRandom.current().nextLong()));
     }
 
     private static Component speakerName(ProtesterEntity p) {

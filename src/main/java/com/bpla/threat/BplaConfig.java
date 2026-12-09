@@ -149,13 +149,15 @@ public class BplaConfig {
     public boolean ballisticRandom = true;
     public double ballisticPerHour = 0.15;
     public int ballisticWarningSeconds = 20;
+    /** Версия формата конфига (для автоматического обновления старых значений). */
+    public int configVersion = 2;
     public double ballisticPower = 8.0;
     public int ballisticMissilesMin = 1;
     public int ballisticMissilesMax = 5;
     /** Веса типов ракет при случайной атаке: «Искандер», «Кинжал», «Орешник» (очень редкий). */
     public java.util.List<Integer> ballisticTypeWeights = new java.util.ArrayList<>(java.util.List.of(80, 18, 2));
     /** Скорость ракеты, блоков за тик (7 ≈ 140 м/с). */
-    public double missileSpeed = 7.0;
+    public double missileSpeed = 3.5;
     public int missileAltitude = 200;
     /** Шанс, что ракета ПВО (фейерверк) собьёт баллистическую ракету. Стрелы её не сбивают. */
     public double missileInterceptChance = 0.10;
@@ -193,7 +195,13 @@ public class BplaConfig {
             if (Files.exists(p)) {
                 try (Reader r = Files.newBufferedReader(p)) {
                     BplaConfig c = GSON.fromJson(r, BplaConfig.class);
-                    if (c != null) INSTANCE = c;
+                    if (c != null) {
+                        if (c.configVersion < 2) {          // v2: ракеты медленнее (видно модель и след)
+                            if (c.missileSpeed >= 6.9) c.missileSpeed = 3.5;
+                            c.configVersion = 2;
+                        }
+                        INSTANCE = c;
+                    }
                 }
             }
             try (Writer w = Files.newBufferedWriter(p)) {

@@ -121,6 +121,11 @@ public class MissileEntity extends Mob {
     }
 
     @Override
+    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+        return super.getBoundingBoxForCulling().inflate(2.5, 9.0, 2.5);   // модель крупнее хитбокса — не пропадать у края экрана
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (!(this.level() instanceof ServerLevel level) || this.isRemoved()) return;
@@ -132,12 +137,13 @@ public class MissileEntity extends Mob {
         int steps = Math.max(1, (int) (len / 0.8));
         boolean small = missileType() == WARHEAD;
         for (int i = 0; i < steps; i++) {
-            Vec3 p = from.lerp(now, i / (double) steps).add(0, small ? 1.2 : 3.6, 0);
+            Vec3 p = from.lerp(now, i / (double) steps).add(0, small ? 2.0 : 6.4, 0);
             level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, true, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.005);
             if (i % 2 == 0) level.sendParticles(ParticleTypes.CLOUD, true, true, p.x, p.y, p.z, 1, 0.15, 0.15, 0.15, 0.01);
         }
         // маленький факел у сопла
-        level.sendParticles(ParticleTypes.SMALL_FLAME, true, true, now.x, now.y + (small ? 1.0 : 3.4), now.z, 2, 0.05, 0.1, 0.05, 0.0);
+        level.sendParticles(ParticleTypes.SMALL_FLAME, true, true, now.x, now.y + (small ? 1.8 : 6.1), now.z, 4, 0.1, 0.15, 0.1, 0.0);
+        level.sendParticles(ParticleTypes.FLAME, true, true, now.x, now.y + (small ? 2.0 : 6.4), now.z, 2, 0.12, 0.2, 0.12, 0.0);
         prevPos = now;
 
         // «Орешник»: разделение на боевые блоки на высоте ~70 блоков над целью

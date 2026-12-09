@@ -22,7 +22,6 @@ public class ModSounds {
     public static final SoundEvent[] BALLISTIC = {
             register("ballistic.3"), register("ballistic.7"),
             register("ballistic.10"), register("ballistic.4"), register("ballistic.1")};
-    public static final SoundEvent MAIDAN_CROWD = register("maidan.crowd");
     public static final SoundEvent PROTESTER_HUM = register("protester.hum");
     public static final SoundEvent PROTESTER_SHOUT = register("protester.shout");
     public static final SoundEvent PROTESTER_HURT = register("protester.hurt");

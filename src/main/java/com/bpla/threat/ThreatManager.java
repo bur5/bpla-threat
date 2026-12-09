@@ -153,6 +153,7 @@ public class ThreatManager {
         bossBar = null;
 
         for (ServerLevel level : server.getAllLevels()) convertDronesBack(level);
+        if (!BallisticManager.isActive()) stopSirens(server);
 
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             title(p, Component.translatable("bpla.clear.title").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD),
@@ -458,8 +459,24 @@ public class ThreatManager {
         p.connection.send(new ClientboundSetTitleTextPacket(title));
     }
 
+    /** Звук «привязан» к игроку: сирена слышна, куда бы он ни бежал. */
     public static void sound(ServerPlayer p, SoundEvent s) {
-        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), s, SoundSource.MASTER, 1.0f, 1.0f);
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundEntityPacket(
+                net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(s), SoundSource.MASTER, p, 1.0f, 1.0f,
+                ThreadLocalRandom.current().nextLong()));
+    }
+
+    /** Оборвать звук у игрока (сирена при отбое не должна доигрывать). */
+    public static void stopSound(ServerPlayer p, SoundEvent s) {
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(s.location(), SoundSource.MASTER));
+    }
+
+    /** Отбой: глушим все сирены у всех игроков. */
+    public static void stopSirens(MinecraftServer server) {
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            stopSound(p, ModSounds.ALERT_SIREN);
+            stopSound(p, ModSounds.BALLISTIC_SIREN);
+        }
     }
 
     public static void broadcast(MinecraftServer server, Component c) {

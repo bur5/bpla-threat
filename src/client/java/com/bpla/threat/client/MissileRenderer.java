@@ -14,7 +14,7 @@ public class MissileRenderer extends MobRenderer<MissileEntity, MissileRenderSta
             BplaThreat.id("textures/entity/missile_kinzhal.png"),
             BplaThreat.id("textures/entity/missile_oreshnik.png"),
             BplaThreat.id("textures/entity/missile_oreshnik.png")};
-    private static final float[] SCALE = {1.4f, 1.2f, 2.0f, 0.55f};
+    private static final float[] SCALE = {2.5f, 2.2f, 3.4f, 0.9f};
 
     public MissileRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new MissileModel(ctx.bakeLayer(BplaThreatClient.MISSILE_LAYER)), 0f);

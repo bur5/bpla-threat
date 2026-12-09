@@ -234,6 +234,24 @@ public class ProtesterEntity extends PathfinderMob implements net.minecraft.worl
 
     // ================= Экипировка =================
 
+    /** Уровень детализации ИИ: 0 — игрок рядом, 1 — далеко (ИИ раз в 4 тика), 2 — очень далеко (раз в 20 тиков). */
+    private int aiLod;
+
+    @Override
+    public void aiStep() {
+        // Оптимизация: дальние жители «дремлют» (ИИ и физика реже), если спокойно стоят на земле.
+        if (!this.level().isClientSide() && (this.tickCount + this.getId()) % 20 == 0) {
+            Player pl = this.level().getNearestPlayer(this, 96);
+            aiLod = pl == null ? 2 : pl.distanceToSqr(this) > 40 * 40 ? 1 : 0;
+        }
+        if (aiLod > 0 && !this.level().isClientSide() && this.onGround() && !this.isInWater() && this.hurtTime == 0
+                && this.getTarget() == null && this.getDeltaMovement().horizontalDistanceSqr() < 1.0e-4) {
+            int every = aiLod == 1 ? 4 : 20;
+            if ((this.tickCount + this.getId()) % every != 0) return;
+        }
+        super.aiStep();
+    }
+
     @Override
     public void tick() {
         super.tick();

@@ -23,7 +23,7 @@ public class ModEntities {
             EntityType.Builder.<MissileEntity>of(MissileEntity::new, MobCategory.MISC).sized(0.6f, 2.2f).clientTrackingRange(16).updateInterval(1));
 
     public static final EntityType<ProtesterEntity> PROTESTER = register("protester",
-            EntityType.Builder.<ProtesterEntity>of(ProtesterEntity::new, MobCategory.MISC).sized(0.6f, 1.95f).clientTrackingRange(10));
+            EntityType.Builder.<ProtesterEntity>of(ProtesterEntity::new, MobCategory.MISC).sized(0.6f, 1.95f).clientTrackingRange(6));
 
     public static final EntityType<com.bpla.threat.item.MolotovEntity> MOLOTOV = register("molotov",
             EntityType.Builder.<com.bpla.threat.item.MolotovEntity>of(com.bpla.threat.item.MolotovEntity::new, MobCategory.MISC)

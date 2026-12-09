@@ -83,12 +83,14 @@ public final class BallisticManager {
             bossBar.addPlayer(p);
             ThreatManager.title(p, Component.translatable("bpla.ballistic.title").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
                     Component.translatable("bpla.ballistic.subtitle", cfg.ballisticWarningSeconds).withStyle(ChatFormatting.YELLOW));
+            ThreatManager.stopSound(p, ModSounds.ALERT_SIREN);
             ThreatManager.sound(p, ModSounds.BALLISTIC_SIREN);
             Achievements.award(p, "root");
         }
         ThreatManager.monitor(server, Component.translatable("bpla.monitor.ballistic", ThreatManager.direction(bearing), cfg.ballisticWarningSeconds)
                 .withStyle(ChatFormatting.RED));
         BplaStats.global().missiles += count;
+        BplaThreat.LOG.info("[BAL] тревога баллистики: {} ракет, сирена отправлена {} игрокам", count, server.getPlayerList().getPlayerCount());
         return true;
     }
 
@@ -351,6 +353,7 @@ public final class BallisticManager {
         if (bossBar != null) bossBar.removeAllPlayers();
         bossBar = null;
         ThreatManager.monitor(server, Component.translatable("bpla.monitor.ballistic_end", impacts));
+        if (!ThreatManager.isAlert()) ThreatManager.stopSirens(server);
         for (ServerPlayer p : server.getPlayerList().getPlayers()) ThreatManager.sound(p, ModSounds.ALERT_CLEAR);
         ThreatManager.broadcast(server, Component.translatable("bpla.ballistic.clear").withStyle(ChatFormatting.GREEN));
     }
