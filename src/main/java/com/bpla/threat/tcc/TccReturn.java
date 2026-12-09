@@ -117,7 +117,7 @@ public final class TccReturn {
         if (server.getTickCount() % 10 != 3) return;
         for (ServerLevel level : server.getAllLevels()) {
             for (ServerPlayer pl : level.players()) {
-                for (Mob vet : level.getEntitiesOfClass(Mob.class, pl.getBoundingBox().inflate(48, 16, 48), e -> e.getTags().contains(VET) && e.isAlive())) {
+                for (Mob vet : level.getEntitiesOfClass(Mob.class, pl.getBoundingBox().inflate(48, 16, 48), e -> e.entityTags().contains(VET) && e.isAlive())) {
                     LivingEntity foe = null;
                     double bd = 7 * 7;
                     for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, vet.getBoundingBox().inflate(7),
@@ -143,7 +143,7 @@ public final class TccReturn {
 
     /** Раненый торгует дешевле: перед торговлей «хорошие слухи» о покупателе. */
     public static InteractionResult onUseEntity(Player player, Level level, InteractionHand hand, Entity e) {
-        if (level.isClientSide() || !(e instanceof Villager v) || !v.getTags().contains(WOUNDED)) return InteractionResult.PASS;
+        if (level.isClientSide() || !(e instanceof Villager v) || !v.entityTags().contains(WOUNDED)) return InteractionResult.PASS;
         v.getGossips().add(player.getUUID(), GossipType.MINOR_POSITIVE, 40);
         return InteractionResult.PASS;
     }

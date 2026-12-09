@@ -356,13 +356,67 @@ def lamps():
         if S.is_air(145, G, z): lamp_post(145, z, 'east')
 
 
+def army_tree(x, z, h=None):
+    """Дерево «по-армейски»: низ ствола побелён (берёзовая кора без коры = белый), крона — шаром/тополем."""
+    h = h or random.randint(5, 7)
+    if not all(S.is_air(x, G + k, z) for k in range(h + 3)): return False
+    for k in range(h):
+        S.set(x, G + k, z, B("stripped_birch_log", axis="y") if k < 2 else B("oak_log", axis="y"))
+    poplar = random.random() < 0.45
+    leaves = B("oak_leaves", distance="1", persistent="true", waterlogged="false")
+    top = G + h
+    if poplar:
+        for y in range(top - 3, top + 4):
+            r = 1 if y < top + 2 else 0
+            for dx in range(-r, r + 1):
+                for dz in range(-r, r + 1):
+                    if (dx, dz) != (0, 0) or y >= top:
+                        if S.is_air(x + dx, y, z + dz): S.set(x + dx, y, z + dz, leaves)
+    else:
+        for y in range(top - 2, top + 3):
+            r = 2 if top - 1 <= y <= top else 1
+            for dx in range(-r, r + 1):
+                for dz in range(-r, r + 1):
+                    if abs(dx) == 2 and abs(dz) == 2: continue
+                    if (dx, dz) == (0, 0) and y < top: continue
+                    if random.random() < 0.08: continue
+                    if S.is_air(x + dx, y, z + dz): S.set(x + dx, y, z + dz, leaves)
+    # побелённый бордюр-кружок вокруг ствола
+    for (dx, dz) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        v = S.get(x + dx, G - 1, z + dz) or ""
+        if "grass" in v or v == "#keep": S.set(x + dx, G - 1, z + dz, B("coarse_dirt"))
+    return True
+
+
 def trees():
-    """Тополя и берёзы вдоль дорог, кусты у зданий (выращиваются модом из саженцев)."""
-    for x in range(48, 250, 11):
-        for z in (69, 105):
-            if S.is_air(x, G, z) and S.is_air(x, G + 1, z) and random.random() < 0.8: S.trees.append((x, G, z, random.choice(["birch", "oak"])))
-    for z in range(76, 160, 12):
-        if S.is_air(203, G, z): S.trees.append((203, G, z, "birch"))
+    """Аллеи вдоль дорог: побелённые стволы, тополя и липы; кусты у зданий."""
+    for x in range(46, 252, 9):
+        for z in (70, 104, 164):
+            if random.random() < 0.85: army_tree(x + random.randint(-1, 1), z)
+    for z in range(76, 162, 9):
+        army_tree(203, z)
+        army_tree(114, z) if random.random() < 0.7 else None
+    # кусты-«живая изгородь» у штаба и столовой
+    for x in range(204, 247, 2):
+        for z in (64,):
+            if S.is_air(x, G, z): S.set(x, G, z, B("oak_leaves", distance="1", persistent="true", waterlogged="false"))
+
+
+def sandbags(x, z, face, w=5):
+    """Огневая точка из мешков с песком (полукругом), маскировочная сетка сверху."""
+    dx, dz = FACES[face]
+    ux, uz = (1, 0) if face in ('north', 'south') else (0, 1)
+    for i in range(-w // 2, w // 2 + 1):
+        for h in (0, 1):
+            px, pz = x + ux * i + dx * 2, z + uz * i + dz * 2
+            if abs(i) == w // 2: px, pz = px - dx, pz - dz
+            S.set(px, G + h, pz, B("mud_brick_slab", type="bottom", waterlogged="false") if h == 1 else B("packed_mud"))
+    for i in range(-w // 2 - 1, w // 2 + 2):
+        for k in range(-1, 3):
+            px, pz = x + ux * i + dx * k, z + uz * i + dz * k
+            if S.is_air(px, G + 3, pz) and random.random() < 0.8: S.set(px, G + 3, pz, B(random.choice(["green_carpet", "brown_carpet", "lime_carpet", "green_carpet"])))
+    for (i, k) in ((-w // 2 - 1, -1), (w // 2 + 1, -1), (-w // 2 - 1, 2), (w // 2 + 1, 2)):
+        for y in range(G, G + 3): S.set(x + ux * i + dx * k, y, z + uz * i + dz * k, B("spruce_fence", east="false", west="false", north="false", south="false", waterlogged="false"))
 
 
 # ---------------------------------------------------------------- здания
@@ -855,6 +909,23 @@ def props():
         post_sign(x, G, z, rot, lines)
 
 
+def defenses():
+    """Мешки с песком у КПП и оружейки, «ежи» у дороги, маскировочные сети над техникой."""
+    sandbags(140, 218, 'south')
+    sandbags(216, 138, 'south', 5)
+    for (x, z) in ((142, 236), (157, 236), (138, 241), (161, 241)):     # противотанковые «ежи» вдоль дороги
+        for d in (-1, 0, 1):
+            S.set(x + d, G + (1 if d == 0 else 0), z, B("iron_bars", east="true", west="true", north="false", south="false", waterlogged="false"))
+            S.set(x, G + (1 if d == 0 else 0), z + d, B("iron_bars", east="false", west="false", north="true", south="true", waterlogged="false"))
+        S.set(x, G, z, B("polished_blackstone"))
+    # сетка над стоянкой у гаража
+    for x in range(93, 99):
+        for z in range(176, 197):
+            if S.is_air(x, G + 4, z) and random.random() < 0.85: S.set(x, G + 4, z, B(random.choice(["green_carpet", "brown_carpet", "lime_carpet"])))
+    for (x, z) in ((93, 176), (98, 176), (93, 196), (98, 196)):
+        for y in range(G, G + 4): S.set(x, y, z, B("spruce_fence", east="false", west="false", north="false", south="false", waterlogged="false"))
+
+
 def spawns_outdoor():
     """Посты охраны, патрули, новобранцы (их распорядок ведёт мод)."""
     for (x, z) in ((150, 207), (210, 136), (225, 64), (160, 196)):
@@ -892,6 +963,7 @@ if __name__ == "__main__":
     smoking_area()
     graffiti()
     props()
+    defenses()
     lamps()
     trees()
     spawns_outdoor()
