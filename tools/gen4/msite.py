@@ -707,8 +707,10 @@ def underground():
     for x in range(gx1 + 2, gx2 - 1, 5):
         for z in range(gz1 + 3, gz2 - 2, 5): S.set(x, UG1 + 5, z, B("sea_lantern"))
     mallz = (gz1 + gz2) // 2
-    kinds = ["shop_clothes", "shop_shoes", "shop_souvenir", "shop_food", "shop_cafe", "shop_hardware", "shop_clothes", "shop_cafe",
-             "shop_souvenir", "shop_food", "shop_books", "shop_shoes"]
+    import mall
+    mall.UG1F = UG1 + 1
+    kinds = list(mall.SHOP_KINDS2)
+    random.shuffle(kinds)
     ki = 0
     for side, (za, zb, dside) in (('n', (gz1, mallz - 4, 'south')), ('s', (mallz + 4, gz2, 'north'))):
         x = gx1
@@ -725,11 +727,8 @@ def underground():
                 S.fill(x2_ + 1, UG1 + 1, zz, x2_ + 1, UG1 + 4, zz, B("white_concrete")) if x2_ + 1 <= gx2 else None
             dx_ = (x + x2_) // 2
             S.fill(dx_, UG1 + 1, wz, dx_ + 1, UG1 + 2, wz, "#air")
-            r = Room(kinds[ki % len(kinds)], x + 1, min(za, zb), x2_ - 1, max(za, zb), UG1 + 1, 4, 'south' if side == 'n' else 'north', dx_)
+            mall.mall_shop(x, x2_, za, zb, wz, side, kinds[ki % len(kinds)])
             ki += 1
-            furnish(r)
-            label = SHOP_LABEL.get(r.kind)
-            if label: sign(dx_ + 2 if dx_ + 2 < x2_ else dx_ - 1, UG1 + 3, wz + (1 if side == 'n' else -1), 'south' if side == 'n' else 'north', label) if False else None
             x = x2_ + 2
     # ограждения и лавки в галерее, указатели
     for x in range(gx1 + 4, gx2 - 3, 9):
@@ -757,41 +756,30 @@ def underground():
         door(x + 3, UG2 + 1, dz, 'south' if z < 150 else 'north', "birch")
         furnish(Room(k, x + 1, z + 1, x + 5, z + 7, UG2 + 1, 4, 'south' if z < 150 else 'north', x + 3))
     # эскалаторные лестницы между уровнями (рядом с атриумом)
-    for k in range(6):
-        for i in range(3):
-            S.set(94 - k, UG1 - k, 140 + i, stairs_st("polished_andesite", 'east'))
-            S.fill(94 - k, UG1 - k + 1, 140 + i, 94 - k, UG1 - k + 4, 140 + i, "#air")
-    for k in range(6): S.set(94 - k, UG1 - k + 1, 139, wall_run("polished_blackstone", 'x')); S.set(94 - k, UG1 - k + 1, 143, wall_run("polished_blackstone", 'x'))
-    S.fill(95, UG1, 140, 96, UG1, 142, B("polished_andesite"))
-    # --- станция метро (сжатая реконструкция): центральный зал с пилонами, боковые платформы, пути ---
-    mx1, mx2, mz1, mz2 = 26, 73, 92, 108
-    carve_room(mx1, mz1, mx2, mz2, METRO, 6, "polished_granite", "smooth_stone", "white_concrete")
-    for x in range(mx1, mx2 + 1):
-        for z in range(mz1, mz2 + 1):
-            S.set(x, METRO, z, B("polished_granite") if (x // 2 + z) % 3 == 0 else B("polished_diorite") if z in range(97, 104) else B("polished_andesite"))
-    # пути (по краям), опущены на 1, рельсы
-    for z in list(range(mz1, mz1 + 3)) + list(range(mz2 - 2, mz2 + 1)):
-        for x in range(mx1, mx2 + 1):
-            S.set(x, METRO, z, B("gravel")); S.set(x, METRO - 1, z, B("stone"))
-            S.set(x, METRO + 1, z, B("rail", shape="east_west", waterlogged="false") if z in (mz1 + 1, mz2 - 1) else "#air")
-    for x in range(mx1, mx2 + 1):
-        S.set(x, METRO + 1, mz1 + 3, slab_st("smooth_stone")) if False else None
-    # пилоны и арки между залом и платформами
-    for x in range(mx1 + 3, mx2 - 2, 6):
-        for z in (mz1 + 7, mz2 - 7):
-            S.fill(x, METRO + 1, z, x + 2, METRO + 6, z, B("white_terracotta"))
-            S.fill(x, METRO + 1, z, x + 2, METRO + 1, z, B("polished_granite"))
-            S.set(x, METRO + 5, z + (1 if z < 100 else -1), stairs_st("smooth_quartz", 'west', 'top')) if False else None
-    for x in range(mx1 + 2, mx2 - 1, 4):
-        S.set(x, METRO + 7, 100, B("sea_lantern")); chandelier(x, METRO + 7, 100, True) if x % 8 == 2 else None
-    for x in range(mx1 + 5, mx2 - 4, 12): bench(x, METRO + 1, 100, 'x', 3, stone=True)
-    sign(mx1, METRO + 4, 100, 'east', ["МАЙДАН", "НЕЗАЛЕЖНОСТІ"]) if S.solid(mx1 - 1, METRO + 4, 100) else None
+    # парадная лестница из галереи вниз, в атриум (не через магазины): 4 шириной, с перилами
+    n = UG1 - UG2
+    for k in range(n):
+        for i in range(4):
+            x, y, z = 80 + i, UG1 - k, 146 - k
+            S.set(x, y, z, stairs_st("polished_andesite", 'south'))
+            S.set(x, y - 1, z, B("polished_andesite"))
+            S.fill(x, y + 1, z, x, y + 4, z, "#air")
+        for x in (79, 84):
+            S.set(x, UG1 - k + 1, 146 - k, wall_run("polished_blackstone", 'z'))
+            S.fill(x, UG2 + 1, 146 - k, x, UG1 - k, 146 - k, B("polished_andesite"))
+    S.fill(80, UG1, 147, 83, UG1, 151, B("smooth_quartz"))       # площадка у верхней ступени на уровне галереи
+    S.fill(80, UG1 + 1, 147, 83, UG1 + 4, 151, "#air")          # проём в ограждении атриума
+    # кафе «Пузата хата» на нижнем уровне
+    mall.puzata_khata(67, 149, 94, 159, UG2 + 1, 148)
+    # --- станция метро «Майдан Незалежності»: колонная, с вагонами у платформы ---
+    mx1, mx2, mz1, mz2 = 26, 73, 88, 112
+    mall.metro_station(mx1, mx2, mz1, mz2, METRO)
     # эскалатор: наклонный ход длиной ~14 от нижнего уровня ТЦ к станции, с поручнями и светом
     ex, ez = 76, 100
     drop = UG2 - METRO
     for k in range(drop):
         for i in range(3):
-            S.set(ex + k, METRO + 1 + k, ez + i, stairs_st("polished_andesite", 'west'))
+            S.set(ex + k, METRO + 1 + k, ez + i, stairs_st("polished_andesite", 'east'))   # подъём на восток
             S.fill(ex + k, METRO + 2 + k, ez + i, ex + k, METRO + 5 + k, ez + i, "#air")
         S.set(ex + k, METRO + 2 + k, ez - 1, wall_run("polished_blackstone", 'x')); S.set(ex + k, METRO + 2 + k, ez + 3, wall_run("polished_blackstone", 'x'))
         S.fill(ex + k, METRO + 1 + k, ez - 2, ex + k, METRO + 6 + k, ez - 2, B("white_concrete"))
@@ -826,5 +814,10 @@ def underground():
     # указатели «УКРИТТЯ» (укрытие для механики тревоги)
     for (x, y, z, f) in ((px1, UG1 + 2, 90, 'east'), (gx1 + 1, UG1 + 2, mallz, 'east'), (mx1 + 1, METRO + 3, 98, 'east')):
         if S.solid(x - 1, y, z): sign(x, y, z, f, ["УКРИТТЯ", "Укрытие", "Shelter"])
-    for i in range(6): spawn(70 + i * 9, UG1 + 1, mallz, random.choice(["regular", "regular", "volunteer"]))
+    for i in range(6): spawn(70 + i * 9, UG1 + 1, mallz + random.choice([-1, 1]), random.choice(["regular", "regular", "volunteer"]))
+    # уличные музыканты: в переходе, в галерее, на станции
+    mall.musician(px1 + 1, UG1 + 1, 96, "guitar")
+    mall.musician(px2 - 1, UG1 + 1, 121, "flute")
+    mall.musician(100, UG1 + 1, mallz - 2, "banjo")
+    mall.musician(40, METRO + 1, 99, "harp")
     for i in range(4): spawn(30 + i * 10, METRO + 1, 100, "regular")

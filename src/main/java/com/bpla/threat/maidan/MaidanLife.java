@@ -156,7 +156,9 @@ public final class MaidanLife {
         ProtesterEntity first = near.get(0);
         net.minecraft.core.BlockPos rally = first.rally();
         anthemCenter = rally != null ? net.minecraft.world.phys.Vec3.atCenterOf(rally) : first.position();
-        choir = new ArrayList<>(near);
+        choir = new ArrayList<>(level.getEntitiesOfClass(ProtesterEntity.class,
+                new net.minecraft.world.phys.AABB(anthemCenter, anthemCenter).inflate(64, 24, 64), p -> p.isAlive() && p.outdoor()));
+        formChoir(level);
         anthemEnd = server.getTickCount() + ANTHEM_TICKS;
         // Каждому игроку рядом с площадью — отдельно, в нескольких блоках от него в сторону сцены:
         // гимн звучит громко и ровно по всей площади, а не затихает в 20 блоках от точки сбора.
@@ -185,6 +187,37 @@ public final class MaidanLife {
         }));
     }
 
+    /** Где сцена: колонки сцены — нотные блоки; центр их скопления рядом с точкой сбора. */
+    private static net.minecraft.world.phys.Vec3 findStage(ServerLevel level, net.minecraft.world.phys.Vec3 c) {
+        net.minecraft.core.BlockPos b = net.minecraft.core.BlockPos.containing(c);
+        double sx = 0, sy = 0, sz = 0;
+        int n = 0;
+        for (net.minecraft.core.BlockPos q : net.minecraft.core.BlockPos.betweenClosed(b.offset(-34, -4, -34), b.offset(34, 14, 34))) {
+            if (level.getBlockState(q).is(net.minecraft.world.level.block.Blocks.NOTE_BLOCK)) { sx += q.getX(); sy += q.getY(); sz += q.getZ(); n++; }
+        }
+        return n >= 4 ? new net.minecraft.world.phys.Vec3(sx / n + 0.5, sy / n + 1, sz / n + 0.5) : null;
+    }
+
+    /** Строй перед сценой: ряды поперёк направления на сцену, шаг 2 блока; каждый идёт на своё место и смотрит на сцену. */
+    private static void formChoir(ServerLevel level) {
+        net.minecraft.world.phys.Vec3 stage = findStage(level, anthemCenter);
+        if (stage == null) stage = anthemCenter.add(0, 3, 20);
+        net.minecraft.world.phys.Vec3 dir = new net.minecraft.world.phys.Vec3(stage.x - anthemCenter.x, 0, stage.z - anthemCenter.z).normalize();
+        net.minecraft.world.phys.Vec3 side = new net.minecraft.world.phys.Vec3(-dir.z, 0, dir.x);
+        net.minecraft.world.phys.Vec3 look = new net.minecraft.world.phys.Vec3(stage.x, stage.y + 1.5, stage.z);
+        choir.sort(java.util.Comparator.comparingDouble(p -> p.position().distanceToSqr(anthemCenter)));
+        int i = 0;
+        for (ProtesterEntity p : choir) {
+            int row = i / 13, col = i % 13 - 6;
+            i++;
+            net.minecraft.world.phys.Vec3 s = anthemCenter.add(dir.scale(8 - row * 2.0)).add(side.scale(col * 2.0 + (row % 2)));
+            int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(s.x), (int) Math.floor(s.z));
+            p.anthemSpot = new net.minecraft.world.phys.Vec3(Math.floor(s.x) + 0.5, y, Math.floor(s.z) + 0.5);
+            p.anthemLook = look;
+            p.getNavigation().stop();
+        }
+    }
+
     /** Идёт ли сейчас гимн рядом с этой точкой (люди молчат). */
     public static boolean anthemNear(net.minecraft.world.phys.Vec3 pos) {
         return anthemEnd >= 0 && anthemCenter != null && pos.distanceToSqr(anthemCenter) < 160 * 160;
@@ -195,13 +228,8 @@ public final class MaidanLife {
         if (anthemEnd < 0) return;
         if (now > anthemEnd) {
             anthemEnd = -1;
+            for (ProtesterEntity p : choir) { p.anthemSpot = null; p.anthemLook = null; }
             choir.clear();
-            return;
-        }
-        for (ProtesterEntity p : choir) {
-            if (!p.isAlive()) continue;
-            p.getNavigation().stop();
-            p.getLookControl().setLookAt(anthemCenter.x, anthemCenter.y + 3, anthemCenter.z);
         }
     }
 

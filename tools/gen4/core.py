@@ -247,7 +247,7 @@ def wstr(out, s):
 
 DIR3 = {'down': 0, 'up': 1, 'north': 2, 'south': 3, 'west': 4, 'east': 5}
 TREE_KINDS = ["oak", "spruce", "birch", "fancy_oak"]
-ROLES = {"regular": 0, "selfdefense": 1, "volunteer": 2, "trader": 3}
+ROLES = {"regular": 0, "selfdefense": 1, "volunteer": 2, "trader": 3, "musician": 4}
 
 
 def export(path):

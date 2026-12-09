@@ -195,7 +195,11 @@ for name, (x, y, z, yaw, pitch) in {"over_maidan": (160, 95, 300, 180, 30), "ove
                                      "monument": (150, 38, 140, 0, 10), "hotel_steps": (190, 37, 186, 0, 5), "camp": (90, 34, 112, -60, 15),
                                      "globus_mall": (100, 26, 155, -90, 5),
                                      "facade_A_front": (139, G + 4, 52, 180, -22), "facade_C_front": (197, G + 4, 50, 180, -22),
-                                     "facade_side_po": (108, G + 1, 66, 90, -28), "facade_B_corner": (60, G + 2, 98, 160, -18), "belt_edge_n": (160, 60, -25, 0, 25), "over_night": (160, 95, 300, 180, 30)}.items():
+                                     "facade_side_po": (108, G + 1, 66, 90, -28), "facade_B_corner": (60, G + 2, 98, 160, -18),
+                                     "metro_nave": (34, 8, 100, -90, 5), "metro_train": (45, 8, 106, 0, 8), "metro_car_in": (40, 7, 110, -90, 5),
+                                     "mall_north": (110, 27, 155, 180, 8), "mall_south": (80, 27, 156, 0, 8), "puzata": (70, 21, 154, -90, 8),
+                                     "atrium_stairs": (81, 28, 152, 180, 35), "infill_post": (54, G + 2, 94, 180, -28), "lamp_close": (34, G + 2, 96, 135, -12),
+                                     "globe_dome": (114, G + 7, 162, 180, -8), "yolka_near": (178, G + 6, 88, 180, -22), "belt_edge_n": (160, 60, -25, 0, 25), "over_night": (160, 95, 300, 180, 30)}.items():
     lines.append(f"{name} {x + PAD} {y} {z + PAD} {yaw} {pitch} {1 if 'night' in name else 0}")
 vp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/gametest/resources/bpla_views.txt")
 if len(sys.argv) > 1 and sys.argv[1].endswith("src/main/resources/bpla_threat/maidan.bin"):
