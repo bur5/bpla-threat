@@ -398,17 +398,20 @@ def yolka(cx, cz, y0, hgt=28):
             ring_vis = y % 8 == 0 and random.random() < 0.15
             if y < 2 or vert or ring_vis or y >= hgt - 2:
                 S.set(x, y0 + y, z, rib)
-            elif random.random() < 0.94:
-                band = (a // 24 + y // 6) % 7            # «полотнище» — участок одного флага/плаката
-                n = noise2(a // 12, y // 3, 29)
-                if band in (0, 1, 2, 3):                  # жёлто-синие флаги: верх синий, низ жёлтый
-                    blk = B("blue_wool") if (y // 3) % 2 else B("yellow_wool")
-                elif band == 4:                           # флаг ЕС
-                    blk = B("blue_wool") if n < 0.85 else B("yellow_wool")
-                elif band == 5:                           # плакаты и транспаранты
-                    blk = random.choice([B("white_wool"), B("white_concrete"), B("black_wool"), B("red_wool")])
+            elif random.random() < 0.96:
+                # каждое полотнище — прямоугольник 30°×4 ряда: флаг Украины (синий верх, жёлтый низ), флаг ЕС
+                # (синий с жёлтыми звёздами), плакат (белое поле, тёмные строки), транспарант (белый с красной каймой)
+                pa, py = a // 30, (y - 2) // 4
+                kind = int(noise2(pa * 7 + 3, py * 5 + 1, 31) * 10) % 10
+                ly, la = (y - 2) % 4, (a % 30) // 3          # позиция внутри полотнища
+                if kind < 5:
+                    blk = B("blue_wool") if ly >= 2 else B("yellow_wool")
+                elif kind < 7:
+                    blk = B("yellow_wool") if (ly in (1, 2) and la in (2, 5, 8)) else B("blue_wool")
+                elif kind < 9:
+                    blk = B("black_wool") if (ly in (1, 2) and 1 <= la <= 8 and (la + ly) % 3) else B("white_wool")
                 else:
-                    blk = random.choice([B("blue_wool"), B("yellow_wool"), B("light_gray_wool"), B("white_wool")])
+                    blk = B("red_wool") if ly in (0, 3) else B("white_wool")
                 S.set(x, y0 + y, z, blk)
     S.fill(cx, y0 + hgt, cz, cx, y0 + hgt + 3, cz, rib)
     flag_ua(cx + 1, y0 + hgt + 1, cz, 4, 3)
