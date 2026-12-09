@@ -183,8 +183,17 @@ public class TccEntity extends PathfinderMob implements Enemy {
             com.bpla.threat.tcc.Swing.main(this);
             return true;
         }
+        if (target instanceof ServerPlayer sp) {
+            // игрока бьют, но не убивают: слабый удар (до двух сердец остаётся всегда), дальше — задержание
+            com.bpla.threat.tcc.Swing.main(this);
+            if (sp.getHealth() > 5f) sp.hurtServer(level, this.damageSources().mobAttack(this), isCommander() ? 1.5f : 2.0f);
+            Vec3 k = sp.position().subtract(this.position()).normalize();
+            sp.push(k.x * 0.3, 0.12, k.z * 0.3);
+            sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(sp));
+            TccRaids.onHitPlayer(this, sp);
+            return true;
+        }
         boolean ok = super.doHurtTarget(level, target);
-        if (ok && target instanceof ServerPlayer sp) TccRaids.onHitPlayer(this, sp);
         if (ok && target instanceof ProtesterEntity p) ProtesterEntity.rallyAgainst(level, p, this);
         return ok;
     }

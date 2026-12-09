@@ -261,7 +261,7 @@ public class MaidanShots implements FabricClientGameTest {
                 {"camp_weak", 41, 13, 187.5, 90f, 6f, false},
                 {"camp_tower", 41, 22, 37, 135f, 10f, false},
                 {"camp_canteen", 225.5, 10, 100.5, 180f, 8f, false},
-                {"camp_hq", 225.5, 15, 66.5, 180f, 12f, false},
+                {"camp_hq", 216.5, 17, 73.5, 165f, 14f, false},
                 {"camp_range", 108.5, 13, 139.5, 90f, 6f, false},
                 {"camp_obstacle", 80, 18, 70, 0f, 28f, false},
                 {"camp_smoking", 110.5, 13, 195, 180f, 12f, false},
