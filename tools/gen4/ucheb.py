@@ -417,7 +417,8 @@ def sandbags(x, z, face, w=5):
     for i in range(-w // 2 - 1, w // 2 + 2):
         for k in range(-1, 3):
             px, pz = x + ux * i + dx * k, z + uz * i + dz * k
-            if S.is_air(px, G + 3, pz) and random.random() < 0.8: S.set(px, G + 3, pz, B(random.choice(["green_carpet", "brown_carpet", "lime_carpet", "green_carpet"])))
+            n = noise2(px * 2.3, pz * 2.3, 17)
+            if S.is_air(px, G + 3, pz): S.set(px, G + 3, pz, B("green_carpet" if n > 0.5 else "brown_carpet" if n > 0.25 else "black_carpet"))
     for (i, k) in ((-w // 2 - 1, -1), (w // 2 + 1, -1), (-w // 2 - 1, 2), (w // 2 + 1, 2)):
         for y in range(G, G + 3): S.set(x + ux * i + dx * k, y, z + uz * i + dz * k, B("spruce_fence", east="false", west="false", north="false", south="false", waterlogged="false"))
 
@@ -523,7 +524,7 @@ def kpp():
     furnish(duty)
     spawn(159, G, 211, "duty")
     spot("duty", 160, G, 211, -90)
-    zone("kpp_duty", x1 + 1, 207, 160, 215, G - 1, top)
+    zone("kpp_duty", x1 + 1, 207, 160, 215, G - 1, top, restricted=False)
     # турникет (проход только через ВЛК): проём в стене 206
     for y in (G, G + 1): S.set(164, y, 206, "#air"); S.set(165, y, 206, "#air")
     S.set(164, G + 2, 206, B("white_terracotta")); S.set(165, G + 2, 206, B("white_terracotta"))
@@ -577,6 +578,12 @@ def kpp():
                              (166, 204, 'west', ["ПОВІСТКУ", "пред'являти", "лікарю", ""])):
         S.set(x, G + 2, z, B("birch_wall_sign", facing=f, waterlogged="false")); S.bes.append(('sign', x, G + 2, z, lines))
     for (x, z) in ((163, 214), (167, 214)): S.set(x, G, z, stairs_st("spruce", 'north'))
+    from deco import frame
+    for z in (196, 199, 203):
+        frame(162, G + 2, z, 'east', random.choice(["paper", "map", "paper"]))
+        frame(166, G + 2, z + 1, 'west', random.choice(["paper", "book", "paper"]))
+    S.set(165, G, 205, B("potted_fern")) if S.is_air(165, G, 205) else None
+    S.set(163, G, 205, B("water_cauldron", level="3")) if S.is_air(163, G, 205) else None
     M["vlk_stamp"] = [162, G - 1, 195, 167, G + 3, 198]
     spot("arrive", 164, G, 222, 0)
     spot("kpp_south_door", 164, G, 217, 0)

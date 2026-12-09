@@ -218,6 +218,20 @@ public final class TccCamp {
 
     private static void startSession(ServerLevel camp) {
         chooseWeakSpot(camp);
+        // забранные из деревень жители — тоже здесь: стоят в строю на плацу (последний ряд)
+        for (Entity e : camp.getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, CampWorld.bounds(), v -> v.entityTags().contains("bpla_camp_villager"))) e.discard();
+        JsonArray form = CampWorld.layout().getAsJsonArray("formation");
+        int i = form.size() - 1;
+        for (TccStore.Taken tk : TccStore.sample(6)) {
+            CompoundTag tag = tk.tag().copy();
+            tag.putBoolean("NoAI", true);
+            tag.putBoolean("PersistenceRequired", true);
+            Entity e = TccRaids.spawnFromTag(camp, tag, CampWorld.wv(form.get(i--).getAsJsonArray()));
+            if (e != null) {
+                e.addTag("bpla_camp_villager");
+                e.setYRot(180f);
+            }
+        }
         BplaThreat.LOG.info("[CAMP] session started, weak spot {}", activeWeak);
     }
 
@@ -616,9 +630,10 @@ public final class TccCamp {
                 camp.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.7f, 1.6f);
             }
             // охрана: обзор каждые 10 тиков
-            if (t % 10 == 0 && cp.jailUntil <= t && cp.bribedUntil <= t && !CampBuses.isHidden(p) && strikeStage < 2
-                    && !p.isCreative() && !p.isSpectator()) {
+            if (t % 10 == 0 && cp.arrivedInCamp && cp.jailUntil <= t && cp.bribedUntil <= t && !CampBuses.isHidden(p) && strikeStage < 2
+                    && !p.isCreative() && !p.isSpectator() && p.getVehicle() == null) {
                 String zone = CampWorld.restrictedAt(p.position());
+                if (!cp.vlk && ("yard".equals(zone) || "strip".equals(zone) && CampWorld.inZone("yard", p.position()))) zone = null;   // новенький идёт к КПП
                 boolean night = CampAI.night(camp) && camp.canSeeSky(p.blockPosition().above())
                         && !CampWorld.inZone("barracks", p.position()) && !CampWorld.inZone("smoking", p.position());
                 if (zone != null || night) {

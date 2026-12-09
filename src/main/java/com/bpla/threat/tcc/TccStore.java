@@ -67,6 +67,13 @@ public final class TccStore {
         TAKEN.add(new Taken(t.dim(), t.tag(), t.home(), now(server) + (long) (days * 24000)));
     }
 
+    /** Несколько забранных жителей (для строя на плацу учебки). */
+    public static List<Taken> sample(int n) {
+        List<Taken> out = new ArrayList<>(TAKEN);
+        java.util.Collections.shuffle(out);
+        return out.subList(0, Math.min(n, out.size()));
+    }
+
     public static int takenCount() {
         return TAKEN.size();
     }

@@ -260,19 +260,19 @@ public class MaidanShots implements FabricClientGameTest {
                 {"camp_garage", 104, 14, 187.5, 90f, 6f, false},
                 {"camp_weak", 41, 13, 187.5, 90f, 6f, false},
                 {"camp_tower", 41, 22, 37, 135f, 10f, false},
-                {"camp_canteen", 225.5, 12.6, 98.5, 180f, 6f, false},
-                {"camp_hq", 225.5, 14, 71, 180f, 10f, false},
+                {"camp_canteen", 225.5, 10, 100.5, 180f, 8f, false},
+                {"camp_hq", 225.5, 15, 66.5, 180f, 12f, false},
                 {"camp_range", 108.5, 13, 139.5, 90f, 6f, false},
                 {"camp_obstacle", 80, 18, 70, 0f, 28f, false},
                 {"camp_smoking", 110.5, 13, 195, 180f, 12f, false},
                 {"camp_guardhouse", 245.5, 13.5, 147, 180f, 8f, false},
                 {"camp_armory", 216.5, 13.5, 146, 180f, 8f, false},
-                {"camp_culvert", 259, 15, 175, -60f, 22f, false},
-                {"camp_gym_in", 137.5, 11.6, 90.5, 180f, 6f, false},
+                {"camp_culvert", 262, 17, 190, -150f, 30f, false},
+                {"camp_gym_in", 143.5, 10, 82.5, 180f, 10f, false},
                 {"camp_lockers_in", 209.5, 11.6, 46.5, 180f, 8f, false},
                 {"camp_kpp_hall", 168.5, 11.6, 214.5, 180f, 6f, false},
                 {"camp_corridor", 45.5, 11.6, 49.5, -90f, 4f, false},
-                {"camp_class", 74.5, 11.6, 56.5, 180f, 10f, false},
+                {"camp_class", 74.5, 10, 53.5, 0f, 18f, false},
                 {"camp_kitchen", 212.5, 11.6, 85.5, 180f, 8f, false},
                 {"camp_boiler", 186, 16, 206, 180f, 18f, false},
                 {"camp_night", 150, 34, 168, 180f, 24f, true},
@@ -332,13 +332,20 @@ public class MaidanShots implements FabricClientGameTest {
         });
         for (int i = 0; i < 7; i++) server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:villager %d %d %d", X - 6 + i * 2, g, Z + (i % 3) * 3));
         server.runCommand(String.format(java.util.Locale.ROOT, "execute positioned %d %d %d run bpla tcc raid", X, g, Z));
-        server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %d %d %d 0 45", X, g + 22, Z - 20));
+        server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %d %d %d -30 28", X - 4, g + 9, Z - 14));
         context.waitTicks(120);
         context.takeScreenshot("raid_bus_coming");
         context.waitTicks(300);
         context.takeScreenshot("raid_active");
         context.waitTicks(500);
         context.takeScreenshot("raid_leash");
+        // игрок рядом с бусом: командир задерживает (видно «Затримано», верёвку, полосу)
+        server.runCommand("gamemode survival @a");
+        server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %d %d %d 90 10", X + 6, g, Z));
+        context.waitTicks(240);
+        context.takeScreenshot("raid_detained");
+        server.runCommand("bpla tcc status");
+        server.runCommand("gamemode spectator @a");
         server.runCommand("bpla tcc status");
         server.runCommand("bpla tcc retreat");
         context.waitTicks(500);
