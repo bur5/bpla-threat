@@ -139,6 +139,7 @@ public final class BplaStats {
     }
 
     public static void onDroneDown(ServerLevel level, Vec3 pos, Player killer, boolean byAA, boolean jammed) {
+        ModDiscs.maybeDrop(level, pos, BplaConfig.get().discChanceDrone);
         Global g = global();
         g.dronesDown++;
         if (jammed) g.dronesJammed++;

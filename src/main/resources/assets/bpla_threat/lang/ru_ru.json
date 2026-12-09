@@ -100,5 +100,21 @@
   "bpla.missile.oreshnik": "Орешник",
   "bpla.missile.warhead": "боевой блок",
   "bpla.monitor.ballistic_types": "Пуски: %s",
-  "bpla.monitor.oreshnik_split": "«Орешник» разделился на боевые блоки!"
+  "bpla.monitor.oreshnik_split": "«Орешник» разделился на боевые блоки!",
+  "item.bpla_threat.music_disc_1": "Пластинка",
+  "jukebox_song.bpla_threat.disc_1": "Мелодія 1 (заглушка)",
+  "item.bpla_threat.music_disc_2": "Пластинка",
+  "jukebox_song.bpla_threat.disc_2": "Мелодія 2 (заглушка)",
+  "item.bpla_threat.music_disc_3": "Пластинка",
+  "jukebox_song.bpla_threat.disc_3": "Мелодія 3 (заглушка)",
+  "item.bpla_threat.music_disc_4": "Пластинка",
+  "jukebox_song.bpla_threat.disc_4": "Мелодія 4 (заглушка)",
+  "item.bpla_threat.music_disc_5": "Пластинка",
+  "jukebox_song.bpla_threat.disc_5": "Мелодія 5 (заглушка)",
+  "item.bpla_threat.music_disc_6": "Пластинка",
+  "jukebox_song.bpla_threat.disc_6": "Мелодія 6 (заглушка)",
+  "item.bpla_threat.music_disc_7": "Пластинка",
+  "jukebox_song.bpla_threat.disc_7": "Мелодія 7 (заглушка)",
+  "item.bpla_threat.music_disc_8": "Пластинка",
+  "jukebox_song.bpla_threat.disc_8": "Мелодія 8 (заглушка)"
 }

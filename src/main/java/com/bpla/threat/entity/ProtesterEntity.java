@@ -549,6 +549,12 @@ public class ProtesterEntity extends PathfinderMob implements net.minecraft.worl
         o.add(offer(cost(Items.EMERALD, 2), new ItemStack(com.bpla.threat.ModItems.MOLOTOV, 2), 8));
         o.add(offer(cost(Items.OAK_LOG, 16), new ItemStack(com.bpla.threat.ModItems.MOLOTOV, 1), 8));
         o.add(offer(cost(Items.EMERALD, 1), new ItemStack(Items.FIREWORK_ROCKET, 3), 8));
+        // примерно у каждого пятого торговца есть пластинка (за 12–20 изумрудов)
+        long h = this.getUUID().getLeastSignificantBits() ^ this.getUUID().getMostSignificantBits();
+        if (Math.floorMod(h, 5) == 0 && !com.bpla.threat.ModDiscs.DISCS.isEmpty()) {
+            var disc = com.bpla.threat.ModDiscs.DISCS.get((int) Math.floorMod(h >> 8, com.bpla.threat.ModDiscs.DISCS.size()));
+            o.add(offer(cost(Items.EMERALD, 12 + (int) Math.floorMod(h >> 16, 9)), new ItemStack(disc), 1));
+        }
         return o;
     }
 

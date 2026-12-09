@@ -181,5 +181,69 @@
         "stream": true
       }
     ]
+  },
+  "music.disc_1": {
+    "sounds": [
+      {
+        "name": "bpla_threat:music/disc_1",
+        "stream": true
+      }
+    ]
+  },
+  "music.disc_2": {
+    "sounds": [
+      {
+        "name": "bpla_threat:music/disc_2",
+        "stream": true
+      }
+    ]
+  },
+  "music.disc_3": {
+    "sounds": [
+      {
+        "name": "bpla_threat:music/disc_3",
+        "stream": true
+      }
+    ]
+  },
+  "music.disc_4": {
+    "sounds": [
+      {
+        "name": "bpla_threat:music/disc_4",
+        "stream": true
+      }
+    ]
+  },
+  "music.disc_5": {
+    "sounds": [
+      {
+        "name": "bpla_threat:music/disc_5",
+        "stream": true
+      }
+    ]
+  },
+  "music.disc_6": {
+    "sounds": [
+      {
+        "name": "bpla_threat:music/disc_6",
+        "stream": true
+      }
+    ]
+  },
+  "music.disc_7": {
+    "sounds": [
+      {
+        "name": "bpla_threat:music/disc_7",
+        "stream": true
+      }
+    ]
+  },
+  "music.disc_8": {
+    "sounds": [
+      {
+        "name": "bpla_threat:music/disc_8",
+        "stream": true
+      }
+    ]
   }
 }

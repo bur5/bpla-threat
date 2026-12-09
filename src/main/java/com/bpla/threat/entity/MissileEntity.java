@@ -196,5 +196,6 @@ public class MissileEntity extends Mob {
         Effects.airBurst(level, p, true, 2.5f);
         BplaStats.global().missilesIntercepted++;
         BallisticManager.onIntercept(level, p);
+        com.bpla.threat.ModDiscs.maybeDrop(level, p, BplaConfig.get().discChanceMissile);
     }
 }

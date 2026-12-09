@@ -132,13 +132,17 @@ RARE = [
 ]
 
 
-def table(main, main_rolls, bulk, rare_chance=0.04, legend_chance=0.003, extra=()):
+DISC_TAG = {"type": "minecraft:tag", "name": "bpla_threat:music_discs", "expand": True, "weight": 1}
+
+
+def table(main, main_rolls, bulk, rare_chance=0.04, legend_chance=0.003, extra=(), disc_chance=0.005):
     pools = [pool(main, *main_rolls)]
     if bulk: pools.append(pool(bulk, 1, 2))
     rw = sum(e["weight"] for e in RARE)
     pools.append(pool(RARE + [empty(round(rw * (1 - rare_chance) / rare_chance))], 1))
     lw = len(LEGEND)
     pools.append(pool(list(LEGEND.values()) + [empty(round(lw * (1 - legend_chance) / legend_chance))], 1))
+    pools.append(pool([DISC_TAG, empty(round((1 - disc_chance) / disc_chance))], 1))       # пластинка
     pools += list(extra)
     return {"type": "minecraft:chest", "pools": pools}
 
@@ -196,11 +200,12 @@ T = {
                                 rare_chance=0.06, legend_chance=0.006),
     "maidan_tent": table(TENT + kept("maidan_tent"), (4, 8), [it("bread", 2, 6, 12), it("bpla_threat:molotov", 2, 2, 5), it("oak_log", 2, 8, 16)]),
     "maidan_clothes": table(CLOTHES, (4, 8), [it("white_wool", 2, 8, 16), it("leather", 1, 6, 12)], legend_chance=0.01),
-    "maidan_hq": table(HQ + kept("maidan_hq") + kept("maidan_tent"), (4, 8), [it("paper", 3, 16, 48), it("book", 1, 4, 10)], legend_chance=0.006),
+    "maidan_hq": table(HQ + kept("maidan_hq") + kept("maidan_tent"), (4, 8), [it("paper", 3, 16, 48), it("book", 1, 4, 10)], legend_chance=0.006,
+                       disc_chance=0.01),
     "maidan_medic": table(MEDIC + kept("maidan_medic"), (4, 8), [it("white_wool", 1, 6, 12), it("honey_bottle", 1, 3, 6)], rare_chance=0.06),
     "maidan_post": table(POST + kept("maidan_post"), (4, 8), [it("paper", 2, 16, 48), it("bundle", 1, 1, 3)]),
     "maidan_hotel": table(HOTEL + kept("maidan_hotel"), (3, 7), [it("bread", 1, 4, 8), it("white_wool", 1, 4, 8)]),
-    "maidan_shop": table(SHOP, (4, 8), [it("emerald", 1, 4, 12), it("bread", 1, 6, 12)]),
+    "maidan_shop": table(SHOP, (4, 8), [it("emerald", 1, 4, 12), it("bread", 1, 6, 12)], disc_chance=0.02),
 }
 # сокровище штаба: гарантированно все именные вещи + ценности
 T["maidan_treasure"] = {"type": "minecraft:chest", "pools": [

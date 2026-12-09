@@ -31,9 +31,12 @@ public class BplaThreat implements ModInitializer {
         BplaConfig.load();
         ModSounds.init();
         ModItems.init();
+        ModDiscs.init();
         ModEntities.init();
         net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents.modifyOutputEvent(net.minecraft.world.item.CreativeModeTabs.COMBAT)
                 .register(out -> out.accept(ModItems.MOLOTOV));
+        net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents.modifyOutputEvent(net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES)
+                .register(out -> ModDiscs.DISCS.forEach(out::accept));
         ModStructures.init();
         FabricDefaultAttributeRegistry.register(ModEntities.DRONE, Creeper.createAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.MISSILE, Mob.createMobAttributes());

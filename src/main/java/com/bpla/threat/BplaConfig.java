@@ -158,6 +158,11 @@ public class BplaConfig {
     public java.util.List<Integer> ballisticTypeWeights = new java.util.ArrayList<>(java.util.List.of(80, 18, 2));
     /** Скорость ракеты, блоков за тик (7 ≈ 140 м/с). */
     public double missileSpeed = 3.5;
+    /** Шанс выпадения пластинки: со сбитого шахеда, с перехваченной ракеты, с ТЦК и с командира ТЦК. */
+    public double discChanceDrone = 0.10;
+    public double discChanceMissile = 0.30;
+    public double discChanceTcc = 0.04;
+    public double discChanceTccCommander = 0.25;
     public int missileAltitude = 200;
     /** Шанс, что ракета ПВО (фейерверк) собьёт баллистическую ракету. Стрелы её не сбивают. */
     public double missileInterceptChance = 0.10;

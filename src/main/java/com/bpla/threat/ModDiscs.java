@@ -1,0 +1,85 @@
+package com.bpla.threat;
+
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.phys.Vec3;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Пластинки с музыкой. Список берётся из assets/bpla_threat/discs.txt (его пишет tools/discs/gen_discs.py),
+ * поэтому число пластинок меняется без правки кода. Для каждой: звук music.disc_N и предмет music_disc_N,
+ * проигрываемый в проигрывателе (песня — data/bpla_threat/jukebox_song/disc_N.json).
+ */
+public final class ModDiscs {
+    private ModDiscs() {
+    }
+
+    public static final List<Item> DISCS = new ArrayList<>();
+
+    public static void init() {
+        for (String id : readList()) {
+            String n = id.substring("music_disc_".length());
+            SoundEvent snd = SoundEvent.createVariableRangeEvent(BplaThreat.id("music.disc_" + n));
+            Registry.register(BuiltInRegistries.SOUND_EVENT, BplaThreat.id("music.disc_" + n), snd);
+            ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, BplaThreat.id(id));
+            ResourceKey<net.minecraft.world.item.JukeboxSong> song = ResourceKey.create(Registries.JUKEBOX_SONG, BplaThreat.id("disc_" + n));
+            Item item = Registry.register(BuiltInRegistries.ITEM, key,
+                    new Item(new Item.Properties().setId(key).stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(song)));
+            DISCS.add(item);
+        }
+        BplaThreat.LOG.info("BPLA Threat: пластинок {}", DISCS.size());
+    }
+
+    private static List<String> readList() {
+        try (InputStream in = ModDiscs.class.getResourceAsStream("/assets/bpla_threat/discs.txt")) {
+            if (in == null) return Collections.emptyList();
+            List<String> out = new ArrayList<>();
+            try (BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = r.readLine()) != null) if (line.startsWith("music_disc_")) out.add(line.trim());
+            }
+            return out;
+        } catch (Exception e) {
+            BplaThreat.LOG.warn("discs.txt: " + e);
+            return Collections.emptyList();
+        }
+    }
+
+    public static ItemStack random() {
+        if (DISCS.isEmpty()) return ItemStack.EMPTY;
+        return new ItemStack(DISCS.get(ThreadLocalRandom.current().nextInt(DISCS.size())));
+    }
+
+    /** С шансом выронить случайную пластинку в точке (на землю под ней). */
+    public static boolean maybeDrop(ServerLevel level, Vec3 pos, double chance) {
+        if (DISCS.isEmpty() || ThreadLocalRandom.current().nextDouble() >= chance) return false;
+        int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(pos.x), (int) Math.floor(pos.z));
+        double dy = Math.min(pos.y, y + 1.0);
+        ItemEntity e = new ItemEntity(level, pos.x, dy, pos.z, random());
+        e.setGlowingTag(true);                       // чтобы найти в траве
+        e.setUnlimitedLifetime();
+        level.addFreshEntity(e);
+        BplaThreat.LOG.info("[DISC] выпала пластинка у {}", e.blockPosition());
+        return true;
+    }
+
+    public static boolean isDisc(ItemStack s) {
+        return DISCS.contains(s.getItem());
+    }
+}

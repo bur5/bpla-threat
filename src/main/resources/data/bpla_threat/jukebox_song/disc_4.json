@@ -1,0 +1,8 @@
+{
+  "sound_event": "bpla_threat:music.disc_4",
+  "description": {
+    "translate": "jukebox_song.bpla_threat.disc_4"
+  },
+  "length_in_seconds": 48.0,
+  "comparator_output": 4
+}

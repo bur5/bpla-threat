@@ -101,3 +101,22 @@ javap -classpath "$CP" -c -p net.minecraft.world.level.block.entity.AbstractFurn
 echo "=== block ids ==="
 unzip -l "$C" | awk '{print $4}' | grep -E "^data/minecraft/loot_table/blocks/.*\.json$" | sed 's#data/minecraft/loot_table/blocks/##; s#\.json##' | tr '\n' ' '
 echo
+echo "=== v9 api (TCC) ==="
+for c in net.minecraft.world.entity.Leashable net.minecraft.world.entity.npc.villager.Villager net.minecraft.world.entity.npc.villager.AbstractVillager \
+         net.minecraft.server.level.ServerBossEvent net.minecraft.world.BossEvent net.minecraft.world.entity.ai.goal.MeleeAttackGoal \
+         net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal \
+         net.minecraft.world.entity.ai.gossip.GossipType net.minecraft.world.entity.ai.gossip.GossipContainer \
+         net.minecraft.world.entity.animal.golem.IronGolem net.minecraft.world.entity.monster.Enemy \
+         net.minecraft.world.entity.ai.attributes.Attributes net.minecraft.world.effect.MobEffects \
+         net.minecraft.world.level.portal.TeleportTransition net.minecraft.world.entity.Relative \
+         net.minecraft.client.model.geom.builders.CubeListBuilder net.minecraft.client.model.geom.builders.PartDefinition \
+         net.minecraft.client.renderer.entity.EntityRenderer net.minecraft.world.entity.npc.villager.VillagerData \
+         net.minecraft.world.entity.npc.villager.VillagerProfession net.minecraft.world.entity.ai.village.poi.PoiManager \
+         net.minecraft.world.entity.ai.village.poi.PoiTypes net.minecraft.world.level.dimension.LevelStem; do
+  echo "--- $c"; javap -classpath "$CP" -public "$c" 2>&1 | grep -vE "^\s*$" | head -90
+done
+javap -classpath "$CP" -public net.minecraft.world.entity.Entity | grep -E "teleport|changeDimension|setLeash|Leash"
+javap -classpath "$CP" -public net.minecraft.world.entity.Mob | grep -iE "leash|setPersistence|setCanPickUpLoot|setGuaranteedDrop|setDropChance"
+javap -classpath "$CP" -public net.minecraft.server.level.ServerPlayer | grep -E "teleport|setRespawnPosition|getRespawnConfig|drop\("
+javap -classpath "$CP" -public net.minecraft.server.MinecraftServer | grep -E "getLevel|levelKeys|getAllLevels"
+unzip -l "$C" | awk '{print $4}' | grep -E "/(Leashable|IronGolem|GossipType|TeleportTransition|VillagerProfession)\.class$"
