@@ -270,7 +270,6 @@ public class ProtesterEntity extends PathfinderMob implements net.minecraft.worl
         float pitch = (float) Math.pow(2.0, (n - 12) / 12.0);
         level.playSound(null, this.getX(), this.getY() + 1, this.getZ(), inst.getSoundEvent(), net.minecraft.sounds.SoundSource.RECORDS, 1.2f, pitch);
         level.sendParticles(ParticleTypes.NOTE, this.getX(), this.getY() + 2.3, this.getZ(), 0, n / 24.0, 0, 0, 1);
-        this.swing(InteractionHand.MAIN_HAND);
     }
 
     /** Гимн: дойти до своего места в строю и стоять, глядя на сцену. */
