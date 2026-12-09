@@ -367,6 +367,14 @@ public final class TccRaids {
         if (r != null) {
             r.participants.add(p.getUUID());
             r.angryAt.add(p.getUUID());
+            // игрок дерётся — часть жителей рядом осмелела и тоже даёт отпор
+            for (Mob m : r.level.getEntitiesOfClass(Mob.class, t.getBoundingBox().inflate(16, 6, 16), TccRaids::isResident)) {
+                if (adult(m) && !r.resisters.contains(m.getUUID()) && ThreadLocalRandom.current().nextDouble() < 0.35) {
+                    r.resisters.add(m.getUUID());
+                    if (m instanceof Villager v) v.getBrain().eraseMemory(MemoryModuleType.HEARD_BELL_TIME);
+                    r.level.sendParticles(ParticleTypes.ANGRY_VILLAGER, m.getX(), m.getEyeY() + 0.4, m.getZ(), 2, 0.3, 0.2, 0.3, 0);
+                }
+            }
         }
         ProtesterEntity.joinFight((ServerLevel) t.level(), t.position(), t);
         Detention d = DETAINED.get(p.getUUID());
