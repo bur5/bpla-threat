@@ -122,6 +122,7 @@ def food_topup(L, tid):
 
 
 def done(L, tid):
+    import lootpass; lootpass.register(L, tid)
     tent_life(L, tid)
     food_topup(L, tid)
     if tid not in ("P03",): tent_light(L, max(2, L.D // 2))

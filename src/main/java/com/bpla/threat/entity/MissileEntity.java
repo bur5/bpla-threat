@@ -121,11 +121,6 @@ public class MissileEntity extends Mob {
     }
 
     @Override
-    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
-        return super.getBoundingBoxForCulling().inflate(2.5, 9.0, 2.5);   // модель крупнее хитбокса — не пропадать у края экрана
-    }
-
-    @Override
     public void tick() {
         super.tick();
         if (!(this.level() instanceof ServerLevel level) || this.isRemoved()) return;

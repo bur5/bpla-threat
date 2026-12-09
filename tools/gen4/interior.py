@@ -1214,6 +1214,7 @@ def finish(L, tid, paint=None, npaint=1, light="L03", sconce=0, rug_=False, curt
     if curt: curtains(L)
     place_lights(L, light)
     if sconce and L.W * L.D >= 60: sconces(L, min(sconce, 2))
+    import lootpass; lootpass.register(L, tid)
     fr = L.free_ratio()
     food = STATS['food_visible'] - L.food0
     ents = STATS['frames'] + STATS['paintings'] - L.ents0

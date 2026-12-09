@@ -32,6 +32,11 @@ public class MissileRenderer extends MobRenderer<MissileEntity, MissileRenderSta
     }
 
     @Override
+    protected boolean affectedByCulling(com.bpla.threat.entity.MissileEntity entity) {
+        return false;      // модель крупнее хитбокса — не пропадать у края экрана
+    }
+
+    @Override
     protected void scale(MissileRenderState state, PoseStack pose) {
         float s = SCALE[state.type];
         pose.scale(s, s, s);

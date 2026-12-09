@@ -125,6 +125,8 @@ doors_check()
 stairs_check()
 light_check_and_fix(S.belt == 0)
 print("palette", len(S.pal), "bes", len(S.bes), "spawns", len(S.spawns), "fires", len(S.fires))
+import lootpass
+lootpass.run()
 validate()
 print("after validate: bes", len(S.bes), "spawns", len(S.spawns))
 np.save('/tmp/maidan_grid_core.npy', S.g)
