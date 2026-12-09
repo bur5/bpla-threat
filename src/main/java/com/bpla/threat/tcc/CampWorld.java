@@ -48,6 +48,8 @@ public final class CampWorld {
     private static List<long[]> queue;
     private static int done;
     private static boolean building, built;
+    /** Номер постройки: люди и бусы прошлых построек сами исчезают. */
+    public static int generation;
     private static Runnable after;
 
     public static JsonObject layout() {
@@ -189,6 +191,7 @@ public final class CampWorld {
         done = 0;
         building = true;
         built = false;
+        generation++;
         after = then;
         BplaThreat.LOG.info("[CAMP] building {} chunks", queue.size());
     }
@@ -257,6 +260,7 @@ public final class CampWorld {
             TccEntity t = new TccEntity(ModEntities.TCC, level);
             t.setRole(role);
             t.setHome(p);
+            t.campGen = generation;
             t.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, level.getRandom().nextFloat() * 360f, 0f);
             level.addFreshEntity(t);
         }
@@ -269,6 +273,7 @@ public final class CampWorld {
             t.setRole(TccEntity.GUARD);
             t.setHome(p);
             t.patrolRoute = i;
+            t.campGen = generation;
             t.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 0f, 0f);
             level.addFreshEntity(t);
         }

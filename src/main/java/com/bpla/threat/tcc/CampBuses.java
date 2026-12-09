@@ -268,6 +268,11 @@ public final class CampBuses {
         return false;
     }
 
+    public static boolean tracked(BusEntity e) {
+        for (Bus b : BUSES) if (e.getUUID().equals(b.id)) return true;
+        return false;
+    }
+
     public static boolean isHidden(ServerPlayer p) {
         for (Bus b : BUSES) if (b.hidden.contains(p.getUUID())) return true;
         return false;

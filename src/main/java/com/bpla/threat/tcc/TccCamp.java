@@ -847,6 +847,7 @@ public final class TccCamp {
     static void save(CompoundTag root) {
         CompoundTag c = new CompoundTag();
         c.putBoolean("built", CampWorld.isBuilt());
+        c.putInt("gen", CampWorld.generation);
         c.putInt("weak", activeWeak);
         c.putLong("strike", strikeAt);
         ListTag ps = new ListTag();
@@ -890,6 +891,7 @@ public final class TccCamp {
         strikeStage = 0;
         CompoundTag c = root.getCompoundOrEmpty("camp");
         CampWorld.setBuilt(c.getBooleanOr("built", false));
+        CampWorld.generation = c.getIntOr("gen", 0);
         activeWeak = c.getIntOr("weak", -1);
         strikeAt = c.getLongOr("strike", -1L);
         for (var e : c.getListOrEmpty("players")) {

@@ -328,10 +328,16 @@ CAMP_ROLE = {"C01": "recruit", "C02": "recruit", "C03": "officer", "C05": "recru
 _orig_people = I.people
 
 
+LIMIT = {"recruit": 26, "officer": 12, "cook": 3, "doctor": 5, "duty": 2, "guard": 3}
+COUNT = {}
+
+
 def camp_people(L, tid):
     role = CAMP_ROLE.get(tid)
     if role is None or tid in ("C09", "C04"): return
+    if COUNT.get(role, 0) >= LIMIT.get(role, 99): return
     n = 1 if L.W * L.D < 60 or role in ("doctor", "duty", "officer") else 2
+    COUNT[role] = COUNT.get(role, 0) + n
     for _ in range(n):
         for _t in range(16):
             u, v = random.randrange(L.W), random.randrange(L.D)

@@ -98,6 +98,12 @@ public class BusEntity extends Mob {
         this.yBodyRot = this.getYRot();             // корпус всегда по курсу (и на клиенте)
         this.yHeadRot = this.getYRot();
         if (!(this.level() instanceof ServerLevel level)) return;
+        if (raidId == 0 && com.bpla.threat.tcc.CampWorld.isCamp(level) && this.tickCount > 100 && this.tickCount % 40 == 0
+                && !com.bpla.threat.tcc.CampBuses.tracked(this)) {
+            this.ejectPassengers();
+            this.discard();                              // бус от прошлого запуска/постройки
+            return;
+        }
         if (raidId != 0 && !TccRaids.isActive(raidId)) {
             if (++orphanTicks > 40) {
                 this.ejectPassengers();

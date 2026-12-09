@@ -661,6 +661,7 @@ def garage():
     for z in range(z2 + 2, z2 + 6):
         S.set(x1 + 2, G, z, B("barrel", facing="up", open="false")); S.set(x1 + 3, G, z, B("red_concrete") if z % 2 else B("barrel", facing="up", open="false"))
     post_sign(x1 + 5, G, z2 + 3, 4, ["ПАЛЬНЕ", "не палити!", "", ""])
+    post_sign(x2 + 2, G, z1 - 1, 12, ["ВИЇЗД", "автобуса", "8:00 та 16:00", "у КПП"])
 
 
 def boiler_house():
@@ -898,6 +899,11 @@ def smoking_area():
     M["hint_sign"] = [x1 + 5, G + 1, z1]
     S.set(x1 + 3, G + 1, z1, B("spruce_wall_sign", facing="south", waterlogged="false"))
     S.bes.append(('sign', x1 + 3, G + 1, z1, ["МІСЦЕ", "ДЛЯ КУРІННЯ", "", ""]))
+    # нацарапанные подсказки других путей (на досках курилки)
+    S.set(x1 + 7, G + 1, z1, B("birch_wall_sign", facing="south", waterlogged="false"))
+    S.bes.append(('sign', x1 + 7, G + 1, z1, ["у водопропуску", "внизу бракує", "одного прута.", "пірнай."]))
+    S.set(x1 + 4, G + 2, z1, B("birch_wall_sign", facing="south", waterlogged="false"))
+    S.bes.append(('sign', x1 + 4, G + 2, z1, ["черговий КПП", "любить зелені", "камінчики", ""]))
     spot("smoking", (x1 + x2) // 2, G, (z1 + z2) // 2)
     zone("smoking", x1, z1, x2, z2, restricted=False)
 

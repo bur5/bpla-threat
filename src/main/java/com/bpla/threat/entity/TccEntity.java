@@ -67,6 +67,9 @@ public class TccEntity extends PathfinderMob implements Enemy {
     public long bornAt;
     /** Облава: когда снова можно ловить жителя (после доставки — передышка). */
     public long nextCapture;
+    /** Учебка: номер постройки, к которой относится. */
+    public int campGen = -1;
+    private int aiLod;
 
     public TccEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -111,6 +114,7 @@ public class TccEntity extends PathfinderMob implements Enemy {
         out.putBoolean("BplaEquipped", equipped);
         out.putLong("BplaHome", home == null ? Long.MIN_VALUE : home.asLong());
         out.putInt("BplaPatrol", patrolRoute);
+        out.putInt("BplaGen", campGen);
         if (hunting != null) out.putString("BplaHunt", hunting.toString());
     }
 
@@ -123,6 +127,7 @@ public class TccEntity extends PathfinderMob implements Enemy {
         long h = in.getLongOr("BplaHome", Long.MIN_VALUE);
         home = h == Long.MIN_VALUE ? null : net.minecraft.core.BlockPos.of(h);
         patrolRoute = in.getIntOr("BplaPatrol", -1);
+        campGen = in.getIntOr("BplaGen", -1);
         String hu = in.getStringOr("BplaHunt", "");
         hunting = hu.isEmpty() ? null : UUID.fromString(hu);
     }
@@ -220,6 +225,23 @@ public class TccEntity extends PathfinderMob implements Enemy {
             orphanTicks = 0;
         }
         if (bornAt == 0) bornAt = level.getGameTime();
+        // люди прошлой постройки учебки (после обстрела лагерь отстроен заново) — исчезают
+        if (campGen >= 0 && campRole() && com.bpla.threat.tcc.CampWorld.isCamp(level) && campGen != com.bpla.threat.tcc.CampWorld.generation
+                && this.tickCount % 20 == 0) this.discard();
+    }
+
+    /** Оптимизация: вдали от игроков ИИ работает реже (в учебке людей много). */
+    @Override
+    public void aiStep() {
+        if (!this.level().isClientSide() && (this.tickCount + this.getId()) % 20 == 0) {
+            Player pl = this.level().getNearestPlayer(this, 80);
+            aiLod = pl == null ? 2 : pl.distanceToSqr(this) > 40 * 40 ? 1 : 0;
+        }
+        if (aiLod > 0 && !this.level().isClientSide() && this.onGround() && this.hurtTime == 0 && this.getTarget() == null && captive == null) {
+            int every = aiLod == 1 ? 3 : 10;
+            if ((this.tickCount + this.getId()) % every != 0) return;
+        }
+        super.aiStep();
     }
 
     private void equip() {
