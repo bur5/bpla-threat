@@ -799,7 +799,7 @@ def plan_floor(x1, z1, x2, z2, yF, yN, zc, cw, north, south, stair_x, wall="whit
     S.fill(x1, yN, z1, x2, yN, z2, B("smooth_stone"))
     parquet(x1, zc, x2, zc + cw - 1, yF, corridor_floor)
     # ковровая дорожка почти во всю ширину коридора: красная середина, тёмные края
-    rz = list(range(zc + 1, zc + cw - 1)) if cw >= 4 else [zc + cw // 2]
+    rz = list(range(zc + 1, zc + cw - 1)) if cw >= 4 else list(range(zc, zc + cw))      # узкий коридор — дорожка во всю ширину
     for x in range(x1, x2 + 1):
         for z in rz:
             edge = len(rz) >= 3 and z in (rz[0], rz[-1])
