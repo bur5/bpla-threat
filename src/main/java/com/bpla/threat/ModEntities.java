@@ -29,6 +29,14 @@ public class ModEntities {
             EntityType.Builder.<com.bpla.threat.item.MolotovEntity>of(com.bpla.threat.item.MolotovEntity::new, MobCategory.MISC)
                     .sized(0.25f, 0.25f).clientTrackingRange(4).updateInterval(10));
 
+    public static final EntityType<com.bpla.threat.entity.TccEntity> TCC = register("tcc",
+            EntityType.Builder.<com.bpla.threat.entity.TccEntity>of(com.bpla.threat.entity.TccEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f).clientTrackingRange(8));
+
+    public static final EntityType<com.bpla.threat.entity.BusEntity> BUS = register("bus",
+            EntityType.Builder.<com.bpla.threat.entity.BusEntity>of(com.bpla.threat.entity.BusEntity::new, MobCategory.MISC)
+                    .sized(2.0f, 2.6f).clientTrackingRange(12).updateInterval(1));
+
     public static void init() {
     }
 }

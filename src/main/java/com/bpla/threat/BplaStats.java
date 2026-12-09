@@ -33,6 +33,10 @@ public final class BplaStats {
         public int shelter;         // раз был в укрытии во время тревоги
         public int deathsByDrone;
         public int volunteer;       // обменов у волонтёров
+        public int liberated;       // освобождено жителей от ТЦК
+        public int tccEscapes;      // вырвался от конвоира
+        public int tccCaught;       // увезли в бусе
+        public java.util.List<String> discs = new java.util.ArrayList<>();   // собранные пластинки
 
         public int totalDown() {
             return dronesShot + dronesShotAA;

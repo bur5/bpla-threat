@@ -120,3 +120,16 @@ javap -classpath "$CP" -public net.minecraft.world.entity.Mob | grep -iE "leash|
 javap -classpath "$CP" -public net.minecraft.server.level.ServerPlayer | grep -E "teleport|setRespawnPosition|getRespawnConfig|drop\("
 javap -classpath "$CP" -public net.minecraft.server.MinecraftServer | grep -E "getLevel|levelKeys|getAllLevels"
 unzip -l "$C" | awk '{print $4}' | grep -E "/(Leashable|IronGolem|GossipType|TeleportTransition|VillagerProfession)\.class$"
+echo "=== v10 api (TCC 2) ==="
+for c in net.minecraft.world.entity.ai.Brain net.minecraft.world.entity.ai.navigation.GroundPathNavigation \
+         net.minecraft.world.item.component.ItemLore net.minecraft.core.particles.DustParticleOptions \
+         net.minecraft.world.level.block.BellBlock net.minecraft.world.entity.ai.goal.OpenDoorGoal \
+         net.minecraft.world.level.dimension.DimensionType net.minecraft.server.level.ServerLevel; do
+  echo "--- $c"; javap -classpath "$CP" -public "$c" 2>&1 | grep -vE "^\s*$" | head -120
+done
+javap -classpath "$CP" -public -protected net.minecraft.world.entity.Entity | grep -E "startRiding|stopRiding|getPassengerAttachmentPoint|canAddPassenger|snapTo|teleportTo|ejectPassengers|hurtMarked|isPickable|noPhysics"
+javap -classpath "$CP" -public -protected net.minecraft.world.entity.LivingEntity | grep -E " swing|knockback|void die|addEffect|removeEffect|setYBodyRot|setYHeadRot"
+javap -classpath "$CP" -public -protected net.minecraft.world.entity.Mob | grep -E "doHurtTarget|setTarget|getNavigation|getLookControl"
+javap -classpath "$CP" -public net.minecraft.sounds.SoundEvents | grep -E "RAID_HORN|LEASH|LEAD_|PISTON_|VILLAGER_CELEBRATE|VILLAGER_HURT|NOTE_BLOCK_BASS|PLAYER_HURT |PLAYER_DEATH "
+javap -classpath "$CP" -public net.minecraft.world.entity.ai.memory.MemoryModuleType | grep -E "HEARD_BELL|HIDING|WALK_TARGET"
+javap -classpath "$CP" -public net.minecraft.server.level.ServerPlayer | grep -E " drop\(|teleportTo|displayClientMessage|sendOverlay"

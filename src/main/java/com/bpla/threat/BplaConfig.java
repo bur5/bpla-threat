@@ -169,6 +169,39 @@ public class BplaConfig {
     /** На каком расстоянии слышно прилёт, блоков. */
     public double missileSoundRange = 320.0;
 
+    // --- Облавы ТЦК ---
+    /** Облавы в поселениях (ванильные деревни, деревни и города из модов). */
+    public boolean tccEnabled = true;
+    /** Примерная вероятность облавы за игровой день, пока игрок в поселении. */
+    public double tccRaidChancePerDay = 0.35;
+    /** Сколько жителей в радиусе 48 блоков нужно, чтобы место считалось поселением. */
+    public int tccMinVillagers = 4;
+    /** Жители из модов, которых тоже считают и забирают (id типа сущности). Ванильные жители — всегда. */
+    public java.util.List<String> tccSettlementEntities = new java.util.ArrayList<>(java.util.List.of(
+            "minecolonies:citizen", "mca:male_villager", "mca:female_villager", "guardvillagers:guard",
+            "easy_npc:humanoid", "taterzens:npc", "villagersplus:villager"));
+    /** Перерыв между облавами в одном поселении, игровых дней. */
+    public double tccVillageCooldownDays = 3.0;
+    public int tccMembersMin = 5;
+    public int tccMembersMax = 8;
+    /** Сколько человек забирают, после чего уезжают. */
+    public int tccQuotaMin = 3;
+    public int tccQuotaMax = 4;
+    /** Сколько длится облава, сек. */
+    public int tccRaidSeconds = 300;
+    /** Доля жителей, которые дают отпор. */
+    public double tccResistChance = 0.25;
+    /** Шанс, что удар обычного работника задержит игрока (удар командира задерживает всегда). */
+    public double tccPlayerCaptureChance = 0.25;
+    /** Сколько ударов по конвоиру нужно, чтобы вырваться, и на какое расстояние оторваться. */
+    public int tccEscapeHits = 4;
+    public int tccEscapeDistance = 12;
+    /** Скорость буса, блоков за тик. */
+    public double tccBusSpeed = 0.32;
+    /** Через сколько игровых дней забранные жители возвращаются. */
+    public double tccReturnDaysMin = 2.0;
+    public double tccReturnDaysMax = 4.0;
+
     // --- Укрытия ---
     /** Табличка с любым из этих слов — укрытие. */
     public java.util.List<String> shelterKeywords = new java.util.ArrayList<>(java.util.List.of(

@@ -4,11 +4,11 @@ set -u
 mkdir -p run
 echo "eula=true" > run/eula.txt
 printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\ndifficulty=normal\ngenerate-structures=true\npause-when-empty-seconds=0\n' > run/server.properties
-mkdir -p run/config && echo '{"debug": true, "randomEnabled": false, "ballisticRandom": false, "missileInterceptChance": 1.0}' > run/config/bpla_threat.json
+mkdir -p run/config && echo '{"debug": true, "randomEnabled": false, "ballisticRandom": false, "missileInterceptChance": 1.0, "tccRaidSeconds": 70, "tccEnabled": false}' > run/config/bpla_threat.json
 rm -f /tmp/srvin; mkfifo /tmp/srvin
 (timeout 1500 ./gradlew runServer --console=plain < /tmp/srvin > server.log 2>&1; echo "EXIT $?" >> server.log) &
 exec 3>/tmp/srvin
-for i in $(seq 1 150); do grep -q "Done (" server.log && break; sleep 5; done
+for i in $(seq 1 150); do grep -q "Done (" server.log && break; grep -q "^EXIT" server.log && break; sleep 5; done
 send(){ echo "$1" >&3; echo ">>> $1" >> server.log; sleep "${2:-2}"; }
 say_if(){ send "execute $1 run say $2" 1; }
 
@@ -76,6 +76,23 @@ send "setblock 60 -60 -60 minecraft:dispenser[facing=up]" 1
 send "item replace block 60 -60 -60 container.0 with minecraft:firework_rocket 16" 1
 send "forceload add 0 -160 112 -16" 4
 send "execute positioned 60 -60 -150 run bpla missile" 10
+# --- Облава ТЦК: бус, работники, жители на поводке, отъезд ---
+send "forceload add -272 136 -112 296" 8
+for k in 1 2 3 4 5 6 7; do send "summon minecraft:villager $((-196 + k * 2)) -60 $((206 + (k % 3) * 3))" 1; done
+send "setblock -190 -60 200 minecraft:bell[attachment=floor]" 1
+send "execute positioned -190 -60 210 run bpla tcc raid" 3
+say_if "if entity @e[type=bpla_threat:bus]" "TCC_BUS_OK"
+send "bpla tcc status" 25
+say_if "if entity @e[type=bpla_threat:tcc]" "TCC_SPAWN_OK"
+send "bpla tcc status" 30
+send "bpla tcc status" 30
+send "bpla tcc status" 2
+send "bpla tcc retreat" 50
+send "bpla tcc status" 25
+send "bpla tcc status" 2
+say_if "unless entity @e[type=bpla_threat:bus]" "TCC_BUS_GONE"
+send "bpla tcc return" 12
+send "bpla tcc status" 2
 # --- Майдан командой ---
 send "forceload add 300 0 479 279" 8
 send "forceload add 480 0 655 279" 15

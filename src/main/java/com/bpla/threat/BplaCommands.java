@@ -24,7 +24,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * /bpla start [сек] | stop | status | false | ballistic [n] [iskander|kinzhal|oreshnik] | spawn | stats [игрок] | top | maidan | anthem | protester | reload
+ * /bpla start [сек] | stop | status | false | ballistic [n] [iskander|kinzhal|oreshnik] | spawn | stats [игрок] | top | maidan | anthem | protester
+ * | tcc raid|stop|retreat|return|status | reload
  */
 public class BplaCommands {
 
@@ -201,6 +202,40 @@ public class BplaCommands {
                     ctx.getSource().sendSuccess(() -> Component.literal(n > 0 ? "Выкрик." : "Рядом нет протестующих."), false);
                     return n;
                 }))
+                .then(op("tcc")
+                        .then(Commands.literal("raid").executes(ctx -> {
+                            String r = com.bpla.threat.tcc.TccRaids.start(ctx.getSource().getLevel(), ctx.getSource().getPosition(), true);
+                            String msg = switch (r) {
+                                case "ok" -> "Облава ТЦК началась: бус едет.";
+                                case "already" -> "Облава уже идёт.";
+                                case "route" -> "Не нашёл, откуда подъехать бусу (чанки вокруг не загружены).";
+                                default -> "Не получилось: " + r;
+                            };
+                            BplaThreat.LOG.info("TCC_RAID " + r);
+                            ctx.getSource().sendSuccess(() -> Component.literal(msg), true);
+                            return "ok".equals(r) ? 1 : 0;
+                        }))
+                        .then(Commands.literal("stop").executes(ctx -> {
+                            com.bpla.threat.tcc.TccRaids.abort("command");
+                            ctx.getSource().sendSuccess(() -> Component.literal("Облава остановлена."), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("retreat").executes(ctx -> {
+                            com.bpla.threat.tcc.TccRaids.forceRetreat();
+                            ctx.getSource().sendSuccess(() -> Component.literal("ТЦК уезжают."), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("return").executes(ctx -> {
+                            com.bpla.threat.tcc.TccStore.returnAllSoon(ctx.getSource().getServer());
+                            ctx.getSource().sendSuccess(() -> Component.literal("Забранные жители скоро вернутся (когда рядом будет игрок)."), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("status").executes(ctx -> {
+                            String st = com.bpla.threat.tcc.TccRaids.status();
+                            BplaThreat.LOG.info("TCC_STATUS " + st);
+                            ctx.getSource().sendSuccess(() -> Component.literal(st), false);
+                            return 1;
+                        })))
                 .then(op("reload").executes(ctx -> {
                     BplaConfig.load();
                     ctx.getSource().sendSuccess(() -> Component.literal("Конфиг bpla_threat перезагружен."), true);

@@ -41,6 +41,8 @@ public class BplaThreat implements ModInitializer {
         FabricDefaultAttributeRegistry.register(ModEntities.DRONE, Creeper.createAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.MISSILE, Mob.createMobAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.PROTESTER, ProtesterEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ModEntities.TCC, com.bpla.threat.entity.TccEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ModEntities.BUS, com.bpla.threat.entity.BusEntity.createAttributes());
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             ThreatManager.tick(server);
@@ -51,16 +53,21 @@ public class BplaThreat implements ModInitializer {
             BplaStats.tick(server);
             Restore.tick(server);
             com.bpla.threat.maidan.MaidanFar.tick(server);
+            com.bpla.threat.tcc.TccRaids.tick(server);
+            ModDiscs.tick(server);
         });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             BplaStats.load(server);
             Restore.load(server);
             com.bpla.threat.maidan.MaidanFar.load(server);
+            com.bpla.threat.tcc.TccStore.load(server);
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             BplaStats.save();
             Restore.save(server);
             com.bpla.threat.maidan.MaidanFar.save(server);
+            com.bpla.threat.tcc.TccRaids.reset();
+            com.bpla.threat.tcc.TccStore.save(server);
             ThreatManager.reset();
             BallisticManager.reset();
             AirDefense.reset();
@@ -71,6 +78,7 @@ public class BplaThreat implements ModInitializer {
             if (entity instanceof ServerPlayer p) {
                 ThreatManager.onPlayerDeath(p);
                 BallisticManager.onPlayerDeath(p);
+                com.bpla.threat.tcc.TccRaids.onPlayerDeath(p);
                 if (source.getEntity() instanceof DroneEntity || source.getEntity() instanceof MissileEntity
                         || source.getDirectEntity() instanceof DroneEntity || source.getDirectEntity() instanceof MissileEntity) {
                     BplaStats.player(p).deathsByDrone++;

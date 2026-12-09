@@ -82,4 +82,24 @@ public final class ModDiscs {
     public static boolean isDisc(ItemStack s) {
         return DISCS.contains(s.getItem());
     }
+
+    /** «Діджей Майдану»: собрать все пластинки (проверка инвентаря раз в 5 сек.). */
+    public static void tick(net.minecraft.server.MinecraftServer server) {
+        if (DISCS.isEmpty() || server.getTickCount() % 100 != 37) return;
+        for (net.minecraft.server.level.ServerPlayer p : server.getPlayerList().getPlayers()) {
+            var inv = p.getInventory();
+            List<String> have = null;
+            for (int i = 0; i < inv.getContainerSize(); i++) {
+                ItemStack s = inv.getItem(i);
+                if (!isDisc(s)) continue;
+                String id = BuiltInRegistries.ITEM.getKey(s.getItem()).toString();
+                if (have == null) have = BplaStats.player(p).discs;
+                if (!have.contains(id)) {
+                    have.add(id);
+                    BplaStats.markDirty();
+                }
+            }
+            if (have != null && have.size() >= DISCS.size()) Achievements.award(p, "dj");
+        }
+    }
 }

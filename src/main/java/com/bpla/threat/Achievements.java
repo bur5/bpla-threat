@@ -12,8 +12,9 @@ public final class Achievements {
     public static void award(ServerPlayer player, String name) {
         MinecraftServer server = player.level().getServer();
         if (server == null) return;
-        give(server, player, "root");
-        if (!name.equals("root")) give(server, player, name);
+        String root = name.startsWith("tcc_") ? "tcc_root" : "root";
+        give(server, player, root);
+        if (!name.equals(root)) give(server, player, name);
     }
 
     private static void give(MinecraftServer server, ServerPlayer player, String name) {

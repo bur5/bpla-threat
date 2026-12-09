@@ -1,0 +1,146 @@
+package com.bpla.threat.tcc;
+
+import com.bpla.threat.BplaConfig;
+import com.bpla.threat.BplaThreat;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.LevelResource;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Долгая память облав (файл мира bpla_tcc.dat): забранные жители (вернутся через 2–4 игровых дня),
+ * перерыв между облавами для каждого поселения (клетки 128×128 блоков).
+ */
+public final class TccStore {
+    private TccStore() {
+    }
+
+    /** Забранный житель: полные данные сущности, откуда забрали и когда вернётся (время мира). */
+    public record Taken(String dim, CompoundTag tag, BlockPos home, long returnAt) {
+    }
+
+    private static final List<Taken> TAKEN = new ArrayList<>();
+    private static final Map<String, Long> COOLDOWN = new HashMap<>();
+    /** Команда /bpla tcc return: вернуть без ожидания игрока рядом. */
+    private static boolean forceNow;
+
+    private static long now(MinecraftServer server) {
+        return server.overworld().getGameTime();
+    }
+
+    private static String cell(Level level, BlockPos p) {
+        return level.dimension().identifier() + "|" + (p.getX() >> 7) + "|" + (p.getZ() >> 7);
+    }
+
+    public static boolean onCooldown(ServerLevel level, BlockPos p) {
+        Long until = COOLDOWN.get(cell(level, p));
+        return until != null && until > now(level.getServer());
+    }
+
+    public static void cooldown(ServerLevel level, BlockPos p, double days) {
+        long until = now(level.getServer()) + (long) (days * 24000);
+        // соседние клетки тоже: поселение может лежать на границе
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++) COOLDOWN.put(cell(level, p.offset(dx * 64, 0, dz * 64)), until);
+    }
+
+    public static void addTaken(MinecraftServer server, Taken t) {
+        BplaConfig cfg = BplaConfig.get();
+        double days = ThreadLocalRandom.current().nextDouble(cfg.tccReturnDaysMin, cfg.tccReturnDaysMax);
+        TAKEN.add(new Taken(t.dim(), t.tag(), t.home(), now(server) + (long) (days * 24000)));
+    }
+
+    public static int takenCount() {
+        return TAKEN.size();
+    }
+
+    /** Ускорить возвращение всех (команда для проверки). */
+    public static void returnAllSoon(MinecraftServer server) {
+        long n = now(server);
+        TAKEN.replaceAll(t -> new Taken(t.dim(), t.tag(), t.home(), n));
+        forceNow = true;
+    }
+
+    public static void tick(MinecraftServer server) {
+        if (TAKEN.isEmpty() || server.getTickCount() % 100 != 0) return;
+        long n = now(server);
+        Iterator<Taken> it = TAKEN.iterator();
+        while (it.hasNext()) {
+            Taken t = it.next();
+            if (t.returnAt() > n) continue;
+            ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.parse(t.dim())));
+            if (level == null) {
+                it.remove();
+                continue;
+            }
+            if (!level.isLoaded(t.home())) continue;
+            if (!forceNow && level.getNearestPlayer(t.home().getX(), t.home().getY(), t.home().getZ(), 96, false) == null) continue;
+            if (TccReturn.bringBack(level, t)) it.remove();
+        }
+        forceNow = false;
+    }
+
+    private static Path file(MinecraftServer server) {
+        return server.getWorldPath(LevelResource.ROOT).resolve("bpla_tcc.dat");
+    }
+
+    public static void save(MinecraftServer server) {
+        try {
+            CompoundTag root = new CompoundTag();
+            ListTag list = new ListTag();
+            for (Taken t : TAKEN) {
+                CompoundTag c = new CompoundTag();
+                c.putString("dim", t.dim());
+                c.put("e", t.tag());
+                c.putLong("home", t.home().asLong());
+                c.putLong("at", t.returnAt());
+                list.add(c);
+            }
+            root.put("taken", list);
+            CompoundTag cd = new CompoundTag();
+            for (Map.Entry<String, Long> e : COOLDOWN.entrySet()) cd.putLong(e.getKey(), e.getValue());
+            root.put("cooldown", cd);
+            TccCamp.save(root);
+            NbtIo.writeCompressed(root, file(server));
+        } catch (Exception e) {
+            BplaThreat.LOG.warn("Не удалось сохранить bpla_tcc.dat: {}", e.toString());
+        }
+    }
+
+    public static void load(MinecraftServer server) {
+        TAKEN.clear();
+        COOLDOWN.clear();
+        Path f = file(server);
+        CompoundTag root = new CompoundTag();
+        try {
+            if (Files.exists(f)) root = NbtIo.readCompressed(f, NbtAccounter.unlimitedHeap());
+            for (var tag : root.getListOrEmpty("taken")) {
+                if (!(tag instanceof CompoundTag c)) continue;
+                TAKEN.add(new Taken(c.getStringOr("dim", "minecraft:overworld"), c.getCompoundOrEmpty("e"),
+                        BlockPos.of(c.getLongOr("home", 0L)), c.getLongOr("at", 0L)));
+            }
+            CompoundTag cd = root.getCompoundOrEmpty("cooldown");
+            for (String k : cd.keySet()) COOLDOWN.put(k, cd.getLongOr(k, 0L));
+        } catch (Exception e) {
+            BplaThreat.LOG.warn("Не удалось прочитать bpla_tcc.dat: {}", e.toString());
+        }
+        TccCamp.load(server, root);
+    }
+}

@@ -130,9 +130,21 @@ public class MaidanShots implements FabricClientGameTest {
             hideGui(c);
             c.options.renderDistance().set(12);
         });
+        String mode = "all";
+        try (var in = MaidanShots.class.getResourceAsStream("/bpla_shots_mode.txt")) {
+            if (in != null) mode = new String(in.readAllBytes(), StandardCharsets.UTF_8).trim();
+        } catch (Exception ignored) {
+        }
         try (TestSingleplayerContext sp = context.worldBuilder().create()) {
             var server = sp.getServer();
             server.runCommand("gamemode spectator @a");
+            if (mode.contains("tcc")) {
+                server.runCommand("time set noon");
+                context.waitTicks(200);
+                pressF1(context);
+                tccShots(context, sp);
+                if (!mode.contains("maidan")) return;
+            }
             server.runCommand("execute positioned 0 40 0 run bpla maidan");
             server.runCommand("time set noon");
             context.waitTicks(260);           // сообщение о режиме игры в чате успевает погаснуть
@@ -171,6 +183,50 @@ public class MaidanShots implements FabricClientGameTest {
             }
         }
         if (Boolean.getBoolean("bpla.shots.terrain")) terrainShots(context);
+    }
+
+    /** ТЦК: строй всех ролей (спереди и со спины), бус с четырёх сторон, сцена облавы с жителем на поводке. */
+    private static void tccShots(ClientGameTestContext context, TestSingleplayerContext sp) {
+        var server = sp.getServer();
+        int g = server.computeOnServer(s -> s.overworld().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, -300, -300));
+        int X = -300, Z = -300;
+        server.runCommand(String.format("forceload add %d %d %d %d", X - 32, Z - 32, X + 32, Z + 32));
+        int[] roles = {0, 1, 2, 4, 5};
+        for (int i = 0; i < roles.length; i++) {
+            server.runCommand(String.format(java.util.Locale.ROOT, "summon bpla_threat:tcc %d %d %d {BplaRole:%d,NoAI:1b,Rotation:[180f,0f],Tags:[\"shot\"]}",
+                    X - 4 + i * 2, g, Z, roles[i]));
+        }
+        server.runCommand(String.format(java.util.Locale.ROOT, "summon bpla_threat:bus %d %d %d {Rotation:[90f,0f]}", X, g, Z + 14));
+        server.runCommand(String.format(java.util.Locale.ROOT, "summon minecraft:villager %d %d %d {NoAI:1b,Tags:[\"shotv\"],Rotation:[180f,0f]}", X + 6, g, Z + 9));
+        server.runCommand(String.format(java.util.Locale.ROOT, "summon bpla_threat:tcc %d %d %d {BplaRole:0,NoAI:1b,Rotation:[0f,0f],Tags:[\"shotc\"]}", X + 4, g, Z + 9));
+        context.waitTicks(20);
+        server.runOnServer(s -> {
+            var l = s.overworld();
+            var box = new net.minecraft.world.phys.AABB(X - 20, g - 4, Z - 20, X + 20, g + 8, Z + 30);
+            var vs = l.getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, box, e -> true);
+            var cs = l.getEntitiesOfClass(com.bpla.threat.entity.TccEntity.class, box, e -> e.getZ() > Z + 5);
+            if (!vs.isEmpty() && !cs.isEmpty()) vs.get(0).setLeashedTo(cs.get(0), true);
+        });
+        context.waitTicks(10);
+        Object[][] shots = {
+                {"tcc_front", X + 0.5, g + 1.6, Z - 4.5, 0f, 8f},
+                {"tcc_close", X + 0.5, g + 1.7, Z - 2.2, 0f, 10f},
+                {"tcc_back", X + 0.5, g + 1.6, Z + 4.0, 180f, 8f},
+                {"bus_side", X + 0.5, g + 2.5, Z + 22.0, 180f, 8f},
+                {"bus_door", X + 0.5, g + 2.5, Z + 6.5, 0f, 8f},
+                {"bus_front", X - 9.0, g + 2.5, Z + 14.5, -90f, 8f},
+                {"bus_back", X + 10.0, g + 2.5, Z + 14.5, 90f, 8f},
+                {"bus_34", X - 7.0, g + 4.0, Z + 6.0, -40f, 18f},
+                {"raid_scene", X + 12.0, g + 3.0, Z + 2.0, 55f, 14f},
+        };
+        for (Object[] v : shots) {
+            server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", v[1], v[2], v[3], v[4], v[5]));
+            context.waitTicks(30);
+            waitRender(sp);
+            context.waitTicks(4);
+            context.runOnClient(MaidanShots::clearChat);
+            context.takeScreenshot((String) v[0]);
+        }
     }
 
     /** Майдан в обычном мире (естественная генерация): вид на переходный пояс со всех четырёх сторон. */

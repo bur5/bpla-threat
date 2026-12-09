@@ -204,7 +204,13 @@ public class ProtesterEntity extends PathfinderMob implements net.minecraft.worl
     }
 
     /** Кто-то ударил своего: часть людей рядом берётся за палки, часть разбегается. */
-    public static void rallyAgainst(ServerLevel level, ProtesterEntity victim, Player attacker) {
+    /** Драка рядом (игрок против ТЦК и т.п.): протестующие встают на сторону людей против врага. */
+    public static void joinFight(ServerLevel level, Vec3 at, LivingEntity enemy) {
+        List<ProtesterEntity> near = level.getEntitiesOfClass(ProtesterEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(16, 6, 16), ProtesterEntity::isAlive);
+        if (!near.isEmpty()) rallyAgainst(level, near.get(0), enemy);
+    }
+
+    public static void rallyAgainst(ServerLevel level, ProtesterEntity victim, LivingEntity attacker) {
         long now = level.getGameTime();
         ThreadLocalRandom r = ThreadLocalRandom.current();
         for (ProtesterEntity p : level.getEntitiesOfClass(ProtesterEntity.class, victim.getBoundingBox().inflate(20, 6, 20), ProtesterEntity::isAlive)) {
@@ -235,6 +241,7 @@ public class ProtesterEntity extends PathfinderMob implements net.minecraft.worl
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean ok = super.hurtServer(level, source, amount);
         if (ok && source.getEntity() instanceof Player pl && !pl.isSpectator()) rallyAgainst(level, this, pl);
+        if (ok && source.getEntity() instanceof TccEntity t) rallyAgainst(level, this, t);
         return ok;
     }
 

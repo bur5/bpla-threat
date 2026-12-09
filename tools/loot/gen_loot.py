@@ -132,7 +132,10 @@ RARE = [
 ]
 
 
-DISC_TAG = {"type": "minecraft:tag", "name": "bpla_threat:music_discs", "expand": True, "weight": 1}
+# Пластинки — отдельными предметами (теговая запись в 26.3 имеет другой формат и ломает загрузку таблиц)
+import os as _os
+_DISCS = [l.strip() for l in open(_os.path.join(_os.path.dirname(__file__), "../../src/main/resources/assets/bpla_threat/discs.txt"), encoding="utf-8") if l.strip()]
+DISC_ENTRIES = [it("bpla_threat:" + d, 1) for d in _DISCS]
 
 
 def table(main, main_rolls, bulk, rare_chance=0.04, legend_chance=0.003, extra=(), disc_chance=0.005):
@@ -142,7 +145,8 @@ def table(main, main_rolls, bulk, rare_chance=0.04, legend_chance=0.003, extra=(
     pools.append(pool(RARE + [empty(round(rw * (1 - rare_chance) / rare_chance))], 1))
     lw = len(LEGEND)
     pools.append(pool(list(LEGEND.values()) + [empty(round(lw * (1 - legend_chance) / legend_chance))], 1))
-    pools.append(pool([DISC_TAG, empty(round((1 - disc_chance) / disc_chance))], 1))       # пластинка
+    n = len(DISC_ENTRIES)
+    pools.append(pool(DISC_ENTRIES + [empty(round(n * (1 - disc_chance) / disc_chance))], 1))       # пластинка
     pools += list(extra)
     return {"type": "minecraft:chest", "pools": pools}
 
