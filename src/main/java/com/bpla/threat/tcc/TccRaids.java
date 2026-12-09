@@ -248,7 +248,7 @@ public final class TccRaids {
 
     /** Житель даёт сдачи. */
     private static void punch(ServerLevel level, Mob v, TccEntity t) {
-        v.swing(InteractionHand.MAIN_HAND, true);
+        Swing.main(v);
         v.getLookControl().setLookAt(t, 30f, 30f);
         t.hurtServer(level, level.damageSources().mobAttack(v), 1.5f + ThreadLocalRandom.current().nextFloat());
         level.sendParticles(ParticleTypes.ANGRY_VILLAGER, v.getX(), v.getEyeY() + 0.3, v.getZ(), 1, 0.2, 0.1, 0.2, 0);

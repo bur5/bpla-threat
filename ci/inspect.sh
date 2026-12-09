@@ -140,3 +140,6 @@ for c in net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket ne
   echo "--- $c"; javap -classpath "$CP" -public "$c" 2>&1 | grep -vE "^\s*$" | head -40
 done
 javap -classpath "$CP" -public net.minecraft.world.level.Level | grep -iE "time|clock|bright|dark"
+echo "=== v12 api ==="
+javap -classpath "$CP" -public net.minecraft.world.item.component.SwingAnimation 2>&1 | head -30
+javap -classpath "$CP" -c net.minecraft.world.entity.ai.goal.MeleeAttackGoal | grep -E "invoke.*(swing|Swing)" | head
