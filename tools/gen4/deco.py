@@ -45,7 +45,8 @@ REAL_ON = True
 # рамок меньше: ресурсы и посуда теперь лежат в сундуках и бочках (доля пропуска по предмету)
 SKIP_P = {"bucket": 0.7, "milk_bucket": 0.7, "string": 0.75, "shears": 0.7, "iron_ingot": 0.7, "compass": 0.6, "lead": 0.7,
           "bowl": 0.7, "potato": 0.6, "carrot": 0.6, "beetroot": 0.6, "cod": 0.6, "beef": 0.6, "chicken": 0.6,
-          "clock": 0.55, "paper": 0.45, "map": 0.4, "glass_bottle": 0.5, "leather_boots": 0.5, "book": 0.35}
+          "clock": 0.55, "paper": 0.45, "map": 0.4, "glass_bottle": 0.5, "leather_boots": 0.5, "book": 0.35,
+          "cake": 0.6, "pumpkin_pie": 0.6, "cookie": 0.6, "bread": 0.35, "apple": 0.35}
 WALL_THIN = {"bread", "apple", "carrot", "potato", "cookie", "paper", "book", "flower_pot", "decorated_pot", "beetroot", "baked_potato",
              "leather_chestplate", "leather_leggings", "leather_helmet", "leather_boots", "glass_bottle"}
 

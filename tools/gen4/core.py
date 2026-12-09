@@ -353,8 +353,13 @@ def validate():
                     for dy in (0, 1, -1):
                         X, Y, Z = x + dx, y + dy, z + dz
                         if not S.inb(X, Y, Z): continue
-                        if not S.solid(X, Y, Z) and not S.solid(X, Y + 1, Z) and S.solid(X, Y - 1, Z) \
-                                and "door" not in (S.get(X, Y, Z) or "") and "bed" not in (S.get(X, Y, Z) or ""):
+                        below = S.get(X, Y - 1, Z) or ""
+                        furn = any(k in below for k in ("_slab", "stairs", "barrel", "trapdoor", "crafting", "smoker", "furnace", "chest",
+                                                        "_bed", "fence", "cauldron", "anvil", "lectern", "bookshelf", "composter", "loom"))
+                        feet = S.get(X, Y, Z) or ""
+                        if not S.solid(X, Y, Z) and not S.solid(X, Y + 1, Z) and S.solid(X, Y - 1, Z) and not furn \
+                                and "door" not in feet and "bed" not in feet and "carpet" not in feet or \
+                                (not S.solid(X, Y, Z) and not S.solid(X, Y + 1, Z) and "carpet" in feet and not furn and S.solid(X, Y - 1, Z)):
                             found = (X, Y, Z); break
                     if found: break
                 if found: break
