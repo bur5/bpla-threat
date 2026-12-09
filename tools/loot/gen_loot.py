@@ -153,7 +153,7 @@ RES = [it("oak_log", 6, 8, 24), it("spruce_log", 6, 8, 24), it("oak_planks", 5, 
        it("iron_ingot", 5, 3, 10), it("iron_nugget", 4, 8, 24), it("copper_ingot", 3, 4, 12), it("cobblestone", 4, 16, 48),
        it("bricks", 2, 8, 24), it("sand", 3, 16, 32), it("gravel", 2, 8, 24), it("string", 4, 4, 16), it("leather", 3, 2, 8),
        it("torch", 5, 8, 24), it("lantern", 2, 1, 3), it("bucket", 2), it("water_bucket", 1), it("flint_and_steel", 2),
-       it("iron_axe", 2), it("iron_shovel", 2), it("iron_pickaxe", 2), it("shears", 2), it("lead", 2, 1, 3), it("chain", 2, 2, 6),
+       it("iron_axe", 2), it("iron_shovel", 2), it("iron_pickaxe", 2), it("shears", 2), it("lead", 2, 1, 3), it("iron_chain", 2, 2, 6),
        it("rail", 1, 4, 12), it("gold_ingot", 1, 1, 4), it("redstone", 2, 4, 16), it("glass", 2, 8, 16)]
 RES_BULK = [it("oak_log", 3, 24, 48), it("coal", 3, 16, 32), it("cobblestone", 2, 32, 64), it("iron_ingot", 1, 8, 16), it("sand", 2, 32, 64)]
 SELFDEF = [it("shield", 6), it("iron_helmet", 5), it("chainmail_chestplate", 3), it("leather_chestplate", 4), it("leather_leggings", 4),

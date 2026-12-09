@@ -266,7 +266,7 @@
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:chain",
+     "name": "minecraft:iron_chain",
      "weight": 2,
      "modifier": {
       "type": "minecraft:set_count",
