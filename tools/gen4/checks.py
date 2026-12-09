@@ -135,6 +135,11 @@ def light_check_and_fix(core_mask, rounds=8, report=True):
 
 def add_light(x, y, z, cov, allow_hidden=True):
     if cov:
+        # в помещениях свет добирается только невидимым блоком света: видимые светильники ставит сама комната
+        for k in (2, 1, 3):
+            if S.get(x, y + k, z) == "#air":
+                S.set(x, y + k, z, B("light", level="13", waterlogged="false")); return "L12"
+        return None
         yc = y + 1
         while yc < H and S.get(x, yc, z) in ("#air",): yc += 1
         if yc - y > 7 and yc < H:

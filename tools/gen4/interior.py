@@ -189,7 +189,7 @@ def M01_desk(F, a, var, journalist=False):
     if journalist or var != 'A':
         F.set(a, 0, 1, trap_st("dark_oak", F.face('out'), "bottom", True), occ=0, force=False)   # монитор
     elif random.random() < 0.6:
-        F.set(a, 0, 1, lantern_st(False), occ=0, force=False); STATS['L06'] += 1
+        desk_lamp(F, a)
     if journalist:
         F.wallframe(a + 1, 2, random.choice(["clock", "compass", "map"]))
     if var == 'C' or journalist: F.wallframe(a, 2, "paper")
@@ -392,7 +392,7 @@ def M21_bed(F, a, var, color=None, stand=True):
     if stand and F.ok(a + 1, 0):
         F.set(a + 1, 0, 0, B("barrel", facing="up", open="false"))
         r = random.random()
-        if r < 0.5: F.set(a + 1, 0, 1, lantern_st(False), occ=0, force=False); STATS['L06'] += 1
+        if r < 0.5: desk_lamp(F, a + 1)
         else: F.top(a + 1, 0, 1, random.choice(["glass_bottle", "apple", "book", "cookie"]))
         w = 2
     return w
@@ -408,7 +408,7 @@ def M22_double_bed(F, a, var, color=None):
         F.mark(a + i, 0); F.mark(a + i, 1)
     for i in (0, 3):
         F.set(a + i, 0, 0, B("barrel", facing="up", open="false"))
-        F.set(a + i, 0, 1, lantern_st(False), occ=0, force=False); STATS['L06'] += 1
+        desk_lamp(F, a + i)
     return 4
 
 
@@ -771,8 +771,9 @@ def light_count(L):
 
 
 def place_lights(L, kind):
-    """Основные светильники по сетке. kind: L01/L02/L03/L04/L08."""
+    """Основные светильники по сетке. kind: L01/L02/L03/L04/L08. Стиль светильника — один на всю комнату."""
     n = light_count(L)
+    L.light_style = random.random()
     cols = max(1, int(round((n * L.W / max(L.D, 1)) ** 0.5)))
     rows = max(1, (n + cols - 1) // cols)
     yc = L.y + L.h          # потолок
@@ -781,13 +782,14 @@ def place_lights(L, kind):
         for j in range(rows):
             u = int((i + 0.5) * L.W / cols); v = int((j + 0.5) * L.D / rows)
             x, z = L.xz(u, v)
-            if put_light(kind, x, yc, z, L.h): done += 1
+            if put_light(kind, x, yc, z, L.h, L.light_style): done += 1
     STATS[kind] += done
     return done
 
 
-def put_light(kind, x, yc, z, h):
-    """Светильник под потолком yc (yc — первый блок потолка)."""
+def put_light(kind, x, yc, z, h, style=None):
+    """Светильник под потолком yc (yc — первый блок потолка). style — общий для комнаты выбор варианта."""
+    if style is None: style = random.random()
     if not (S.is_air(x, yc - 1, z)): return False
     if kind == "L01" and h >= 5:
         S.set(x, yc - 1, z, B("iron_chain", axis="y", waterlogged="false"))
@@ -798,7 +800,7 @@ def put_light(kind, x, yc, z, h):
             if S.is_air(x + dx, yc - 1, z + dz): S.set(x + dx, yc - 1, z + dz, B("gold_block") if False else slab_st("smooth_quartz", "top"))
         return True
     if kind in ("L01", "L02") and h >= 4:
-        r = random.random()
+        r = style
         if r < 0.4:
             S.set(x, yc - 1, z, B("iron_chain", axis="y", waterlogged="false")); S.set(x, yc - 2, z, lantern_st(True))
         elif r < 0.75:      # медный фонарь на медной цепи
@@ -817,7 +819,7 @@ def put_light(kind, x, yc, z, h):
         return ok
     if kind in ("L03", "L08"):
         S.set(x, yc - 1, z, B("sea_lantern") if kind == "L08" or h >= 5 else
-              random.choice([B("ochre_froglight", axis="y"), B("pearlescent_froglight", axis="y"), B("waxed_copper_bulb", lit="true", powered="false")]))
+              [B("ochre_froglight", axis="y"), B("pearlescent_froglight", axis="y"), B("waxed_copper_bulb", lit="true", powered="false")][int(style * 3) % 3])
         for side in ('north', 'south', 'east', 'west'):
             dx, dz = FACES[side]
             if S.is_air(x + dx, yc - 1, z + dz): S.set(x + dx, yc - 1, z + dz, slab_st("smooth_quartz", "top"))
@@ -841,9 +843,21 @@ def sconces(L, n=2):
                 break
 
 
+def desk_lamp(F, a):
+    """L06 — настольный фонарь; не больше одного на комнату."""
+    L = F.L
+    if getattr(L, 'desk_lamps', 0) >= 1: return False
+    x, y, z = F.xyz(a, 0, 1)
+    if not S.is_air(x, y, z) or (x, y, z) in _ENT_CELLS: return False
+    F.set(a, 0, 1, lantern_st(False), occ=0, force=False)
+    L.desk_lamps = getattr(L, 'desk_lamps', 0) + 1; STATS['L06'] += 1
+    return True
+
+
 def floor_lamp(F, a, var):
-    """L07 — торшер."""
-    if not need(F, a, 1) or F.L.h < 4: return 0
+    """L07 — торшер (считается настольной лампой комнаты: не больше одной)."""
+    if not need(F, a, 1) or F.L.h < 4 or getattr(F.L, 'desk_lamps', 0) >= 1: return 0
+    F.L.desk_lamps = getattr(F.L, 'desk_lamps', 0) + 1
     F.set(a, 0, 0, fence_st("dark_oak")); F.set(a, 0, 1, fence_st("dark_oak"), occ=0); F.set(a, 0, 2, lantern_st(False), occ=0)
     STATS['L07'] += 1
     return 1
@@ -1199,7 +1213,7 @@ def finish(L, tid, paint=None, npaint=1, light="L03", sconce=0, rug_=False, curt
         rug(L, u1, v1, u1 + rw - 1, v1 + rd - 1)
     if curt: curtains(L)
     place_lights(L, light)
-    if sconce: sconces(L, sconce)
+    if sconce and L.W * L.D >= 60: sconces(L, min(sconce, 2))
     fr = L.free_ratio()
     food = STATS['food_visible'] - L.food0
     ents = STATS['frames'] + STATS['paintings'] - L.ents0

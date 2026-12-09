@@ -13,6 +13,10 @@ send(){ echo "$1" >&3; echo ">>> $1" >> server.log; sleep "${2:-2}"; }
 say_if(){ send "execute $1 run say $2" 1; }
 
 send "gamerule mob_griefing true" 1
+# --- формат таблиц добычи: какой ключ функций понимает игра ---
+send "forceload add -48 -48 48 48" 4
+for t in f m ms ft; do send "setblock 0 -50 $((0)) minecraft:chest" 1; send "loot insert 0 -50 0 loot bpla_threat:test/$t" 1; send "data get block 0 -50 0 Items" 1; send "setblock 0 -50 0 minecraft:air" 1; done
+for t in maidan_tent maidan_storage maidan_hq; do send "setblock 0 -50 0 minecraft:chest" 1; send "loot insert 0 -50 0 loot bpla_threat:chests/$t" 1; send "data get block 0 -50 0 Items" 1; send "setblock 0 -50 0 minecraft:air" 1; done
 send "forceload add -48 -48 48 48" 4
 # --- ПВО: раздатчики со стрелами и фейерверками, табличка-укрытие ---
 send "setblock 10 -60 10 minecraft:dispenser[facing=up]" 1
