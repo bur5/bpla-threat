@@ -335,14 +335,14 @@ public class MaidanShots implements FabricClientGameTest {
         server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %d %d %d -30 28", X - 4, g + 9, Z - 14));
         context.waitTicks(120);
         context.takeScreenshot("raid_bus_coming");
-        context.waitTicks(300);
+        context.waitTicks(260);
         context.takeScreenshot("raid_active");
-        context.waitTicks(500);
-        context.takeScreenshot("raid_leash");
-        // игрок рядом с бусом: командир задерживает (видно «Затримано», верёвку, полосу)
+        // игрок рядом с бусом: работники ловят жителей, командир задерживает игрока (видно «Затримано», верёвку, полосу)
         server.runCommand("gamemode survival @a");
-        server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %d %d %d 90 10", X + 6, g, Z));
-        context.waitTicks(240);
+        server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %d %d %d -90 12", X + 4, g, Z - 2));
+        context.waitTicks(160);
+        context.takeScreenshot("raid_leash");
+        context.waitTicks(120);
         context.takeScreenshot("raid_detained");
         server.runCommand("bpla tcc status");
         // облава уезжает с задержанным: бус увозит в учебку (беглец — срок 1 сутки)
@@ -386,6 +386,14 @@ public class MaidanShots implements FabricClientGameTest {
         waitRender(sp);
         context.takeScreenshot("camp_after_strike");
         server.runCommand("bpla tcc status");
+        // этап 3: забранные облавой жители возвращаются в деревню — ветеран / поранений / нова професія
+        server.runCommand(String.format(java.util.Locale.ROOT, "execute in minecraft:overworld run tp @a %d %d %d -30 28", X - 4, g + 9, Z - 14));
+        server.runCommand("bpla tcc return");
+        context.waitTicks(240);
+        context.takeScreenshot("tcc_returned");
+        server.runCommand(String.format(java.util.Locale.ROOT, "execute in minecraft:overworld run tp @a %d %d %d -30 20", X - 2, g + 3, Z - 6));
+        context.waitTicks(40);
+        context.takeScreenshot("tcc_returned_close");
     }
 
     /** Нажать «Возродиться» на экране смерти. */

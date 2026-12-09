@@ -214,7 +214,7 @@
   "bpla.camp.items_back": "Тебе передали вещи из учебки.",
   "bpla.camp.caught.title": "ЗАДЕРЖАН",
   "bpla.camp.caught.sub": "Патруль везёт тебя обратно в учебку",
-  "bpla.camp.revived.title": "Очнулся в санчасти",
+  "bpla.camp.revived.title": "Санчасть",
   "bpla.camp.revived.sub": "Срок не изменился: осталось %s",
   "bpla.wanted.start": "Ты в розыске (СЗЧ) на %s дня. Патрули ТЦК будут искать тебя везде.",
   "bpla.wanted.bar": "В розыске · ещё %s д %s ч",

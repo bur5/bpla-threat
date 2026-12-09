@@ -804,7 +804,10 @@ public final class TccCamp {
         Holder<DamageType> type = camp.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
                 .getOrThrow(ResourceKey.create(Registries.DAMAGE_TYPE, BplaThreat.id("camp_strike")));
         CampPlayer cp = PLAYERS.get(p.getUUID());
-        if (cp != null && !cp.locker.isEmpty()) RETURNS.add(new Object[]{p.getUUID(), cp.locker, 0L});     // вещи вернут сразу
+        if (cp != null && !cp.locker.isEmpty()) {
+            RETURNS.add(new Object[]{p.getUUID(), cp.locker, 0L});     // вещи вернут сразу
+            cp.locker = new ListTag();                                // onPlayerDeath не должен добавить их второй раз
+        }
         restoreMode(p, cp);
         Achievements.award(p, "tcc_too_late");
         p.hurtServer(camp, new DamageSource(type), 10000f);

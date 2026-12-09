@@ -90,6 +90,7 @@ public final class TccRaids {
         int toSpawn, spawned, boarded, quota, taken, spawnTimer;
         Phase phase = Phase.ARRIVING;
         long phaseStart, retreatAt;
+        long nextGrabAt;                                   // общий темп облавы: между задержаниями — пауза
         final ServerBossEvent bar;
         final List<TccStore.Taken> villagersTaken = new ArrayList<>();
         final List<UUID> playersInBus = new ArrayList<>();
@@ -211,8 +212,8 @@ public final class TccRaids {
     public static Mob pickVillager(ServerLevel level, TccEntity t) {
         Raid r = of(t);
         if (r == null || r.phase != Phase.ACTIVE) return null;
-        if (level.getGameTime() < t.nextCapture) return null;                 // передышка после прошлого задержания
-        if (r.taken + escorting(r) >= r.quota || hunting(r) >= 2) return null; // норму не превышают, ловят по двое
+        if (level.getGameTime() < t.nextCapture || level.getGameTime() < r.nextGrabAt) return null;   // передышка
+        if (r.taken + escorting(r) + hunting(r) >= r.quota || hunting(r) >= 2) return null;            // норму не превышают, ловят по двое
         Mob best = null;
         double bd = Double.MAX_VALUE;
         for (Mob m : level.getEntitiesOfClass(Mob.class, t.getBoundingBox().inflate(28, 8, 28), TccRaids::isResident)) {
@@ -265,6 +266,7 @@ public final class TccRaids {
         }
         leash.setLeashedTo(t, true);
         t.captive = v.getUUID();
+        r.nextGrabAt = level.getGameTime() + 240 + rnd.nextInt(240);           // следующий — не раньше чем через 12–24 сек.
         level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.LEAD_TIED, SoundSource.NEUTRAL, 1f, 0.9f);
         if (v instanceof Villager vil) vil.getBrain().eraseMemory(MemoryModuleType.HEARD_BELL_TIME);
     }
@@ -659,7 +661,7 @@ public final class TccRaids {
         t.raidId = r.id;
         t.huntsPlayers = role == TccEntity.COMMANDER || r.spawned == 1 || r.spawned == 2 && rnd.nextBoolean();
         t.snapTo(at.x, y, at.z, bus.getYRot() - 90f, 0f);
-        t.nextCapture = level.getGameTime() + 120 + rnd.nextInt(400);         // сначала расходятся по деревне
+        t.nextCapture = level.getGameTime() + 240 + rnd.nextInt(500);         // сначала расходятся по деревне (12–37 сек.)
         level.addFreshEntity(t);
         r.members.add(t.getUUID());
         r.spawned++;

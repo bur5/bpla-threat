@@ -214,7 +214,7 @@
   "bpla.camp.items_back": "Your belongings from the camp were delivered.",
   "bpla.camp.caught.title": "DETAINED",
   "bpla.camp.caught.sub": "The patrol is taking you back to the camp",
-  "bpla.camp.revived.title": "Woke up in the infirmary",
+  "bpla.camp.revived.title": "Infirmary",
   "bpla.camp.revived.sub": "Nothing changed: %s left",
   "bpla.wanted.start": "You're wanted (AWOL) for %s days. TCC patrols will look for you everywhere.",
   "bpla.wanted.bar": "Wanted · %sd %sh left",
