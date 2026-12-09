@@ -193,6 +193,11 @@ public class TccEntity extends PathfinderMob implements Enemy {
             TccRaids.onHitPlayer(this, sp);
             return true;
         }
+        // железного голема бьют толпой и всерьёз (дубинки/мечи), иначе один голем разгоняет всю облаву без потерь
+        if (target.getType() == net.minecraft.world.entity.EntityType.IRON_GOLEM && target instanceof LivingEntity g) {
+            float dmg = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) + 4.0f;
+            return g.hurtServer(level, this.damageSources().mobAttack(this), dmg);
+        }
         boolean ok = super.doHurtTarget(level, target);
         if (ok && target instanceof ProtesterEntity p) ProtesterEntity.rallyAgainst(level, p, this);
         return ok;
@@ -201,6 +206,7 @@ public class TccEntity extends PathfinderMob implements Enemy {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (role() == RECRUIT && source.getEntity() instanceof Player) amount *= 0.5f;
+        if (source.getEntity() != null && source.getEntity().getType() == net.minecraft.world.entity.EntityType.IRON_GOLEM) amount *= 0.45f;   // щит/бронежилет
         boolean ok = super.hurtServer(level, source, amount);
         if (ok && source.getEntity() instanceof ServerPlayer sp) TccRaids.onPlayerHitTcc(this, sp);
         return ok;
