@@ -332,7 +332,7 @@ public final class TccCamp {
                 BlockPos p = CampWorld.wb(e.getAsJsonArray());
                 if (ThreadLocalRandom.current().nextInt(3) > 0) level.setBlock(p, Blocks.DIRT_PATH.defaultBlockState(), 2);
             }
-            for (JsonElement e : w.getAsJsonArray("graffiti")) level.setBlock(CampWorld.wb(e.getAsJsonArray()), Blocks.RED_TERRACOTTA.defaultBlockState(), 2);
+            for (JsonElement e : w.getAsJsonArray("graffiti")) level.setBlock(CampWorld.wb(e.getAsJsonArray()), block("red_terracotta", Blocks.TERRACOTTA).defaultBlockState(), 2);
             JsonArray hint = w.getAsJsonArray("hint");
             String[] lines = new String[4];
             for (int k = 0; k < 4; k++) lines[k] = k < hint.size() ? hint.get(k).getAsString() : (k == 3 ? "— Д." : "");
@@ -435,7 +435,7 @@ public final class TccCamp {
             return InteractionResult.FAIL;
         }
         if (hand == InteractionHand.MAIN_HAND && tryCut(p, pos, p.getItemInHand(hand))) return InteractionResult.SUCCESS;
-        if (hand == InteractionHand.MAIN_HAND && st.is(Blocks.LIGHT_GRAY_CONCRETE) && tryLocker(p, pos)) return InteractionResult.SUCCESS;
+        if (hand == InteractionHand.MAIN_HAND && "light_gray_concrete".equals(BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath()) && tryLocker(p, pos)) return InteractionResult.SUCCESS;
         return InteractionResult.PASS;
     }
 

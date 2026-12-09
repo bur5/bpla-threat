@@ -60,6 +60,7 @@ public class BplaThreat implements ModInitializer {
                 com.bpla.threat.tcc.TccRaids.abort("error");
             }
             try {
+                com.bpla.threat.tcc.TccReturn.tick(server);
                 com.bpla.threat.tcc.TccCamp.tick(server);
             } catch (RuntimeException e) {
                 if (server.getTickCount() % 200 == 0) LOG.error("[CAMP] tick failed", e);
@@ -100,6 +101,8 @@ public class BplaThreat implements ModInitializer {
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register(com.bpla.threat.tcc.TccCamp::onUseBlock);
         net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register(
                 (player, world, hand, entity, hit) -> com.bpla.threat.tcc.TccCamp.onUseEntity(player, world, hand, entity));
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register(
+                (player, world, hand, entity, hit) -> com.bpla.threat.tcc.TccReturn.onUseEntity(player, world, hand, entity));
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) -> BplaCommands.register(dispatcher));
 
         LOG.info("BPLA Threat loaded");

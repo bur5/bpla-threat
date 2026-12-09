@@ -158,3 +158,7 @@ for j in $(find ~/.gradle -name "fabric-events-interaction*.jar" | grep -v sourc
 for j in $(find ~/.gradle -name "fabric-entity-events*.jar" | grep -v sources | head -1); do javap -classpath "$j" -public net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents 2>&1 | head -40; done
 unzip -p "$C" data/minecraft/dimension_type/overworld.json 2>/dev/null | head -40
 unzip -l "$C" | grep -E "dimension_type|worldgen/flat" | head
+echo "=== v14 ==="
+javap -classpath "$CP" -public net.minecraft.world.entity.Entity | grep -iE "tags|addTag"
+javap -classpath "$CP" -public net.minecraft.world.level.GameType | head -30
+javap -classpath "$CP" -public net.minecraft.world.entity.npc.villager.VillagerData | grep -iE "with"

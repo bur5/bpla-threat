@@ -218,5 +218,9 @@
   "bpla.wanted.patrol": "A TCC patrol is nearby!",
   "bpla.wanted.bell": "The villagers recognized you and rang the bell!",
   "bpla.wanted.free.title": "A Free Man",
-  "bpla.wanted.free.sub": "You're no longer wanted"
+  "bpla.wanted.free.sub": "You're no longer wanted",
+  "bpla.tcc.returned": "%s came back from the training camp",
+  "bpla.tcc.vet": "%s · Veteran",
+  "bpla.tcc.wounded": "%s · Wounded",
+  "bpla.tcc.changed": "%s · Returned"
 }

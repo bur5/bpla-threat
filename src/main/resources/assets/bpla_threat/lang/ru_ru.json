@@ -218,5 +218,9 @@
   "bpla.wanted.patrol": "Рядом патруль ТЦК!",
   "bpla.wanted.bell": "Жители узнали тебя и ударили в колокол!",
   "bpla.wanted.free.title": "Вільна людина",
-  "bpla.wanted.free.sub": "Розыск окончен"
+  "bpla.wanted.free.sub": "Розыск окончен",
+  "bpla.tcc.returned": "%s вернулся из учебки",
+  "bpla.tcc.vet": "%s · Ветеран",
+  "bpla.tcc.wounded": "%s · Поранений",
+  "bpla.tcc.changed": "%s · Повернувся"
 }
