@@ -119,7 +119,7 @@ def train(x0, zt, yf, cars=2, L=19):
             # тележки и рама
             for z in range(zt, zt + 4):
                 S.set(x, yf, z, B("polished_blackstone") if z in (zp, zw) else B("brown_terracotta"))
-                S.set(x, yf + 4, z, B("light_gray_concrete") if z in (zt + 1, zt + 2) else stairs_st("smooth_stone", 'north' if z == zp else 'south', 'bottom'))
+                S.set(x, yf + 4, z, B("light_gray_concrete") if z in (zt + 1, zt + 2) else stairs_st("andesite", 'north' if z == zp else 'south', 'bottom'))
             for z in (zp, zw):
                 indoor = z == zp
                 d_open = any(dx <= x <= dx + 1 for dx in doors)
