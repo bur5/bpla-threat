@@ -57,7 +57,16 @@ public final class CampBuses {
         for (int i = 0; i < bays.size(); i++) {
             Bus b = new Bus();
             b.bay = i;
-            b.id = spawnAt(level, bays.get(i).getAsJsonArray());
+            JsonArray bay = bays.get(i).getAsJsonArray();
+            Vec3 bp = CampWorld.w(bay.get(0).getAsDouble(), bay.get(1).getAsDouble(), bay.get(2).getAsDouble());
+            level.getChunk(BlockPos.containing(bp));                                  // свой бус может уже стоять в боксе
+            List<BusEntity> near = level.getEntitiesOfClass(BusEntity.class, new net.minecraft.world.phys.AABB(bp, bp).inflate(4), x -> true);
+            if (!near.isEmpty()) {
+                b.id = near.get(0).getUUID();
+                for (int k = 1; k < near.size(); k++) near.get(k).discard();
+            } else {
+                b.id = spawnAt(level, bay);
+            }
             BUSES.add(b);
         }
     }
@@ -125,6 +134,7 @@ public final class CampBuses {
     public static void tick(ServerLevel level) {
         long now = level.getGameTime();
         if (gatesCloseAt > 0 && now >= gatesCloseAt) closeGates(level);
+        if (level.players().isEmpty()) return;                 // без людей в учебке бусы стоят (и чанки не грузим)
         if (BUSES.isEmpty() && CampWorld.isBuilt()) {
             // после перезапуска: найти бусы на месте или поставить заново
             reset(level);
@@ -135,7 +145,16 @@ public final class CampBuses {
             BusEntity e = entity(level, b);
             if (e == null) {
                 if (b.bay >= 0 && (b.state == State.PARKED || b.state == State.LEAVING)) {
-                    b.id = spawnAt(level, CampWorld.layout().getAsJsonObject("bus").getAsJsonArray("bays").get(b.bay).getAsJsonArray());
+                    JsonArray bay = CampWorld.layout().getAsJsonObject("bus").getAsJsonArray("bays").get(b.bay).getAsJsonArray();
+                    Vec3 bp = CampWorld.w(bay.get(0).getAsDouble(), bay.get(1).getAsDouble(), bay.get(2).getAsDouble());
+                    if (!level.isLoaded(BlockPos.containing(bp))) continue;            // чанк не загружен — бус, может, там и стоит
+                    List<BusEntity> near = level.getEntitiesOfClass(BusEntity.class, new net.minecraft.world.phys.AABB(bp, bp).inflate(4), x -> true);
+                    if (!near.isEmpty()) {
+                        b.id = near.get(0).getUUID();                                 // нашёлся свой бус
+                        for (int k = 1; k < near.size(); k++) near.get(k).discard();
+                    } else {
+                        b.id = spawnAt(level, bay);
+                    }
                     b.state = State.PARKED;
                 }
                 continue;

@@ -593,9 +593,13 @@ public final class TccCamp {
         ServerLevel camp = CampWorld.level(server);
         if (camp == null || !CampWorld.isBuilt()) return;
         long t = now(server);
-        if (server.getTickCount() % 10 == 0) tickSearchlights(camp);
-        if (server.getTickCount() % 200 == 0) CampWorld.sweepMonsters(camp);
         CampBuses.tick(camp);
+        if (camp.players().isEmpty()) {                    // в учебке никого: ничего не грузим и не двигаем
+            if (!LIGHTS.isEmpty()) LIGHTS.clear();
+        } else {
+            if (server.getTickCount() % 10 == 0) tickSearchlights(camp);
+            if (server.getTickCount() % 200 == 0) CampWorld.sweepMonsters(camp);
+        }
         if (PLAYERS.isEmpty()) {
             strikeAt = -1;
             strikeStage = 0;

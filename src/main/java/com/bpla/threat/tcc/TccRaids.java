@@ -271,7 +271,7 @@ public final class TccRaids {
     private static void punch(ServerLevel level, Mob v, TccEntity t) {
         Swing.main(v);
         v.getLookControl().setLookAt(t, 30f, 30f);
-        t.hurtServer(level, level.damageSources().mobAttack(v), 1.5f + ThreadLocalRandom.current().nextFloat());
+        t.hurtServer(level, level.damageSources().mobAttack(v), 0.8f + ThreadLocalRandom.current().nextFloat() * 0.7f);
         level.sendParticles(ParticleTypes.ANGRY_VILLAGER, v.getX(), v.getEyeY() + 0.3, v.getZ(), 1, 0.2, 0.1, 0.2, 0);
     }
 
@@ -766,7 +766,7 @@ public final class TccRaids {
             if (near == null) continue;
             boolean leashed = v instanceof Leashable l && l.isLeashed();
             if (bd < 2.8 * 2.8) {
-                if (rnd.nextInt(3) == 0) {
+                if (rnd.nextInt(5) == 0) {
                     punch(level, v, near);
                     if (leashed && ((Leashable) v).getLeashHolder() == near && rnd.nextDouble() < 0.2) {
                         ((Leashable) v).removeLeash();
