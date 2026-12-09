@@ -636,6 +636,12 @@ def garage():
     for x in range(x1 + 2, x2 - 1, 4):
         for z in (z1, z2):
             S.set(x, top - 1, z, pane(None, 'x')); S.set(x + 1, top - 1, z, pane(None, 'x'))
+    # вывеска над боксами и номера боксов
+    S.set(x2 + 1, G + 6, (z1 + z2) // 2, B("dark_oak_wall_sign", facing="east", waterlogged="false"))
+    S.bes.append(('sign', x2 + 1, G + 6, (z1 + z2) // 2, ["АВТОПАРК", "в/ч А-0000", "", ""]))
+    for k, (a, b) in enumerate(bays):
+        S.set(x2 + 1, G + 5, (a + b) // 2, B("spruce_wall_sign", facing="east", waterlogged="false"))
+        S.bes.append(("sign", x2 + 1, G + 5, (a + b) // 2, [f"БОКС № {k + 1}", "", "", ""]))
     # ремзона у западной стены: верстак, наковальня, точило, ящик с инструментом (ножницы), стеллажи, яма
     rx = x1 + 1
     S.set(rx, G, z1 + 3, B("crafting_table")); S.set(rx, G, z1 + 4, B("anvil", facing="north"))

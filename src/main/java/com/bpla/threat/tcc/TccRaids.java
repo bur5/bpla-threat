@@ -97,6 +97,7 @@ public final class TccRaids {
         final Set<UUID> angryAt = new HashSet<>();
         final Set<UUID> resisters = new HashSet<>();
         final Map<UUID, UUID> claims = new HashMap<>();
+        final Map<UUID, Integer> punches = new HashMap<>();
         long lastPlayerNear;
         boolean forced;
 
@@ -267,12 +268,20 @@ public final class TccRaids {
         if (v instanceof Villager vil) vil.getBrain().eraseMemory(MemoryModuleType.HEARD_BELL_TIME);
     }
 
-    /** Житель даёт сдачи. */
+    /** Житель даёт сдачи. Работник отвечает дубинкой; после нескольких ударов житель сдаётся. */
     private static void punch(ServerLevel level, Mob v, TccEntity t) {
         Swing.main(v);
         v.getLookControl().setLookAt(t, 30f, 30f);
         t.hurtServer(level, level.damageSources().mobAttack(v), 0.8f + ThreadLocalRandom.current().nextFloat() * 0.7f);
         level.sendParticles(ParticleTypes.ANGRY_VILLAGER, v.getX(), v.getEyeY() + 0.3, v.getZ(), 1, 0.2, 0.1, 0.2, 0);
+        Raid r = raid;
+        if (r == null) return;
+        int n = r.punches.merge(v.getUUID(), 1, Integer::sum);
+        if (t.isAlive() && ThreadLocalRandom.current().nextInt(2) == 0) {                 // ответный удар
+            Swing.main(t);
+            if (v.getHealth() > 8) v.hurtServer(level, level.damageSources().mobAttack(t), 2.0f);
+        }
+        if (n >= 6) r.resisters.remove(v.getUUID());                                    // выдохся
     }
 
     public static boolean stillCaptive(ServerLevel level, TccEntity t, Entity c) {
@@ -752,7 +761,7 @@ public final class TccRaids {
     private static void tickResisters(Raid r) {
         ServerLevel level = r.level;
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
-        for (UUID u : r.resisters) {
+        for (UUID u : new ArrayList<>(r.resisters)) {
             if (!(level.getEntity(u) instanceof Mob v) || !v.isAlive()) continue;
             TccEntity near = null;
             double bd = 64;
