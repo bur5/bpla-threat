@@ -244,6 +244,7 @@ public final class TccRaids {
     /** Удар дубинкой: больно, но не до смерти. */
     public static void beat(ServerLevel level, TccEntity t, Mob v) {
         if (v.getHealth() > 8) v.hurtServer(level, level.damageSources().mobAttack(t), 2.0f);
+        v.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 2, false, true));      // побитый далеко не убежит
         else level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.VILLAGER_HURT, SoundSource.NEUTRAL, 1f, 1f);
         Vec3 push = v.position().subtract(t.position()).normalize().scale(0.25);
         v.push(push.x, 0.1, push.z);
