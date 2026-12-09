@@ -47,10 +47,15 @@ def MC_lockers(F, a, var, n=4):
     """Ряд металлических шкафчиков: железные двери на блоке-корпусе (два яруса), номера рамками."""
     if not need(F, a, n) or F.L.h < 4: return 0
     for i in range(n):
-        F.set(a + i, 0, 0, B("iron_block") if False else B("light_gray_concrete"))
+        F.set(a + i, 0, 0, B("light_gray_concrete"))
         F.set(a + i, 0, 1, B("light_gray_concrete"))
         F.set(a + i, 0, 2, slab_st("smooth_stone"))
-        F.front(a + i, 0, 1, "paper") if i % 2 == 0 else None
+        if F.ok(a + i, 1):
+            # дверцы: открытые железные люки, прижатые к корпусу (решётка вентиляции, ручка), два яруса
+            for dy in (0, 1):
+                F.set(a + i, 1, dy, B("iron_trapdoor", facing=F.face('in'), half="bottom", open="true", powered="false", waterlogged="false"), occ=1)
+        else:
+            F.front(a + i, 0, 1, "paper") if i % 2 == 0 else None
     return n
 
 
