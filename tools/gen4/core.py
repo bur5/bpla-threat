@@ -3,8 +3,14 @@
 Индексы палитры: 0 = не трогать, 1 = воздух, 2 = подсыпка землёй, 3 = подсыпка камнем."""
 import numpy as np, struct, math, random, json
 
-W, H, D = 320, 120, 256
-G = 32
+import os as _os
+SCENE = _os.environ.get("BPLA_SCENE", "maidan")
+if SCENE == "ucheb":            # учебный центр ТЦК (своё измерение, плоская земля)
+    W, H, D = 300, 56, 248
+    G = 10
+else:
+    W, H, D = 320, 120, 256
+    G = 32
 BELT = 16                       # переходный пояс к окружающему рельефу
 random.seed(2014)
 FACES = {'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0)}
@@ -247,7 +253,9 @@ def wstr(out, s):
 
 DIR3 = {'down': 0, 'up': 1, 'north': 2, 'south': 3, 'west': 4, 'east': 5}
 TREE_KINDS = ["oak", "spruce", "birch", "fancy_oak"]
-ROLES = {"regular": 0, "selfdefense": 1, "volunteer": 2, "trader": 3, "musician": 4}
+ROLES = {"regular": 0, "selfdefense": 1, "volunteer": 2, "trader": 3, "musician": 4,
+         # учебка: новобранцы, охрана, офицеры, повар, врач ВЛК, черговий КПП, водитель, вартовий на вышке
+         "recruit": 20, "guard": 21, "officer": 22, "cook": 23, "doctor": 24, "duty": 25, "driver": 26, "tower": 27}
 
 
 def export(path):

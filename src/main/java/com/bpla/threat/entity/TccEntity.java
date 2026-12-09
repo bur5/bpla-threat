@@ -300,6 +300,7 @@ public class TccEntity extends PathfinderMob implements Enemy {
 
         @Override
         public void tick() {
+            if (villager == null || !villager.isAlive()) return;      // цель уже взята (goal ещё тикает до проверки)
             giveUp--;
             mob.getLookControl().setLookAt(villager, 30f, 30f);
             double d = mob.distanceToSqr(villager);
@@ -350,7 +351,7 @@ public class TccEntity extends PathfinderMob implements Enemy {
 
         @Override
         public void tick() {
-            if (!(mob.level() instanceof ServerLevel level)) return;
+            if (!(mob.level() instanceof ServerLevel level) || mob.captive == null) return;
             Entity c = level.getEntity(mob.captive);
             if (c == null || !c.isAlive() || !TccRaids.stillCaptive(level, mob, c)) {
                 mob.captive = null;
@@ -401,7 +402,7 @@ public class TccEntity extends PathfinderMob implements Enemy {
         @Override
         public void tick() {
             Vec3 door = TccRaids.doorOf(mob);
-            if (door == null) return;
+            if (door == null || mob.isRemoved()) return;
             if (mob.position().distanceToSqr(door) < 3.0 * 3.0) {
                 TccRaids.board((ServerLevel) mob.level(), mob);
                 return;

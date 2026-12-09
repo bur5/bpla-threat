@@ -188,9 +188,17 @@ public class MaidanShots implements FabricClientGameTest {
     /** ТЦК: строй всех ролей (спереди и со спины), бус с четырёх сторон, сцена облавы с жителем на поводке. */
     private static void tccShots(ClientGameTestContext context, TestSingleplayerContext sp) {
         var server = sp.getServer();
-        int g = server.computeOnServer(s -> s.overworld().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, -300, -300));
         int X = -300, Z = -300;
         server.runCommand(String.format("forceload add %d %d %d %d", X - 32, Z - 32, X + 32, Z + 32));
+        server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %d 120 %d", X, Z));
+        context.waitTicks(80);
+        int g = server.computeOnServer(s -> {
+            var l = s.overworld();
+            l.getChunk(X >> 4, Z >> 4);
+            l.getChunk(X >> 4, (Z + 16) >> 4);
+            return l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, X, Z);
+        });
+        System.out.println("[shots] tcc ground " + g);
         int[] roles = {0, 1, 2, 4, 5};
         for (int i = 0; i < roles.length; i++) {
             server.runCommand(String.format(java.util.Locale.ROOT, "summon bpla_threat:tcc %d %d %d {BplaRole:%d,NoAI:1b,Rotation:[180f,0f],Tags:[\"shot\"]}",

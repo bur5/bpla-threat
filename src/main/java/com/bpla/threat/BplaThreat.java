@@ -53,7 +53,12 @@ public class BplaThreat implements ModInitializer {
             BplaStats.tick(server);
             Restore.tick(server);
             com.bpla.threat.maidan.MaidanFar.tick(server);
-            com.bpla.threat.tcc.TccRaids.tick(server);
+            try {
+                com.bpla.threat.tcc.TccRaids.tick(server);
+            } catch (RuntimeException e) {            // облава не должна ронять сервер
+                LOG.error("[TCC] tick failed", e);
+                com.bpla.threat.tcc.TccRaids.abort("error");
+            }
             ModDiscs.tick(server);
         });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
