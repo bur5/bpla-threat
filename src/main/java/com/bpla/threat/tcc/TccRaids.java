@@ -236,19 +236,19 @@ public final class TccRaids {
         if (r.resisters.contains(v.getUUID()) && rnd.nextDouble() < 0.35) {
             punch(level, v, t);
             Vec3 k = t.position().subtract(v.position()).normalize();
-            t.knockback(0.6, -k.x, -k.z);
+            t.push(-k.x * 0.6, 0.15, -k.z * 0.6);
             level.sendParticles(ParticleTypes.ANGRY_VILLAGER, v.getX(), v.getEyeY() + 0.3, v.getZ(), 3, 0.3, 0.2, 0.3, 0);
             return;
         }
         leash.setLeashedTo(t, true);
         t.captive = v.getUUID();
-        level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.LEASH_KNOT_PLACE, SoundSource.NEUTRAL, 1f, 0.9f);
+        level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.LEAD_TIED, SoundSource.NEUTRAL, 1f, 0.9f);
         if (v instanceof Villager vil) vil.getBrain().eraseMemory(MemoryModuleType.HEARD_BELL_TIME);
     }
 
     /** Житель даёт сдачи. */
     private static void punch(ServerLevel level, Mob v, TccEntity t) {
-        v.swing(InteractionHand.MAIN_HAND);
+        v.swing(InteractionHand.MAIN_HAND, true);
         v.getLookControl().setLookAt(t, 30f, 30f);
         t.hurtServer(level, level.damageSources().mobAttack(v), 1.5f + ThreadLocalRandom.current().nextFloat());
         level.sendParticles(ParticleTypes.ANGRY_VILLAGER, v.getX(), v.getEyeY() + 0.3, v.getZ(), 1, 0.2, 0.1, 0.2, 0);
@@ -330,7 +330,7 @@ public final class TccRaids {
         t.captive = p.getUUID();
         t.setTarget(null);
         for (TccEntity o : p.level().getEntitiesOfClass(TccEntity.class, p.getBoundingBox().inflate(24), e -> e.getTarget() == p)) o.setTarget(null);
-        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.LEASH_KNOT_PLACE, SoundSource.HOSTILE, 1.2f, 0.8f);
+        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.LEAD_TIED, SoundSource.HOSTILE, 1.2f, 0.8f);
         ThreatManager.title(p, Component.translatable("bpla.tcc.detained.title").withStyle(ChatFormatting.RED),
                 Component.translatable("bpla.tcc.detained.sub", BplaConfig.get().tccEscapeHits, BplaConfig.get().tccEscapeDistance));
         BplaThreat.LOG.info("[TCC] player {} detained", p.getName().getString());
@@ -382,7 +382,7 @@ public final class TccRaids {
 
     private static void putInBus(Raid r, BusEntity bus, ServerPlayer p) {
         p.stopRiding();
-        p.startRiding(bus, true);
+        p.startRiding(bus, true, true);
         p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 20 * 60 * 10, 0, false, false));
         if (!r.playersInBus.contains(p.getUUID())) r.playersInBus.add(p.getUUID());
     }
@@ -424,7 +424,7 @@ public final class TccRaids {
                 Vec3 h = new Vec3(dir.x, 0, dir.z).normalize();
                 double s = Math.min(0.32, 0.06 + (dist - 3.0) * 0.035);
                 p.setDeltaMovement(p.getDeltaMovement().add(h.x * s, dir.y > 0.6 && p.onGround() ? 0.2 : 0, h.z * s));
-                p.hurtMarked = true;
+                p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(p));
             }
             if (p.tickCount % 3 == 0) {                                // «наручники»: верёвка от конвоира
                 Vec3 a = t.position().add(0, 1.1, 0), b = p.position().add(0, 1.0, 0);
@@ -731,7 +731,7 @@ public final class TccRaids {
                     if (leashed && ((Leashable) v).getLeashHolder() == near && rnd.nextDouble() < 0.2) {
                         ((Leashable) v).removeLeash();
                         near.captive = null;
-                        level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.LEASH_KNOT_BREAK, SoundSource.NEUTRAL, 1f, 1f);
+                        level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.LEAD_BREAK, SoundSource.NEUTRAL, 1f, 1f);
                     }
                 }
             } else if (!leashed && rnd.nextInt(2) == 0) {
@@ -748,7 +748,7 @@ public final class TccRaids {
                 it.remove();
                 continue;
             }
-            if (p.getVehicle() != bus) p.startRiding(bus, true);
+            if (p.getVehicle() != bus) p.startRiding(bus, true, true);
             if (p.tickCount % 40 == 0) {
                 p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 20 * 60, 0, false, false));
                 p.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable("bpla.tcc.in_bus").withStyle(ChatFormatting.GRAY)));
@@ -888,8 +888,7 @@ public final class TccRaids {
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
         for (ServerLevel level : server.getAllLevels()) {
             if (TccCamp.isCampLevel(level)) continue;
-            long t = level.getDayTime() % 24000L;
-            if (t < 1000 || t > 11000) continue;              // облавы — днём
+            if (!level.isBrightOutside()) continue;           // облавы — днём
             for (ServerPlayer p : level.players()) {
                 if (p.isSpectator() || TccCamp.isInCamp(p)) continue;
                 List<Mob> res = level.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(48, 16, 48), TccRaids::isResident);

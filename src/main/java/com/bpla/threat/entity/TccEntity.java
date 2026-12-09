@@ -253,7 +253,7 @@ public class TccEntity extends PathfinderMob implements Enemy {
     }
 
     public void swingMain() {
-        this.swing(InteractionHand.MAIN_HAND);
+        this.swing(InteractionHand.MAIN_HAND, true);
     }
 
     // ================= Цели =================

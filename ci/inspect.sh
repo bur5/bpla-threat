@@ -127,9 +127,16 @@ for c in net.minecraft.world.entity.ai.Brain net.minecraft.world.entity.ai.navig
          net.minecraft.world.level.dimension.DimensionType net.minecraft.server.level.ServerLevel; do
   echo "--- $c"; javap -classpath "$CP" -public "$c" 2>&1 | grep -vE "^\s*$" | head -120
 done
-javap -classpath "$CP" -public -protected net.minecraft.world.entity.Entity | grep -E "startRiding|stopRiding|getPassengerAttachmentPoint|canAddPassenger|snapTo|teleportTo|ejectPassengers|hurtMarked|isPickable|noPhysics"
-javap -classpath "$CP" -public -protected net.minecraft.world.entity.LivingEntity | grep -E " swing|knockback|void die|addEffect|removeEffect|setYBodyRot|setYHeadRot"
-javap -classpath "$CP" -public -protected net.minecraft.world.entity.Mob | grep -E "doHurtTarget|setTarget|getNavigation|getLookControl"
+javap -classpath "$CP" -protected net.minecraft.world.entity.Entity | grep -E "startRiding|stopRiding|getPassengerAttachmentPoint|canAddPassenger|snapTo|teleportTo|ejectPassengers|hurtMarked|isPickable|noPhysics"
+javap -classpath "$CP" -protected net.minecraft.world.entity.LivingEntity | grep -E " swing|knockback|void die|addEffect|removeEffect|setYBodyRot|setYHeadRot"
+javap -classpath "$CP" -protected net.minecraft.world.entity.Mob | grep -E "doHurtTarget|setTarget|getNavigation|getLookControl"
 javap -classpath "$CP" -public net.minecraft.sounds.SoundEvents | grep -E "RAID_HORN|LEASH|LEAD_|PISTON_|VILLAGER_CELEBRATE|VILLAGER_HURT|NOTE_BLOCK_BASS|PLAYER_HURT |PLAYER_DEATH "
 javap -classpath "$CP" -public net.minecraft.world.entity.ai.memory.MemoryModuleType | grep -E "HEARD_BELL|HIDING|WALK_TARGET"
 javap -classpath "$CP" -public net.minecraft.server.level.ServerPlayer | grep -E " drop\(|teleportTo|displayClientMessage|sendOverlay"
+echo "=== v11 api ==="
+javap -classpath "$CP" -protected net.minecraft.world.entity.Entity | grep -iE "motion|impulse|hurtMarked|invulnerab|riding|passenger"
+javap -classpath "$CP" -protected net.minecraft.world.entity.LivingEntity | grep -iE "swing|knockback"
+for c in net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket net.minecraft.world.clock.ServerClockManager net.minecraft.world.clock.WorldClock net.minecraft.world.clock.WorldClocks; do
+  echo "--- $c"; javap -classpath "$CP" -public "$c" 2>&1 | grep -vE "^\s*$" | head -40
+done
+javap -classpath "$CP" -public net.minecraft.world.level.Level | grep -iE "time|clock|bright|dark"

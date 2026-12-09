@@ -36,7 +36,6 @@ public class BusEntity extends Mob {
         this.setNoGravity(true);
         this.noPhysics = true;
         this.setPersistenceRequired();
-        this.setInvulnerable(true);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
