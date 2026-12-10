@@ -583,6 +583,95 @@ def kpp():
         frame(162, G + 2, z, 'east', random.choice(["paper", "map", "paper"]))
         frame(166, G + 2, z + 1, 'west', random.choice(["paper", "book", "paper"]))
     S.set(165, G, 205, B("potted_fern")) if S.is_air(165, G, 205) else None
+    kpp_hall_details(top)
+
+
+def kpp_hall_details(top):
+    """Вестибюль КПП (x 162..171, z 207..215): ряд стульев у входа, кулер, флаги, доска объявлений,
+    камера наблюдения, коврик у двери, металлоискатель на турникете, больше света."""
+    from deco import frame
+    for x in (166, 167, 168, 169, 170):                                 # стулья ожидания вдоль южной стены
+        if S.is_air(x, G, 215): S.set(x, G, 215, stairs_st("spruce", 'south'))
+    for x in (162, 163):
+        if S.is_air(x, G, 215): S.set(x, G, 215, stairs_st("spruce", 'south'))
+    S.set(164, G, 215, B("gray_carpet")) if S.is_air(164, G, 215) else None                       # коврик у двери
+    S.set(171, G, 208, B("smooth_quartz")); S.set(171, G + 1, 208, B("light_blue_stained_glass"))   # кулер
+    S.set(170, G, 207, B("potted_spruce_sapling")) if S.is_air(170, G, 207) else None
+    for (x, c) in ((168, "blue"), (169, "yellow")): banner_wall(x, G + 2, 207, 'south', c)       # флаг на стене турникета
+    for (z, it) in ((214, "paper"), (213, "map"), (208, "paper")):                                  # доска объявлений над стойкой
+        frame(171, G + 2, z, 'west', it)
+    sign(170, G + 2, 215, 'north', ["ВХІД ЛИШЕ", "ЗА ПОВІСТКОЮ", "", "Черговий КПП"], "dark_oak") if S.is_air(170, G + 2, 215) else None
+    # металлоискатель: рамка над проходом турникета
+    for x in (163, 166):
+        S.set(x, G + 1, 207, B("light_gray_concrete"))
+    for x in range(163, 167): S.set(x, G + 2, 207, B("light_gray_concrete"))
+    S.set(164, G + 2, 207, B("redstone_lamp", lit="true")) if False else None
+    # камера наблюдения в углу под потолком
+    S.set(171, top - 1, 215, B("observer", facing="north", powered="false"))
+    for (x, z) in ((163, 209), (169, 214), (163, 213)): ceiling_light(x, top, z)
+
+
+def army_tent(x0, z0, L, front='south', inside="store"):
+    """Армейская палатка 7×L вдоль z: стенки в 2 блока, скаты, конёк на высоте 4; вход по центру с торца front."""
+    wool, dark = "green_wool", "green_terracotta"
+    for z in range(z0, z0 + L):
+        for x in range(x0, x0 + 7):
+            for y in range(G, G + 5): S.set(x, y, z, "#air")
+        for y in (G, G + 1): S.set(x0, y, z, B(wool)); S.set(x0 + 6, y, z, B(wool))
+        S.set(x0 + 1, G + 2, z, B(wool)); S.set(x0 + 5, G + 2, z, B(wool))
+        S.set(x0 + 2, G + 3, z, B(wool)); S.set(x0 + 4, G + 3, z, B(wool))
+        S.set(x0 + 3, G + 4, z, B(dark))
+        for x in range(x0 + 1, x0 + 6): S.set(x, G - 1, z, B("spruce_planks"))          # настил
+    for z in (z0, z0 + L - 1):                                                             # торцы
+        S.set(x0 + 1, G, z, B(wool)); S.set(x0 + 1, G + 1, z, B(wool)); S.set(x0 + 5, G, z, B(wool)); S.set(x0 + 5, G + 1, z, B(wool))
+        S.set(x0 + 2, G + 2, z, B(wool)); S.set(x0 + 4, G + 2, z, B(wool)); S.set(x0 + 3, G + 3, z, B(wool))
+        door_end = (z == z0 + L - 1) == (front == 'south')
+        for x in (x0 + 2, x0 + 3, x0 + 4):
+            for y in (G, G + 1):
+                S.set(x, y, z, "#air" if door_end and x == x0 + 3 else B(wool))
+        if door_end:
+            S.set(x0 + 2, G + 1, z, B("green_carpet")) if False else None
+    zi = z0 + L - 2 if front == 'south' else z0 + 1
+    S.set(x0 + 3, G + 3, z0 + L // 2, B("lantern", hanging="true", waterlogged="false"))
+    if inside == "store":                                                                  # склад: ящики, бочки, мешки
+        for z in range(z0 + 1, z0 + L - 1):
+            barrel(x0 + 1, G, z, "camp_store" if z == z0 + 2 else None, "east")
+            if z % 2: barrel(x0 + 1, G + 1, z, None, "up")
+            S.set(x0 + 5, G, z, B("chest", facing="west", type="single", waterlogged="false")) if z == z0 + 3 else S.set(x0 + 5, G, z, B("hay_block", axis="y")) if z % 3 == 0 else barrel(x0 + 5, G, z, None, "west")
+        S.bes.append(('chest', x0 + 5, G, z0 + 3, "bpla_threat:chests/camp_kapterka"))
+    else:                                                                                  # жилая: раскладушки
+        for z in range(z0 + 1, z0 + L - 2, 2):
+            bed(x0 + 1, G, z, 'south', "green")
+            bed(x0 + 5, G, z, 'south', "green")
+        barrel(x0 + 3, G, z0 + 1, None, "up")
+
+
+def supply_yard():
+    """Хозяйственный двор (x 197..209, z 186..204): сетка-ограда, две армейские палатки, поддоны с ящиками, мешки."""
+    x1, z1, x2, z2 = 197, 186, 210, 205
+    for y in (G, G + 1):
+        for x in range(x1, x2 + 1):
+            for z in (z1, z2):
+                if not (z == z1 and x in (203, 204)): bars(x, y, z, 'x')
+        for z in range(z1 + 1, z2):
+            for x in (x1, x2): bars(x, y, z, 'z')
+    for x in range(x1 + 1, x2):
+        for z in range(z1 + 1, z2):
+            S.set(x, G - 1, z, B("gravel") if noise(x, z, 3) > 0.35 else B("coarse_dirt"))
+    army_tent(x1 + 1, z1 + 2, 8, 'south', "store")
+    army_tent(x1 + 1, z1 + 11, 7, 'north', "barrack")
+    # поддоны с ящиками и мешки вдоль восточной ограды
+    for z in range(z1 + 2, z2 - 1, 3):
+        for (dx, dz) in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            S.set(x2 - 2 + dx, G, z + dz, slab_st("spruce"))
+        S.set(x2 - 2, G + 1, z, B("barrel", facing="up", open="false")) if z % 2 else S.set(x2 - 2, G + 1, z, B("composter", level="0"))
+        S.set(x2 - 1, G + 1, z + 1, B("barrel", facing="north", open="false"))
+    sandbags(x1 + 9, z1 + 1, 'north', 3) if 'sandbags' in globals() else None
+    sign(203, G + 1, z1 - 1, 'north', ["СКЛАД", "МТЗ", "", "вхід за дозволом"], "spruce") if False else None
+    S.set(205, G, z1 - 1, B("spruce_fence", north="false", south="false", east="false", west="false", waterlogged="false"))
+    S.set(205, G + 1, z1 - 1, B("spruce_sign", rotation="8", waterlogged="false"))
+    S.bes.append(('sign', 205, G + 1, z1 - 1, ["СКЛАД МТЗ", "", "вхід — з дозволу", "командира"]))
+    zone("supply", x1, z1, x2, z2, G - 1, G + 6, restricted=False)
     S.set(163, G, 205, B("water_cauldron", level="3")) if S.is_air(163, G, 205) else None
     M["vlk_stamp"] = [162, G - 1, 195, 167, G + 3, 198]
     spot("arrive", 164, G, 222, 0)
@@ -1079,6 +1168,7 @@ if __name__ == "__main__":
     graffiti()
     props()
     extras()
+    supply_yard()
     defenses()
     lamps()
     trees()
