@@ -389,7 +389,15 @@ public class MaidanShots implements FabricClientGameTest {
         // игрок рядом с бусом: работники ловят жителей, командир задерживает игрока (видно «Затримано», верёвку, полосу)
         server.runCommand("gamemode survival @a");
         server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %d %d %d -90 12", X + 4, g, Z - 2));
-        context.waitTicks(160);
+        for (int i = 0; i < 12; i++) {                      // ждём, пока подойдут с проверкой документов
+            context.waitTicks(10);
+            boolean checking = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(com.bpla.threat.entity.TccEntity.class,
+                    new net.minecraft.world.phys.AABB(X - 30, g - 5, Z - 30, X + 30, g + 10, Z + 30), e -> e.sayUntil > 0).size() > 0);
+            if (checking) break;
+        }
+        context.runOnClient(MaidanShots::clearChat);
+        context.takeScreenshot("raid_docs");
+        context.waitTicks(110);
         context.takeScreenshot("raid_leash");
         server.runCommand("bpla perf raid_with_player");
         context.waitTicks(120);
