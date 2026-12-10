@@ -230,12 +230,23 @@ public class BplaCommands {
                             ctx.getSource().sendSuccess(() -> Component.literal("Забранные жители скоро вернутся (когда рядом будет игрок)."), true);
                             return 1;
                         }))
+                        .then(Commands.literal("golemtest").executes(ctx -> {
+                            int n = com.bpla.threat.tcc.DebugTests.golemTest(ctx.getSource().getLevel(), ctx.getSource().getPosition());
+                            ctx.getSource().sendSuccess(() -> Component.literal("Тест: " + n + " поединков «ТЦК против голема» в ряд на восток. Итоги — в чате."), true);
+                            return 1;
+                        }))
                         .then(Commands.literal("status").executes(ctx -> {
                             String st = com.bpla.threat.tcc.TccRaids.status();
                             BplaThreat.LOG.info("TCC_STATUS " + st);
                             ctx.getSource().sendSuccess(() -> Component.literal(st), false);
                             return 1;
                         })))
+                .then(op("perf").then(Commands.argument("label", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> {
+                    String st = Perf.report(ctx.getSource().getServer(), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "label"));
+                    BplaThreat.LOG.info(st);
+                    ctx.getSource().sendSuccess(() -> Component.literal(st), false);
+                    return 1;
+                })))
                 .then(op("camp")
                         .then(Commands.literal("build").executes(ctx -> {
                             com.bpla.threat.tcc.CampWorld.build(ctx.getSource().getServer(), null);

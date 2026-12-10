@@ -13,6 +13,8 @@ send(){ echo "$1" >&3; echo ">>> $1" >> server.log; sleep "${2:-2}"; }
 say_if(){ send "execute $1 run say $2" 1; }
 
 send "gamerule mob_griefing true" 1
+sleep 10
+send "bpla perf idle_start" 2
 # --- формат таблиц добычи: какой ключ функций понимает игра ---
 send "forceload add -48 -48 48 48" 4
 for t in maidan_tent maidan_storage maidan_hq maidan_kitchen maidan_selfdefense maidan_medic maidan_clothes maidan_post maidan_hotel maidan_shop maidan_legend maidan_legend maidan_legend maidan_treasure; do send "setblock 0 -50 0 minecraft:chest" 1; send "loot insert 0 -50 0 loot bpla_threat:chests/$t" 1; send "data get block 0 -50 0 Items" 1; send "setblock 0 -50 0 minecraft:air" 1; done
@@ -84,7 +86,9 @@ send "execute positioned -190 -60 210 run bpla tcc raid" 3
 say_if "if entity @e[type=bpla_threat:bus]" "TCC_BUS_OK"
 send "bpla tcc status" 25
 say_if "if entity @e[type=bpla_threat:tcc]" "TCC_SPAWN_OK"
+send "bpla perf raid_arrival" 2
 send "bpla tcc status" 30
+send "bpla perf raid_active" 1
 send "bpla tcc status" 30
 send "bpla tcc status" 2
 send "bpla tcc retreat" 50
@@ -93,6 +97,10 @@ send "bpla tcc status" 2
 say_if "unless entity @e[type=bpla_threat:bus]" "TCC_BUS_GONE"
 send "bpla tcc return" 12
 send "bpla tcc status" 2
+# --- Тест: группа ТЦК против 1 и 2 железных големов (по 3 поединка) ---
+send "forceload add -48 -330 240 -270" 10
+send "execute positioned -40 -60 -300 run bpla tcc golemtest" 50
+send "bpla perf golem_fights" 45
 # --- Учебка: постройка в своём измерении, люди, бусы ---
 send "bpla camp build" 30
 send "execute in bpla_threat:training_camp run forceload add -124 -100 -108 -84" 4
@@ -104,6 +112,8 @@ say_if "in bpla_threat:training_camp if entity @e[type=bpla_threat:tcc]" "CAMP_P
 say_if "in bpla_threat:training_camp if entity @e[type=bpla_threat:bus]" "CAMP_BUS_OK"
 say_if "in bpla_threat:training_camp if block -116 45 -92 minecraft:iron_bars" "CAMP_FENCE_OK"
 send "execute in bpla_threat:training_camp run data get block -116 45 -92" 1
+send "bpla perf camp_forceloaded" 12
+send "bpla perf camp_forceloaded2" 1
 # --- Майдан командой ---
 send "forceload add 300 0 479 279" 8
 send "forceload add 480 0 655 279" 15
@@ -118,6 +128,7 @@ send "execute if entity @e[type=minecraft:painting,x=300,y=-100,z=0,dx=344,dy=15
 send "execute positioned 461 -60 152 run bpla chant" 3
 send "execute positioned 461 -60 152 run bpla chant" 3
 send "execute positioned 461 -60 152 run bpla anthem" 25
+send "bpla perf maidan_crowd" 1
 send "give @a bpla_threat:molotov 4" 1
 send "summon bpla_threat:molotov 5 -50 5 {Motion:[0.0,-0.5,0.0]}" 6
 say_if "if block 5 -60 5 minecraft:fire" "MOLOTOV_FIRE"

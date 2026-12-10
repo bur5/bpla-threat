@@ -162,3 +162,12 @@ echo "=== v14 ==="
 javap -classpath "$CP" -public net.minecraft.world.entity.Entity | grep -iE "tags|addTag"
 javap -classpath "$CP" -public net.minecraft.world.level.GameType | head -30
 javap -classpath "$CP" -public net.minecraft.world.entity.npc.villager.VillagerData | grep -iE "with"
+echo "=== v15 api ==="
+unzip -l "$K" | awk '{print $4}' | grep -E "rendertype/RenderType[s]?\.class|renderer/RenderType[s]?\.class" | head
+for c in net.minecraft.client.model.EntityModel net.minecraft.client.model.Model; do javap -classpath "$CP" -protected $c 2>&1 | head -30; done
+for c in net.minecraft.client.renderer.rendertype.RenderTypes net.minecraft.client.renderer.RenderType net.minecraft.client.renderer.RenderTypes; do javap -classpath "$CP" -public $c 2>&1 | grep -iE "class|entityTranslucent|entityCutout" | head -8; done
+javap -classpath "$CP" -protected net.minecraft.client.renderer.entity.LivingEntityRenderer | grep -iE "getRenderType|isBodyVisible|shouldShowName"
+javap -classpath "$CP" -public net.minecraft.server.MinecraftServer | grep -iE "tick.*time|averageTick|getTickTimes|tickRateManager|getCurrentSmoothedTickTime"
+javap -classpath "$CP" -public net.minecraft.world.level.block.DoorBlock | grep -iE "setOpen|isOpen|static"
+javap -classpath "$CP" -public net.minecraft.world.entity.ai.village.poi.PoiManager | grep -iE "find|getInRange|static" | head
+javap -classpath "$CP" -public net.minecraft.world.entity.ai.memory.MemoryModuleType | grep -iE "HOME|HIDING|HEARD_BELL|NEAREST_BED" | head

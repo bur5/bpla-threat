@@ -168,6 +168,14 @@ public class BusEntity extends Mob {
         return d < 256 * 256;
     }
 
+    /** Места в салоне (локально: +z — вперёд, +x — левый борт): два ряда скамеек, переднее пассажирское, грузовой отсек. */
+    private static final Vec3[] SEATS = {
+            new Vec3(0.45, 0.45, 0.125), new Vec3(-0.45, 0.45, 0.125), new Vec3(0, 0.45, 0.125),
+            new Vec3(0.45, 0.45, -0.875), new Vec3(-0.45, 0.45, -0.875), new Vec3(0, 0.45, -0.875),
+            new Vec3(-0.45, 0.45, 1.3),
+            new Vec3(0.45, 0.2, -1.7), new Vec3(-0.45, 0.2, -1.7), new Vec3(0, 0.2, -2.0),
+            new Vec3(0.45, 0.2, -2.2), new Vec3(-0.45, 0.2, -2.2)};
+
     @Override
     protected boolean canAddPassenger(Entity passenger) {
         return this.getPassengers().size() < 12;
@@ -176,7 +184,7 @@ public class BusEntity extends Mob {
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
         int i = Math.max(0, this.getPassengers().indexOf(passenger));
-        return new Vec3((i % 2 == 0 ? -0.45 : 0.45), 0.35, -0.8 + (i / 2) * 0.9);
+        return SEATS[Math.min(i, SEATS.length - 1)];
     }
 
     @Override

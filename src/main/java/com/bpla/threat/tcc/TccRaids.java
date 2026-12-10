@@ -99,6 +99,9 @@ public final class TccRaids {
         final Set<UUID> resisters = new HashSet<>();
         final Map<UUID, UUID> claims = new HashMap<>();
         final Map<UUID, Integer> punches = new HashMap<>();
+        final Map<UUID, Check> checks = new HashMap<>();             // проверка документов: игрок → кто проверяет
+        final Set<UUID> cleared = new HashSet<>();                    // документы в порядке — в эту облаву не трогают
+        final Set<UUID> hiders = new HashSet<>();                     // жители, что прячутся по домам
         long lastPlayerNear;
         boolean forced;
 
@@ -123,6 +126,17 @@ public final class TccRaids {
         Detention(UUID captor, long raidId) {
             this.captor = captor;
             this.raidId = raidId;
+        }
+    }
+
+    /** Проверка документов: работник подошёл к игроку и требует документы. */
+    static final class Check {
+        final UUID tcc;
+        final long start;
+
+        Check(UUID tcc, long start) {
+            this.tcc = tcc;
+            this.start = start;
         }
     }
 
@@ -187,7 +201,103 @@ public final class TccRaids {
         if (r == null) return TccCamp.canHunt(t, p);
         if (r.phase != Phase.ACTIVE || r.playersInBus.contains(p.getUUID())) return false;
         if (p.position().distanceToSqr(r.center) > 72 * 72) return false;
-        return t.huntsPlayers || r.angryAt.contains(p.getUUID());
+        return r.angryAt.contains(p.getUUID());               // остальных сначала проверяют (DocCheckGoal)
+    }
+
+    // ======================================================================
+    // Проверка документов
+    // ======================================================================
+
+    private static boolean checkable(Raid r, ServerPlayer p) {
+        return !(p.isCreative() || p.isSpectator() || !p.isAlive() || DETAINED.containsKey(p.getUUID()) || r.playersInBus.contains(p.getUUID())
+                || r.cleared.contains(p.getUUID()) || r.angryAt.contains(p.getUUID()) || p.position().distanceToSqr(r.center) > 72 * 72);
+    }
+
+    /** Кого этот работник пойдёт проверять: ближайший игрок в 20 блоках, которого ещё не проверяет другой. */
+    public static ServerPlayer checkCandidate(TccEntity t) {
+        Raid r = of(t);
+        if (r == null || r.phase != Phase.ACTIVE || !t.huntsPlayers || t.captive != null) return null;
+        ServerPlayer best = null;
+        double bd = 20 * 20;
+        for (ServerPlayer p : r.level.players()) {
+            if (!checkable(r, p)) continue;
+            Check c = r.checks.get(p.getUUID());
+            if (c != null && !c.tcc.equals(t.getUUID())) continue;
+            double d = p.distanceToSqr(t);
+            if (d < bd) {
+                bd = d;
+                best = p;
+            }
+        }
+        return best;
+    }
+
+    public static boolean checkStillValid(TccEntity t, ServerPlayer p) {
+        Raid r = of(t);
+        if (r == null || r.phase != Phase.ACTIVE || !checkable(r, p)) return false;
+        Check c = r.checks.get(p.getUUID());
+        return c == null || c.tcc.equals(t.getUUID());
+    }
+
+    public static boolean checking(TccEntity t, ServerPlayer p) {
+        Raid r = of(t);
+        Check c = r == null ? null : r.checks.get(p.getUUID());
+        return c != null && c.tcc.equals(t.getUUID());
+    }
+
+    /** Подошёл вплотную: «Документи!». Дальше — tickChecks: стоишь спокойно → решение, побежал → погоня. */
+    public static void beginCheck(TccEntity t, ServerPlayer p) {
+        Raid r = of(t);
+        if (r == null || r.checks.containsKey(p.getUUID())) return;
+        r.checks.put(p.getUUID(), new Check(t.getUUID(), r.level.getGameTime()));
+        r.participants.add(p.getUUID());
+        TccSpeech.say(t, Wanted.isWanted(p.getUUID()) ? "wanted" : "docs", p);
+        r.level.playSound(null, t.getX(), t.getY(), t.getZ(), SoundEvents.VILLAGER_NO, SoundSource.HOSTILE, 0.6f, 0.7f);
+        BplaThreat.LOG.info("[TCC] document check of {}", p.getName().getString());
+    }
+
+    private static void tickChecks(Raid r) {
+        if (r.checks.isEmpty()) return;
+        long now = r.level.getGameTime();
+        Iterator<Map.Entry<UUID, Check>> it = r.checks.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<UUID, Check> en = it.next();
+            ServerPlayer p = r.level.getServer().getPlayerList().getPlayer(en.getKey());
+            Check c = en.getValue();
+            if (p == null || p.level() != r.level || !(r.level.getEntity(c.tcc) instanceof TccEntity t) || !t.isAlive()
+                    || t.captive != null || DETAINED.containsKey(p.getUUID()) || p.isCreative() || p.isSpectator()) {
+                it.remove();
+                continue;
+            }
+            double d = p.distanceTo(t);
+            boolean wanted = Wanted.isWanted(p.getUUID());
+            if (d > 7.0 || p.isSprinting() && d > 2.8) {                       // побежал — «Стояти!», погоня
+                it.remove();
+                r.angryAt.add(p.getUUID());
+                TccSpeech.say(t, "stop", p);
+                t.setTarget(p);
+                for (TccEntity o : r.level.getEntitiesOfClass(TccEntity.class, t.getBoundingBox().inflate(24), e -> e.isAlive() && e.raidId == r.id && e.captive == null))
+                    if (o.getTarget() == null && (o.huntsPlayers || o.distanceToSqr(p) < 12 * 12)) o.setTarget(p);
+                BplaThreat.LOG.info("[TCC] {} ran from the document check", p.getName().getString());
+                continue;
+            }
+            long el = now - c.start;
+            if (el % 10 == 0)
+                p.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable(wanted ? "bpla.tcc.check.wanted" : "bpla.tcc.check.bar")
+                        .withStyle(ChatFormatting.GOLD)));
+            if (el >= (wanted ? 40 : 80)) {                                  // решение
+                it.remove();
+                if (!wanted && ThreadLocalRandom.current().nextDouble() < 0.3) {
+                    r.cleared.add(p.getUUID());
+                    TccSpeech.say(t, "pass", p);
+                    p.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable("bpla.tcc.check.pass").withStyle(ChatFormatting.GREEN)));
+                    BplaThreat.LOG.info("[TCC] {} passed the document check", p.getName().getString());
+                } else {
+                    TccSpeech.say(t, "detain", p);
+                    detain(p, t, r.id);
+                }
+            }
+        }
     }
 
     // ======================================================================
@@ -266,6 +376,7 @@ public final class TccRaids {
         }
         leash.setLeashedTo(t, true);
         t.captive = v.getUUID();
+        TccSpeech.say(t, "grab");
         r.nextGrabAt = level.getGameTime() + 240 + rnd.nextInt(240);           // следующий — не раньше чем через 12–24 сек.
         level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.LEAD_TIED, SoundSource.NEUTRAL, 1f, 0.9f);
         if (v instanceof Villager vil) vil.getBrain().eraseMemory(MemoryModuleType.HEARD_BELL_TIME);
@@ -274,6 +385,7 @@ public final class TccRaids {
     /** Житель даёт сдачи. Работник отвечает дубинкой; после нескольких ударов житель сдаётся. */
     private static void punch(ServerLevel level, Mob v, TccEntity t) {
         Swing.main(v);
+        TccSpeech.say(t, "resist");
         v.getLookControl().setLookAt(t, 30f, 30f);
         t.hurtServer(level, level.damageSources().mobAttack(v), 0.8f + ThreadLocalRandom.current().nextFloat() * 0.7f);
         level.sendParticles(ParticleTypes.ANGRY_VILLAGER, v.getX(), v.getEyeY() + 0.3, v.getZ(), 1, 0.2, 0.1, 0.2, 0);
@@ -377,6 +489,8 @@ public final class TccRaids {
     public static void onPlayerHitTcc(TccEntity t, ServerPlayer p) {
         Raid r = of(t);
         if (r != null) {
+            r.checks.remove(p.getUUID());
+            if (r.angryAt.add(p.getUUID())) TccSpeech.say(t, "assault", p);
             r.participants.add(p.getUUID());
             r.angryAt.add(p.getUUID());
             // игрок дерётся — часть жителей рядом осмелела и тоже даёт отпор
@@ -585,7 +699,10 @@ public final class TccRaids {
         for (Mob m : residents) {
             if (!adult(m)) continue;
             if (rnd.nextDouble() < cfg.tccResistChance) r.resisters.add(m.getUUID());
-            else if (m instanceof Villager v && rnd.nextDouble() < 0.6) v.getBrain().setMemory(MemoryModuleType.HEARD_BELL_TIME, level.getGameTime());
+            else if (m instanceof Villager v && rnd.nextDouble() < 0.6) {
+                v.getBrain().setMemory(MemoryModuleType.HEARD_BELL_TIME, level.getGameTime());
+                r.hiders.add(v.getUUID());
+            }
         }
         ringBell(level, BlockPos.containing(c));
         // сигнал и объявление
@@ -665,6 +782,7 @@ public final class TccRaids {
         level.addFreshEntity(t);
         r.members.add(t.getUUID());
         r.spawned++;
+        if (role == TccEntity.COMMANDER) TccSpeech.say(t, "arrive");
         level.playSound(null, at.x, at.y, at.z, SoundEvents.PISTON_EXTEND, SoundSource.NEUTRAL, 0.6f, 1.4f);
     }
 
@@ -711,6 +829,8 @@ public final class TccRaids {
                     r.spawnTimer = 8;
                 }
                 if (now % 10 == 0) tickResisters(r);
+                tickChecks(r);
+                if (now % 200 == 0) keepHiding(r);
                 if (now % 20 == 0) updateBar(r);
                 int alive = alive(r);
                 if (r.spawned >= r.toSpawn && alive == 0) victory(r, bus);
@@ -761,6 +881,21 @@ public final class TccRaids {
     }
 
     /** Сопротивляющиеся жители бьют работников рядом; на поводке — пытаются вырваться. */
+    /** Пока облава идёт, «прячущиеся» сидят по домам (в ванилле колокол действует недолго — напоминаем). */
+    private static void keepHiding(Raid r) {
+        long now = r.level.getGameTime();
+        for (UUID u : r.hiders) {
+            if (!(r.level.getEntity(u) instanceof Villager v) || !v.isAlive() || v.isLeashed()) continue;
+            if (r.claims.containsKey(u)) continue;
+            v.getBrain().setMemory(MemoryModuleType.HEARD_BELL_TIME, now);
+        }
+    }
+
+    /** Житель сидит в доме (над головой крыша) — работник стучит в дверь. */
+    public static boolean hidingIndoors(Mob v) {
+        return raid != null && raid.hiders.contains(v.getUUID()) && !v.level().canSeeSky(v.blockPosition().above());
+    }
+
     private static void tickResisters(Raid r) {
         ServerLevel level = r.level;
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
@@ -810,6 +945,8 @@ public final class TccRaids {
 
     private static void retreat(Raid r) {
         setPhase(r, Phase.RETREAT);
+        for (UUID u : r.members)
+            if (r.level.getEntity(u) instanceof TccEntity t && t.isAlive() && t.isCommander()) TccSpeech.say(t, "leave");
         for (UUID u : r.members) if (r.level.getEntity(u) instanceof TccEntity t) t.setTarget(null);
         broadcast(r, Component.translatable("bpla.tcc.retreat").withStyle(ChatFormatting.GOLD), 110);
         BplaThreat.LOG.info("[TCC] retreat taken={}", r.taken);

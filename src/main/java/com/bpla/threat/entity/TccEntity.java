@@ -70,6 +70,9 @@ public class TccEntity extends PathfinderMob implements Enemy {
     /** Учебка: номер постройки, к которой относится. */
     public int campGen = -1;
     private int aiLod;
+    /** Реплика над головой: до какого тика показывать; пауза между репликами. */
+    public long sayUntil, sayCooldown;
+    private boolean nameChecked;
 
     public TccEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -160,6 +163,7 @@ public class TccEntity extends PathfinderMob implements Enemy {
                 return captive == null && super.canContinueToUse();
             }
         });
+        this.goalSelector.addGoal(3, new DocCheckGoal(this));
         this.goalSelector.addGoal(4, new CaptureGoal(this));
         this.goalSelector.addGoal(5, new ReturnToBusGoal(this));
         this.goalSelector.addGoal(5, new CampGoal(this));
@@ -234,6 +238,13 @@ public class TccEntity extends PathfinderMob implements Enemy {
             equipped = true;
             equip();
         }
+        // реплика отзвучала (или мир сохранили посреди фразы) — над головой снова ничего
+        if (!nameChecked || sayUntil > 0 && level.getGameTime() >= sayUntil) {
+            nameChecked = true;
+            sayUntil = 0;
+            this.setCustomName(roleName());
+            this.setCustomNameVisible(false);
+        }
         // «осиротевший» работник облавы (облава закончилась или мир перезапущен) — уходит
         if (raidId > 0 && !TccRaids.isActive(raidId)) {
             if (++orphanTicks > 60) {
@@ -258,6 +269,16 @@ public class TccEntity extends PathfinderMob implements Enemy {
     /** Оптимизация: вдали от игроков ИИ работает реже (в учебке людей много). */
     @Override
     public void aiStep() {
+        if (this.level().isClientSide()) {
+            super.aiStep();
+            return;
+        }
+        long t0 = System.nanoTime();
+        aiStepLod();
+        com.bpla.threat.Perf.add("tcc_ai", System.nanoTime() - t0);
+    }
+
+    private void aiStepLod() {
         if (!this.level().isClientSide() && (this.tickCount + this.getId()) % 20 == 0) {
             Player pl = this.level().getNearestPlayer(this, 80);
             aiLod = pl == null ? 2 : pl.distanceToSqr(this) > 40 * 40 ? 1 : 0;
@@ -300,6 +321,12 @@ public class TccEntity extends PathfinderMob implements Enemy {
             }
         }
         for (EquipmentSlot s : EquipmentSlot.values()) this.setDropChance(s, 0f);   // добыча — своя (TccRaids.onTccDeath)
+        this.setCustomName(roleName());
+        this.setCustomNameVisible(false);
+    }
+
+    /** Имя по роли (над головой не показывается — только в сообщениях и когда человек что-то говорит). */
+    public Component roleName() {
         String key = switch (role()) {
             case COMMANDER -> "entity.bpla_threat.tcc.commander";
             case GUARD, TOWER -> "entity.bpla_threat.tcc.guard";
@@ -312,8 +339,7 @@ public class TccEntity extends PathfinderMob implements Enemy {
             case DRIVER -> "entity.bpla_threat.tcc.driver";
             default -> "entity.bpla_threat.tcc";
         };
-        this.setCustomName(Component.translatable(key));
-        this.setCustomNameVisible(false);
+        return Component.translatable(key);
     }
 
     /** Жителей не «атакуют» (только ловят) — иначе дали бы сдачи насмерть. */
@@ -323,7 +349,10 @@ public class TccEntity extends PathfinderMob implements Enemy {
         if (target instanceof TccEntity) return;
         int r = role();
         if (target != null && (r == RECRUIT || r == COOK || r == DOCTOR || r == OFFICER || r == DRIVER || r == TOWER)) return;   // не воюют
+        boolean fresh = target instanceof net.minecraft.server.level.ServerPlayer && this.getTarget() != target;
         super.setTarget(target);
+        if (fresh && r == PATROL) com.bpla.threat.tcc.TccSpeech.say(this, "patrol", (net.minecraft.server.level.ServerPlayer) target);
+        if (fresh && r == GUARD && com.bpla.threat.tcc.CampWorld.isCamp(this.level())) com.bpla.threat.tcc.TccSpeech.say(this, "chase");
     }
 
     @Override
@@ -352,11 +381,67 @@ public class TccEntity extends PathfinderMob implements Enemy {
 
     // ================= Цели =================
 
+    /** Облава: подойти к игроку и потребовать документы (решение — в TccRaids.tickChecks). */
+    static class DocCheckGoal extends Goal {
+        private final TccEntity mob;
+        private net.minecraft.server.level.ServerPlayer player;
+        private int repath;
+
+        DocCheckGoal(TccEntity mob) {
+            this.mob = mob;
+            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (mob.raidId <= 0 || !mob.huntsPlayers || mob.captive != null || mob.getTarget() != null || mob.tickCount % 10 != 0) return false;
+            player = TccRaids.checkCandidate(mob);
+            return player != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return player != null && mob.captive == null && mob.getTarget() == null && mob.distanceToSqr(player) < 30 * 30
+                    && TccRaids.checkStillValid(mob, player);
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void start() {
+            repath = 0;
+        }
+
+        @Override
+        public void tick() {
+            if (player == null) return;
+            mob.getLookControl().setLookAt(player, 30f, 30f);
+            double d = mob.distanceToSqr(player);
+            if (d < 2.6 * 2.6) {
+                mob.getNavigation().stop();
+                TccRaids.beginCheck(mob, player);
+            } else if (--repath <= 0) {
+                repath = 10;
+                mob.getNavigation().moveTo(player, TccRaids.checking(mob, player) ? 0.85 : 1.05);
+            }
+        }
+
+        @Override
+        public void stop() {
+            player = null;
+            mob.getNavigation().stop();
+        }
+    }
+
     /** Ловит взрослого жителя: подходит, пару раз бьёт (не до смерти) и берёт на поводок. */
     static class CaptureGoal extends Goal {
         private final TccEntity mob;
         private Mob villager;
         private int hitTimer, hits, needHits, giveUp;
+        private boolean knocked;
 
         CaptureGoal(TccEntity mob) {
             this.mob = mob;
@@ -377,6 +462,7 @@ public class TccEntity extends PathfinderMob implements Enemy {
             hitTimer = 20;
             giveUp = 900;
             needHits = 2 + mob.getRandom().nextInt(3);
+            knocked = false;
             TccRaids.claim(villager, mob);
             mob.getNavigation().moveTo(villager, 1.1);
         }
@@ -398,6 +484,12 @@ public class TccEntity extends PathfinderMob implements Enemy {
             giveUp--;
             mob.getLookControl().setLookAt(villager, 30f, 30f);
             double d = mob.distanceToSqr(villager);
+            if (!knocked && d < 5 * 5 && TccRaids.hidingIndoors(villager)) {          // спрятался в доме — «Відчиняйте!»
+                knocked = true;
+                mob.level().playSound(null, mob.getX(), mob.getY(), mob.getZ(), net.minecraft.sounds.SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR,
+                        net.minecraft.sounds.SoundSource.HOSTILE, 0.45f, 1.3f);
+                com.bpla.threat.tcc.TccSpeech.say(mob, "knock");
+            }
             if (d > 2.6 * 2.6) {
                 if (mob.getNavigation().isDone() || mob.tickCount % 20 == 0) mob.getNavigation().moveTo(villager, 1.1);
                 return;

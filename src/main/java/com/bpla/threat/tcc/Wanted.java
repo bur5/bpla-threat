@@ -81,6 +81,7 @@ public final class Wanted {
     public static void onPatrolHit(TccEntity t, ServerPlayer p) {
         if (!UNTIL.containsKey(p.getUUID()) || TccRaids.isDetained(p) || t.captive != null) return;
         TccRaids.detain(p, t, TccRaids.PATROL_RAID);
+        TccSpeech.say(t, "caught", p);
     }
 
     public static void tick(MinecraftServer server) {

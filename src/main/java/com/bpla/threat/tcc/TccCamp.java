@@ -89,6 +89,7 @@ public final class TccCamp {
         boolean vlk, recaptured;
         long jailUntil, alertUntil, bribedUntil, warned;
         boolean arrivedInCamp;
+        long warnUntil, lastWarn = -100000;               // окрик охраны: сколько ждут, когда был прошлый
         boolean revive;                    // погиб в учебке до удара: очнётся в санчастині, срок тот же
     }
 
@@ -138,6 +139,7 @@ public final class TccCamp {
         if (!CampWorld.isCamp(t.level())) return;
         CampPlayer cp = PLAYERS.get(p.getUUID());
         if (cp == null || cp.jailUntil > now(p.level().getServer())) return;
+        TccSpeech.say(t, "jail", p);
         jail(p, cp);
         t.setTarget(null);
     }
@@ -163,7 +165,7 @@ public final class TccCamp {
         MinecraftServer server = p.level().getServer();
         ServerLevel camp = CampWorld.level(server);
         if (camp == null) {
-            p.sendSystemMessage(Component.literal("Учебка недоступна (нет измерения bpla_threat:training_camp)."));
+            p.sendSystemMessage(Component.literal("Учебка недоступна (немає виміру bpla_threat:training_camp)."));
             return;
         }
         if (!CampWorld.isBuilt()) {
@@ -484,6 +486,7 @@ public final class TccCamp {
     public static InteractionResult onUseEntity(Player player, Level level, InteractionHand hand, Entity e) {
         if (!(player instanceof ServerPlayer p) || !CampWorld.isCamp(level) || hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (e instanceof TccEntity t && tryBribe(p, t, p.getItemInHand(hand))) return InteractionResult.SUCCESS;
+        if (e instanceof TccEntity t && talk(p, t)) return InteractionResult.SUCCESS;
         if (e instanceof BusEntity bus && PLAYERS.containsKey(p.getUUID())) {
             ServerLevel sl = (ServerLevel) level;
             if (!CampBuses.boardable(sl, bus)) {
@@ -499,6 +502,34 @@ public final class TccCamp {
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
+    }
+
+    /** ПКМ по человеку учебки: новобранцы делятся слухами (в т.ч. где слабое место забора), остальные — по роли. */
+    private static boolean talk(ServerPlayer p, TccEntity t) {
+        String set = switch (t.role()) {
+            case TccEntity.RECRUIT -> "rumor";
+            case TccEntity.COOK -> "cook";
+            case TccEntity.DOCTOR -> "doctor";
+            case TccEntity.OFFICER -> "officer";
+            case TccEntity.DRIVER -> "driver";
+            case TccEntity.DUTY -> "duty";
+            case TccEntity.GUARD -> "guard";
+            case TccEntity.TOWER -> "tower";
+            default -> null;
+        };
+        if (set == null) return false;
+        if (t.getTarget() != null) return true;
+        Component line = TccSpeech.line(set);
+        if ("rumor".equals(set) && activeWeak >= 0 && ThreadLocalRandom.current().nextDouble() < 0.35) {
+            JsonArray hint = CampWorld.layout().getAsJsonArray("weak").get(activeWeak).getAsJsonObject().getAsJsonArray("hint");
+            StringBuilder sb = new StringBuilder();
+            for (JsonElement h : hint) sb.append(sb.length() > 0 ? " " : "").append(h.getAsString());
+            line = Component.translatable("bpla.say.rumor_weak", sb.toString());
+        }
+        t.getLookControl().setLookAt(p, 30f, 30f);
+        t.getNavigation().stop();
+        TccSpeech.say(t, set, p, line);
+        return true;
     }
 
     // ======================================================================
@@ -528,12 +559,38 @@ public final class TccCamp {
         return null;
     }
 
+    /** Окрик: «Стій! Назад!» — 3,5 секунды, чтобы уйти из запретной зоны (ночью — под крышу/в казарму). */
+    private static void warn(ServerPlayer p, CampPlayer cp, TccEntity g, boolean zone) {
+        long t = now(p.level().getServer());
+        cp.warnUntil = t + 70;
+        cp.lastWarn = t;
+        TccSpeech.say(g, zone ? "warn" : "warn_night", p);
+        g.getLookControl().setLookAt(p, 30f, 30f);
+        p.level().playSound(null, g.getX(), g.getY() + 1.6, g.getZ(), SoundEvents.NOTE_BLOCK_FLUTE.value(), SoundSource.HOSTILE, 1.6f, 1.9f);   // свисток
+        p.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable(zone ? "bpla.camp.warned" : "bpla.camp.warned_night").withStyle(ChatFormatting.GOLD)));
+        BplaThreat.LOG.info("[CAMP] {} warned by a guard ({})", p.getName().getString(), zone ? "zone" : "night");
+    }
+
+    private static TccEntity nearestGuard(ServerLevel level, ServerPlayer p, double r) {
+        TccEntity best = null;
+        double bd = r * r;
+        for (TccEntity g : level.getEntitiesOfClass(TccEntity.class, p.getBoundingBox().inflate(r), x -> x.role() == TccEntity.GUARD && x.isAlive())) {
+            double d = g.distanceToSqr(p);
+            if (d < bd) {
+                bd = d;
+                best = g;
+            }
+        }
+        return best;
+    }
+
     private static void alert(ServerPlayer p, CampPlayer cp, TccEntity by, String why) {
         ServerLevel level = (ServerLevel) p.level();
         long t = now(level.getServer());
         if (cp.jailUntil > t) return;
         boolean fresh = cp.alertUntil < t;
         cp.alertUntil = t + 400;
+        cp.warnUntil = 0;
         // ближайшие охранники бегут к игроку (вартовий на вышке — зовёт)
         int n = 0;
         for (TccEntity g : level.getEntitiesOfClass(TccEntity.class, p.getBoundingBox().inflate(40), x -> x.role() == TccEntity.GUARD && x.isAlive())) {
@@ -672,12 +729,28 @@ public final class TccCamp {
                 if (!cp.vlk && ("yard".equals(zone) || "strip".equals(zone) && CampWorld.inZone("yard", p.position()))) zone = null;   // новенький идёт к КПП
                 boolean night = CampAI.night(camp) && camp.canSeeSky(p.blockPosition().above())
                         && !CampWorld.inZone("barracks", p.position()) && !CampWorld.inZone("smoking", p.position());
-                if (zone != null || night) {
+                boolean exposed = zone != null || night;
+                if (exposed) {
                     TccEntity g = seenBy(camp, p, 18);
-                    if (g != null) alert(p, cp, g, zone != null ? "zone" : "night");
-                    else if (t - cp.warned > 200 && zone != null) {
+                    if (g != null) {
+                        if (cp.alertUntil > t) alert(p, cp, g, zone != null ? "zone" : "night");      // уже гонятся
+                        else if (cp.warnUntil > 0) {
+                            // окрик уже был — ждём, послушается ли
+                        } else if (t - cp.lastWarn > 2400) warn(p, cp, g, zone != null);           // сначала — окрик
+                        else alert(p, cp, g, zone != null ? "zone" : "night");                    // второй раз за 2 мин — сразу тревога
+                    } else if (t - cp.warned > 200 && zone != null) {
                         cp.warned = t;
                         p.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable("bpla.camp.restricted").withStyle(ChatFormatting.GOLD)));
+                    }
+                }
+                if (cp.warnUntil > 0 && t >= cp.warnUntil) {                   // время на «послушаться» вышло
+                    cp.warnUntil = 0;
+                    TccEntity g = exposed ? seenBy(camp, p, 22) : null;
+                    if (g != null) alert(p, cp, g, zone != null ? "zone" : "night");
+                    else {
+                        p.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable("bpla.camp.complied").withStyle(ChatFormatting.GRAY)));
+                        TccEntity near = nearestGuard(camp, p, 24);
+                        if (near != null) TccSpeech.say(near, "comply", p);
                     }
                 }
                 if (cp.alertUntil > 0 && cp.alertUntil < t) {               // потеряли из виду

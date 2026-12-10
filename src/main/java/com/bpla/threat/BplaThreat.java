@@ -44,28 +44,39 @@ public class BplaThreat implements ModInitializer {
         FabricDefaultAttributeRegistry.register(ModEntities.TCC, com.bpla.threat.entity.TccEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.BUS, com.bpla.threat.entity.BusEntity.createAttributes());
 
+        ServerTickEvents.START_SERVER_TICK.register(server -> Perf.startTick());
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            ThreatManager.tick(server);
-            BallisticManager.tick(server);
-            AirDefense.tick(server);
-            ShelterManager.tick(server);
-            MaidanLife.tick(server);
+            Perf.section("threat", () -> {
+                ThreatManager.tick(server);
+                BallisticManager.tick(server);
+                AirDefense.tick(server);
+                ShelterManager.tick(server);
+            });
+            Perf.section("maidan", () -> {
+                MaidanLife.tick(server);
+                com.bpla.threat.maidan.MaidanFar.tick(server);
+            });
             BplaStats.tick(server);
             Restore.tick(server);
-            com.bpla.threat.maidan.MaidanFar.tick(server);
-            try {
-                com.bpla.threat.tcc.TccRaids.tick(server);
-            } catch (RuntimeException e) {            // облава не должна ронять сервер
-                LOG.error("[TCC] tick failed", e);
-                com.bpla.threat.tcc.TccRaids.abort("error");
-            }
-            try {
-                com.bpla.threat.tcc.TccReturn.tick(server);
-                com.bpla.threat.tcc.TccCamp.tick(server);
-            } catch (RuntimeException e) {
-                if (server.getTickCount() % 200 == 0) LOG.error("[CAMP] tick failed", e);
-            }
+            Perf.section("raids", () -> {
+                try {
+                    com.bpla.threat.tcc.TccRaids.tick(server);
+                } catch (RuntimeException e) {            // облава не должна ронять сервер
+                    LOG.error("[TCC] tick failed", e);
+                    com.bpla.threat.tcc.TccRaids.abort("error");
+                }
+            });
+            Perf.section("camp", () -> {
+                try {
+                    com.bpla.threat.tcc.TccReturn.tick(server);
+                    com.bpla.threat.tcc.TccCamp.tick(server);
+                } catch (RuntimeException e) {
+                    if (server.getTickCount() % 200 == 0) LOG.error("[CAMP] tick failed", e);
+                }
+            });
+            com.bpla.threat.tcc.DebugTests.tick(server);
             ModDiscs.tick(server);
+            Perf.endTick();
         });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             BplaStats.load(server);

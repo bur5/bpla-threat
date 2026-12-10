@@ -447,6 +447,16 @@ public class ProtesterEntity extends PathfinderMob implements net.minecraft.worl
 
     @Override
     public void aiStep() {
+        if (this.level().isClientSide()) {
+            super.aiStep();
+            return;
+        }
+        long t0 = System.nanoTime();
+        aiStepLod();
+        com.bpla.threat.Perf.add("protester_ai", System.nanoTime() - t0);
+    }
+
+    private void aiStepLod() {
         // Оптимизация: дальние жители «дремлют» (ИИ и физика реже), если спокойно стоят на земле.
         if (!this.level().isClientSide() && (this.tickCount + this.getId()) % 20 == 0) {
             Player pl = this.level().getNearestPlayer(this, 96);

@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
  * детали (шеврон «ТЦК», флаг, кокарда) вдвое мельче обычного пикселя.
  */
 public class TccRenderer extends HumanoidMobRenderer<TccEntity, TccRenderState, HumanoidModel<TccRenderState>> {
-    private static final Identifier[] WORKERS = new Identifier[4], GUARDS = new Identifier[2], RECRUITS = new Identifier[3];
+    private static final Identifier[] WORKERS = new Identifier[6], GUARDS = new Identifier[3], RECRUITS = new Identifier[4];
     private static final Identifier COMMANDER = BplaThreat.id("textures/entity/tcc/commander.png");
     private static final Identifier DOCTOR = BplaThreat.id("textures/entity/tcc/doctor.png");
     private static final Identifier COOK = BplaThreat.id("textures/entity/tcc/cook.png");

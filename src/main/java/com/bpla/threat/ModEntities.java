@@ -35,7 +35,7 @@ public class ModEntities {
 
     public static final EntityType<com.bpla.threat.entity.BusEntity> BUS = register("bus",
             EntityType.Builder.<com.bpla.threat.entity.BusEntity>of(com.bpla.threat.entity.BusEntity::new, MobCategory.MISC)
-                    .sized(2.0f, 2.6f).clientTrackingRange(12).updateInterval(1));
+                    .sized(2.0f, 2.2f).clientTrackingRange(12).updateInterval(1));
 
     public static void init() {
     }

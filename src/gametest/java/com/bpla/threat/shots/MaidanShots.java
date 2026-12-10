@@ -236,6 +236,50 @@ public class MaidanShots implements FabricClientGameTest {
             context.runOnClient(MaidanShots::clearChat);
             context.takeScreenshot((String) v[0]);
         }
+        // лица крупно: все 6 вариантов работников (каждый второй — в балаклаве), командир, охранник в балаклаве
+        int fx = X + 20;
+        int gf = server.computeOnServer(s -> {
+            var l = s.overworld();
+            l.getChunk(fx >> 4, Z >> 4);
+            return l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fx, Z);
+        });
+        int[][] who = {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {2, -1}, {4, 2}};
+        for (int i = 0; i < who.length; i++) {
+            java.util.UUID u = uuidFor(who[i][1], who[i][0] == 4 ? 3 : 6);
+            server.runCommand(String.format(java.util.Locale.ROOT, "summon bpla_threat:tcc %.1f %d %d {BplaRole:%d,NoAI:1b,Rotation:[180f,0f],UUID:%s}",
+                    fx - 6 + i * 1.6, gf, Z, who[i][0], intArray(u)));
+        }
+        server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f 0 6", fx + 0.0, gf + 1.65, Z - 4.2));
+        context.waitTicks(30);
+        waitRender(sp);
+        context.runOnClient(MaidanShots::clearChat);
+        context.takeScreenshot("tcc_faces");
+        // салон буса: сесть внутрь (как задержанный)
+        server.runCommand("gamemode creative @a");
+        server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %d %d %d", X, g, Z + 12));
+        context.waitTicks(10);
+        server.runCommand("execute as @a run ride @s mount @e[type=bpla_threat:bus,limit=1,sort=nearest]");
+        context.waitTicks(30);
+        server.runCommand("execute as @a at @s run tp @s ~ ~ ~ 90 10");
+        context.waitTicks(20);
+        context.runOnClient(MaidanShots::clearChat);
+        context.takeScreenshot("bus_inside");
+        server.runCommand("execute as @a run ride @s dismount");
+        server.runCommand("gamemode spectator @a");
+    }
+
+    /** UUID, при котором TccRenderer выберет нужный вариант скина (Math.floorMod(hash / 7, 12) % n == want); want < 0 — любой. */
+    private static java.util.UUID uuidFor(int want, int n) {
+        java.util.Random r = new java.util.Random(want * 31L + n);
+        while (true) {
+            java.util.UUID u = new java.util.UUID(r.nextLong(), r.nextLong());
+            if (want < 0 || Math.floorMod(u.hashCode() / 7, 12) % n == want) return u;
+        }
+    }
+
+    private static String intArray(java.util.UUID u) {
+        long m = u.getMostSignificantBits(), l = u.getLeastSignificantBits();
+        return String.format("[I;%d,%d,%d,%d]", (int) (m >> 32), (int) m, (int) (l >> 32), (int) l);
     }
 
     /** Учебка в своём измерении: общий вид, КПП, ВЛК, казармы, плац, автопарк, слабое место, вышка, столовая, ночь. */
@@ -313,6 +357,7 @@ public class MaidanShots implements FabricClientGameTest {
         server.runCommand("execute as @a run bpla camp escape");
         context.waitTicks(60);
         context.takeScreenshot("camp_escaped");
+        server.runCommand("bpla perf camp_tour_and_ride");
         pressF1(context);
         server.runCommand("gamemode spectator @a");
         // облава с игроком рядом: жители, бус, работники ТЦК
@@ -342,6 +387,7 @@ public class MaidanShots implements FabricClientGameTest {
         server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %d %d %d -90 12", X + 4, g, Z - 2));
         context.waitTicks(160);
         context.takeScreenshot("raid_leash");
+        server.runCommand("bpla perf raid_with_player");
         context.waitTicks(120);
         context.takeScreenshot("raid_detained");
         server.runCommand("bpla tcc status");
@@ -362,6 +408,8 @@ public class MaidanShots implements FabricClientGameTest {
         respawn(context);
         context.waitTicks(60);
         context.takeScreenshot("camp_revived");
+        context.waitTicks(200);
+        server.runCommand("bpla perf camp_with_player");
         server.runCommand("bpla camp status");
         // последняя ночь: тревога, удары, кто внутри — «Не встиг». Камера — на невидимой площадке над лагерем
         server.runCommand("effect give @a minecraft:resistance 600 255 true");
@@ -374,6 +422,7 @@ public class MaidanShots implements FabricClientGameTest {
         context.takeScreenshot("camp_strike1");
         context.waitTicks(150);
         context.takeScreenshot("camp_strike2");
+        server.runCommand("bpla perf camp_strike");
         context.waitTicks(130);
         context.takeScreenshot("camp_too_late");
         respawn(context);
