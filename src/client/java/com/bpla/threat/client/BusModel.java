@@ -41,13 +41,13 @@ public class BusModel extends EntityModel<LivingEntityRenderState> {
                         /* mirl */ .texOffs(178, 87).addBox(15f, -1f, -29f, 3f, 4f, 2f)
                         /* dash */ .texOffs(178, 139).addBox(-14f, 5f, -31f, 28f, 5f, 3f)
                         /* seatd */ .texOffs(256, 132).addBox(3f, 14f, -25f, 10f, 2f, 8f)
-                        /* seatdb */ .texOffs(256, 132).addBox(3f, 2f, -17f, 10f, 12f, 2f)
+                        /* seatdb */ .texOffs(256, 132).addBox(3f, 5f, -17f, 10f, 9f, 2f)
                         /* seatp */ .texOffs(256, 132).addBox(-13f, 14f, -25f, 12f, 2f, 8f)
-                        /* seatpb */ .texOffs(256, 132).addBox(-13f, 2f, -17f, 12f, 12f, 2f)
+                        /* seatpb */ .texOffs(256, 132).addBox(-13f, 5f, -17f, 12f, 9f, 2f)
                         /* bench2 */ .texOffs(256, 132).addBox(-14f, 14f, -6f, 28f, 2f, 8f)
-                        /* back2 */ .texOffs(256, 132).addBox(-14f, 3f, 2f, 28f, 11f, 2f)
+                        /* back2 */ .texOffs(256, 132).addBox(-14f, 5f, 2f, 28f, 9f, 2f)
                         /* bench3 */ .texOffs(256, 132).addBox(-14f, 14f, 10f, 28f, 2f, 8f)
-                        /* back3 */ .texOffs(256, 132).addBox(-14f, 3f, 18f, 28f, 11f, 2f)
+                        /* back3 */ .texOffs(256, 132).addBox(-14f, 5f, 18f, 28f, 9f, 2f)
                         /* floor */ .texOffs(256, 0).addBox(-14f, 19.4f, -30f, 28f, 0f, 69f)
                         /* ceil */ .texOffs(256, 72).addBox(-14f, -9.4f, -17f, 28f, 0f, 56f),
                 PartPose.ZERO);

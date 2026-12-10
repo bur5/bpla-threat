@@ -263,7 +263,7 @@ public class MaidanShots implements FabricClientGameTest {
         context.waitTicks(10);
         server.runCommand("execute as @a run ride @s mount @e[type=bpla_threat:bus,limit=1,sort=nearest]");
         context.waitTicks(30);
-        server.runCommand("execute as @a at @s run tp @s ~ ~ ~ 90 10");
+        server.runCommand("execute as @a at @s run tp @s ~ ~ ~ 90 18");
         context.waitTicks(20);
         context.runOnClient(MaidanShots::clearChat);
         context.takeScreenshot("bus_inside");
