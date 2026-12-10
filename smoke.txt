@@ -1,0 +1,5 @@
+=== problems ===
+688:[04:27:58] [Server thread/WARN] (bpla_threat) Майдан: неизвестный блок minecraft:polished_andesite_wall
+689:[04:27:58] [Server thread/WARN] (bpla_threat) Майдан: неизвестный блок minecraft:black_stained_iron_bars
+690:[04:27:58] [Server thread/WARN] (bpla_threat) Майдан: неизвестный блок minecraft:polished_andesite_wall
+3568:[04:39:20] [Server thread/INFO] (Minecraft) System chat: Failed to place structure
