@@ -222,6 +222,11 @@ public class TccEntity extends PathfinderMob implements Enemy {
 
     @Override
     public void die(DamageSource source) {
+        if (sayUntil > 0) {                           // чтобы в сообщении о смерти было имя, а не последняя реплика
+            sayUntil = 0;
+            this.setCustomName(roleName());
+            this.setCustomNameVisible(false);
+        }
         super.die(source);
         if (this.level() instanceof ServerLevel level) TccRaids.onTccDeath(level, this, source);
     }
