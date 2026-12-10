@@ -1,0 +1,625 @@
+
+Welcome to Gradle 9.8.2!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.2/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+Calculating task graph as no cached configuration is available for tasks: runClientGameTest
+
+> Configure project :
+Fabric Loom: 1.19.7
+
+> Task :processClientResources NO-SOURCE
+> Task :deleteGameTestRunDir UP-TO-DATE
+> Task :acceptGameTestEula
+> Task :generateLog4jConfig
+> Task :generateDLIConfig
+> Task :configureLaunch
+> Task :processGametestResources
+> Task :downloadAssets
+> Task :configureClientLaunch
+> Task :processResources
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :classes
+
+> Task :compileClientJava
+Note: /home/runner/work/bpla-threat/bpla-threat/src/client/java/com/bpla/threat/client/BplaThreatClient.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :clientClasses
+> Task :compileGametestJava
+> Task :gametestClasses
+
+> Task :runClientGameTest
+[04:21:24] [main/WARN] (FabricLoader/Knot) Class path entries reference missing files: /home/runner/work/bpla-threat/bpla-threat/build/resources/client - the game may not load properly!
+[04:21:24] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 26.3 with Fabric Loader 0.20.1
+[04:21:24] [main/INFO] (FabricLoader/Mappings) Mappings not present!
+[04:21:24] [main/INFO] (FabricLoader) Loading 53 mods:
+	- bpla_threat 1.0.0
+	- bpla_threat_shots 1.0.0
+	- fabric-advancement-api-v1 1.0.1+38c7a2d55d
+	- fabric-api 0.166.2+26.3
+	- fabric-api-base 2.0.6+fcdff87f5d
+	- fabric-api-lookup-api-v1 2.0.24+3434d6d95d
+	- fabric-biome-api-v1 20.2.0+423307765d
+	- fabric-block-api-v1 3.1.0+0ae6f9115d
+	- fabric-block-getter-api-v2 2.0.9+3434d6d95d
+	- fabric-client-gametest-api-v1 6.0.12+131f8d475d
+	- fabric-command-api-v2 3.1.2+fcdff87f5d
+	- fabric-content-registries-v0 15.0.7+74ed1ea55d
+	- fabric-convention-tags-v2 4.10.5+187b64905d
+	- fabric-crash-report-info-v1 1.0.7+fcdff87f5d
+	- fabric-creative-tab-api-v1 5.0.22+fcdff87f5d
+	- fabric-data-attachment-api-v1 2.2.35+af2d4d095d
+	- fabric-data-generation-api-v1 27.4.3+187b64905d
+	- fabric-debug-api-v1 1.0.5+5af7744b5d
+	- fabric-dimensions-v1 5.1.20+5af7744b5d
+	- fabric-entity-events-v1 6.0.4+3434d6d95d
+	- fabric-events-interaction-v0 5.3.10+b9b88df45d
+	- fabric-game-rule-api-v1 4.0.10+3434d6d95d
+	- fabric-gametest-api-v1 4.0.36+3434d6d95d
+	- fabric-item-api-v1 14.8.1+8f511c9f5d
+	- fabric-key-mapping-api-v1 2.0.8+3434d6d95d
+	- fabric-lifecycle-events-v1 4.1.9+ffef5f675d
+	- fabric-loot-api-v3 4.0.9+4068fd645d
+	- fabric-menu-api-v1 2.0.31+ed66f0a35d
+	- fabric-message-api-v1 7.1.0+3e5b46335d
+	- fabric-model-loading-api-v1 8.1.1+54bb04825d
+	- fabric-networking-api-v1 6.4.1+c58129785d
+	- fabric-object-builder-api-v1 24.1.13+e2f63d3e5d
+	- fabric-particles-v1 5.0.28+3434d6d95d
+	- fabric-permission-api-v1 1.0.8+fcdff87f5d
+	- fabric-recipe-api-v1 10.0.12+b9b88df45d
+	- fabric-registry-sync-v0 8.0.5+1ca9f6365d
+	- fabric-renderer-api-v1 17.0.19+79385d0b5d
+	- fabric-renderer-indigo 9.1.27+b9d63e335d
+	- fabric-rendering-fluids-v1 6.0.6+3434d6d95d
+	- fabric-rendering-v1 27.3.1+28694c565d
+	- fabric-resource-conditions-api-v1 6.2.1+fd3b1d565d
+	- fabric-resource-loader-v0 3.3.27+4fc5413f5d
+	- fabric-resource-loader-v1 3.1.0+5af7744b5d
+	- fabric-screen-api-v1 5.2.4+48607d035d
+	- fabric-serialization-api-v1 2.0.8+bb0d41e65d
+	- fabric-sound-api-v1 2.0.7+3434d6d95d
+	- fabric-tag-api-v1 2.1.11+fcdff87f5d
+	- fabric-transfer-api-v1 8.0.27+c8357e785d
+	- fabric-transitive-access-wideners-v1 8.1.17+e2f63d3e5d
+	- fabricloader 0.20.1
+	- java 25
+	- minecraft 26.3
+	- mixinextras 0.5.5
+[04:21:25] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[04:21:26] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[04:21:27] [Datafixer Bootstrap #0/INFO] (Minecraft) 307 Datafixer optimizations took 488 milliseconds
+[04:21:32] [Render thread/INFO] (Minecraft) Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[04:21:32] [Render thread/INFO] (Minecraft) Setting user: Player0
+[04:21:32] [Render thread/INFO] (bpla_threat) BPLA Threat: пластинок 8
+[04:21:32] [Render thread/INFO] (bpla_threat) BPLA Threat loaded
+[04:21:32] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
+[04:21:33] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[04:21:33] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.3-snapshot
+[04:21:33] [Render thread/INFO] (Minecraft) SDL [SYSTEM]: App name: Minecraft
+[04:21:33] [Render thread/INFO] (Minecraft) SDL [SYSTEM]: App version: 26.3
+[04:21:33] [Render thread/INFO] (Minecraft) SDL [SYSTEM]: App ID: com.mojang.minecraft
+[04:21:33] [Render thread/INFO] (Minecraft) SDL [SYSTEM]: SDL revision: SDL-3.4.14--128-NOTFOUND
+[04:21:33] [Render thread/ERROR] (Minecraft) Failed to create backend OpenGL
+
+com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
+	at knot//com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:83)
+	at knot//com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:68)
+	at knot//net.minecraft.client.Minecraft.<init>(Minecraft.java:533)
+	at knot//net.minecraft.client.main.Main.main(Main.java:278)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+[04:21:33] [Render thread/INFO] (Minecraft) Optional FeatureSet [AMD Buffer Marker] not supported
+[04:21:33] [Render thread/INFO] (Minecraft) Enabling optional FeatureSet [Wireframe]
+[04:21:33] [Render thread/INFO] (Minecraft) Optional FeatureSet [NV Diagnostic Checkpoint] not supported
+[04:21:33] [Render thread/INFO] (Minecraft) Enabling optional FeatureSet [EXT MultiDraw]
+[04:21:33] [Render thread/INFO] (Minecraft) Enabling optional FeatureSet [Calibrated Timestamps]
+[04:21:33] [Render thread/INFO] (Minecraft) Using graphics backend Vulkan, using drivers: 1.4.318 llvmpipe Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)
+[04:21:33] [Render thread/INFO] (Minecraft) Using graphics device: llvmpipe (LLVM 20.1.2, 256 bits) (0x10005)
+[04:21:33] [Render thread/INFO] (Minecraft) Using graphics device extensions: VK_EXT_calibrated_timestamps (D), VK_KHR_synchronization2 (D), VK_EXT_multi_draw (D), VK_EXT_vertex_attribute_divisor (D), VK_KHR_swapchain (D), VK_KHR_surface (I), VK_KHR_push_descriptor (D), VK_KHR_xlib_surface (I), VK_EXT_debug_utils (I), VK_KHR_dynamic_rendering (D)
+[04:21:33] [Render thread/INFO] (Minecraft) Created window using SDL video driver: x11
+[04:21:34] [Download-2/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[04:21:34] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at knot//com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:82)
+	at knot//com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:19)
+	at knot//com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41)
+	at knot//net.minecraft.client.GameNarrator.<init>(GameNarrator.java:20)
+	at knot//net.minecraft.client.Minecraft.<init>(Minecraft.java:740)
+	at knot//net.minecraft.client.main.Main.main(Main.java:278)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/bpla-threat/bpla-threat/build/classes/java/gametest:/home/runner/work/bpla-threat/bpla-threat/build/resources/gametest:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-loader/0.20.1/7c7f9831e9f27b303d5d08decb5f4258a9f03296/fabric-loader-0.20.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-api/0.166.2+26.3/65636253571429971f25f5619692e6c1a6362028/fabric-api-0.166.2+26.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.github.llamalad7/mixinextras-fabric/0.5.5/d1055b99c0ab08a8403fe2da3d79ca28e6340a76/mixinextras-fabric-0.5.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/dev-launch-injector/0.2.1+build.8/da8bef7e6e2f952da707f282bdb46882a0fce5e3/dev-launch-injector-0.2.1+build.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-log4j-util/1.0.2/ef0b3fb613356feb75a67d54f2fad6f03a006648/fabric-log4j-util-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/at.yawk.lz4/lz4-java/1.10.1/f541d7f910fe3d76f38f799c507c48cc81b12ecb/lz4-java-1.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.azure/azure-json/1.4.0/fcc1d354dbc3e0300e5276b1bf124d0247799cd8/azure-json-1.4.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.9.0/3224870731860cfcd7744581a05b559e94291e7/oshi-core-6.9.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.14.0/efc0e34ede4e3204eaefb84a00e55e8c86634382/gson-2.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.3/aeaffd00d57023a2c947393ed251f0354f0985fc/failureaccess-1.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/33.6.0-jre/c376b13067cc99a5774403530953f7b05a91e218/guava-33.6.0-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/78.3/6a851a53bb1f25689fc418dcc8935b0d93580adf/icu4j-78.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.microsoft.azure/msal4j/1.24.1/c233f2d047b9755f7041adf21a858c680e4c9242/msal4j-1.24.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/10.0.77/add8754cda96cf0cd840441632875648836f8a71/authlib-10.0.77.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.11/3373d1e7bf00c8b99bed1ea4efb8c47344e4a887/brigadier-1.3.11.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/10.0.21/b6b2ae770c02e0c1eb90f9985b151e9085a38d0b/datafixerupper-10.0.21.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.14.38/cc2ad81342001b4281c305a298d7f50332354058/jtracy-1.14.38.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.14.38/d2433300f8a4e99595d513546d19ecddc3eaa15e/jtracy-1.14.38-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.7.12/351cea64a5233361327d8d54c44277041beed97f/logging-1.7.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.19.12/2e517a75c79d34d32de2b5d68422150836c2133e/text2speech-1.19.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.22.0/6b3eb4beb7058c2a638f5f17bcb388649fd339dd/commons-codec-1.22.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.20.0/36f3474daec2849c149e877614e7f979b2082cd2/commons-io-2.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.2.16.Final/5397ef65dcb60670e0e0dba4854522873af3070/netty-buffer-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-base/4.2.16.Final/1a01d45a9efc228c6d747525848b065e0656b5f/netty-codec-base-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-compression/4.2.16.Final/bdbbcfcdbe217b95c14a04df4fc5d31213d5c27c/netty-codec-compression-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-http/4.2.16.Final/b5e0715df90047ee5a0138c8f704f43c751009e4/netty-codec-http-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.2.16.Final/c2bc7fa5acfa2afc777e944d84f0aa65559cc81e/netty-common-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.2.16.Final/cc82873ae4b6d14effe480740ad838de09add70d/netty-handler-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.2.16.Final/fcea6d64273b59ab9127b68c16ae98af34642139/netty-resolver-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.2.16.Final/cf90c7b892e284ba9f1545dce170168369b3b9d6/netty-transport-classes-epoll-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-kqueue/4.2.16.Final/fa2bcf8c71626510f6fae173f78182117b70f7a/netty-transport-classes-kqueue-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.16.Final/eed34f3b37b4c46a0cbb49456ccc4e3bd7195e4c/netty-transport-native-epoll-4.2.16.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.16.Final/439c24f5c27c220deb042b42e4048d606edeb78d/netty-transport-native-epoll-4.2.16.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.2.16.Final/3cf32390f1b80af890ac44aa0698c2ff58c2a4d7/netty-transport-native-unix-common-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.2.16.Final/ae87a3bec51d503475a19fbd718bf777f2fc06c6/netty-transport-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.18/a6cff377eecc19c2037bf31568a6d7106b50ba1f/fastutil-8.5.18.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.17.0/a4934c44d25a9d8c2ddf4203affd20330cb3426f/jna-platform-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.17.0/33d12735bef894440780fce64f9758d420c7bae2/jna-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.28.0/e482f2c7a88dac3c497e96aa420b6a769f59c8d7/commons-compress-1.28.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.20.0/65897b3e5731220962e659e001904af3c3cbeba9/commons-lang3-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.26.0/ad52af0ecf054a7e3f275a2e180ee06d9c490951/log4j-api-2.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.26.0/d267ca60b27ddb075e0b4e75e7875859717bf85f/log4j-core-2.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.26.0/668c0f0e813d83f00a7182533aa658ec7e7a0a0d/log4j-slf4j2-impl-2.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.9/438e036486bad66b189bff385dd07dea4f74a146/joml-1.10.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/7425a601c1c7ec76645a78d22b8c6a627edee507/jspecify-1.0.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/134bc57b83e78a7f954a0f078093e319739d42ea/lwjgl-freetype-3.4.3-mojang-2.15.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/f20ae220999240d484896d839694b02c2a655608/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.4.3/350f317eaf5295b1e53f6664ef5fdeeaaa7dcbf0/lwjgl-jemalloc-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.4.3/ca21b4b4c6d223907de645a18436ef6f677a5d4f/lwjgl-jemalloc-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.4.3/32b52cda5af6937a4e4bd321bdb83082025cb332/lwjgl-openal-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.4.3/7daa62f9f7b38b30e8a3d3bc7069e9b2e3cd52f0/lwjgl-openal-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.4.3/b81769ee48050f8c71e70839505f350bf9219d90/lwjgl-opengl-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.4.3/ec6fb42167943e94f7f0b14707c1737653c4044b/lwjgl-opengl-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-sdl/3.4.3/c02146735d6ff70d070c73532b435e5c893a346b/lwjgl-sdl-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-sdl/3.4.3/6ed1b80b7c211a491612c70e43f27ba1f42cccd0/lwjgl-sdl-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-shaderc/3.4.3/ba9fbc8fc4d50b3e4b436cc958ddb4abdb05867c/lwjgl-shaderc-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-shaderc/3.4.3/37faa5824f75901f4961e56805aedf68e13cf8b/lwjgl-shaderc-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-spvc/3.4.3/98e5b5ef5159100b26a169a9aed6c24e820e3eaa/lwjgl-spvc-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-spvc/3.4.3/709eb01deec4bdafb7634b125a63fd8de172fc50/lwjgl-spvc-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.4.3/cdce54785bd3758e44a81f345d6260774d921c78/lwjgl-stb-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.4.3/3878e44ce27c12791e570b5c8754ef3b68401dd3/lwjgl-stb-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vma/3.4.3/816a6ac87f1e447e5346ca0e7a1078353f51fbd6/lwjgl-vma-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vma/3.4.3/3a9a95d3e83f7fc49c6ed8d0e1c853b77662d90e/lwjgl-vma-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vulkan/3.4.3/ffdaf1898192059f059d66f9fa37e3debcac10e0/lwjgl-vulkan-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.4.3/7ab5265a73d8a959ed62332d546536ae6be2f0d5/lwjgl-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.4.3/2800e134537db1a175eba41c430b1018eddc48f0/lwjgl-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.17/d9e58ac9c7779ba3bf8142aff6c830617a7fe60f/slf4j-api-2.0.17.jar:/home/runner/work/bpla-threat/bpla-threat/.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-clientOnly-1b0498e74c/26.3/minecraft-clientOnly-1b0498e74c-26.3.jar:/home/runner/work/bpla-threat/bpla-threat/.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-common-1b0498e74c/26.3/minecraft-common-1b0498e74c-26.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-kqueue/4.2.16.Final/dd9d41b06355a6a1815d902ee087a693aab83755/netty-transport-native-kqueue-4.2.16.Final-osx-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-kqueue/4.2.16.Final/ddb942cad6c0e978caa2215757512b36c5ffacec/netty-transport-native-kqueue-4.2.16.Final-osx-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-advancement-api-v1/1.0.1+38c7a2d55d/433bdaccc7b06f15ead341420b80052a0b6b644e/fabric-advancement-api-v1-1.0.1+38c7a2d55d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-transfer-api-v1/8.0.27+c8357e785d/8b0597b3d9e8fa1b09c4f1dfb7cbea28ba13aee2/fabric-transfer-api-v1-8.0.27+c8357e785d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-api-lookup-api-v1/2.0.24+3434d6d95d/29c412a6baf8e69bf71cab6b7a65b5096ff29a3/fabric-api-lookup-api-v1-2.0.24+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-block-api-v1/3.1.0+0ae6f9115d/78badf0c664259627830111f2ac0ad2f9f0ff2f7/fabric-block-api-v1-3.1.0+0ae6f9115d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-command-api-v2/3.1.2+fcdff87f5d/69de6c0f1f5926309dad2cd9569027a6d4d99493/fabric-command-api-v2-3.1.2+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-content-registries-v0/15.0.7+74ed1ea55d/3cd7be6f3d212f15a3a772b071547b92bde00418/fabric-content-registries-v0-15.0.7+74ed1ea55d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-data-generation-api-v1/27.4.3+187b64905d/785d84f57f365a0192ffe801ff9e3b7b6cb922ff/fabric-data-generation-api-v1-27.4.3+187b64905d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-convention-tags-v2/4.10.5+187b64905d/6b7801b6813bb7952cfca376bb06696656749e65/fabric-convention-tags-v2-4.10.5+187b64905d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-creative-tab-api-v1/5.0.22+fcdff87f5d/371df7f8dc913a39cf671333b76f9bae303f081d/fabric-creative-tab-api-v1-5.0.22+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-data-attachment-api-v1/2.2.35+af2d4d095d/ade8d22a76fc27a224a1bd2298a560bfd78262c8/fabric-data-attachment-api-v1-2.2.35+af2d4d095d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-debug-api-v1/1.0.5+5af7744b5d/ef466d3f3f8bbf7dc42feac31bc73e7a2fd6c816/fabric-debug-api-v1-1.0.5+5af7744b5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-dimensions-v1/5.1.20+5af7744b5d/f2e857615f63474a7e2c77377cfd0e95d991bb12/fabric-dimensions-v1-5.1.20+5af7744b5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-entity-events-v1/6.0.4+3434d6d95d/731754a9bdfc6784a41d8fb17cd6c08f58fe31e0/fabric-entity-events-v1-6.0.4+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-events-interaction-v0/5.3.10+b9b88df45d/df30a753c0bbc8d4ec6b8de231615cb3ac0c398c/fabric-events-interaction-v0-5.3.10+b9b88df45d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-game-rule-api-v1/4.0.10+3434d6d95d/3f73b9e94995f6f8a0d38955b98b67ac8d6bb089/fabric-game-rule-api-v1-4.0.10+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-gametest-api-v1/4.0.36+3434d6d95d/f992a8a5e1a4a3bad26b38501e5e990198bac015/fabric-gametest-api-v1-4.0.36+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-item-api-v1/14.8.1+8f511c9f5d/93ef86bd76e36d3bd99e5700085310d733d7ed2f/fabric-item-api-v1-14.8.1+8f511c9f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-recipe-api-v1/10.0.12+b9b88df45d/1bad1851b767eba3c9308a969924c2948e1f7ecf/fabric-recipe-api-v1-10.0.12+b9b88df45d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-model-loading-api-v1/8.1.1+54bb04825d/6b71a899bcbd1f23d85aab9b8a91c51ecc29fa2/fabric-model-loading-api-v1-8.1.1+54bb04825d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-renderer-indigo/9.1.27+b9d63e335d/473a7522d4edbcf692d940637be91ef2f7d9507c/fabric-renderer-indigo-9.1.27+b9d63e335d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-renderer-api-v1/17.0.19+79385d0b5d/a8498418afe20d97d1cb7fb640a7f46eb9d337c/fabric-renderer-api-v1-17.0.19+79385d0b5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-rendering-v1/27.3.1+28694c565d/2c6e455ee5b20ea5e037033694a49baad92248f7/fabric-rendering-v1-27.3.1+28694c565d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-lifecycle-events-v1/4.1.9+ffef5f675d/4184b98a6c1dbfcf6c63dab29cf7f5812d9eaf73/fabric-lifecycle-events-v1-4.1.9+ffef5f675d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-loot-api-v3/4.0.9+4068fd645d/f9e786de7c0bbbe75e9910225c242044eb82124e/fabric-loot-api-v3-4.0.9+4068fd645d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-menu-api-v1/2.0.31+ed66f0a35d/4f8ddcb7f457725fcb6572a5d0c59fcae96c1d64/fabric-menu-api-v1-2.0.31+ed66f0a35d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-message-api-v1/7.1.0+3e5b46335d/2e6186302e0c60f266676656448dea9852800ef4/fabric-message-api-v1-7.1.0+3e5b46335d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-client-gametest-api-v1/6.0.12+131f8d475d/fbec75ee7a6fec75537edb40f8da950ae2fea3ea/fabric-client-gametest-api-v1-6.0.12+131f8d475d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-particles-v1/5.0.28+3434d6d95d/6cc6ed92e208a18de25cfbd3e1f42843b6348f49/fabric-particles-v1-5.0.28+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-biome-api-v1/20.2.0+423307765d/218945b1b53eaebe02cf6b0dc2540804b982ef8c/fabric-biome-api-v1-20.2.0+423307765d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-object-builder-api-v1/24.1.13+e2f63d3e5d/455bb4348402e1a4e844fd2fc506aca729a98a59/fabric-object-builder-api-v1-24.1.13+e2f63d3e5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-registry-sync-v0/8.0.5+1ca9f6365d/3b3352384acdb8a5e89cbd87608f0ba3902c711f/fabric-registry-sync-v0-8.0.5+1ca9f6365d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-networking-api-v1/6.4.1+c58129785d/da15ba8755f95e3ab970a85447a16087f89a4a18/fabric-networking-api-v1-6.4.1+c58129785d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-permission-api-v1/1.0.8+fcdff87f5d/b5ffb6d1e882755032aa6b79265e32699be57c88/fabric-permission-api-v1-1.0.8+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-rendering-fluids-v1/6.0.6+3434d6d95d/f346710e5fb0751998cb84d4772b1b2827e1ad57/fabric-rendering-fluids-v1-6.0.6+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-tag-api-v1/2.1.11+fcdff87f5d/2c1ea8299e11e952a247fa5306c16258db02d671/fabric-tag-api-v1-2.1.11+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-resource-loader-v0/3.3.27+4fc5413f5d/ec93f58d3518b306cc1a9093ff5d00a3b31cc91/fabric-resource-loader-v0-3.3.27+4fc5413f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-resource-loader-v1/3.1.0+5af7744b5d/b012d538fada37b3dfaaf6df7f3e5f85e9d452fe/fabric-resource-loader-v1-3.1.0+5af7744b5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-screen-api-v1/5.2.4+48607d035d/43207d0cbe1a0098cc0281b62a9a246f05771f9d/fabric-screen-api-v1-5.2.4+48607d035d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-api-base/2.0.6+fcdff87f5d/449053de5093613bbdf6d439bedd431a7ad77da2/fabric-api-base-2.0.6+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-block-getter-api-v2/2.0.9+3434d6d95d/56fd2980cfdb2e557bd51dfa743d92bb7befcdb6/fabric-block-getter-api-v2-2.0.9+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-crash-report-info-v1/1.0.7+fcdff87f5d/a5531952f47841e359bc2ca8cb807add8c76c5c5/fabric-crash-report-info-v1-1.0.7+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-key-mapping-api-v1/2.0.8+3434d6d95d/89eb86ef13d05ebc9f725f0c55d9db69abc6fc06/fabric-key-mapping-api-v1-2.0.8+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-resource-conditions-api-v1/6.2.1+fd3b1d565d/28d95be49e5a89f782677a5632ea5e7fd448f972/fabric-resource-conditions-api-v1-6.2.1+fd3b1d565d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-serialization-api-v1/2.0.8+bb0d41e65d/234852a5eaea94ebd39a09fc534d3d67dd5ca7a2/fabric-serialization-api-v1-2.0.8+bb0d41e65d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-sound-api-v1/2.0.7+3434d6d95d/59e460c1b9e943d662fd0827f0461ff60b7f23d1/fabric-sound-api-v1-2.0.7+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-transitive-access-wideners-v1/8.1.17+e2f63d3e5d/eb9aed7b62534cc1d3dd2fc55410656de6ad3673/fabric-transitive-access-wideners-v1-8.1.17+e2f63d3e5d.jar:/home/runner/work/bpla-threat/bpla-threat/build/classes/java/main:/home/runner/work/bpla-threat/bpla-threat/build/resources/main:/home/runner/work/bpla-threat/bpla-threat/build/classes/java/client:/home/runner/work/bpla-threat/bpla-threat/build/resources/client)
+	at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325)
+	at knot//com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481)
+	at knot//com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423)
+	at knot//com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:80)
+	... 9 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at knot//com.sun.jna.Native.open(Native Method)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213)
+		... 12 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at knot//com.sun.jna.Native.open(Native Method)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226)
+		... 12 more
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/bpla-threat/bpla-threat/build/classes/java/gametest:/home/runner/work/bpla-threat/bpla-threat/build/resources/gametest:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-loader/0.20.1/7c7f9831e9f27b303d5d08decb5f4258a9f03296/fabric-loader-0.20.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-api/0.166.2+26.3/65636253571429971f25f5619692e6c1a6362028/fabric-api-0.166.2+26.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.github.llamalad7/mixinextras-fabric/0.5.5/d1055b99c0ab08a8403fe2da3d79ca28e6340a76/mixinextras-fabric-0.5.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/dev-launch-injector/0.2.1+build.8/da8bef7e6e2f952da707f282bdb46882a0fce5e3/dev-launch-injector-0.2.1+build.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-log4j-util/1.0.2/ef0b3fb613356feb75a67d54f2fad6f03a006648/fabric-log4j-util-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/at.yawk.lz4/lz4-java/1.10.1/f541d7f910fe3d76f38f799c507c48cc81b12ecb/lz4-java-1.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.azure/azure-json/1.4.0/fcc1d354dbc3e0300e5276b1bf124d0247799cd8/azure-json-1.4.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.9.0/3224870731860cfcd7744581a05b559e94291e7/oshi-core-6.9.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.14.0/efc0e34ede4e3204eaefb84a00e55e8c86634382/gson-2.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.3/aeaffd00d57023a2c947393ed251f0354f0985fc/failureaccess-1.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/33.6.0-jre/c376b13067cc99a5774403530953f7b05a91e218/guava-33.6.0-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/78.3/6a851a53bb1f25689fc418dcc8935b0d93580adf/icu4j-78.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.microsoft.azure/msal4j/1.24.1/c233f2d047b9755f7041adf21a858c680e4c9242/msal4j-1.24.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/10.0.77/add8754cda96cf0cd840441632875648836f8a71/authlib-10.0.77.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.11/3373d1e7bf00c8b99bed1ea4efb8c47344e4a887/brigadier-1.3.11.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/10.0.21/b6b2ae770c02e0c1eb90f9985b151e9085a38d0b/datafixerupper-10.0.21.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.14.38/cc2ad81342001b4281c305a298d7f50332354058/jtracy-1.14.38.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.14.38/d2433300f8a4e99595d513546d19ecddc3eaa15e/jtracy-1.14.38-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.7.12/351cea64a5233361327d8d54c44277041beed97f/logging-1.7.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.19.12/2e517a75c79d34d32de2b5d68422150836c2133e/text2speech-1.19.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.22.0/6b3eb4beb7058c2a638f5f17bcb388649fd339dd/commons-codec-1.22.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.20.0/36f3474daec2849c149e877614e7f979b2082cd2/commons-io-2.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.2.16.Final/5397ef65dcb60670e0e0dba4854522873af3070/netty-buffer-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-base/4.2.16.Final/1a01d45a9efc228c6d747525848b065e0656b5f/netty-codec-base-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-compression/4.2.16.Final/bdbbcfcdbe217b95c14a04df4fc5d31213d5c27c/netty-codec-compression-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-http/4.2.16.Final/b5e0715df90047ee5a0138c8f704f43c751009e4/netty-codec-http-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.2.16.Final/c2bc7fa5acfa2afc777e944d84f0aa65559cc81e/netty-common-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.2.16.Final/cc82873ae4b6d14effe480740ad838de09add70d/netty-handler-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.2.16.Final/fcea6d64273b59ab9127b68c16ae98af34642139/netty-resolver-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.2.16.Final/cf90c7b892e284ba9f1545dce170168369b3b9d6/netty-transport-classes-epoll-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-kqueue/4.2.16.Final/fa2bcf8c71626510f6fae173f78182117b70f7a/netty-transport-classes-kqueue-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.16.Final/eed34f3b37b4c46a0cbb49456ccc4e3bd7195e4c/netty-transport-native-epoll-4.2.16.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.16.Final/439c24f5c27c220deb042b42e4048d606edeb78d/netty-transport-native-epoll-4.2.16.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.2.16.Final/3cf32390f1b80af890ac44aa0698c2ff58c2a4d7/netty-transport-native-unix-common-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.2.16.Final/ae87a3bec51d503475a19fbd718bf777f2fc06c6/netty-transport-4.2.16.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.18/a6cff377eecc19c2037bf31568a6d7106b50ba1f/fastutil-8.5.18.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.17.0/a4934c44d25a9d8c2ddf4203affd20330cb3426f/jna-platform-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.17.0/33d12735bef894440780fce64f9758d420c7bae2/jna-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.28.0/e482f2c7a88dac3c497e96aa420b6a769f59c8d7/commons-compress-1.28.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.20.0/65897b3e5731220962e659e001904af3c3cbeba9/commons-lang3-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.26.0/ad52af0ecf054a7e3f275a2e180ee06d9c490951/log4j-api-2.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.26.0/d267ca60b27ddb075e0b4e75e7875859717bf85f/log4j-core-2.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.26.0/668c0f0e813d83f00a7182533aa658ec7e7a0a0d/log4j-slf4j2-impl-2.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.9/438e036486bad66b189bff385dd07dea4f74a146/joml-1.10.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/7425a601c1c7ec76645a78d22b8c6a627edee507/jspecify-1.0.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/134bc57b83e78a7f954a0f078093e319739d42ea/lwjgl-freetype-3.4.3-mojang-2.15.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/f20ae220999240d484896d839694b02c2a655608/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.4.3/350f317eaf5295b1e53f6664ef5fdeeaaa7dcbf0/lwjgl-jemalloc-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.4.3/ca21b4b4c6d223907de645a18436ef6f677a5d4f/lwjgl-jemalloc-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.4.3/32b52cda5af6937a4e4bd321bdb83082025cb332/lwjgl-openal-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.4.3/7daa62f9f7b38b30e8a3d3bc7069e9b2e3cd52f0/lwjgl-openal-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.4.3/b81769ee48050f8c71e70839505f350bf9219d90/lwjgl-opengl-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.4.3/ec6fb42167943e94f7f0b14707c1737653c4044b/lwjgl-opengl-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-sdl/3.4.3/c02146735d6ff70d070c73532b435e5c893a346b/lwjgl-sdl-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-sdl/3.4.3/6ed1b80b7c211a491612c70e43f27ba1f42cccd0/lwjgl-sdl-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-shaderc/3.4.3/ba9fbc8fc4d50b3e4b436cc958ddb4abdb05867c/lwjgl-shaderc-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-shaderc/3.4.3/37faa5824f75901f4961e56805aedf68e13cf8b/lwjgl-shaderc-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-spvc/3.4.3/98e5b5ef5159100b26a169a9aed6c24e820e3eaa/lwjgl-spvc-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-spvc/3.4.3/709eb01deec4bdafb7634b125a63fd8de172fc50/lwjgl-spvc-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.4.3/cdce54785bd3758e44a81f345d6260774d921c78/lwjgl-stb-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.4.3/3878e44ce27c12791e570b5c8754ef3b68401dd3/lwjgl-stb-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vma/3.4.3/816a6ac87f1e447e5346ca0e7a1078353f51fbd6/lwjgl-vma-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vma/3.4.3/3a9a95d3e83f7fc49c6ed8d0e1c853b77662d90e/lwjgl-vma-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-vulkan/3.4.3/ffdaf1898192059f059d66f9fa37e3debcac10e0/lwjgl-vulkan-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.4.3/7ab5265a73d8a959ed62332d546536ae6be2f0d5/lwjgl-3.4.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.4.3/2800e134537db1a175eba41c430b1018eddc48f0/lwjgl-3.4.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.17/d9e58ac9c7779ba3bf8142aff6c830617a7fe60f/slf4j-api-2.0.17.jar:/home/runner/work/bpla-threat/bpla-threat/.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-clientOnly-1b0498e74c/26.3/minecraft-clientOnly-1b0498e74c-26.3.jar:/home/runner/work/bpla-threat/bpla-threat/.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-common-1b0498e74c/26.3/minecraft-common-1b0498e74c-26.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-kqueue/4.2.16.Final/dd9d41b06355a6a1815d902ee087a693aab83755/netty-transport-native-kqueue-4.2.16.Final-osx-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-kqueue/4.2.16.Final/ddb942cad6c0e978caa2215757512b36c5ffacec/netty-transport-native-kqueue-4.2.16.Final-osx-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-advancement-api-v1/1.0.1+38c7a2d55d/433bdaccc7b06f15ead341420b80052a0b6b644e/fabric-advancement-api-v1-1.0.1+38c7a2d55d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-transfer-api-v1/8.0.27+c8357e785d/8b0597b3d9e8fa1b09c4f1dfb7cbea28ba13aee2/fabric-transfer-api-v1-8.0.27+c8357e785d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-api-lookup-api-v1/2.0.24+3434d6d95d/29c412a6baf8e69bf71cab6b7a65b5096ff29a3/fabric-api-lookup-api-v1-2.0.24+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-block-api-v1/3.1.0+0ae6f9115d/78badf0c664259627830111f2ac0ad2f9f0ff2f7/fabric-block-api-v1-3.1.0+0ae6f9115d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-command-api-v2/3.1.2+fcdff87f5d/69de6c0f1f5926309dad2cd9569027a6d4d99493/fabric-command-api-v2-3.1.2+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-content-registries-v0/15.0.7+74ed1ea55d/3cd7be6f3d212f15a3a772b071547b92bde00418/fabric-content-registries-v0-15.0.7+74ed1ea55d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-data-generation-api-v1/27.4.3+187b64905d/785d84f57f365a0192ffe801ff9e3b7b6cb922ff/fabric-data-generation-api-v1-27.4.3+187b64905d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-convention-tags-v2/4.10.5+187b64905d/6b7801b6813bb7952cfca376bb06696656749e65/fabric-convention-tags-v2-4.10.5+187b64905d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-creative-tab-api-v1/5.0.22+fcdff87f5d/371df7f8dc913a39cf671333b76f9bae303f081d/fabric-creative-tab-api-v1-5.0.22+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-data-attachment-api-v1/2.2.35+af2d4d095d/ade8d22a76fc27a224a1bd2298a560bfd78262c8/fabric-data-attachment-api-v1-2.2.35+af2d4d095d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-debug-api-v1/1.0.5+5af7744b5d/ef466d3f3f8bbf7dc42feac31bc73e7a2fd6c816/fabric-debug-api-v1-1.0.5+5af7744b5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-dimensions-v1/5.1.20+5af7744b5d/f2e857615f63474a7e2c77377cfd0e95d991bb12/fabric-dimensions-v1-5.1.20+5af7744b5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-entity-events-v1/6.0.4+3434d6d95d/731754a9bdfc6784a41d8fb17cd6c08f58fe31e0/fabric-entity-events-v1-6.0.4+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-events-interaction-v0/5.3.10+b9b88df45d/df30a753c0bbc8d4ec6b8de231615cb3ac0c398c/fabric-events-interaction-v0-5.3.10+b9b88df45d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-game-rule-api-v1/4.0.10+3434d6d95d/3f73b9e94995f6f8a0d38955b98b67ac8d6bb089/fabric-game-rule-api-v1-4.0.10+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-gametest-api-v1/4.0.36+3434d6d95d/f992a8a5e1a4a3bad26b38501e5e990198bac015/fabric-gametest-api-v1-4.0.36+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-item-api-v1/14.8.1+8f511c9f5d/93ef86bd76e36d3bd99e5700085310d733d7ed2f/fabric-item-api-v1-14.8.1+8f511c9f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-recipe-api-v1/10.0.12+b9b88df45d/1bad1851b767eba3c9308a969924c2948e1f7ecf/fabric-recipe-api-v1-10.0.12+b9b88df45d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-model-loading-api-v1/8.1.1+54bb04825d/6b71a899bcbd1f23d85aab9b8a91c51ecc29fa2/fabric-model-loading-api-v1-8.1.1+54bb04825d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-renderer-indigo/9.1.27+b9d63e335d/473a7522d4edbcf692d940637be91ef2f7d9507c/fabric-renderer-indigo-9.1.27+b9d63e335d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-renderer-api-v1/17.0.19+79385d0b5d/a8498418afe20d97d1cb7fb640a7f46eb9d337c/fabric-renderer-api-v1-17.0.19+79385d0b5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-rendering-v1/27.3.1+28694c565d/2c6e455ee5b20ea5e037033694a49baad92248f7/fabric-rendering-v1-27.3.1+28694c565d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-lifecycle-events-v1/4.1.9+ffef5f675d/4184b98a6c1dbfcf6c63dab29cf7f5812d9eaf73/fabric-lifecycle-events-v1-4.1.9+ffef5f675d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-loot-api-v3/4.0.9+4068fd645d/f9e786de7c0bbbe75e9910225c242044eb82124e/fabric-loot-api-v3-4.0.9+4068fd645d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-menu-api-v1/2.0.31+ed66f0a35d/4f8ddcb7f457725fcb6572a5d0c59fcae96c1d64/fabric-menu-api-v1-2.0.31+ed66f0a35d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-message-api-v1/7.1.0+3e5b46335d/2e6186302e0c60f266676656448dea9852800ef4/fabric-message-api-v1-7.1.0+3e5b46335d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-client-gametest-api-v1/6.0.12+131f8d475d/fbec75ee7a6fec75537edb40f8da950ae2fea3ea/fabric-client-gametest-api-v1-6.0.12+131f8d475d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-particles-v1/5.0.28+3434d6d95d/6cc6ed92e208a18de25cfbd3e1f42843b6348f49/fabric-particles-v1-5.0.28+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-biome-api-v1/20.2.0+423307765d/218945b1b53eaebe02cf6b0dc2540804b982ef8c/fabric-biome-api-v1-20.2.0+423307765d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-object-builder-api-v1/24.1.13+e2f63d3e5d/455bb4348402e1a4e844fd2fc506aca729a98a59/fabric-object-builder-api-v1-24.1.13+e2f63d3e5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-registry-sync-v0/8.0.5+1ca9f6365d/3b3352384acdb8a5e89cbd87608f0ba3902c711f/fabric-registry-sync-v0-8.0.5+1ca9f6365d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-networking-api-v1/6.4.1+c58129785d/da15ba8755f95e3ab970a85447a16087f89a4a18/fabric-networking-api-v1-6.4.1+c58129785d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-permission-api-v1/1.0.8+fcdff87f5d/b5ffb6d1e882755032aa6b79265e32699be57c88/fabric-permission-api-v1-1.0.8+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-rendering-fluids-v1/6.0.6+3434d6d95d/f346710e5fb0751998cb84d4772b1b2827e1ad57/fabric-rendering-fluids-v1-6.0.6+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-tag-api-v1/2.1.11+fcdff87f5d/2c1ea8299e11e952a247fa5306c16258db02d671/fabric-tag-api-v1-2.1.11+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-resource-loader-v0/3.3.27+4fc5413f5d/ec93f58d3518b306cc1a9093ff5d00a3b31cc91/fabric-resource-loader-v0-3.3.27+4fc5413f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-resource-loader-v1/3.1.0+5af7744b5d/b012d538fada37b3dfaaf6df7f3e5f85e9d452fe/fabric-resource-loader-v1-3.1.0+5af7744b5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-screen-api-v1/5.2.4+48607d035d/43207d0cbe1a0098cc0281b62a9a246f05771f9d/fabric-screen-api-v1-5.2.4+48607d035d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-api-base/2.0.6+fcdff87f5d/449053de5093613bbdf6d439bedd431a7ad77da2/fabric-api-base-2.0.6+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-block-getter-api-v2/2.0.9+3434d6d95d/56fd2980cfdb2e557bd51dfa743d92bb7befcdb6/fabric-block-getter-api-v2-2.0.9+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-crash-report-info-v1/1.0.7+fcdff87f5d/a5531952f47841e359bc2ca8cb807add8c76c5c5/fabric-crash-report-info-v1-1.0.7+fcdff87f5d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-key-mapping-api-v1/2.0.8+3434d6d95d/89eb86ef13d05ebc9f725f0c55d9db69abc6fc06/fabric-key-mapping-api-v1-2.0.8+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-resource-conditions-api-v1/6.2.1+fd3b1d565d/28d95be49e5a89f782677a5632ea5e7fd448f972/fabric-resource-conditions-api-v1-6.2.1+fd3b1d565d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-serialization-api-v1/2.0.8+bb0d41e65d/234852a5eaea94ebd39a09fc534d3d67dd5ca7a2/fabric-serialization-api-v1-2.0.8+bb0d41e65d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-sound-api-v1/2.0.7+3434d6d95d/59e460c1b9e943d662fd0827f0461ff60b7f23d1/fabric-sound-api-v1-2.0.7+3434d6d95d.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-transitive-access-wideners-v1/8.1.17+e2f63d3e5d/eb9aed7b62534cc1d3dd2fc55410656de6ad3673/fabric-transitive-access-wideners-v1-8.1.17+e2f63d3e5d.jar:/home/runner/work/bpla-threat/bpla-threat/build/classes/java/main:/home/runner/work/bpla-threat/bpla-threat/build/resources/main:/home/runner/work/bpla-threat/bpla-threat/build/classes/java/client:/home/runner/work/bpla-threat/bpla-threat/build/resources/client)
+		at knot//com.sun.jna.Native.extractFromResourcePath(Native.java:1141)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297)
+		... 12 more
+[04:21:34] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, vanilla, bpla_threat, fabric-advancement-api-v1, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-getter-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-creative-tab-api-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-debug-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-key-mapping-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v3, fabric-menu-api-v1, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-permission-api-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader
+[04:21:34] [Worker-Main-2/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
+[04:21:34] [Worker-Main-1/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
+[04:21:35] [Worker-Main-2/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+[04:21:37] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at knot//com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:274)
+	at knot//com.mojang.blaze3d.audio.Library.init(Library.java:149)
+	at knot//net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:121)
+	at knot//net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:110)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:122)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:41)
+	at knot//net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:15)
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:739)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:503)
+	at knot//net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$prepareTasks$3(SimpleReloadInstance.java:59)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:173)
+	at knot//net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:147)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:127)
+	at knot//net.minecraft.client.Minecraft.runTick(Minecraft.java:1240)
+	at knot//net.minecraft.client.Minecraft.run$mixinextras$wrapped$270(Minecraft.java:967)
+	at knot//net.minecraft.client.Minecraft.mixinextras$bridge$run$mixinextras$wrapped$270$271(Minecraft.java)
+	at knot//net.minecraft.client.Minecraft.wrapMethod$zmj000$fabric-client-gametest-api-v1$onRun(Minecraft.java:4728)
+	at knot//net.minecraft.client.Minecraft.run(Minecraft.java)
+	at knot//net.minecraft.client.main.Main.main(Main.java:292)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+[04:21:37] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[04:21:37] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[04:21:37] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[04:21:37] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[04:21:37] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[04:21:37] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[04:21:37] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[04:21:37] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[04:21:37] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[04:21:37] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[04:21:37] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[04:21:37] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[04:21:38] [Download-2/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[04:21:40] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] hideGui not found
+[04:21:41] [Worker-Main-1/INFO] (Minecraft) Loaded 1890 advancements
+[04:21:41] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.GenericMessageScreen@2a22ca22
+[04:21:42] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 67 new biomes in 1.342 ms
+[04:21:42] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 26.3
+[04:21:42] [Server thread/INFO] (Minecraft) Generating keypair
+[04:21:42] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[04:21:42] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[04:21:42] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[04:21:42] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04:21:42] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04:21:42] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/bpla_threat:training_camp
+[04:21:42] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04:21:42] [Server thread/WARN] (TranslationConventionLogWarnings) 
+	Dev warning - Untranslated Item Tags detected. Please translate your item tags so other mods such as recipe viewers can properly display your tag's name.
+	The format desired is tag.item.<namespace>.<path> for the translation key with slashes in path turned into periods.
+	To disable this message, set this system property in your runs: `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=SILENCED`.
+	To see individual untranslated item tags found, set the system property to `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=VERBOSE`.
+	Default is `SHORT`.
+
+[04:21:42] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:42] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:43] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:43] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:43] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:43] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:43] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:43] [Server thread/INFO] (Minecraft) Loading 48 chunks for player spawn...
+[04:21:43] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[04:21:43] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:43] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[04:21:43] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:43] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:43] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:43] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:43] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:43] [Server thread/INFO] (Minecraft) Time elapsed: 1465 ms
+[04:21:43] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:44] [Server thread/INFO] (Minecraft) Player0[local:E:8d202b4d] logged in with entity id 1 at (0.5, -60.0, 0.5)
+[04:21:44] [Server thread/INFO] (Minecraft) System chat: Player0 joined the game
+[04:21:44] [Server thread/INFO] (Minecraft) Changing view distance to 12, from 10
+[04:21:44] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[04:21:44] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:44] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[04:21:44] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:44] [Render thread/WARN] (Minecraft) Requested post effect does not exist: minecraft:end_of_frame
+[04:21:44] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[04:21:44] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:44] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[04:21:44] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:44] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[04:21:44] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:44] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[04:21:44] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[04:21:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:45] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[04:21:45] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[04:21:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:45] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[04:21:45] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[04:21:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@7e000626
+[04:21:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[04:21:45] [Server thread/INFO] (Minecraft) System chat: Set Player0's game mode to Spectator Mode
+[04:21:45] [Server thread/INFO] (Minecraft) System chat: Set minecraft:overworld to time marker minecraft:noon
+[04:21:45] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Spectator Mode
+[04:21:45] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[04:21:45] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[04:21:46] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[04:21:46] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[04:21:48] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[04:21:48] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[04:21:53] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[04:21:53] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[04:21:55] [Test thread/INFO] (Minecraft) [STDOUT]: [shots] F1 pressed
+[04:21:55] [Server thread/INFO] (Minecraft) System chat: Marked 25 chunks in minecraft:overworld from [-21, -21] to [-17, -17] to be force loaded
+[04:21:55] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -299.500000, 120.000000, -299.500000
+[04:21:59] [Test thread/INFO] (Minecraft) [STDOUT]: [shots] tcc ground -60
+[04:21:59] [Server thread/INFO] (Minecraft) System chat: Summoned new Працівник ТЦК
+[04:21:59] [Server thread/INFO] (Minecraft) System chat: Summoned new Працівник ТЦК
+[04:21:59] [Server thread/INFO] (Minecraft) System chat: Summoned new Працівник ТЦК
+[04:21:59] [Server thread/INFO] (Minecraft) System chat: Summoned new Працівник ТЦК
+[04:21:59] [Server thread/INFO] (Minecraft) System chat: Summoned new Працівник ТЦК
+[04:21:59] [Server thread/INFO] (Minecraft) System chat: Summoned new Бус ТЦК
+[04:21:59] [Server thread/INFO] (Minecraft) System chat: Summoned new Villager
+[04:21:59] [Server thread/INFO] (Minecraft) System chat: Summoned new Працівник ТЦК
+[04:22:01] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -299.500000, -58.400000, -304.500000
+[04:22:02] [Test thread/INFO] (Minecraft) [STDOUT]: [shots] waitForChunksRender not found
+[04:22:03] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:22:03] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -299.500000, -58.300000, -302.200000
+[04:22:04] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:22:04] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 256 reached during a single frame. New capacity will be 512.
+[04:22:04] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 256 reached during a single frame. New capacity will be 512.
+[04:22:05] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -299.500000, -58.400000, -296.000000
+[04:22:06] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:22:06] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -299.500000, -58.500000, -278.500000
+[04:22:08] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:22:08] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -298.500000, -58.400000, -293.000000
+[04:22:10] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:22:10] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -307.500000, -58.400000, -285.500000
+[04:22:12] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:22:12] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -292.500000, -58.400000, -285.500000
+[04:22:13] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:22:14] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -305.500000, -57.400000, -290.500000
+[04:22:15] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:22:15] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -288.000000, -57.000000, -298.000000
+[04:22:17] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:22:17] [Server thread/INFO] (Minecraft) System chat: Summoned new Працівник ТЦК
+[04:22:17] [Server thread/INFO] (Minecraft) System chat: Summoned new Працівник ТЦК
+[04:22:17] [Server thread/INFO] (Minecraft) System chat: Summoned new Працівник ТЦК
+[04:22:17] [Server thread/INFO] (Minecraft) System chat: Summoned new Працівник ТЦК
+[04:22:17] [Server thread/INFO] (Minecraft) System chat: Summoned new Працівник ТЦК
+[04:22:17] [Server thread/INFO] (Minecraft) System chat: Summoned new Працівник ТЦК
+[04:22:17] [Server thread/INFO] (Minecraft) System chat: Summoned new Працівник ТЦК
+[04:22:17] [Server thread/INFO] (Minecraft) System chat: Summoned new Працівник ТЦК
+[04:22:17] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -280.000000, -58.350000, -304.200000
+[04:22:19] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:22:19] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -281.200000, -58.300000, -302.300000
+[04:22:19] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2006ms or 40 ticks behind
+[04:22:20] [Server thread/INFO] (Minecraft) System chat: Set Player0's game mode to Creative Mode
+[04:22:20] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -299.500000, -60.000000, -287.500000
+[04:22:20] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[04:22:21] [Server thread/INFO] (Minecraft) System chat: Player0 started riding Бус ТЦК
+[04:22:22] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -299.050000, -60.220000, -285.375000
+[04:22:23] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:22:23] [Server thread/INFO] (Minecraft) System chat: Set Player0's game mode to Spectator Mode
+[04:22:23] [Server thread/WARN] (bpla_threat) Майдан: неизвестный блок minecraft:polished_andesite_wall
+[04:22:23] [Server thread/WARN] (bpla_threat) Майдан: неизвестный блок minecraft:black_stained_iron_bars
+[04:22:23] [Server thread/WARN] (bpla_threat) Майдан: неизвестный блок minecraft:polished_andesite_wall
+[04:22:23] [Server thread/INFO] (bpla_threat) Майдан: данных блоков 22, картин и рамок 190, деревьев 0
+[04:22:23] [Server thread/INFO] (bpla_threat) Майдан загружен: 300x56x248, палитра 325, сундуков 21, табличек 151, людей 75
+[04:22:23] [Server thread/INFO] (bpla_threat) [CAMP] building 320 chunks
+[04:22:23] [Server thread/INFO] (Minecraft) System chat: Учебка строится (несколько секунд).
+[04:22:23] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Spectator Mode
+[04:22:24] [Server thread/INFO] (bpla_threat) Майдан: данных блоков 748, картин и рамок 2077, деревьев 0
+[04:22:24] [Server thread/INFO] (bpla_threat) Майдан загружен: 344x120x280, палитра 572, сундуков 4769, табличек 394, людей 831
+[04:22:32] [Server thread/INFO] (bpla_threat) [CAMP] built
+[04:22:32] [Server thread/INFO] (bpla_threat) [CAMP] people spawned: 75
+[04:22:33] [Test thread/INFO] (Minecraft) [STDOUT]: [shots] camp built: true
+[04:22:33] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.000000, 110.000000, 138.000000
+[04:22:41] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:22:41] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 512 reached during a single frame. New capacity will be 1024.
+[04:22:41] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -132.000000, 87.000000, -106.000000
+[04:22:42] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7469ms or 149 ticks behind
+[04:22:48] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:22:49] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.000000, 48.500000, 103.000000
+[04:22:53] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:22:53] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 1024 reached during a single frame. New capacity will be 2048.
+[04:22:53] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 512 reached during a single frame. New capacity will be 1024.
+[04:22:53] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[04:22:53] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 14.500000, 46.600000, 80.500000
+[04:22:58] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:22:58] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -86.000000, 48.000000, -48.000000
+[04:23:02] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5317ms or 106 ticks behind
+[04:23:02] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:23:03] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -102.500000, 50.600000, -79.500000
+[04:23:09] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:23:09] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 8.500000, 51.000000, 48.000000
+[04:23:14] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:23:14] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -46.000000, 49.000000, 63.500000
+[04:23:20] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:23:20] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -109.000000, 48.000000, 63.500000
+[04:23:26] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:23:26] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -109.000000, 57.000000, -87.000000
+[04:23:31] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 13523ms or 270 ticks behind
+[04:23:32] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:23:33] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 75.500000, 45.000000, -23.500000
+[04:23:39] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:23:39] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Command Buffer, capacity limit of 2048 reached during a single frame. New capacity will be 4096.
+[04:23:39] [Render thread/INFO] (Minecraft) Resizing Chunk Sections Instanced, capacity limit of 1024 reached during a single frame. New capacity will be 2048.
+[04:23:39] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 40.000000, 65.000000, -50.000000
+[04:23:46] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:23:47] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -31.000000, 54.000000, 16.000000
+[04:23:52] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:23:52] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -70.000000, 53.000000, -54.000000
+[04:23:56] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:23:57] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -28.000000, 52.000000, 73.000000
+[04:24:00] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 14116ms or 282 ticks behind
+[04:24:02] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:24:02] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 95.500000, 48.500000, 23.000000
+[04:24:08] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:24:08] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 66.500000, 48.500000, 22.000000
+[04:24:14] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:24:14] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 112.000000, 52.000000, 66.000000
+[04:24:21] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:24:21] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -6.500000, 45.000000, -41.500000
+[04:24:27] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:24:28] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 63.500000, 45.200000, -77.800000
+[04:24:31] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16050ms or 321 ticks behind
+[04:24:34] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:24:35] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 18.500000, 45.300000, 84.000000
+[04:24:40] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:24:41] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 53.500000, 56.000000, 55.500000
+[04:24:47] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:24:48] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -104.500000, 46.600000, -74.500000
+[04:24:53] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:24:53] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 59.500000, 55.200000, -77.800000
+[04:24:59] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:25:00] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 62.500000, 46.600000, -38.500000
+[04:25:02] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 16093ms or 321 ticks behind
+[04:25:07] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:25:07] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 50.000000, 57.000000, 86.000000
+[04:25:12] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:25:12] [Server thread/INFO] (Minecraft) System chat: Set minecraft:overworld to time marker minecraft:midnight
+[04:25:12] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.000000, 69.000000, 44.000000
+[04:25:24] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:25:25] [Server thread/INFO] (Minecraft) System chat: Set minecraft:overworld to time marker minecraft:noon
+[04:25:25] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to -299.500000, -59.000000, -289.500000
+[04:25:27] [Server thread/INFO] (Minecraft) System chat: Set Player0's game mode to Survival Mode
+[04:25:27] [Server thread/INFO] (Minecraft) System chat: Gave 1 [Diamond Sword] to Player0
+[04:25:27] [Server thread/INFO] (Minecraft) System chat: Gave 5 [Bread] to Player0
+[04:25:27] [Server thread/INFO] (bpla_threat) [CAMP] stashed 2 stacks
+[04:25:27] [Server thread/INFO] (bpla_threat) [CAMP] session started, weak spot 0
+[04:25:27] [Server thread/INFO] (bpla_threat) [CAMP] player Player0 brought to camp, deadline in 60000 ticks
+[04:25:27] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Survival Mode
+[04:25:27] [Render thread/WARN] (Minecraft) Received passengers for unknown entity
+[04:25:27] [Render thread/INFO] (Minecraft) Loaded 9 advancements
+[04:25:28] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 11620ms or 232 ticks behind
+[04:25:36] [Render thread/INFO] (Minecraft) [System] [CHAT] Твої речі здали в камеру схову (штаб, 1 поверх). Видали форму та повістку.
+[04:25:36] [Render thread/INFO] (Minecraft) [System] [CHAT] Пройди ВЛК через КПП. Звідси треба вибиратися — за пару днів буде пізно.
+[04:25:36] [Server thread/INFO] (Minecraft) Player Player0 standing on air - force-sending blocks below
+[04:25:49] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5177ms or 103 ticks behind
+[04:25:59] [Test thread/INFO] (Minecraft) [STDOUT]: [shots] F1 pressed
+[04:25:59] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 14.500000, 45.000000, 73.500000
+[04:25:59] [Render thread/INFO] (Minecraft) Loaded 12 advancements
+[04:26:02] [Server thread/INFO] (bpla_threat) CAMP_STATUS Учебка: построена=true строится=false, игроков 1, слабое место 0, обстрел через 59503 т., этап 0, розшук 0
+[04:26:02] [Server thread/INFO] (Minecraft) System chat: Учебка: построена=true строится=false, игроков 1, слабое место 0, обстрел через 59503 т., этап 0, розшук 0
+[04:26:02] [Server thread/INFO] (Minecraft) System chat: Player0 has reached the goal [Втеча з учебки]
+[04:26:02] [Server thread/INFO] (bpla_threat) [CAMP] Player0 escaped via command
+[04:26:02] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 has reached the goal [Втеча з учебки]
+[04:26:02] [Render thread/INFO] (Minecraft) [System] [CHAT] Речі з шафки передадуть додому за добу.
+[04:26:02] [Render thread/INFO] (Minecraft) [System] [CHAT] Ти в розшуку (СЗЧ) на 3 дні. Патрулі ТЦК шукатимуть тебе всюди.
+[04:26:02] [Render thread/INFO] (Minecraft) Loaded 20 advancements
+[04:26:05] [Server thread/INFO] (bpla_threat) PERF camp_tour_and_ride ticks=200 mspt_avg=9.83 p95=16.47 max=119.33 | mod: threat=0.836 maidan=0.080 raids=0.053 camp=38.601 concert=0.041 tcc_ai=10.590 | entities=17 tcc=14 protesters=0 drones=0
+[04:26:05] [Server thread/INFO] (Minecraft) System chat: PERF camp_tour_and_ride ticks=200 mspt_avg=9.83 p95=16.47 max=119.33 | mod: threat=0.836 maidan=0.080 raids=0.053 camp=38.601 concert=0.041 tcc_ai=10.590 | entities=17 tcc=14 protesters=0 drones=0
+[04:26:05] [Test thread/INFO] (Minecraft) [STDOUT]: [shots] F1 pressed
+[04:26:05] [Server thread/INFO] (Minecraft) System chat: Set Player0's game mode to Spectator Mode
+[04:26:06] [Server thread/INFO] (Minecraft) System chat: Marked 121 chunks in minecraft:overworld from [20, 20] to [30, 30] to be force loaded
+[04:26:06] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 400.500000, 120.000000, 400.500000
+[04:26:06] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Spectator Mode
+[04:26:09] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5117ms or 102 ticks behind
+[04:26:10] [Server thread/INFO] (Minecraft) System chat: Summoned new Villager
+[04:26:10] [Server thread/INFO] (Minecraft) System chat: Summoned new Villager
+[04:26:10] [Server thread/INFO] (Minecraft) System chat: Summoned new Villager
+[04:26:10] [Server thread/INFO] (Minecraft) System chat: Summoned new Villager
+[04:26:10] [Server thread/INFO] (Minecraft) System chat: Summoned new Villager
+[04:26:10] [Server thread/INFO] (Minecraft) System chat: Summoned new Villager
+[04:26:10] [Server thread/INFO] (Minecraft) System chat: Summoned new Villager
+[04:26:10] [Server thread/INFO] (bpla_threat) [TCC] raid started at 400, -60, 403 residents=7 members=8 quota=4 route=45
+[04:26:10] [Server thread/INFO] (bpla_threat) TCC_RAID ok
+[04:26:10] [Server thread/INFO] (Minecraft) System chat: Облава ТЦК началась: бус едет.
+[04:26:10] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 396.500000, -51.000000, 386.500000
+[04:26:18] [Server thread/INFO] (bpla_threat) [TCC] bus parked at 412, -60, 403
+[04:26:29] [Server thread/INFO] (Minecraft) System chat: Set Player0's game mode to Survival Mode
+[04:26:29] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 404.500000, -60.000000, 398.500000
+[04:26:29] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Survival Mode
+[04:26:31] [Server thread/INFO] (bpla_threat) [TCC] document check of Player0
+[04:26:31] [Render thread/INFO] (Minecraft) [System] [CHAT] Працівник ТЦК: «О, а тебе ми знаємо. СЗЧ!»
+[04:26:31] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:26:33] [Server thread/INFO] (bpla_threat) [TCC] player Player0 detained
+[04:26:33] [Render thread/INFO] (Minecraft) [System] [CHAT] Працівник ТЦК: «Вам треба уточнити дані. В бус.»
+[04:26:36] [Server thread/INFO] (Minecraft) System chat: Player0 has made the advancement [Бусифікація]
+[04:26:36] [Server thread/INFO] (bpla_threat) [TCC] player Player0 put into the bus
+[04:26:37] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 has made the advancement [Бусифікація]
+[04:26:37] [Render thread/INFO] (Minecraft) Loaded 20 advancements
+[04:26:37] [Server thread/INFO] (bpla_threat) PERF raid_with_player ticks=200 mspt_avg=3.49 p95=4.63 max=13.25 | mod: tcc_ai=0.476 threat=0.025 maidan=0.013 raids=0.101 camp=0.080 concert=0.007 | entities=33 tcc=22 protesters=0 drones=0
+[04:26:37] [Server thread/INFO] (Minecraft) System chat: PERF raid_with_player ticks=200 mspt_avg=3.49 p95=4.63 max=13.25 | mod: tcc_ai=0.476 threat=0.025 maidan=0.013 raids=0.101 camp=0.080 concert=0.007 | entities=33 tcc=22 protesters=0 drones=0
+[04:26:43] [Server thread/INFO] (bpla_threat) TCC_STATUS Облава #106607: ACTIVE, работников 8/8 живы 8, забрали 1/4, в бусе игроков 1, центр 400, -60, 403
+[04:26:43] [Server thread/INFO] (Minecraft) System chat: Облава #106607: ACTIVE, работников 8/8 живы 8, забрали 1/4, в бусе игроков 1, центр 400, -60, 403
+[04:26:49] [Server thread/INFO] (bpla_threat) [TCC] villager taken 2/4
+[04:26:49] [Render thread/INFO] (Minecraft) [System] [CHAT] ТЦК забрали жителя (2/4)
+[04:26:52] [Server thread/INFO] (bpla_threat) [TCC] retreat taken=2
+[04:26:52] [Render thread/INFO] (Minecraft) [System] [CHAT] ТЦК повертаються до буса.
+[04:26:57] [Server thread/INFO] (bpla_threat) [TCC] villager taken 3/4
+[04:26:57] [Render thread/INFO] (Minecraft) [System] [CHAT] ТЦК забрали жителя (3/4)
+[04:26:57] [Server thread/INFO] (bpla_threat) [TCC] bus leaving villagers=2 players=1
+[04:27:03] [Server thread/INFO] (bpla_threat) [CAMP] stashed 8 stacks
+[04:27:03] [Server thread/INFO] (bpla_threat) [CAMP] session started, weak spot 2
+[04:27:03] [Server thread/INFO] (bpla_threat) [CAMP] player Player0 brought to camp, deadline in 36000 ticks
+[04:27:03] [Server thread/INFO] (bpla_threat) [TCC] raid finished, villagers taken=2
+[04:27:03] [Render thread/WARN] (Minecraft) Received passengers for unknown entity
+[04:27:04] [Test thread/INFO] (Minecraft) [STDOUT]: [shots] delivered by raid: true
+[04:27:12] [Render thread/INFO] (Minecraft) [System] [CHAT] Твої речі здали в камеру схову (штаб, 1 поверх). Видали форму та повістку.
+[04:27:12] [Render thread/INFO] (Minecraft) [System] [CHAT] Знову тут. Цього разу часу менше — доба.
+[04:27:15] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2012ms or 40 ticks behind
+[04:27:35] [Server thread/INFO] (Minecraft) System chat: Player0 was killed
+[04:27:35] [Server thread/INFO] (bpla_threat) [CAMP] Player0 died in camp, will revive there
+[04:27:35] [Server thread/INFO] (Minecraft) System chat: Killed Player0
+[04:27:35] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 was killed
+[04:27:37] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7020ms or 140 ticks behind
+[04:27:38] [Server thread/INFO] (bpla_threat) [CAMP] Player0 revived in camp
+[04:27:54] [Server thread/INFO] (bpla_threat) PERF camp_with_player ticks=200 mspt_avg=12.24 p95=16.87 max=49.65 | mod: tcc_ai=2.970 threat=0.107 maidan=0.026 raids=0.044 camp=0.201 concert=0.013 | entities=1487 tcc=92 protesters=0 drones=0
+[04:27:54] [Server thread/INFO] (Minecraft) System chat: PERF camp_with_player ticks=200 mspt_avg=12.24 p95=16.87 max=49.65 | mod: tcc_ai=2.970 threat=0.107 maidan=0.026 raids=0.044 camp=0.201 concert=0.013 | entities=1487 tcc=92 protesters=0 drones=0
+[04:27:54] [Server thread/INFO] (bpla_threat) CAMP_STATUS Учебка: построена=true строится=false, игроков 1, слабое место 2, обстрел через 35210 т., этап 0, розшук 0
+[04:27:54] [Server thread/INFO] (Minecraft) System chat: Учебка: построена=true строится=false, игроков 1, слабое место 2, обстрел через 35210 т., этап 0, розшук 0
+[04:27:54] [Server thread/INFO] (Minecraft) System chat: Applied effect Resistance to Player0
+[04:27:54] [Server thread/INFO] (Minecraft) System chat: Successfully filled 9 block(s)
+[04:27:54] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.500000, 75.000000, 66.500000
+[04:27:54] [Server thread/INFO] (Minecraft) System chat: Тревога в учебке через минуту, затем удар.
+[04:27:56] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4028ms or 80 ticks behind
+[04:28:02] [Server thread/INFO] (bpla_threat) [CAMP] strike alert
+[04:28:20] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8970ms or 179 ticks behind
+[04:28:43] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8506ms or 170 ticks behind
+[04:29:07] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8905ms or 178 ticks behind
+[04:29:30] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8249ms or 164 ticks behind
+[04:29:37] [Server thread/INFO] (bpla_threat) [CAMP] strike
+[04:29:54] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8816ms or 176 ticks behind
+[04:29:56] [Server thread/INFO] (bpla_threat) PERF camp_strike ticks=200 mspt_avg=13.89 p95=17.87 max=53.31 | mod: tcc_ai=4.825 threat=0.269 maidan=0.025 raids=0.012 camp=0.608 concert=0.009 | entities=1511 tcc=92 protesters=0 drones=0
+[04:29:56] [Server thread/INFO] (Minecraft) System chat: PERF camp_strike ticks=200 mspt_avg=13.89 p95=17.87 max=53.31 | mod: tcc_ai=4.825 threat=0.269 maidan=0.025 raids=0.012 camp=0.608 concert=0.009 | entities=1511 tcc=92 protesters=0 drones=0
+[04:30:02] [Server thread/INFO] (Minecraft) System chat: Player0 has made the advancement [Не встиг]
+[04:30:02] [Server thread/INFO] (Minecraft) System chat: Player0 загинув під час обстрілу навчального центру
+[04:30:02] [Server thread/INFO] (bpla_threat) [CAMP] Player0 died in the strike
+[04:30:02] [Server thread/INFO] (bpla_threat) [CAMP] building 320 chunks
+[04:30:02] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 has made the advancement [Не встиг]
+[04:30:02] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 загинув під час обстрілу навчального центру
+[04:30:02] [Server thread/INFO] (Minecraft) Named entity TccEntity['Новобранець'/13558, l='ServerLevel[New World]', x=32.17, y=45.00, z=-46.83] died: Новобранець was blown up by Ballistic missile
+[04:30:03] [Render thread/INFO] (Minecraft) Loaded 21 advancements
+[04:30:07] [Render thread/INFO] (Minecraft) [System] [CHAT] Тобі передали речі з учебки.
+[04:30:07] [Server thread/INFO] (bpla_threat) [CAMP] built
+[04:30:07] [Server thread/INFO] (bpla_threat) [CAMP] people spawned: 75
+[04:30:12] [Server thread/INFO] (bpla_threat) CAMP_STATUS Учебка: построена=true строится=false, игроков 0, слабое место 1, обстрел через —, этап 0, розшук 0
+[04:30:12] [Server thread/INFO] (Minecraft) System chat: Учебка: построена=true строится=false, игроков 0, слабое место 1, обстрел через —, этап 0, розшук 0
+[04:30:12] [Server thread/INFO] (Minecraft) System chat: Set Player0's game mode to Spectator Mode
+[04:30:12] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.500000, 110.000000, 138.500000
+[04:30:12] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Spectator Mode
+[04:30:14] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5239ms or 104 ticks behind
+[04:30:32] [Server thread/INFO] (bpla_threat) TCC_STATUS Облавы нет. Задержанных: 0. Ждут возвращения: 2
+[04:30:32] [Server thread/INFO] (Minecraft) System chat: Облавы нет. Задержанных: 0. Ждут возвращения: 2
+[04:30:32] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 396.500000, -51.000000, 386.500000
+[04:30:32] [Server thread/INFO] (Minecraft) System chat: Забранные жители скоро вернутся (когда рядом будет игрок).
+[04:30:35] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5480ms or 109 ticks behind
+[04:30:36] [Server thread/INFO] (bpla_threat) [TCC] villager returned near 409, -60, 400
+[04:30:36] [Server thread/INFO] (bpla_threat) [TCC] villager returned near 408, -60, 400
+[04:30:36] [Render thread/INFO] (Minecraft) [System] [CHAT] Villager · Поранений повернувся з учебки
+[04:30:36] [Render thread/INFO] (Minecraft) [System] [CHAT] Villager · Повернувся повернувся з учебки
+[04:30:45] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 398.500000, -57.000000, 394.500000
+[04:30:47] [Server thread/INFO] (Minecraft) System chat: Set minecraft:overworld to 6000 tick(s)
+[04:30:47] [Server thread/INFO] (bpla_threat) [CONCERT] van coming to 400, -60, 406 (command), look 0
+[04:30:47] [Server thread/INFO] (bpla_threat) [CONCERT] command start: ok
+[04:30:47] [Server thread/INFO] (Minecraft) System chat: Гастрольный фургон выехал. Статус: /bpla concert status
+[04:30:47] [Server thread/INFO] (bpla_threat) CONCERT_STATUS Концерт: ?, фаза ARRIVING, трек 1, повод command
+[04:30:47] [Server thread/INFO] (Minecraft) System chat: Концерт: ?, фаза ARRIVING, трек 1, повод command
+[04:30:47] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 394.500000, -50.000000, 388.500000
+[04:30:47] [Render thread/INFO] (Minecraft) [System] [CHAT] Гастрольний фургон Срібна Зірка прямує до вас — буде концерт!
+[04:30:54] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:30:55] [Server thread/INFO] (bpla_threat) [CONCERT] van parked, troupe out
+[04:30:57] [Server thread/INFO] (bpla_threat) [CONCERT] show starts: track 1 (72 s, 120 bpm)
+[04:30:57] [Server thread/INFO] (bpla_threat) CONCERT_STATUS Концерт: 413, -60, 401, фаза SHOW, трек 1, повод command
+[04:30:57] [Server thread/INFO] (Minecraft) System chat: Концерт: 413, -60, 401, фаза SHOW, трек 1, повод command
+[04:30:58] [Server thread/INFO] (Minecraft) System chat: Player0 has reached the goal [Свято на селі]
+[04:30:58] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 has reached the goal [Свято на селі]
+[04:30:58] [Render thread/INFO] (Minecraft) Loaded 34 advancements
+[04:31:01] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 413.500000, -55.500000, 390.450000
+[04:31:03] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:31:03] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 413.500000, -58.100000, 396.950000
+[04:31:13] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:31:13] [Server thread/INFO] (bpla_threat) PERF concert ticks=200 mspt_avg=2.68 p95=3.39 max=4.41 | mod: tcc_ai=0.589 threat=0.081 maidan=0.013 raids=0.045 camp=1.802 concert=0.071 | entities=30 tcc=14 protesters=0 drones=0
+[04:31:13] [Server thread/INFO] (Minecraft) System chat: PERF concert ticks=200 mspt_avg=2.68 p95=3.39 max=4.41 | mod: tcc_ai=0.589 threat=0.081 maidan=0.013 raids=0.045 camp=1.802 concert=0.071 | entities=30 tcc=14 protesters=0 drones=0
+[04:31:27] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 410.500000, -57.400000, 393.450000
+[04:31:28] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:32:11] [Server thread/INFO] (bpla_threat) [CONCERT] finale, gifts for 0 players
+[04:32:13] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:32:16] [Server thread/INFO] (bpla_threat) [CONCERT] van leaving
+[04:32:23] [Server thread/INFO] (bpla_threat) [CONCERT] finished: left
+[04:32:24] [Server thread/INFO] (bpla_threat) CONCERT_STATUS Концерта нет
+[04:32:24] [Server thread/INFO] (Minecraft) System chat: Концерта нет
+[04:32:24] [Server thread/INFO] (Minecraft) System chat: Summoned new Срібна Зірка
+[04:32:24] [Server thread/INFO] (Minecraft) System chat: Summoned new Танцівниця
+[04:32:24] [Server thread/INFO] (Minecraft) System chat: Summoned new Танцівник
+[04:32:24] [Server thread/INFO] (Minecraft) System chat: Summoned new Танцівниця
+[04:32:24] [Server thread/INFO] (Minecraft) System chat: Summoned new Танцівник
+[04:32:24] [Server thread/INFO] (Minecraft) System chat: Only one entity is allowed, but the provided selector allows more than one
+[04:32:24] [Server thread/INFO] (Minecraft) System chat: execute positioned 430 -60 370 run rotate @e[type=bpla_threat:performer,distance=..12] 180 0<--[HERE]
+[04:32:24] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 430.500000, -57.600000, 363.500000
+[04:32:26] [Render thread/INFO] (Minecraft) [STDOUT]: [shots] clearChat failed java.lang.NoSuchMethodException: net.minecraft.client.gui.Gui.getChat()
+[04:32:26] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 430.500000, -57.700000, 367.600000
+[04:32:27] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 430.500000, -57.400000, 376.500000
+[04:32:28] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 434.500000, -57.700000, 368.500000
+[04:32:29] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[04:32:29] [Server thread/INFO] (Minecraft) System chat: Player0 left the game
+[04:32:29] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[04:32:29] [Server thread/INFO] (Minecraft) Stopping server
+[04:32:29] [Server thread/INFO] (Minecraft) Saving players
+[04:32:29] [Server thread/INFO] (Minecraft) Saving worlds
+[04:32:30] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[04:32:30] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[04:32:30] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/bpla_threat:training_camp
+[04:32:30] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[04:32:30] [Render thread/INFO] (Minecraft) Stopping!
+
+[Incubating] Problems report is available at: file:///home/runner/work/bpla-threat/bpla-threat/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 11m 20s
+11 actionable tasks: 10 executed, 1 up-to-date
+Configuration cache entry stored.
