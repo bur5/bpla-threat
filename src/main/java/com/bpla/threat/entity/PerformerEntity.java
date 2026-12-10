@@ -109,7 +109,7 @@ public class PerformerEntity extends PathfinderMob {
         this.entityData.set(DATA_ROLE, role);
         this.entityData.set(DATA_LOOK, look);
         this.entityData.set(DATA_IDX, idx);
-        if (role == DIVA) this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.LIGHTNING_ROD));     // микрофон
+        if (role == DIVA) this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("lightning_rod"))));     // микрофон
         for (EquipmentSlot s : EquipmentSlot.values()) this.setDropChance(s, 0f);
         this.setCustomName(defaultName());
         this.setCustomNameVisible(role == DIVA);
