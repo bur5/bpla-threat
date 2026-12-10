@@ -455,6 +455,78 @@ public class MaidanShots implements FabricClientGameTest {
         server.runCommand(String.format(java.util.Locale.ROOT, "execute in minecraft:overworld run tp @a %d %d %d -30 20", X - 2, g + 3, Z - 6));
         context.waitTicks(40);
         context.takeScreenshot("tcc_returned_close");
+        concertScene(context, sp, X, g, Z);
+    }
+
+    /** Концерт после облавы: гастрольный фургон, номер с подтанцовкой, финал с подарками; потом три образа дивы в ряд. */
+    private static void concertScene(ClientGameTestContext context, TestSingleplayerContext sp, int X, int g, int Z) {
+        var server = sp.getServer();
+        server.runCommand("gamemode spectator @a");
+        server.runCommand("time set 6000");
+        server.runCommand(String.format(java.util.Locale.ROOT, "execute in minecraft:overworld positioned %d %d %d run bpla concert van", X, g, Z + 6));
+        server.runCommand("bpla concert status");
+        server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %d %d %d -30 26", X - 6, g + 10, Z - 12));
+        context.waitTicks(140);
+        context.runOnClient(MaidanShots::clearChat);
+        context.takeScreenshot("concert_van_coming");
+        for (int i = 0; i < 70 && !server.computeOnServer(s -> com.bpla.threat.concert.Concert.status().contains("SHOW")); i++) context.waitTicks(10);
+        server.runCommand("bpla concert status");
+        context.waitTicks(80);
+        double[] v = server.computeOnServer(s -> {
+            for (var e : s.overworld().getEntitiesOfClass(com.bpla.threat.entity.PerformerEntity.class,
+                    new net.minecraft.world.phys.AABB(X - 80, g - 20, Z - 80, X + 80, g + 30, Z + 80), e -> e.role() == com.bpla.threat.entity.PerformerEntity.DIVA))
+                return new double[]{e.getX(), e.getY(), e.getZ(), e.faceYaw};
+            return null;
+        });
+        if (v != null) {
+            double yr = Math.toRadians(v[3]);
+            double fx = -Math.sin(yr), fz = Math.cos(yr);
+            float camYaw = (float) (v[3] + 180);
+            server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f 14", v[0] + fx * 11, v[1] + 4.5, v[2] + fz * 11, camYaw));
+            context.waitTicks(30);
+            context.runOnClient(MaidanShots::clearChat);
+            context.takeScreenshot("concert_show");
+            server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f 6", v[0] + fx * 4.5, v[1] + 1.9, v[2] + fz * 4.5, camYaw));
+            context.waitTicks(200);
+            context.runOnClient(MaidanShots::clearChat);
+            context.takeScreenshot("concert_show_close");
+            server.runCommand("bpla perf concert");
+            context.waitTicks(260);
+            server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f 10", v[0] + fx * 8 + fz * 3, v[1] + 2.6, v[2] + fz * 8 - fx * 3, camYaw - 18));
+            context.waitTicks(20);
+            context.runOnClient(MaidanShots::clearChat);
+            context.takeScreenshot("concert_show2");
+        } else {
+            System.out.println("[shots] concert: diva not found");
+        }
+        for (int i = 0; i < 140 && !server.computeOnServer(s -> com.bpla.threat.concert.Concert.status().contains("FINALE")); i++) context.waitTicks(10);
+        context.waitTicks(30);
+        context.runOnClient(MaidanShots::clearChat);
+        context.takeScreenshot("concert_finale");
+        for (int i = 0; i < 160 && server.computeOnServer(s -> com.bpla.threat.concert.Concert.active()); i++) context.waitTicks(10);
+        server.runCommand("bpla concert status");
+        context.takeScreenshot("concert_after");
+        // три образа дивы + подтанцовка (статично, NoAI)
+        int lx = X + 30, lz = Z - 30;
+        int lg = server.computeOnServer(s -> {
+            var l = s.overworld();
+            l.getChunk(lx >> 4, lz >> 4);
+            return l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, lx, lz);
+        });
+        for (int i = 0; i < 3; i++)
+            server.runCommand(String.format(java.util.Locale.ROOT, "summon bpla_threat:performer %.1f %d %d {BplaRole:0,BplaLook:%d,BplaIdx:0,NoAI:1b,Rotation:[180f,0f]}",
+                    lx - 2.2 + i * 2.2, lg, lz, i));
+        for (int i = 0; i < 4; i++)
+            server.runCommand(String.format(java.util.Locale.ROOT, "summon bpla_threat:performer %.1f %d %d {BplaRole:1,BplaLook:%d,BplaIdx:%d,NoAI:1b,Rotation:[180f,0f]}",
+                    lx - 3.3 + i * 2.2, lg, lz + 2.5, i % 3, i));
+        server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f 0 8", lx + 0.0, lg + 2.2, lz - 5.5));
+        context.waitTicks(40);
+        waitRender(sp);
+        context.runOnClient(MaidanShots::clearChat);
+        context.takeScreenshot("concert_lineup");
+        server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f 0 10", lx + 0.0, lg + 2.0, lz - 2.6));
+        context.waitTicks(20);
+        context.takeScreenshot("concert_lineup_close");
     }
 
     /** Нажать «Возродиться» на экране смерти. */

@@ -43,6 +43,8 @@ public class BplaThreat implements ModInitializer {
         FabricDefaultAttributeRegistry.register(ModEntities.PROTESTER, ProtesterEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.TCC, com.bpla.threat.entity.TccEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.BUS, com.bpla.threat.entity.BusEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ModEntities.PERFORMER, com.bpla.threat.entity.PerformerEntity.createAttributes());
+        com.bpla.threat.concert.ConcertTracks.init();
 
         ServerTickEvents.START_SERVER_TICK.register(server -> Perf.startTick());
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -75,6 +77,14 @@ public class BplaThreat implements ModInitializer {
                 }
             });
             com.bpla.threat.tcc.DebugTests.tick(server);
+            Perf.section("concert", () -> {
+                try {
+                    com.bpla.threat.concert.Concert.tick(server);
+                } catch (RuntimeException e) {
+                    LOG.error("[CONCERT] tick failed", e);
+                    com.bpla.threat.concert.Concert.stop("error");
+                }
+            });
             ModDiscs.tick(server);
             Perf.endTick();
         });
@@ -89,6 +99,7 @@ public class BplaThreat implements ModInitializer {
             Restore.save(server);
             com.bpla.threat.maidan.MaidanFar.save(server);
             com.bpla.threat.tcc.TccRaids.reset();
+            com.bpla.threat.concert.Concert.stop("server stopping");
             com.bpla.threat.tcc.TccStore.save(server);
             ThreatManager.reset();
             BallisticManager.reset();

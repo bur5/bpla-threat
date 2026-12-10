@@ -211,6 +211,17 @@ public class BplaConfig {
     /** «У розшуку» после побега, игровых дней. */
     public double wantedDays = 3.0;
 
+    // --- Концерты (дива с подтанцовкой) ---
+    public boolean concertEnabled = true;
+    /** Шанс, что после победы над облавой ТЦК в деревню приедет концерт. */
+    public double concertAfterVictoryChance = 0.5;
+    /** Вечерний концерт на сцене Майдана — раз в столько игровых дней (если игрок рядом). */
+    public double concertMaidanDays = 2.0;
+    /** Шанс в сутки, что гастрольный фургон сам заедет к игроку в мире. */
+    public double concertRandomChancePerDay = 0.04;
+    /** Образ дивы: 0 «Пані Конфетті», 1 «Мадам Перо», 2 «Діва Соняшник»; −1 — каждый раз случайный. */
+    public int concertDivaLook = -1;
+
     // --- Укрытия ---
     /** Табличка с любым из этих слов — укрытие. */
     public java.util.List<String> shelterKeywords = new java.util.ArrayList<>(java.util.List.of(

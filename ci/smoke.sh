@@ -6,7 +6,7 @@ echo "eula=true" > run/eula.txt
 printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\ndifficulty=normal\ngenerate-structures=true\npause-when-empty-seconds=0\n' > run/server.properties
 mkdir -p run/config && echo '{"debug": true, "randomEnabled": false, "ballisticRandom": false, "missileInterceptChance": 1.0, "tccRaidSeconds": 70, "tccEnabled": false}' > run/config/bpla_threat.json
 rm -f /tmp/srvin; mkfifo /tmp/srvin
-(timeout 1500 ./gradlew runServer --console=plain < /tmp/srvin > server.log 2>&1; echo "EXIT $?" >> server.log) &
+(timeout 1800 ./gradlew runServer --console=plain < /tmp/srvin > server.log 2>&1; echo "EXIT $?" >> server.log) &
 exec 3>/tmp/srvin
 for i in $(seq 1 150); do grep -q "Done (" server.log && break; grep -q "^EXIT" server.log && break; sleep 5; done
 send(){ echo "$1" >&3; echo ">>> $1" >> server.log; sleep "${2:-2}"; }
@@ -129,6 +129,24 @@ send "execute positioned 461 -60 152 run bpla chant" 3
 send "execute positioned 461 -60 152 run bpla chant" 3
 send "execute positioned 461 -60 152 run bpla anthem" 25
 send "bpla perf maidan_crowd" 1
+# --- Концерт: на сцене Майдана (весь номер до поклона) и гастрольный фургон в деревню ---
+send "execute positioned 461 -60 160 run bpla concert stage" 3
+send "bpla concert status" 14
+say_if "if entity @e[type=bpla_threat:performer,nbt={BplaRole:0}]" "CONCERT_DIVA_OK"
+send "execute if entity @e[type=bpla_threat:performer,nbt={BplaRole:1}]" 1
+send "bpla perf concert_show" 1
+send "bpla concert status" 60
+send "bpla concert status" 30
+send "bpla concert status" 2
+say_if "unless entity @e[type=bpla_threat:performer]" "CONCERT_GONE_OK"
+send "execute positioned -190 -60 212 run bpla concert van" 3
+send "bpla concert status" 40
+send "bpla concert status" 2
+say_if "if entity @e[type=bpla_threat:bus,nbt={BplaVariant:1}]" "CONCERT_VAN_OK"
+send "bpla concert status" 20
+say_if "if entity @e[type=bpla_threat:performer]" "CONCERT_VAN_TROUPE_OK"
+send "bpla concert stop" 4
+say_if "unless entity @e[type=bpla_threat:bus,nbt={BplaVariant:1}]" "CONCERT_STOP_OK"
 send "give @a bpla_threat:molotov 4" 1
 send "summon bpla_threat:molotov 5 -50 5 {Motion:[0.0,-0.5,0.0]}" 6
 say_if "if block 5 -60 5 minecraft:fire" "MOLOTOV_FIRE"

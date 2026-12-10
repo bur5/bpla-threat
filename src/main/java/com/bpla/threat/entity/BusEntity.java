@@ -25,6 +25,11 @@ public class BusEntity extends Mob {
     public static final int IDLE = 0, DRIVING = 1, PARKED = 2;
 
     public long raidId;
+    /** Гастрольный фургон концерта (0 — нет). */
+    public long concertId;
+    public static final int VARIANT_TCC = 0, VARIANT_TOUR = 1;
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> DATA_VARIANT =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(BusEntity.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
     private List<Vec3> route = new ArrayList<>();
     private int idx;
     private double speed = 0.3, progress;
@@ -44,6 +49,36 @@ public class BusEntity extends Mob {
 
     @Override
     protected void registerGoals() {
+    }
+
+    @Override
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_VARIANT, VARIANT_TCC);
+    }
+
+    public int variant() {
+        return this.entityData.get(DATA_VARIANT);
+    }
+
+    public void setVariant(int v) {
+        this.entityData.set(DATA_VARIANT, v);
+    }
+
+    @Override
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput out) {
+        super.addAdditionalSaveData(out);
+        out.putLong("BplaRaid", raidId);
+        out.putLong("BplaConcert", concertId);
+        out.putInt("BplaVariant", variant());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
+        super.readAdditionalSaveData(in);
+        raidId = in.getLongOr("BplaRaid", 0L);                 // после перезапуска облава не продолжается — бус уедет (сиротой)
+        concertId = in.getLongOr("BplaConcert", 0L);
+        setVariant(in.getIntOr("BplaVariant", VARIANT_TCC));
     }
 
     /** Поехать по маршруту (первая точка — где бус уже стоит). */
@@ -104,6 +139,13 @@ public class BusEntity extends Mob {
             this.discard();                              // бус от прошлого запуска/постройки
             return;
         }
+        if (concertId != 0 && !com.bpla.threat.concert.Concert.isActive(concertId)) {
+            if (++orphanTicks > 40) {
+                this.ejectPassengers();
+                this.discard();
+            }
+            return;
+        }
         if (raidId != 0 && !TccRaids.isActive(raidId)) {
             if (++orphanTicks > 40) {
                 this.ejectPassengers();
@@ -134,7 +176,8 @@ public class BusEntity extends Mob {
             Vec3 end = route.get(route.size() - 1);
             this.setPos(end.x, end.y, end.z);
             mode = PARKED;
-            TccRaids.onBusArrived(level, this);
+            if (concertId != 0) com.bpla.threat.concert.Concert.onVanArrived(level, this);
+            else TccRaids.onBusArrived(level, this);
             return;
         }
         Vec3 a = route.get(idx), b = route.get(idx + 1);

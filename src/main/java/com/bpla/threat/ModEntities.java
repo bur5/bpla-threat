@@ -37,6 +37,10 @@ public class ModEntities {
             EntityType.Builder.<com.bpla.threat.entity.BusEntity>of(com.bpla.threat.entity.BusEntity::new, MobCategory.MISC)
                     .sized(2.0f, 2.2f).clientTrackingRange(12).updateInterval(1));
 
+    public static final EntityType<com.bpla.threat.entity.PerformerEntity> PERFORMER = register("performer",
+            EntityType.Builder.<com.bpla.threat.entity.PerformerEntity>of(com.bpla.threat.entity.PerformerEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10));
+
     public static void init() {
     }
 }

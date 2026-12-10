@@ -188,7 +188,7 @@ public final class MaidanLife {
     }
 
     /** Где сцена: колонки сцены — нотные блоки; центр их скопления рядом с точкой сбора. */
-    private static net.minecraft.world.phys.Vec3 findStage(ServerLevel level, net.minecraft.world.phys.Vec3 c) {
+    public static net.minecraft.world.phys.Vec3 findStage(ServerLevel level, net.minecraft.world.phys.Vec3 c) {
         net.minecraft.core.BlockPos b = net.minecraft.core.BlockPos.containing(c);
         double sx = 0, sy = 0, sz = 0;
         int n = 0;

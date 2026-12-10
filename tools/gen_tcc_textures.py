@@ -156,7 +156,7 @@ def skin(seed, kind, mask=False):
     for x in range(32, 80): px[x, 60] = (40, 36, 30, 255); px[x, 61] = (40, 36, 30, 255)                    # ремень
     if kind in ('tcc', 'commander', 'guard'):
         # шеврон на груди: тёмная планка с надписью, флаг над ней
-        lab = "ТЦК" if kind != 'guard' else "ЗСУ"
+        lab = "ТЦК"
         solid(px, 42, 43, 13, 8, (25, 28, 30), rnd, 2)
         text(px, 43, 44, lab, (235, 235, 235))
         for x in range(44, 48):

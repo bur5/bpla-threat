@@ -17,7 +17,7 @@ import java.util.List;
  * с бонусом за дороги (тропинки, гравий, булыжник). Бус въезжает с расстояния ~56 блоков и паркуется
  * на ровном месте в 12–24 блоках от центра.
  */
-final class BusRoute {
+public final class BusRoute {
     private BusRoute() {
     }
 
@@ -33,7 +33,7 @@ final class BusRoute {
         return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
     }
 
-    static List<Vec3> plan(ServerLevel level, Vec3 c) {
+    public static List<Vec3> plan(ServerLevel level, Vec3 c) {
         double bestCost = Double.MAX_VALUE;
         List<Vec3> best = null;
         int bestPark = 0;

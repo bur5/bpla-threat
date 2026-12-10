@@ -241,6 +241,27 @@ public class BplaCommands {
                             ctx.getSource().sendSuccess(() -> Component.literal(st), false);
                             return 1;
                         })))
+                .then(op("concert")
+                        .executes(ctx -> concert(ctx.getSource(), true))
+                        .then(Commands.literal("van").executes(ctx -> concert(ctx.getSource(), true)))
+                        .then(Commands.literal("stage").executes(ctx -> concert(ctx.getSource(), false)))
+                        .then(Commands.literal("look").then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(-1, 2)).executes(ctx -> {
+                            int n = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "n");
+                            BplaConfig.get().concertDivaLook = n;
+                            ctx.getSource().sendSuccess(() -> Component.literal(n < 0 ? "Образ дивы: случайный" : "Образ дивы: " + n), true);
+                            return 1;
+                        })))
+                        .then(Commands.literal("stop").executes(ctx -> {
+                            com.bpla.threat.concert.Concert.stop("command");
+                            ctx.getSource().sendSuccess(() -> Component.literal("Концерт остановлен."), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("status").executes(ctx -> {
+                            String st = com.bpla.threat.concert.Concert.status();
+                            BplaThreat.LOG.info("CONCERT_STATUS " + st);
+                            ctx.getSource().sendSuccess(() -> Component.literal(st), false);
+                            return 1;
+                        })))
                 .then(op("perf").then(Commands.argument("label", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> {
                     String st = Perf.report(ctx.getSource().getServer(), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "label"));
                     BplaThreat.LOG.info(st);
@@ -385,4 +406,26 @@ public class BplaCommands {
         }
         return 1;
     }
+
+    private static int concert(CommandSourceStack src, boolean van) {
+        net.minecraft.world.phys.Vec3 at = src.getPosition();
+        net.minecraft.world.entity.Entity e = src.getEntity();
+        net.minecraft.world.phys.Vec3 stage = at;
+        if (e != null) {                                   // сцена — в 7 блоках перед игроком, публика — игрок
+            net.minecraft.world.phys.Vec3 look = e.getLookAngle().multiply(1, 0, 1);
+            if (look.lengthSqr() > 1e-4) stage = at.add(look.normalize().scale(van ? 3 : 7));
+            stage = new net.minecraft.world.phys.Vec3(stage.x, src.getLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    (int) Math.floor(stage.x), (int) Math.floor(stage.z)), stage.z);
+        }
+        String r = com.bpla.threat.concert.Concert.start(src.getLevel(), stage, van, "command", at);
+        BplaThreat.LOG.info("[CONCERT] command start: " + r);
+        src.sendSuccess(() -> Component.literal(switch (r) {
+            case "ok" -> van ? "Гастрольный фургон выехал. Статус: /bpla concert status" : "Концерт начинается!";
+            case "already" -> "Концерт уже идёт (/bpla concert stop).";
+            case "camp" -> "В лагере ТЦК концертов не бывает.";
+            default -> "Не удалось: " + r;
+        }), true);
+        return "ok".equals(r) ? 1 : 0;
+    }
+
 }

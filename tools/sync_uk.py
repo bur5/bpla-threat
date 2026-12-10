@@ -2,7 +2,7 @@
 значения этих ключей из uk_ua.json копируются в en_us.json и ru_ru.json. Запускать после правки переводов."""
 import json, re, collections, os
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../src/main/resources/assets/bpla_threat/lang/')
-PAT = re.compile(r'^(bpla\.(tcc|camp|wanted|say)\.|bpla\.adv\.tcc_|entity\.bpla_threat\.(tcc|bus)|death\.attack\.bpla_camp)')
+PAT = re.compile(r'^(bpla\.(tcc|camp|wanted|say|concert)\.|bpla\.adv\.(tcc_|concert)|entity\.bpla_threat\.(tcc|bus|performer)|death\.attack\.bpla_camp)')
 load = lambda n: json.load(open(D + n + '.json'), object_pairs_hook=collections.OrderedDict)
 uk = load('uk_ua')
 n = 0

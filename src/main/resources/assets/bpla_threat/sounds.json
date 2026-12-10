@@ -245,5 +245,21 @@
         "stream": true
       }
     ]
+  },
+  "concert.track_1": {
+    "sounds": [
+      {
+        "name": "bpla_threat:music/concert_1",
+        "stream": true
+      }
+    ]
+  },
+  "concert.track_2": {
+    "sounds": [
+      {
+        "name": "bpla_threat:music/concert_2",
+        "stream": true
+      }
+    ]
   }
 }

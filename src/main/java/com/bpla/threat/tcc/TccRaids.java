@@ -965,6 +965,7 @@ public final class TccRaids {
     /** Победа жителей и игроков: все работники ТЦК побеждены. */
     private static void victory(Raid r, BusEntity bus) {
         ServerLevel level = r.level;
+        com.bpla.threat.concert.Concert.onRaidVictory(level, r.center);      // с шансом — праздничный концерт
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
         int freed = r.villagersTaken.size();
         // забранные жители выходят из буса
