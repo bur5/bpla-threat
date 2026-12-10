@@ -623,20 +623,35 @@ public class TccEntity extends PathfinderMob implements Enemy {
             return true;
         }
 
+        private Vec3 lastPos;
+        private boolean arrivedHere;
+
         @Override
         public void tick() {
             if (--repath > 0) return;
             repath = 10 + mob.getRandom().nextInt(10);
-            dest = com.bpla.threat.tcc.CampAI.destination(mob);
-            if (dest == null) return;
-            double d = mob.position().distanceToSqr(dest);
+            Vec3 nd = com.bpla.threat.tcc.CampAI.destination(mob);
+            if (nd == null) return;
+            double d = mob.position().distanceToSqr(nd);
+            boolean changed = dest == null || dest.distanceToSqr(nd) > 2.25;
             if (d > 2.2) {
-                if (mob.isSleeping()) mob.stopSleeping();
-                mob.getNavigation().moveTo(dest.x, dest.y, dest.z, com.bpla.threat.tcc.CampAI.speed(mob));
-            } else {
+                // путь пересчитываем, только если цель сменилась, путь кончился или застрял (раньше — каждые 10–20 тиков
+                // у всех 75 человек учебки: главная нагрузка на сервер в лагере)
+                boolean stuck = lastPos != null && mob.position().distanceToSqr(lastPos) < 0.3;
+                if (changed || mob.getNavigation().isDone() || stuck) {
+                    if (mob.isSleeping()) mob.stopSleeping();
+                    mob.getNavigation().moveTo(nd.x, nd.y, nd.z, com.bpla.threat.tcc.CampAI.speed(mob));
+                }
+                arrivedHere = false;
+            } else if (!arrivedHere || changed) {
                 mob.getNavigation().stop();
-                com.bpla.threat.tcc.CampAI.arrived(mob, dest);
+                com.bpla.threat.tcc.CampAI.arrived(mob, nd);
+                arrivedHere = true;
+            } else if (mob.tickCount % 100 < 20) {
+                com.bpla.threat.tcc.CampAI.arrived(mob, nd);                    // изредка — «осмотреться», лечь на койку
             }
+            dest = nd;
+            lastPos = mob.position();
         }
 
         @Override

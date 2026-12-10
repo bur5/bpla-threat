@@ -317,7 +317,7 @@ def bus():
         return glass(i / ww, j / hh, sky=0.9)                              # j=0 — верхний край стекла (у крыши)
     fill(fc['down'], ws_top)                                                 # наружная сторона стекла
     for k in ('west', 'east', 'north', 'south'): fill(fc[k], lambda i, j, ww, hh: jitter(BLACK, 1, rnd))
-    fill(fc['up'], lambda i, j, ww, hh: jitter((40, 41, 44), 1, rnd))       # изнутри
+    fill(fc['up'], lambda i, j, ww, hh: jitter((96, 104, 112), 2, rnd))      # изнутри — светлее (виден из салона)
     fc, _ = F('hood')
     fill(fc['down'], lambda i, j, ww, hh: navy(17, 8 if i in (6, ww - 7) else 4))
     for k in ('west', 'east', 'north'): fill(fc[k], lambda i, j, ww, hh: navy(16))
@@ -385,9 +385,9 @@ def bus():
         for j in range(h):
             for i in range(w): px[u + i, v + j] = jitter((40, 40, 42), 2, rnd) if (i + j) % 4 else jitter((30, 30, 32), 2, rnd)
     for j in range(56):                                                        # потолок — серая обшивка
-        for i in range(168): px[256 + i, 72 + j] = jitter((150, 150, 146), 3, rnd)
+        for i in range(168): px[256 + i, 72 + j] = jitter((196, 196, 190), 3, rnd)
     for j in range(16):                                                        # ткань сидений
-        for i in range(80): px[256 + i, 132 + j] = jitter((52, 55, 62), 4, rnd) if (i // 2 + j // 2) % 2 else jitter((44, 47, 54), 4, rnd)
+        for i in range(80): px[256 + i, 132 + j] = jitter((86, 92, 106), 4, rnd) if (i // 2 + j // 2) % 2 else jitter((74, 80, 94), 4, rnd)
     img.save(OUT + 'bus.png')
 
 

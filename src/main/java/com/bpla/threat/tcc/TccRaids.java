@@ -726,7 +726,7 @@ public final class TccRaids {
     private static void ringBell(ServerLevel level, BlockPos c) {
         BlockPos found = null;
         double bd = Double.MAX_VALUE;
-        for (BlockPos q : BlockPos.betweenClosed(c.offset(-40, -10, -40), c.offset(40, 12, 40))) {
+        for (BlockPos q : BlockPos.betweenClosed(c.offset(-32, -6, -32), c.offset(32, 8, 32))) {
             if (!level.isLoaded(q)) continue;
             BlockState st = level.getBlockState(q);
             if (st.is(Blocks.BELL) && q.distSqr(c) < bd) {

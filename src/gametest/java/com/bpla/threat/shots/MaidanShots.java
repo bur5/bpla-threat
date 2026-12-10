@@ -221,11 +221,11 @@ public class MaidanShots implements FabricClientGameTest {
                 {"tcc_front", X + 0.5, g + 1.6, Z - 4.5, 0f, 8f},
                 {"tcc_close", X + 0.5, g + 1.7, Z - 2.2, 0f, 10f},
                 {"tcc_back", X + 0.5, g + 1.6, Z + 4.0, 180f, 8f},
-                {"bus_side", X + 0.5, g + 2.5, Z + 22.0, 180f, 8f},
-                {"bus_door", X + 0.5, g + 2.5, Z + 6.5, 0f, 8f},
-                {"bus_front", X - 9.0, g + 2.5, Z + 14.5, -90f, 8f},
-                {"bus_back", X + 10.0, g + 2.5, Z + 14.5, 90f, 8f},
-                {"bus_34", X - 7.0, g + 4.0, Z + 6.0, -40f, 18f},
+                {"bus_side", X + 0.5, g + 1.5, Z + 21.5, 180f, 4f},
+                {"bus_door", X + 1.5, g + 1.6, Z + 7.0, 0f, 6f},
+                {"bus_front", X - 7.5, g + 1.6, Z + 14.5, -90f, 5f},
+                {"bus_back", X + 7.5, g + 1.6, Z + 14.5, 90f, 5f},
+                {"bus_34", X - 5.5, g + 2.6, Z + 9.5, -50f, 12f},
                 {"raid_scene", X + 12.0, g + 3.0, Z + 2.0, 55f, 14f},
         };
         for (Object[] v : shots) {
@@ -254,6 +254,9 @@ public class MaidanShots implements FabricClientGameTest {
         waitRender(sp);
         context.runOnClient(MaidanShots::clearChat);
         context.takeScreenshot("tcc_faces");
+        server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f 0 4", fx - 1.2, gf + 1.7, Z - 2.3));
+        context.waitTicks(20);
+        context.takeScreenshot("tcc_faces_close");
         // салон буса: сесть внутрь (как задержанный)
         server.runCommand("gamemode creative @a");
         server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %d %d %d", X, g, Z + 12));

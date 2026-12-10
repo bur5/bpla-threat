@@ -155,7 +155,13 @@ public class ProtesterEntity extends PathfinderMob implements net.minecraft.worl
             }
         });
         this.goalSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.AvoidEntityGoal<>(this, Player.class, 14.0f, 1.0, 1.45,
-                e -> fleeUntil > this.level().getGameTime() && angryAt != null && e.getUUID().equals(angryAt)));
+                e -> fleeUntil > this.level().getGameTime() && angryAt != null && e.getUUID().equals(angryAt)) {
+            @Override
+            public boolean canUse() {
+                // поиск игроков рядом — только если житель и правда убегает (раньше: запрос сущностей каждый тик у 750 человек)
+                return fleeUntil > ProtesterEntity.this.level().getGameTime() && angryAt != null && super.canUse();
+            }
+        });
         this.goalSelector.addGoal(3, new PanicGoal(this, 1.4) {
             @Override
             public boolean canUse() {
@@ -174,7 +180,12 @@ public class ProtesterEntity extends PathfinderMob implements net.minecraft.worl
             }
         });
         this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Monster.class, true,
-                (target, level) -> role() == SELF_DEFENSE && !(target instanceof Creeper)));
+                (target, level) -> role() == SELF_DEFENSE && !(target instanceof Creeper)) {
+            @Override
+            public boolean canUse() {
+                return role() == SELF_DEFENSE && super.canUse();          // остальные монстров не ищут вовсе
+            }
+        });
     }
 
     // ================= Своё место, гимн, злость, музыка =================
@@ -374,11 +385,11 @@ public class ProtesterEntity extends PathfinderMob implements net.minecraft.worl
 
         @Override
         public boolean canUse() {
+            if (mob.getRandom().nextInt(rallyGoal ? 400 : 200) != 0) return false;           // сначала дешёвая проверка
             if (ShelterManager.anyAlert()) return false;
-            if (!mob.outdoor() || mob.role() == TRADER || mob.role() == MUSICIAN || mob.role() == VOLUNTEER) return false;
+            if (mob.role() == TRADER || mob.role() == MUSICIAN || mob.role() == VOLUNTEER || !mob.outdoor()) return false;
             boolean day = mob.level().isBrightOutside();
             if (rallyGoal != day) return false;
-            if (mob.getRandom().nextInt(rallyGoal ? 400 : 200) != 0) return false;
             BlockPos base = rallyGoal ? mob.rally() : mob.fire();
             if (base == null) return false;
             int spread = rallyGoal ? 10 : 3;
@@ -462,8 +473,10 @@ public class ProtesterEntity extends PathfinderMob implements net.minecraft.worl
             Player pl = this.level().getNearestPlayer(this, 96);
             aiLod = pl == null ? 2 : pl.distanceToSqr(this) > 40 * 40 ? 1 : 0;
         }
-        if (aiLod > 0 && !this.level().isClientSide() && this.onGround() && !this.isInWater() && this.hurtTime == 0
-                && this.getTarget() == null && this.getDeltaMovement().horizontalDistanceSqr() < 1.0e-4) {
+        boolean calm = this.onGround() && !this.isInWater() && this.hurtTime == 0 && this.getTarget() == null;
+        // далеко от всех игроков (>96 блоков) — ИИ раз в секунду, даже если шёл (всё равно никто не видит);
+        // средняя дальность — реже, только если стоит на месте
+        if (aiLod == 2 && calm || aiLod == 1 && calm && this.getDeltaMovement().horizontalDistanceSqr() < 1.0e-4) {
             int every = aiLod == 1 ? 4 : 20;
             if ((this.tickCount + this.getId()) % every != 0) return;
         }

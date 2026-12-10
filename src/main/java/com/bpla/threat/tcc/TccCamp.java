@@ -636,27 +636,44 @@ public final class TccCamp {
     }
 
     /** Прожекторы вышек ночью: «пятно» света (световой блок) скользит по территории. */
+    private static final BlockPos[] BEAM = new BlockPos[16];
+
+    /** Прожекторы: пятно света бродит по лагерю. Свет переставляется, только если пятно сдвинулось и рядом есть игрок
+     *  (каждая перестановка — пересчёт освещения; раньше это было 7 раз в полсекунды независимо ни от чего). */
     private static void tickSearchlights(ServerLevel level) {
-        for (BlockPos l : LIGHTS) if (level.getBlockState(l).is(Blocks.LIGHT)) level.setBlock(l, Blocks.AIR.defaultBlockState(), 3);
-        LIGHTS.clear();
-        if (!CampAI.night(level)) return;
         long t = level.getGameTime();
+        boolean night = CampAI.night(level);
         JsonArray towers = CampWorld.layout().getAsJsonArray("towers");
         Vec3 c = CampWorld.w(150, CampWorld.ground, 120);
-        for (int i = 0; i < towers.size(); i++) {
+        for (int i = 0; i < towers.size() && i < BEAM.length; i++) {
             Vec3 tw = CampWorld.wv(towers.get(i).getAsJsonArray());
-            Vec3 in = c.subtract(tw).multiply(1, 0, 1).normalize();
-            double a = Math.sin(t / 60.0 + i * 1.7) * 0.9;                  // качание ±50°
-            double cs = Math.cos(a), sn = Math.sin(a);
-            Vec3 dir = new Vec3(in.x * cs - in.z * sn, 0, in.x * sn + in.z * cs);
-            double dist = 14 + 8 * Math.sin(t / 37.0 + i);
-            Vec3 pt = tw.add(dir.scale(dist));
-            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(pt.x), (int) Math.floor(pt.z));
-            BlockPos lp = BlockPos.containing(pt.x, y, pt.z);
-            if (level.getBlockState(lp).isAir()) {
-                level.setBlock(lp, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 15), 3);
-                LIGHTS.add(lp);
+            BlockPos lp = null;
+            boolean near = false;
+            for (ServerPlayer p : level.players()) if (p.position().distanceToSqr(tw) < 72 * 72) near = true;
+            if (night && near) {
+                Vec3 in = c.subtract(tw).multiply(1, 0, 1).normalize();
+                double a = Math.sin(t / 60.0 + i * 1.7) * 0.9;                  // качание ±50°
+                double cs = Math.cos(a), sn = Math.sin(a);
+                Vec3 dir = new Vec3(in.x * cs - in.z * sn, 0, in.x * sn + in.z * cs);
+                double dist = 14 + 8 * Math.sin(t / 37.0 + i);
+                Vec3 pt = tw.add(dir.scale(dist));
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(pt.x), (int) Math.floor(pt.z));
+                lp = BlockPos.containing(pt.x, y, pt.z);
+                if (!level.getBlockState(lp).isAir() && !level.getBlockState(lp).is(Blocks.LIGHT)) lp = null;
             }
+            BlockPos old = BEAM[i];
+            if (old != null && !old.equals(lp)) {
+                if (level.getBlockState(old).is(Blocks.LIGHT)) level.setBlock(old, Blocks.AIR.defaultBlockState(), 3);
+                LIGHTS.remove(old);
+                BEAM[i] = null;
+            }
+            if (lp != null && !lp.equals(old)) {
+                level.setBlock(lp, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 13), 3);
+                LIGHTS.add(lp);
+                BEAM[i] = lp;
+            }
+            if (!night || !near || BEAM[i] == null) continue;
+            lp = BEAM[i];
             if (t % 20 == 0) {
                 Vec3 from = tw.add(0, 1, 0);
                 for (int k = 2; k < 12; k += 2) {
@@ -683,6 +700,7 @@ public final class TccCamp {
             if (!LIGHTS.isEmpty()) {
                 for (BlockPos l : LIGHTS) if (camp.getBlockState(l).is(Blocks.LIGHT)) camp.setBlock(l, Blocks.AIR.defaultBlockState(), 3);
                 LIGHTS.clear();
+                java.util.Arrays.fill(BEAM, null);
             }
         } else {
             if (server.getTickCount() % 10 == 0) tickSearchlights(camp);
@@ -1056,6 +1074,7 @@ public final class TccCamp {
         RETURNS.clear();
         BARS.clear();
         LIGHTS.clear();
+        java.util.Arrays.fill(BEAM, null);
         CampBuses.clear();
         CampAI.reset();
         strikeStage = 0;
