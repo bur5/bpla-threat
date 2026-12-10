@@ -524,7 +524,7 @@ public class MaidanShots implements FabricClientGameTest {
         waitRender(sp);
         context.runOnClient(MaidanShots::clearChat);
         context.takeScreenshot("concert_lineup");
-        server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f 0 4", lx + 0.5, lg + 2.3, lz - 2.4));
+        server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f 0 16", lx + 0.5, lg + 2.5, lz - 3.4));
         context.waitTicks(20);
         context.takeScreenshot("concert_lineup_close");
         server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f 180 10", lx + 0.5, lg + 2.6, lz + 6.5));
