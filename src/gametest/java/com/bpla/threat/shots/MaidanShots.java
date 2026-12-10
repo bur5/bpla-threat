@@ -517,7 +517,7 @@ public class MaidanShots implements FabricClientGameTest {
             server.runCommand(String.format(java.util.Locale.ROOT, "summon bpla_threat:performer %.1f %d %d {BplaRole:0,BplaLook:%d,BplaIdx:0,NoAI:1b,Rotation:[180f,0f]}",
                     lx - 2.2 + i * 2.2, lg, lz, i));
         for (int i = 0; i < 4; i++)
-            server.runCommand(String.format(java.util.Locale.ROOT, "summon bpla_threat:performer %.1f %d %d {BplaRole:1,BplaLook:%d,BplaIdx:%d,NoAI:1b,Rotation:[180f,0f]}",
+            server.runCommand(String.format(java.util.Locale.ROOT, "summon bpla_threat:performer %.1f %d %.1f {BplaRole:1,BplaLook:%d,BplaIdx:%d,NoAI:1b,Rotation:[180f,0f]}",
                     lx - 3.3 + i * 2.2, lg, lz + 2.5, i % 3, i));
         server.runCommand(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f 0 8", lx + 0.0, lg + 2.2, lz - 5.5));
         context.waitTicks(40);

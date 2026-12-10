@@ -203,7 +203,15 @@ def headpiece(t, rnd, L, look):
                 if rr > petal: return CLEAR
                 if rr < 0.42: return jitter((90, 55, 25), 10, rnd) if (i + j) % 2 else jitter((60, 36, 16), 8, rnd)
                 return jitter((250, 200, 30), 10, rnd) if rr < petal - 0.08 else jitter((220, 150, 20), 8, rnd)
-            for r in fc.values(): t.rect(*r, flower)
+
+            def flower_back(i, j, W, H):                                                     # с изнанки — зелёная чашечка
+                c = flower(i, j, W, H)
+                if c == CLEAR: return c
+                cx, cy = W / 2 - 0.5, H / 2 - 0.5
+                rr = math.hypot(i - cx, j - cy) / (W / 2)
+                return jitter((70, 120, 40), 10, rnd) if rr < 0.55 else jitter((230, 180, 30), 10, rnd)
+            t.rect(*fc['north'], flower)
+            t.rect(*fc['south'], flower_back)
 
 
 def make(look, kind, seed):
