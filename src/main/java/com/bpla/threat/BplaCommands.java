@@ -245,12 +245,6 @@ public class BplaCommands {
                         .executes(ctx -> concert(ctx.getSource(), true))
                         .then(Commands.literal("van").executes(ctx -> concert(ctx.getSource(), true)))
                         .then(Commands.literal("stage").executes(ctx -> concert(ctx.getSource(), false)))
-                        .then(Commands.literal("look").then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(-1, 2)).executes(ctx -> {
-                            int n = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "n");
-                            BplaConfig.get().concertDivaLook = n;
-                            ctx.getSource().sendSuccess(() -> Component.literal(n < 0 ? "Образ дивы: случайный" : "Образ дивы: " + n), true);
-                            return 1;
-                        })))
                         .then(Commands.literal("stop").executes(ctx -> {
                             com.bpla.threat.concert.Concert.stop("command");
                             ctx.getSource().sendSuccess(() -> Component.literal("Концерт остановлен."), true);

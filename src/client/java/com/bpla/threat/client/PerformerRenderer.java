@@ -6,16 +6,13 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.Identifier;
 
-/** Дива и подтанцовка: скины performer/diva_N.png и dancer_N_I.png (tools/gen_performers.py). */
+/** Дива и подтанцовка: скины performer/diva.png (tools/diva_custom.py) и dancer_I.png (tools/gen_performers.py). */
 public class PerformerRenderer extends HumanoidMobRenderer<PerformerEntity, PerformerRenderState, PerformerModel> {
-    private static final Identifier[] DIVA = new Identifier[3];
-    private static final Identifier[][] DANCER = new Identifier[3][4];
+    private static final Identifier DIVA = BplaThreat.id("textures/entity/performer/diva.png");
+    private static final Identifier[] DANCER = new Identifier[4];
 
     static {
-        for (int l = 0; l < 3; l++) {
-            DIVA[l] = BplaThreat.id("textures/entity/performer/diva_" + l + ".png");
-            for (int i = 0; i < 4; i++) DANCER[l][i] = BplaThreat.id("textures/entity/performer/dancer_" + l + "_" + i + ".png");
-        }
+        for (int i = 0; i < 4; i++) DANCER[i] = BplaThreat.id("textures/entity/performer/dancer_" + i + ".png");
     }
 
     public PerformerRenderer(EntityRendererProvider.Context ctx) {
@@ -31,7 +28,6 @@ public class PerformerRenderer extends HumanoidMobRenderer<PerformerEntity, Perf
     public void extractRenderState(PerformerEntity entity, PerformerRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
         state.role = entity.role();
-        state.look = Math.floorMod(entity.look(), 3);
         state.idx = Math.floorMod(entity.index(), 4);
         state.dancing = entity.dancing();
         state.move = entity.move();
@@ -40,6 +36,6 @@ public class PerformerRenderer extends HumanoidMobRenderer<PerformerEntity, Perf
 
     @Override
     public Identifier getTextureLocation(PerformerRenderState state) {
-        return state.role == PerformerEntity.DIVA ? DIVA[state.look] : DANCER[state.look][state.idx];
+        return state.role == PerformerEntity.DIVA ? DIVA : DANCER[state.idx];
     }
 }

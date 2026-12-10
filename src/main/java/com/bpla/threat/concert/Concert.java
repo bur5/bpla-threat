@@ -113,8 +113,7 @@ public final class Concert {
         s.id = level.getGameTime() * 17 + rnd.nextInt(1000) + 1;
         s.level = level;
         s.reason = reason;
-        int cfgLook = BplaConfig.get().concertDivaLook;
-        s.look = cfgLook >= 0 && cfgLook <= 2 ? cfgLook : rnd.nextInt(3);
+        s.look = 0;                                                     // один образ дивы (присланный скин)
         s.track = ConcertTracks.TRACKS.get(rnd.nextInt(ConcertTracks.TRACKS.size()));
         s.bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("bpla.concert.bar.arriving", Component.translatable("bpla.concert.name." + s.look)),
                 BossEvent.BossBarColor.PINK, BossEvent.BossBarOverlay.PROGRESS);

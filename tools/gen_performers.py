@@ -1,14 +1,11 @@
-"""Текстуры артистов концерта (собственные образы, не копии реальных людей):
-look 0 «Пані Конфетті» — малиновое платье в пайетках, золотой пояс, вінок из цветов с лентами, светлые кудри;
-look 1 «Мадам Перо» — изумрудный комбинезон, золотые эполеты, белые перчатки, плюмаж и обруч с камнем, чёрное каре;
-look 2 «Діва Соняшник» — платье цвета подсолнуха с синей отделкой, соняшник-ореол, рыжая коса.
-Для каждого образа — дива и 4 танцора (2 девушки, 2 парня) в тех же цветах. Плюс гастрольный фургон.
-PNG 128×256 (раскладка 64×128, вдвое мельче пиксель)."""
+"""Текстуры подтанцовки концерта и гастрольного фургона.
+Танцоры (2 девушки, 2 парня) — в серебре и тёмно-синем, под костюм дивы. Сама дива — из присланного скина
+(tools/diva_custom.py). Раскладка — скин игрока 64×64 (левые руки/ноги отдельно, второй слой пустой),
+PNG 128×256 (вдвое мельче пиксель; нижняя половина не используется)."""
 import math, os, random, sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from performer_geom import EXTRA
 from gen_tcc_textures import jitter, faces
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../src/main/resources/assets/bpla_threat/textures/entity/performer/')
@@ -22,7 +19,10 @@ LOOKS = [
          skin=(226, 186, 156), shoes=(20, 20, 22), gloves=(245, 245, 245)),
     dict(dress=(242, 190, 28), accent=(38, 88, 196), hair=(160, 70, 36), lips=(200, 60, 60), shadow=(60, 110, 210),
          skin=(240, 200, 172), shoes=(38, 88, 196)),
+    dict(dress=(196, 204, 216), accent=(44, 60, 92), hair=(30, 28, 30), lips=(170, 40, 60), shadow=(80, 100, 140),
+         skin=(236, 198, 172), shoes=(30, 34, 44)),
 ]
+SILVER = 3
 
 
 class Tex:
@@ -166,54 +166,6 @@ def gown(t, rnd, L, kind):
             t.rect(20, 28, 8, 1, solid((20, 20, 22), rnd, 3)); t.rect(32, 28, 8, 1, solid((20, 20, 22), rnd, 3))
 
 
-def headpiece(t, rnd, L, look):
-    """Головные уборы: заполняются только части своего образа (остальные прозрачные)."""
-    for name, (u, v, x, y, z, w, h, d, pose, looks) in EXTRA.items():
-        if look not in looks: continue
-        fc = faces(u, v, w, h, d)
-        if name.startswith('wr_f'):
-            col = rnd.choice([(220, 40, 50), (250, 210, 40), (60, 110, 220), (250, 250, 250), (240, 120, 170)])
-            for r in fc.values(): t.rect(*r, solid(col, rnd, 12))
-            t.rect(fc['down'][0], fc['down'][1], 1, 1, solid((250, 220, 60), rnd, 6))                 # серединка цветка
-        elif name.startswith('wr_rib'):
-            col = (40, 90, 210) if name.endswith('1') else (240, 200, 40)
-            for r in fc.values(): t.rect(*r, solid(col, rnd, 8))
-        elif name.startswith('wr_'):
-            for r in fc.values():
-                t.rect(*r, lambda i, j, W, H: rnd.choice([(250, 210, 40, 255), (230, 50, 60, 255), (250, 250, 250, 255)]) if rnd.random() < 0.18
-                       else jitter((56, 124, 46), 12, rnd))
-        elif name.startswith('pl_'):
-            def feather(i, j, W, H, name=name):
-                cx = W / 2 - 0.5
-                if abs(i - cx) > (W / 2) * (0.35 + 0.65 * min(1, j / (H * 0.35))): return CLEAR
-                if abs(i - cx) < 0.6: return jitter((200, 190, 210), 4, rnd)                        # стержень
-                base = (250, 250, 252) if name == 'pl_c' else (150, 80, 200)
-                return jitter(base if j > 3 else (200, 150, 240), 10, rnd)
-            for k, r in fc.items(): t.rect(*r, feather)
-        elif name.startswith('bd_gem'):
-            for r in fc.values(): t.rect(*r, solid((40, 200, 120), rnd, 12))
-        elif name.startswith('bd_'):
-            for r in fc.values(): t.rect(*r, lambda i, j, W, H: jitter(L['accent'], 14, rnd) if (i // 2) % 2 else jitter((250, 236, 180), 8, rnd))
-        elif name.startswith('sf_'):
-            def flower(i, j, W, H):
-                cx, cy = W / 2 - 0.5, H / 2 - 0.5
-                rr = math.hypot(i - cx, j - cy) / (W / 2)
-                ang = math.atan2(j - cy, i - cx)
-                petal = 0.78 + 0.22 * abs(math.cos(ang * 7))
-                if rr > petal: return CLEAR
-                if rr < 0.42: return jitter((90, 55, 25), 10, rnd) if (i + j) % 2 else jitter((60, 36, 16), 8, rnd)
-                return jitter((250, 200, 30), 10, rnd) if rr < petal - 0.08 else jitter((220, 150, 20), 8, rnd)
-
-            def flower_back(i, j, W, H):                                                     # с изнанки — зелёная чашечка
-                c = flower(i, j, W, H)
-                if c == CLEAR: return c
-                cx, cy = W / 2 - 0.5, H / 2 - 0.5
-                rr = math.hypot(i - cx, j - cy) / (W / 2)
-                return jitter((70, 120, 40), 10, rnd) if rr < 0.55 else jitter((230, 180, 30), 10, rnd)
-            t.rect(*fc['north'], flower)
-            t.rect(*fc['south'], flower_back)
-
-
 def make(look, kind, seed):
     rnd = random.Random(seed)
     L = dict(LOOKS[look])
@@ -227,9 +179,6 @@ def make(look, kind, seed):
     style = ['curls', 'bob', 'braid'][look] if diva else (rnd.choice(['pony', 'bob', 'curls']) if female else 'short')
     hair_layer(t, rnd, hair, style)
     gown(t, rnd, L, kind)
-    if diva: headpiece(t, rnd, L, look)
-    elif female and look == 0:                                                     # у танцовщиц — маленькие цветы в волосах
-        pass
     return t.img
 
 
@@ -265,9 +214,7 @@ def tour_van():
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for look in range(3):
-        make(look, 'diva', 900 + look).save(OUT + f'diva_{look}.png')
-        for i in range(4):
-            make(look, 'dancer_f' if i % 2 == 0 else 'dancer_m', 1000 + look * 10 + i).save(OUT + f'dancer_{look}_{i}.png')
+    for i in range(4):
+        make(SILVER, 'dancer_f' if i % 2 == 0 else 'dancer_m', 1030 + i).save(OUT + f'dancer_{i}.png')
     tour_van()
     print("ok")

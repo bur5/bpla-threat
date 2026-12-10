@@ -219,8 +219,6 @@ public class BplaConfig {
     public double concertMaidanDays = 2.0;
     /** Шанс в сутки, что гастрольный фургон сам заедет к игроку в мире. */
     public double concertRandomChancePerDay = 0.04;
-    /** Образ дивы: 0 «Пані Конфетті», 1 «Мадам Перо», 2 «Діва Соняшник»; −1 — каждый раз случайный. */
-    public int concertDivaLook = -1;
 
     // --- Укрытия ---
     /** Табличка с любым из этих слов — укрытие. */
