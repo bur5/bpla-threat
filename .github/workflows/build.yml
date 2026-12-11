@@ -36,6 +36,15 @@ jobs:
         if: always()
         shell: bash
         run: ./ci/inspect.sh > api.txt 2>&1 || true
+      # краткий итог автотеста прямо в логе шага (артефакты не всем удобно скачивать)
+      - name: smoke summary
+        if: always()
+        shell: bash
+        run: |
+          echo "=== маркеры автотеста ==="
+          for f in server*.log; do echo "--- $f"; grep -v ">>>" "$f" | grep -oE "(AA|CRATER|RESTORE|NO_DUPE|TCC|CAMP|MONUMENT|PROTESTERS|TRADERS|PAINTINGS|FRAMES|CONCERT|MOLOTOV|PLACE|CRASH)[A-Z0-9_]*$" | sort | uniq -c; done 2>/dev/null || true
+          echo "=== smoke.txt (хвост) ==="
+          tail -n 60 smoke.txt 2>/dev/null || true
       # логи автотеста и API — и для пул-реквестов (их можно скачать со страницы запуска)
       - name: upload logs
         if: always()
