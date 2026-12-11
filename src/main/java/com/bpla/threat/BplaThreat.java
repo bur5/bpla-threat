@@ -96,17 +96,24 @@ public class BplaThreat implements ModInitializer {
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             BplaStats.save();
-            Restore.save(server);
+            // Restore и TccStore больше не пишут свои файлы здесь: их данные (BplaSavedData) запишет
+            // штатное сохранение мира сразу после этого события — и при каждом автосохранении.
             com.bpla.threat.maidan.MaidanFar.save(server);
             com.bpla.threat.tcc.TccRaids.reset();
             com.bpla.threat.concert.Concert.reset();          // стоп концерта + сброс счётчиков дней
-            com.bpla.threat.tcc.TccStore.save(server);
             ThreatManager.reset();
             BallisticManager.reset();
             AirDefense.reset();
             ShelterManager.reset();
             MaidanLife.reset();
         });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            // мир уже сохранён — очищаем память, чтобы в одиночной игре данные не перетекли в другой мир
+            Restore.clear();
+            com.bpla.threat.tcc.TccStore.clear();
+            AirDefense.clearIndex();
+        });
+        AirDefense.registerIndex();
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity instanceof ServerPlayer p) {
                 ThreatManager.onPlayerDeath(p);

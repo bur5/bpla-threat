@@ -171,5 +171,36 @@ echo "bpla maidancheck" >&4; sleep 240
 echo "stop" >&4; sleep 30
 exec 4>&-
 wait
+# --- третий запуск: «падение» сервера (kill -9) после сохранения мира — воронка не должна потеряться ---
+# Раньше данные восстановления писались только при нормальной остановке; теперь — штатным сохранением мира.
+printf 'online-mode=false\nlevel-name=world_crash\nlevel-type=minecraft\\:flat\nspawn-protection=0\npause-when-empty-seconds=0\n' > run/server.properties
+start_srv(){ # $1 — лог, $2 — fifo
+  rm -f "$2"; mkfifo "$2"
+  (timeout 600 ./gradlew runServer --console=plain < "$2" > "$1" 2>&1; echo "EXIT $?" >> "$1") &
+  exec 5>"$2"
+  for i in $(seq 1 150); do grep -q "Done (" "$1" && break; grep -q "^EXIT" "$1" && break; sleep 5; done
+}
+send5(){ echo "$1" >&5; echo ">>> $1" >> "$LOG5"; sleep "${2:-2}"; }
+LOG5=server3.log; start_srv server3.log /tmp/srvin3
+send5 "forceload add -32 -32 32 32" 6
+send5 "fill -4 -60 -4 4 -56 4 minecraft:stone_bricks hollow" 1
+send5 "execute positioned 0 -55 0 run bpla missile" 10
+send5 "execute unless block 0 -56 0 minecraft:stone_bricks run say CRASH_DAMAGED" 1
+send5 "bpla status" 2
+send5 "save-all flush" 10
+# убиваем только java-процесс сервера (рабочая папка run/), без нормальной остановки
+for p in $(pgrep -x java); do [ "$(readlink /proc/$p/cwd)" = "$PWD/run" ] && kill -9 "$p" && echo "killed $p" >> server3.log; done
+exec 5>&-
+sleep 10
+ls -la run/world_crash/data run/world_crash/data/bpla_threat >> server3.log 2>&1
+LOG5=server4.log; start_srv server4.log /tmp/srvin4
+sleep 15
+send5 "forceload add -32 -32 32 32" 10
+send5 "execute if block 0 -56 0 minecraft:stone_bricks run say CRASH_RESTORE_OK" 1
+send5 "bpla status" 2
+send5 "stop" 30
+exec 5>&-
+wait
+echo "=== crash test ==="; grep -E "CRASH_|Восстановление|killed|bpla_threat|restore|Exception" server3.log server4.log | grep -v "^.*>>>" | head -30
 grep -E "structure|Exception|ERROR" server2.log | grep -v "No key layers" | head -10
 echo "=== problems ==="; grep -nE "Exception|ERROR|Caused by|Couldn't|Failed|WARN.*bpla" server.log | grep -v "No key layers" | head -60
