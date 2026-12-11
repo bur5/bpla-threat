@@ -78,6 +78,11 @@ public final class BplaStats {
             }
         } catch (Exception e) {
             BplaThreat.LOG.error("Не удалось прочитать bpla_stats.json", e);
+            // испорченный файл не затираем пустой статистикой при следующем сохранении — откладываем копию
+            try {
+                Files.copy(file, file.resolveSibling("bpla_stats.json.broken"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (Exception ignored) {
+            }
         }
         if (data.global == null) data.global = new Global();
         if (data.players == null) data.players = new HashMap<>();
@@ -85,8 +90,17 @@ public final class BplaStats {
 
     public static void save() {
         if (file == null) return;
-        try (Writer w = Files.newBufferedWriter(file)) {
-            GSON.toJson(data, w);
+        // пишем во временный файл и подменяем: падение сервера посреди записи не оставит обрезанный JSON
+        Path tmp = file.resolveSibling("bpla_stats.json.tmp");
+        try {
+            try (Writer w = Files.newBufferedWriter(tmp)) {
+                GSON.toJson(data, w);
+            }
+            try {
+                Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
             dirty = false;
         } catch (Exception e) {
             BplaThreat.LOG.error("Не удалось сохранить bpla_stats.json", e);

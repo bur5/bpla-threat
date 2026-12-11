@@ -682,8 +682,9 @@ public final class TccRaids {
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
         Raid r = new Raid(level.getGameTime() * 31 + rnd.nextInt(1000) + 1, level, c, route);
         BplaConfig cfg = BplaConfig.get();
-        r.toSpawn = rnd.nextInt(cfg.tccMembersMin, cfg.tccMembersMax + 1);
-        r.quota = rnd.nextInt(cfg.tccQuotaMin, cfg.tccQuotaMax + 1);
+        // max < min в конфиге раньше давал IllegalArgumentException и облава не начиналась
+        r.toSpawn = rnd.nextInt(Math.max(1, cfg.tccMembersMin), Math.max(Math.max(1, cfg.tccMembersMin), cfg.tccMembersMax) + 1);
+        r.quota = rnd.nextInt(Math.max(1, cfg.tccQuotaMin), Math.max(Math.max(1, cfg.tccQuotaMin), cfg.tccQuotaMax) + 1);
         r.phaseStart = level.getGameTime();
         r.lastPlayerNear = level.getGameTime();
         r.forced = forced;
