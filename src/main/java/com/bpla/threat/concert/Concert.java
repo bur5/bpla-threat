@@ -58,6 +58,16 @@ public final class Concert {
 
     public enum Phase {ARRIVING, SETUP, SHOW, FINALE, LEAVING}
 
+    /**
+     * Имя дивы — одна строка перевода во всех трёх языках (assets/bpla_threat/lang/*.json, ключ ниже).
+     * Чтобы переименовать диву, достаточно поменять значение этого ключа в uk_ua/ru_ru/en_us — код трогать не нужно.
+     */
+    public static final String DIVA_NAME_KEY = "bpla.concert.name.0";
+
+    public static Component divaName() {
+        return Component.translatable(DIVA_NAME_KEY);
+    }
+
     static final class Show {
         long id;
         ServerLevel level;
@@ -115,7 +125,7 @@ public final class Concert {
         s.reason = reason;
         s.look = 0;                                                     // один образ дивы (присланный скин)
         s.track = ConcertTracks.TRACKS.get(rnd.nextInt(ConcertTracks.TRACKS.size()));
-        s.bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("bpla.concert.bar.arriving", Component.translatable("bpla.concert.name." + s.look)),
+        s.bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("bpla.concert.bar.arriving", divaName()),
                 BossEvent.BossBarColor.PINK, BossEvent.BossBarOverlay.PROGRESS);
         if (van) {
             List<Vec3> route = BusRoute.plan(level, at);
@@ -133,7 +143,7 @@ public final class Concert {
                 s.phase = Phase.ARRIVING;
                 s.phaseStart = level.getGameTime();
                 show = s;
-                announce(s, Component.translatable("bpla.concert.arriving", Component.translatable("bpla.concert.name." + s.look)));
+                announce(s, Component.translatable("bpla.concert.arriving", divaName()));
                 BplaThreat.LOG.info("[CONCERT] van coming to {} ({}), look {}", BlockPos.containing(at).toShortString(), reason, s.look);
                 return "ok";
             }
@@ -149,7 +159,7 @@ public final class Concert {
         layout(s, at, dir.normalize());
         spawnTroupe(s, at, true);
         setPhase(s, Phase.SETUP);
-        announce(s, Component.translatable("bpla.concert.onstage", Component.translatable("bpla.concert.name." + s.look)));
+        announce(s, Component.translatable("bpla.concert.onstage", divaName()));
         BplaThreat.LOG.info("[CONCERT] on stage at {} ({}), look {}", BlockPos.containing(at).toShortString(), reason, s.look);
         return "ok";
     }
@@ -410,7 +420,7 @@ public final class Concert {
                 level.addFreshEntity(it);
             }
             gifts++;
-            p.sendSystemMessage(Component.translatable("bpla.concert.gift", Component.translatable("bpla.concert.name." + s.look)).withStyle(ChatFormatting.LIGHT_PURPLE));
+            p.sendSystemMessage(Component.translatable("bpla.concert.gift", divaName()).withStyle(ChatFormatting.LIGHT_PURPLE));
         }
         BplaThreat.LOG.info("[CONCERT] finale, gifts for {} players", gifts);
     }
@@ -424,7 +434,7 @@ public final class Concert {
             p.setMove(0);
             if (s.van && s.level.getEntity(s.vanId) instanceof BusEntity bus) p.spot = bus.door();
         }
-        s.bar.setName(Component.translatable("bpla.concert.bar.bye", Component.translatable("bpla.concert.name." + s.look)));
+        s.bar.setName(Component.translatable("bpla.concert.bar.bye", divaName()));
     }
 
     private static void confetti(Show s, int n) {
@@ -505,7 +515,7 @@ public final class Concert {
     }
 
     private static void updateBar(Show s) {
-        Component name = Component.translatable("bpla.concert.name." + s.look);
+        Component name = divaName();
         if (s.phase == Phase.SHOW) {
             s.bar.setName(Component.translatable("bpla.concert.bar", name));
             s.bar.setProgress(Mth.clamp(1f - (s.level.getGameTime() - s.showStart) / (float) Math.max(1, s.showTicks), 0f, 1f));
@@ -545,7 +555,8 @@ public final class Concert {
 
     private static void maybeStartNatural(MinecraftServer server) {
         BplaConfig c = BplaConfig.get();
-        if (!c.concertEnabled || TccRaids.anyRaid()) return;
+        // во время воздушной тревоги или баллистики дива сама не приезжает (вручную /bpla concert — можно)
+        if (!c.concertEnabled || TccRaids.anyRaid() || com.bpla.threat.ShelterManager.anyAlert()) return;
         ServerLevel level = server.overworld();
         long day = level.getOverworldClockTime() / 24000L;
         long time = Math.floorMod(level.getOverworldClockTime(), 24000L);
@@ -582,6 +593,13 @@ public final class Concert {
     // ======================================================================
     // Остановка
     // ======================================================================
+
+    /** Сброс между мирами (одиночная игра: иначе счётчики дней из прошлого мира блокируют концерты в новом). */
+    public static void reset() {
+        stop("reset");
+        lastMaidanDay = -100;
+        lastRandomDay = -100;
+    }
 
     public static void stop(String why) {
         Show s = show;

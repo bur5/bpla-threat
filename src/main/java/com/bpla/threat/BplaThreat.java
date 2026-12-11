@@ -99,7 +99,7 @@ public class BplaThreat implements ModInitializer {
             Restore.save(server);
             com.bpla.threat.maidan.MaidanFar.save(server);
             com.bpla.threat.tcc.TccRaids.reset();
-            com.bpla.threat.concert.Concert.stop("server stopping");
+            com.bpla.threat.concert.Concert.reset();          // стоп концерта + сброс счётчиков дней
             com.bpla.threat.tcc.TccStore.save(server);
             ThreatManager.reset();
             BallisticManager.reset();
