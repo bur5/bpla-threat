@@ -59,6 +59,7 @@ public final class TccStore {
         // соседние клетки тоже: поселение может лежать на границе
         for (int dx = -1; dx <= 1; dx++)
             for (int dz = -1; dz <= 1; dz++) COOLDOWN.put(cell(level, p.offset(dx * 64, 0, dz * 64)), until);
+        markDirty();
     }
 
     public static void addTaken(MinecraftServer server, Taken t) {
@@ -66,6 +67,7 @@ public final class TccStore {
         // min == max (или max < min) в конфиге раньше давал IllegalArgumentException
         double days = ThreadLocalRandom.current().nextDouble(cfg.tccReturnDaysMin, Math.max(cfg.tccReturnDaysMin + 0.01, cfg.tccReturnDaysMax));
         TAKEN.add(new Taken(t.dim(), t.tag(), t.home(), now(server) + (long) (days * 24000)));
+        markDirty();
     }
 
     /** Несколько забранных жителей (для строя на плацу учебки). */
@@ -84,9 +86,11 @@ public final class TccStore {
         long n = now(server);
         TAKEN.replaceAll(t -> new Taken(t.dim(), t.tag(), t.home(), n));
         forceNow = true;
+        markDirty();
     }
 
     public static void tick(MinecraftServer server) {
+        checkChanged(server);
         if (TAKEN.isEmpty() || server.getTickCount() % 100 != 0) return;
         long n = now(server);
         Iterator<Taken> it = TAKEN.iterator();
@@ -96,49 +100,85 @@ public final class TccStore {
             ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.parse(t.dim())));
             if (level == null) {
                 it.remove();
+                markDirty();
                 continue;
             }
             if (!level.isLoaded(t.home())) continue;
             if (!forceNow && level.getNearestPlayer(t.home().getX(), t.home().getY(), t.home().getZ(), 96, false) == null) continue;
-            if (TccReturn.bringBack(level, t)) it.remove();
+            if (TccReturn.bringBack(level, t)) {
+                it.remove();
+                markDirty();
+            }
         }
         forceNow = false;
     }
 
-    private static Path file(MinecraftServer server) {
+    // ================= Сохранение =================
+    // Штатный механизм мира (data/bpla_threat/tcc.dat, пишется при каждом автосохранении), а не только
+    // при нормальной остановке: после падения сервера забранные жители, перерывы облав и учебка не теряются.
+    // Старый файл bpla_tcc.dat читается один раз и переименовывается в bpla_tcc.dat.migrated.
+
+    private static final net.minecraft.world.level.saveddata.SavedDataType<com.bpla.threat.BplaSavedData> TYPE =
+            com.bpla.threat.BplaSavedData.type("tcc", TccStore::write);
+    private static com.bpla.threat.BplaSavedData data;
+    /** Последнее записанное состояние — чтобы заметить изменения в учебке и розыске (их много и они разбросаны по коду). */
+    private static CompoundTag lastSnapshot;
+
+    static void markDirty() {
+        if (data != null) data.setDirty();
+    }
+
+    /** Раз в 5 секунд: если состояние учебки/розыска поменялось — пометить данные к записи. */
+    private static void checkChanged(MinecraftServer server) {
+        if (data == null || server.getTickCount() % 100 != 50) return;
+        CompoundTag now = write();
+        if (!now.equals(lastSnapshot)) {
+            lastSnapshot = now;
+            data.setDirty();
+        }
+    }
+
+    private static Path legacyFile(MinecraftServer server) {
         return server.getWorldPath(LevelResource.ROOT).resolve("bpla_tcc.dat");
     }
 
-    public static void save(MinecraftServer server) {
-        try {
-            CompoundTag root = new CompoundTag();
-            ListTag list = new ListTag();
-            for (Taken t : TAKEN) {
-                CompoundTag c = new CompoundTag();
-                c.putString("dim", t.dim());
-                c.put("e", t.tag());
-                c.putLong("home", t.home().asLong());
-                c.putLong("at", t.returnAt());
-                list.add(c);
-            }
-            root.put("taken", list);
-            CompoundTag cd = new CompoundTag();
-            for (Map.Entry<String, Long> e : COOLDOWN.entrySet()) cd.putLong(e.getKey(), e.getValue());
-            root.put("cooldown", cd);
-            TccCamp.save(root);
-            NbtIo.writeCompressed(root, file(server));
-        } catch (Exception e) {
-            BplaThreat.LOG.warn("Не удалось сохранить bpla_tcc.dat: {}", e.toString());
+    static CompoundTag write() {
+        CompoundTag root = new CompoundTag();
+        ListTag list = new ListTag();
+        for (Taken t : TAKEN) {
+            CompoundTag c = new CompoundTag();
+            c.putString("dim", t.dim());
+            c.put("e", t.tag());
+            c.putLong("home", t.home().asLong());
+            c.putLong("at", t.returnAt());
+            list.add(c);
         }
+        root.put("taken", list);
+        CompoundTag cd = new CompoundTag();
+        for (Map.Entry<String, Long> e : COOLDOWN.entrySet()) cd.putLong(e.getKey(), e.getValue());
+        root.put("cooldown", cd);
+        TccCamp.save(root);
+        return root;
     }
 
     public static void load(MinecraftServer server) {
         TAKEN.clear();
         COOLDOWN.clear();
-        Path f = file(server);
+        lastSnapshot = null;
         CompoundTag root = new CompoundTag();
         try {
-            if (Files.exists(f)) root = NbtIo.readCompressed(f, NbtAccounter.unlimitedHeap());
+            data = com.bpla.threat.BplaSavedData.get(server, TYPE);
+            if (data.loaded() != null) {
+                root = data.loaded();
+            } else {
+                Path f = legacyFile(server);
+                if (Files.exists(f)) {
+                    root = NbtIo.readCompressed(f, NbtAccounter.unlimitedHeap());
+                    data.setDirty();
+                    Files.move(f, f.resolveSibling("bpla_tcc.dat.migrated"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    BplaThreat.LOG.info("[TCC] старый bpla_tcc.dat перенесён в данные мира");
+                }
+            }
             for (var tag : root.getListOrEmpty("taken")) {
                 if (!(tag instanceof CompoundTag c)) continue;
                 TAKEN.add(new Taken(c.getStringOr("dim", "minecraft:overworld"), c.getCompoundOrEmpty("e"),
@@ -147,8 +187,16 @@ public final class TccStore {
             CompoundTag cd = root.getCompoundOrEmpty("cooldown");
             for (String k : cd.keySet()) COOLDOWN.put(k, cd.getLongOr(k, 0L));
         } catch (Exception e) {
-            BplaThreat.LOG.warn("Не удалось прочитать bpla_tcc.dat: {}", e.toString());
+            BplaThreat.LOG.warn("Не удалось прочитать данные ТЦК: {}", e.toString());
         }
         TccCamp.load(server, root);
+    }
+
+    /** Остановка сервера: данные уже записаны вместе с миром — очищаем память. */
+    public static void clear() {
+        TAKEN.clear();
+        COOLDOWN.clear();
+        lastSnapshot = null;
+        data = null;
     }
 }

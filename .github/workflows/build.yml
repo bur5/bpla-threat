@@ -36,6 +36,18 @@ jobs:
         if: always()
         shell: bash
         run: ./ci/inspect.sh > api.txt 2>&1 || true
+      # логи автотеста и API — и для пул-реквестов (их можно скачать со страницы запуска)
+      - name: upload logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bpla_threat-logs
+          path: |
+            build.log
+            smoke.txt
+            api.txt
+            server*.log
+          if-no-files-found: ignore
       - name: upload jar
         if: success()
         uses: actions/upload-artifact@v7
@@ -48,7 +60,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p /tmp/out
-          cp api.txt server.log server2.log smoke.txt /tmp/out/ 2>/dev/null || true
+          cp api.txt server.log server2.log server3.log server4.log smoke.txt /tmp/out/ 2>/dev/null || true
           cp run/maidan_edge.png /tmp/out/ 2>/dev/null || true
           cp build.log /tmp/out/ 2>/dev/null || echo "no log" > /tmp/out/build.log
           cp build/libs/*.jar /tmp/out/ 2>/dev/null || true

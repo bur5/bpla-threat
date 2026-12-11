@@ -177,6 +177,7 @@ public final class Restore {
             e.discard();
         }
         lastExplosionTick = level.getServer().getTickCount();
+        if (changed > 0 || dead > 0) markDirty();
         if (cfg.debug && (changed > 0 || dead > 0)) {
             BplaThreat.LOG.info("[RESTORE] запомнено: блоков {}, сущностей {} (всего ждут: {} / {})", changed, dead, pendingBlocks(), pendingEntities());
         }
@@ -213,6 +214,7 @@ public final class Restore {
                 if (!level.isLoaded(p)) continue; // чанк не загружен — вернём позже
                 Saved s = map.remove(k);
                 budget--;
+                markDirty();
                 BlockState cur = level.getBlockState(p);
                 boolean free = cur.isAir() || cur.getBlock() instanceof BaseFireBlock || cur.canBeReplaced() || !cur.getFluidState().isEmpty();
                 if (!free) continue; // игрок уже что-то поставил сюда — не трогаем
@@ -243,6 +245,7 @@ public final class Restore {
             while (it.hasNext()) {
                 Map.Entry<UUID, CompoundTag> en = it.next();
                 Entity existing = level.getEntity(en.getKey());
+                markDirty();
                 if (existing != null && existing.isAlive()) { it.remove(); continue; }
                 if (existing != null) existing.discard();
                 try {
@@ -283,75 +286,96 @@ public final class Restore {
     }
 
     // ================= Сохранение между перезапусками =================
+    // Данные пишутся штатным механизмом мира (BplaSavedData → data/bpla_threat/restore.dat) при каждом
+    // автосохранении, поэтому воронки переживают и падение сервера. Старый файл bpla_restore.dat
+    // (до этой версии писался только при нормальной остановке) читается один раз и переименовывается.
 
-    private static Path file(MinecraftServer server) {
+    private static final net.minecraft.world.level.saveddata.SavedDataType<BplaSavedData> TYPE =
+            BplaSavedData.type("restore", Restore::write);
+    private static BplaSavedData data;
+
+    /** Пометить данные изменёнными: их запишет ближайшее автосохранение мира. */
+    static void markDirty() {
+        if (data != null) data.setDirty();
+    }
+
+    private static Path legacyFile(MinecraftServer server) {
         return server.getWorldPath(LevelResource.ROOT).resolve("bpla_restore.dat");
     }
 
-    public static void save(MinecraftServer server) {
-        try {
-            CompoundTag root = new CompoundTag();
-            ListTag blocks = new ListTag();
-            for (Map.Entry<ResourceKey<Level>, Map<Long, Saved>> d : BLOCKS.entrySet()) {
-                for (Map.Entry<Long, Saved> en : d.getValue().entrySet()) {
-                    CompoundTag t = new CompoundTag();
-                    t.putString("dim", d.getKey().identifier().toString());
-                    t.putLong("pos", en.getKey());
-                    t.put("state", NbtUtils.writeBlockState(en.getValue().state()));
-                    if (en.getValue().be() != null) t.put("be", en.getValue().be());
-                    blocks.add(t);
-                }
+    /** Текущее состояние в NBT (вызывается при сохранении мира, в потоке сервера). */
+    static CompoundTag write() {
+        CompoundTag root = new CompoundTag();
+        ListTag blocks = new ListTag();
+        for (Map.Entry<ResourceKey<Level>, Map<Long, Saved>> d : BLOCKS.entrySet()) {
+            for (Map.Entry<Long, Saved> en : d.getValue().entrySet()) {
+                CompoundTag t = new CompoundTag();
+                t.putString("dim", d.getKey().identifier().toString());
+                t.putLong("pos", en.getKey());
+                t.put("state", NbtUtils.writeBlockState(en.getValue().state()));
+                if (en.getValue().be() != null) t.put("be", en.getValue().be());
+                blocks.add(t);
             }
-            ListTag ents = new ListTag();
-            for (Map.Entry<ResourceKey<Level>, Map<UUID, CompoundTag>> d : ENTITIES.entrySet()) {
-                for (CompoundTag e : d.getValue().values()) {
-                    CompoundTag t = new CompoundTag();
-                    t.putString("dim", d.getKey().identifier().toString());
-                    t.put("e", e);
-                    ents.add(t);
-                }
-            }
-            root.put("blocks", blocks);
-            root.put("entities", ents);
-            Path f = file(server);
-            if (blocks.isEmpty() && ents.isEmpty()) {
-                Files.deleteIfExists(f);
-            } else {
-                NbtIo.writeCompressed(root, f);
-            }
-        } catch (Exception e) {
-            BplaThreat.LOG.warn("Не удалось сохранить данные восстановления: {}", e.toString());
         }
-        BLOCKS.clear();
-        ENTITIES.clear();
-        restoring = false;
+        ListTag ents = new ListTag();
+        for (Map.Entry<ResourceKey<Level>, Map<UUID, CompoundTag>> d : ENTITIES.entrySet()) {
+            for (CompoundTag e : d.getValue().values()) {
+                CompoundTag t = new CompoundTag();
+                t.putString("dim", d.getKey().identifier().toString());
+                t.put("e", e);
+                ents.add(t);
+            }
+        }
+        root.put("blocks", blocks);
+        root.put("entities", ents);
+        return root;
     }
 
+    private static void read(MinecraftServer server, CompoundTag root) {
+        var blockLookup = server.registryAccess().lookupOrThrow(Registries.BLOCK);
+        for (var tag : root.getListOrEmpty("blocks")) {
+            if (!(tag instanceof CompoundTag t)) continue;
+            ResourceKey<Level> dim = ResourceKey.create(Registries.DIMENSION, Identifier.parse(t.getStringOr("dim", "minecraft:overworld")));
+            BlockState st = NbtUtils.readBlockState(blockLookup, t.getCompoundOrEmpty("state"));
+            CompoundTag be = t.contains("be") ? t.getCompoundOrEmpty("be") : null;
+            BLOCKS.computeIfAbsent(dim, k -> new HashMap<>()).put(t.getLongOr("pos", 0L), new Saved(st, be));
+        }
+        for (var tag : root.getListOrEmpty("entities")) {
+            if (!(tag instanceof CompoundTag t)) continue;
+            ResourceKey<Level> dim = ResourceKey.create(Registries.DIMENSION, Identifier.parse(t.getStringOr("dim", "minecraft:overworld")));
+            ENTITIES.computeIfAbsent(dim, k -> new LinkedHashMap<>()).put(UUID.randomUUID(), t.getCompoundOrEmpty("e"));
+        }
+    }
+
+    /** Запуск сервера: данные из хранилища мира, а если их ещё нет — из старого файла. */
     public static void load(MinecraftServer server) {
-        BLOCKS.clear();
-        ENTITIES.clear();
-        restoring = false;
+        clear();
         lastExplosionTick = -1_000_000; // после перезапуска — восстановить при первой возможности
-        Path f = file(server);
-        if (!Files.exists(f)) return;
         try {
-            CompoundTag root = NbtIo.readCompressed(f, NbtAccounter.unlimitedHeap());
-            var blockLookup = server.registryAccess().lookupOrThrow(Registries.BLOCK);
-            for (var tag : root.getListOrEmpty("blocks")) {
-                if (!(tag instanceof CompoundTag t)) continue;
-                ResourceKey<Level> dim = ResourceKey.create(Registries.DIMENSION, Identifier.parse(t.getStringOr("dim", "minecraft:overworld")));
-                BlockState st = NbtUtils.readBlockState(blockLookup, t.getCompoundOrEmpty("state"));
-                CompoundTag be = t.contains("be") ? t.getCompoundOrEmpty("be") : null;
-                BLOCKS.computeIfAbsent(dim, k -> new HashMap<>()).put(t.getLongOr("pos", 0L), new Saved(st, be));
+            data = BplaSavedData.get(server, TYPE);
+            if (data.loaded() != null) {
+                read(server, data.loaded());
+            } else {
+                Path f = legacyFile(server);
+                if (Files.exists(f)) {
+                    read(server, NbtIo.readCompressed(f, NbtAccounter.unlimitedHeap()));
+                    data.setDirty();
+                    Files.move(f, f.resolveSibling("bpla_restore.dat.migrated"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    BplaThreat.LOG.info("Восстановление: старый bpla_restore.dat перенесён в данные мира");
+                }
             }
-            for (var tag : root.getListOrEmpty("entities")) {
-                if (!(tag instanceof CompoundTag t)) continue;
-                ResourceKey<Level> dim = ResourceKey.create(Registries.DIMENSION, Identifier.parse(t.getStringOr("dim", "minecraft:overworld")));
-                ENTITIES.computeIfAbsent(dim, k -> new LinkedHashMap<>()).put(UUID.randomUUID(), t.getCompoundOrEmpty("e"));
-            }
-            BplaThreat.LOG.info("Восстановление: ждут {} блоков и {} сущностей", pendingBlocks(), pendingEntities());
+            if (pendingBlocks() + pendingEntities() > 0)
+                BplaThreat.LOG.info("Восстановление: ждут {} блоков и {} сущностей", pendingBlocks(), pendingEntities());
         } catch (Exception e) {
             BplaThreat.LOG.warn("Не удалось прочитать данные восстановления: {}", e.toString());
         }
+    }
+
+    /** Остановка сервера: данные уже записаны вместе с миром — просто очищаем память. */
+    public static void clear() {
+        BLOCKS.clear();
+        ENTITIES.clear();
+        restoring = false;
+        data = null;
     }
 }
