@@ -19,6 +19,7 @@ jobs:
       - name: api
         shell: bash
         run: |
+          set +e +o pipefail
           C=$(find ~/.gradle -name "minecraft-common-deobf-*.jar" | grep -v sources | head -1)
           while read -r c; do [ -z "$c" ] && continue; echo "--- $c"; javap -classpath "$C" -protected "$c" 2>&1 | grep -v "^$" | head -90; done < ci/probe.txt
           echo "=== bytecode"
