@@ -40,6 +40,8 @@ public final class ShelterEvacuation {
         final int slot;
         int lost;
         long leaveAt = -1;
+        double closest = Double.MAX_VALUE;                              // насколько близко уже подошёл ко входу
+        int progressAt;
 
         Guest(ServerLevel level, Shelter shelter, int slot) {
             this.level = level;
@@ -49,12 +51,15 @@ public final class ShelterEvacuation {
     }
 
     private static final Map<UUID, Guest> GUESTS = new LinkedHashMap<>();
+    /** Не смогли дойти (забор, обрыв): до конца тревоги прячутся дома. */
+    private static final Set<UUID> AT_HOME = new HashSet<>();
     private static long drillUntil = -1;
     private static ServerLevel drillLevel;
     private static Vec3 drillAt;
 
     static void reset() {
         GUESTS.clear();
+        AT_HOME.clear();
         drillUntil = -1;
         drillLevel = null;
         drillAt = null;
@@ -75,6 +80,7 @@ public final class ShelterEvacuation {
             if (alert) for (ServerPlayer p : server.getPlayerList().getPlayers()) assign((ServerLevel) p.level(), p.position());
             if (drill) assign(drillLevel, drillAt);
         }
+        if (!alert && !drill && !AT_HOME.isEmpty()) AT_HOME.clear();
         if (GUESTS.isEmpty()) return;
         int queue = 0;
         for (Iterator<Map.Entry<UUID, Guest>> it = GUESTS.entrySet().iterator(); it.hasNext(); ) {
@@ -87,7 +93,11 @@ public final class ShelterEvacuation {
             g.lost = 0;
             if (alert || drill) {
                 g.leaveAt = -1;
-                drive(g, v, now);
+                if (stuck(g, v, now)) {
+                    AT_HOME.add(en.getKey());
+                    v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+                    it.remove();
+                } else drive(g, v, now);
                 continue;
             }
             // отбой: выходят по одному, чтобы не толкаться на лестнице
@@ -103,10 +113,25 @@ public final class ShelterEvacuation {
         }
     }
 
+    /** Полминуты не приближается ко входу — туда не пройти. */
+    private static boolean stuck(Guest g, Villager v, int now) {
+        if (g.shelter.where(v.getX(), v.getY(), v.getZ()) != ShelterBlueprint.KEEP) {
+            g.closest = 0;
+            g.progressAt = now;
+            return false;
+        }
+        double d = Vec3.atBottomCenterOf(g.shelter.entrance).distanceTo(v.position());
+        if (g.closest == Double.MAX_VALUE || d < g.closest - 1) {
+            g.closest = d;
+            g.progressAt = now;
+        }
+        return now - g.progressAt > 600;
+    }
+
     private static void assign(ServerLevel level, Vec3 around) {
         if (level == null || VillageShelters.near(level, around.x, around.y, around.z, 160).isEmpty()) return;
         for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(around, around).inflate(96, 48, 96),
-                e -> e.isAlive() && !e.isLeashed() && !e.isPassenger() && !GUESTS.containsKey(e.getUUID()))) {
+                e -> e.isAlive() && !e.isLeashed() && !e.isPassenger() && !GUESTS.containsKey(e.getUUID()) && !AT_HOME.contains(e.getUUID()))) {
             Shelter best = null;
             int slot = -1;
             double bd = REACH * REACH;
@@ -179,7 +204,8 @@ public final class ShelterEvacuation {
 
     static String status() {
         int[] c = counts();
-        return "жителей: бегут в укрытия " + c[0] + ", уже внутри " + c[1] + (c[2] > 0 ? ", на лестнице " + c[2] : "");
+        return "жителей: направлено в укрытия " + c[0] + ", уже внутри " + c[1] + (c[2] > 0 ? ", на лестнице " + c[2] : "")
+                + (AT_HOME.isEmpty() ? "" : ", спрятались дома " + AT_HOME.size());
     }
 
     /** Подробности для автотеста: кто ещё не внизу и где он. */

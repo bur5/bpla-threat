@@ -108,7 +108,7 @@ final class ShelterShots {
                 visit(context, sp, o);
                 for (Shelter x : server.computeOnServer(s -> java.util.List.copyOf(VillageShelters.all())).subList(had, server.computeOnServer(s -> VillageShelters.all().size()))) {
                     String n = "shelter_" + x.wood + "_" + x.kind.file;
-                    if (x.kind == ShelterKind.BIG) shot(context, sp, n, x, new double[]{-11, 9, -14}, new double[]{4, 0, 3}, 80);
+                    if (x.kind == ShelterKind.BIG) shot(context, sp, n, x, new double[]{-5, 5, -9}, new double[]{2.5, 0.5, 3}, 80);
                     else shot(context, sp, n, x, new double[]{-7, 6, -9}, new double[]{2.5, 0, 4}, 40);
                 }
             }
@@ -144,21 +144,31 @@ final class ShelterShots {
             Shelter main = big != null ? big : cel;
             if (main == null) return;
             BlockPos e = main.entrance;
-            int gx = e.getX() + (v.getX() > e.getX() ? 14 : -14), gz = e.getZ() + (v.getZ() > e.getZ() ? 10 : -10);
-            int gy = server.computeOnServer(s -> s.overworld().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, gx, gz));
+            int[] spot = server.computeOnServer(s -> {                    // сухое ровное место в 10–16 блоках от входа
+                for (int r = 12; r <= 20; r += 2)
+                    for (int k = 0; k < 24; k++) {
+                        int x = e.getX() + (int) (Math.cos(k * .2618) * r), z = e.getZ() + (int) (Math.sin(k * .2618) * r);
+                        int y = s.overworld().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                        var g = s.overworld().getBlockState(new BlockPos(x, y - 1, z));
+                        if (Math.abs(y - e.getY()) <= 2 && g.getFluidState().isEmpty() && s.overworld().canSeeSky(new BlockPos(x, y + 1, z))) return new int[]{x, y, z};
+                    }
+                return new int[]{e.getX(), e.getY(), e.getZ()};
+            });
+            int gx = spot[0], gy = spot[1], gz = spot[2];
             server.runCommand("gamemode creative @a");
             double yaw = Math.toDegrees(Math.atan2(-(e.getX() - gx), e.getZ() - gz));
             server.runCommand(String.format(Locale.ROOT, "tp @a %d %d %d %.1f 8", gx, gy, gz, yaw));
             context.waitTicks(20);
             server.runCommand("bpla start small");
-            context.waitTicks(130);
+            context.waitTicks(300);                                       // сообщения чата успевают погаснуть
             System.out.println("[shots] arrow target " + server.computeOnServer(s -> com.bpla.threat.ShelterManager.nearestShelter(s.overworld(),
                     s.getPlayerList().getPlayers().get(0).position(), 128)) + " entrance " + e);
             context.takeScreenshot("shelter_alert_a");
             MaidanShots.pressF1(context);
             context.waitTicks(10);
             context.takeScreenshot("shelter_alert_b");
-            context.waitTicks(420);
+            context.waitTicks(400);
+            server.runOnServer(s -> ShelterEvacuation.dump());
             System.out.println("[shots] SHELTER_ALERT guests/inside/stairs " + server.computeOnServer(s -> java.util.Arrays.toString(ShelterEvacuation.counts())));
             // игрок спускается сам: «✔ в укрытии»
             server.runCommand(String.format(Locale.ROOT, "tp @a %d %d %d", main.landing.getX(), main.landing.getY(), main.landing.getZ()));

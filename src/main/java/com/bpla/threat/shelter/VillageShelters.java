@@ -45,6 +45,7 @@ public final class VillageShelters {
 
     public static void load(MinecraftServer server) {
         data = ShelterData.get(server);
+        for (ShelterKind k : ShelterKind.values()) ShelterBlueprint.of(k).states("oak");      // чертежи читаем заранее, а не посреди игры
         if (!data.shelters.isEmpty()) BplaThreat.LOG.info("Укрытия в деревнях: {}", data.shelters.size());
     }
 
@@ -323,16 +324,27 @@ public final class VillageShelters {
                     spots.add(new Spot(at, rot, Math.abs(d - ideal) + rnd.nextDouble() * 5 - (path ? 6 : 0)));
             }
         spots.sort((a, b) -> Double.compare(a.score, b.score));
-        int deep = 0;
+        int deep = 0, good = 0;
+        Spot best = null;
+        double bestScore = Double.MAX_VALUE;
         for (Spot s : spots) {
             if (!allLoaded(level, bp, s.at)) continue;
             if (ShelterSite.surfaceProblem(level, bp, s.at, s.rot) != null) continue;
             if (occupied(level, s.at)) continue;
-            if (++deep > 60) return null;
+            // из подходящих берём самое ровное: смотрим первые несколько, дальше — только если они явно хуже
+            double total = s.score + ShelterSite.roughness(level, bp, s.at, s.rot) * (kind == ShelterKind.BIG ? 0.5 : 0.8);
+            if (total >= bestScore) {
+                if (s.score > bestScore) break;
+                continue;
+            }
+            if (++deep > 60) break;
             if (ShelterSite.depthProblem(level, bp, s.at, s.rot) != null) continue;
-            return new Shelter(dim(level), kind, Shelter.originFor(bp, s.at, s.rot), s.rot, wood(level, s.at));
+            if (!ShelterSite.reachable(level, s.at, c, rMin + 4)) continue;
+            best = s;
+            bestScore = total;
+            if (++good >= 8) break;
         }
-        return null;
+        return best == null ? null : new Shelter(dim(level), kind, Shelter.originFor(bp, best.at, best.rot), best.rot, wood(level, best.at));
     }
 
     private static boolean allLoaded(ServerLevel level, ShelterBlueprint bp, BlockPos at) {

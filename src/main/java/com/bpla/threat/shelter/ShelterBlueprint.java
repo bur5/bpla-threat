@@ -32,6 +32,13 @@ public final class ShelterBlueprint {
         String loot;
     }
 
+    /** Крупная надпись краской на стене (текстовый дисплей). */
+    static final class Paint {
+        double[] pos;
+        String text;
+        float scale;
+    }
+
     static final class Data {
         int[] pos;
         String snbt;
@@ -46,6 +53,7 @@ public final class ShelterBlueprint {
         SignText[] signs;
         Chest[] chests;
         Data[] data;
+        Paint[] paints;
         int[][] vents, slots;
     }
 
@@ -58,6 +66,7 @@ public final class ShelterBlueprint {
     final SignText[] signs;
     final Chest[] chests;
     final Data[] data;
+    final Paint[] paints;
     private final String[] palette;
     private final byte[] code;
     private final short[] cells;
@@ -82,6 +91,7 @@ public final class ShelterBlueprint {
         signs = r.signs;
         chests = r.chests;
         data = r.data;
+        paints = r.paints;
         palette = r.palette;
         byte[] pc = new byte[palette.length];
         for (int i = 0; i < pc.length; i++) {

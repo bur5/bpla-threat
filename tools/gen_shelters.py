@@ -22,7 +22,7 @@ class Plan:
     def __init__(s, name):
         s.name = name
         s.c = {}
-        s.signs, s.chests, s.data, s.slots, s.vents = [], [], [], [], []
+        s.signs, s.chests, s.data, s.slots, s.vents, s.paints = [], [], [], [], [], []
         s.approach = s.landing = None
 
     def set(s, x, y, z, st):
@@ -137,8 +137,8 @@ def big():
     for x, y, z in ((0, 0, 0), (3, 0, 0), (0, 0, 3), (3, 0, 4), (0, 0, 1), (3, 0, 2)): p.set(x, y, z, DARK)
     for y in (0, 1): p.set(0, y, 0, 'red_concrete' if y == 1 else DARK); p.set(3, y, 0, 'red_concrete' if y == 1 else DARK)
     p.set(0, 2, 0, 'red_concrete'); p.set(3, 2, 0, 'red_concrete'); p.set(1, 2, 0, 'red_concrete'); p.set(2, 2, 0, 'red_concrete')
-    p.sign(1, 2, -1, 'north', ['', 'УКРИТТЯ', '', ''], color='white', glow=True)
-    p.sign(2, 2, -1, 'north', ['', 'місць: 20', 'вхід вільний', ''], color='white', glow=True)
+    p.paints.append((2.0, 2.14, -0.02, 'УКРИТТЯ', 2.7))
+    p.sign(0, 1, -1, 'north', ['УКРИТТЯ', 'місць: 20', 'вхід вільний', ''], color='white', glow=True)
     for x in (1, 2):
         for y in (0, 1): p.set(x, y, -1, '#clear'); p.set(x, y, -2, '#clear')
         p.set(x, -1, -1, '#path'); p.set(x, -1, -2, '#path')
@@ -165,10 +165,10 @@ def big():
     for x in range(4, 7):
         for z in range(2, 5): p.set(x, F - 1, z, 'white_concrete' if (x + z) % 2 else 'smooth_quartz')
     p.chest(4, F, 2, 'south', 'shelter_medkit')
-    p.set(5, F, 2, 'quartz_slab[type=top]'); p.set(5, F + 1, 2, 'potted_white_tulip')
+    p.set(5, F, 2, 'quartz_slab[type=top]')
     p.set(6, F, 2, 'white_wool_slab[type=bottom]'); p.set(6, F, 3, 'white_wool_slab[type=bottom]'); p.set(6, F, 4, 'red_wool_slab[type=bottom]')
     p.set(5, F + 2, 2, 'white_wall_banner[facing=south]')
-    p.data.append(dict(pos=[5, F + 2, 2], snbt='{patterns:[{pattern:"minecraft:straight_cross",color:"red"},{pattern:"minecraft:border",color:"white"}]}'))
+    p.data.append(dict(pos=[5, F + 2, 2], snbt='{patterns:[{pattern:"minecraft:straight_cross",color:"red"}]}'))
     p.sign(4, F + 2, 6, 'south', ['', 'МЕДПУНКТ', '✚', ''], color='red')
     # ---- технический отсек x 8..10: генератор, вода, припасы ----
     p.set(8, F, 2, 'furnace[facing=south,lit=true]'); p.set(8, F + 1, 2, 'waxed_copper_grate'); p.set(8, F + 2, 2, 'waxed_copper_grate')
@@ -260,10 +260,12 @@ def cellar():
     p.set(2, 0, 0, '@wood_door[facing=south,half=lower,hinge=left,open=false]')
     p.set(2, 1, 0, '@wood_door[facing=south,half=upper,hinge=left,open=false]')
     p.set(2, 2, 0, '@wood_planks')
-    p.sign(2, 2, -1, 'north', ['', 'УКРИТТЯ', 'погріб', ''], color='white', glow=True)
+    p.paints.append((2.5, 2.2, -0.02, 'УКРИТТЯ', 2.0))
+    p.sign(3, 1, -1, 'north', ['УКРИТТЯ', 'погріб', 'місць: 6', ''], color='white', glow=True)
     p.set(0, 1, -1, '#clear'); p.set(0, 0, -1, 'cobblestone_wall[up=true]'); p.set(0, 1, -1, 'lantern[hanging=false]')
     for x in (1, 2, 3):
-        for y in (0, 1): p.set(x, y, -1, '#clear')
+        for y in (0, 1):
+            if p.get(x, y, -1) == '#keep': p.set(x, y, -1, '#clear')
         p.set(x, -1, -1, '#path')
     for y in (0, 1): p.set(2, y, -2, '#clear')
     p.set(2, -1, -2, '#path')
@@ -315,6 +317,7 @@ def finish(p):
     data = dict(name=p.name, w=w, h=h, d=d, ground=-y0, palette=pal, runs=runs, approach=off(p.approach), landing=off(p.landing),
                 signs=[dict(s, pos=off(s['pos'])) for s in p.signs], chests=[dict(c, pos=off(c['pos'])) for c in p.chests],
                 data=[dict(c, pos=off(c['pos'])) for c in p.data], vents=[off(v) for v in p.vents],
+                paints=[dict(pos=[round(t[0] - x0, 3), round(t[1] - y0, 3), round(t[2] - z0, 3)], text=t[3], scale=t[4]) for t in p.paints],
                 slots=[off(s[:3]) + off(s[3:]) for s in p.slots])
     return data
 

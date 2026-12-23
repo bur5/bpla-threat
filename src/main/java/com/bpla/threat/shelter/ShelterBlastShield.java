@@ -1,6 +1,7 @@
 package com.bpla.threat.shelter;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
@@ -37,6 +38,17 @@ public final class ShelterBlastShield extends ExplosionDamageCalculator {
     public Optional<Float> getBlockExplosionResistance(Explosion explosion, BlockGetter level, BlockPos pos, BlockState state, FluidState fluid) {
         if (!state.isAir() && hull(pos)) return Optional.of(1200f);
         return super.getBlockExplosionResistance(explosion, level, pos, state, fluid);
+    }
+
+    /** Кто внизу, в зале, — того не ранит и не отбросит, даже если ударило прямо в проём. */
+    @Override
+    public boolean shouldDamageEntity(Explosion explosion, Entity entity) {
+        return !VillageShelters.inside(entity) && super.shouldDamageEntity(explosion, entity);
+    }
+
+    @Override
+    public float getKnockbackMultiplier(Entity entity) {
+        return VillageShelters.inside(entity) ? 0f : super.getKnockbackMultiplier(entity);
     }
 
     @Override

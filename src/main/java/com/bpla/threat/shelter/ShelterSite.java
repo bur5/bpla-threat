@@ -62,6 +62,61 @@ final class ShelterSite {
         return p.equals("dirt_path");
     }
 
+    /**
+     * Дойдут ли люди: от входа «разливаемся» по поверхности (подъём не больше блока, спуск — до трёх) и смотрим,
+     * добрались ли до цели — колокола или дома. Без этого вход может оказаться на уступе, куда жителям не залезть.
+     */
+    static boolean reachable(ServerLevel level, BlockPos approach, BlockPos goal, int within) {
+        final int r = 44, w = 2 * r + 1;
+        byte[] seen = new byte[w * w];
+        int[] qx = new int[w * w], qz = new int[w * w], qy = new int[w * w];
+        int head = 0, tail = 0;
+        qx[tail] = approach.getX();
+        qz[tail] = approach.getZ();
+        qy[tail++] = approach.getY();
+        seen[r * w + r] = 1;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        while (head < tail) {
+            int x = qx[head], z = qz[head], y = qy[head++];
+            int gx = x - goal.getX(), gz = z - goal.getZ();
+            if (gx * gx + gz * gz <= within * within && Math.abs(y - goal.getY()) <= 6) return true;
+            for (int k = 0; k < 4; k++) {
+                int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), nz = z + (k == 2 ? 1 : k == 3 ? -1 : 0);
+                int ix = nx - approach.getX() + r, iz = nz - approach.getZ() + r;
+                if (ix < 0 || iz < 0 || ix >= w || iz >= w || seen[ix * w + iz] != 0 || !level.hasChunk(nx >> 4, nz >> 4)) continue;
+                int ny = height(level, nx, nz);
+                if (y - ny > 1 || ny - y > 3) continue;                     // идут оттуда сюда: вверх — на блок, вниз — до трёх
+                seen[ix * w + iz] = 1;
+                BlockState g = level.getBlockState(p.set(nx, ny - 1, nz));
+                if (!g.getFluidState().isEmpty()) continue;
+                String id = BuiltInRegistries.BLOCK.getKey(g.getBlock()).getPath();
+                if (id.endsWith("_fence") || id.endsWith("_wall") || id.endsWith("_fence_gate")) continue;
+                qx[tail] = nx;
+                qz[tail] = nz;
+                qy[tail++] = ny;
+            }
+        }
+        return false;
+    }
+
+    /** Насколько неровно под постройкой и перед входом (0 — идеально ровно). */
+    static int roughness(ServerLevel level, ShelterBlueprint bp, BlockPos approach, Rotation rot) {
+        BlockPos origin = Shelter.originFor(bp, approach, rot);
+        int sum = 0;
+        for (int x = 0; x < bp.w; x++)
+            for (int z = 0; z < bp.d; z++) {
+                if (bp.surface[x * bp.d + z] == 0) continue;
+                int[] o = Shelter.turn(bp, x, z, rot);
+                sum += Math.abs(height(level, origin.getX() + o[0], origin.getZ() + o[1]) - approach.getY());
+            }
+        for (int k = 1; k <= 4; k++) {                                       // площадка перед входом
+            int[] a = Shelter.turn(bp, bp.approach[0], bp.approach[2], rot), b = Shelter.turn(bp, bp.approach[0], bp.approach[2] + 1, rot);
+            int dy = Math.abs(height(level, approach.getX() + (a[0] - b[0]) * k, approach.getZ() + (a[1] - b[1]) * k) - approach.getY());
+            sum += dy * dy * 2;
+        }
+        return sum;
+    }
+
     /** Подходит ли место. approach — где стоит входящий. Возвращает null, если можно строить, иначе — почему нельзя. */
     static String surfaceProblem(ServerLevel level, ShelterBlueprint bp, BlockPos approach, Rotation rot) {
         BlockPos origin = Shelter.originFor(bp, approach, rot);

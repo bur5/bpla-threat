@@ -30,6 +30,11 @@ send "bpla shelter status" 60
 send "bpla shelter status" 30
 send "bpla shelter status" 1
 send "bpla restore" 5
+# ночь: жители спят — по тревоге встают и тоже бегут вниз
+send "time set midnight" 20
+send "bpla shelter drill 60" 40
+send "bpla shelter status" 40
+send "bpla shelter status" 1
 send "stop" 5
 exec 6>&-
 wait

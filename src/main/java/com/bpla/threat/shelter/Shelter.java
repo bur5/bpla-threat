@@ -55,6 +55,17 @@ public final class Shelter {
         return origin.offset(o[0], p[1], o[1]);
     }
 
+    /** Точка чертежа (дробные координаты) → мир. */
+    double[] point(double x, double y, double z) {
+        double[] o = switch (rot) {
+            case NONE -> new double[]{x, z};
+            case CLOCKWISE_90 -> new double[]{bp.d - z, x};
+            case CLOCKWISE_180 -> new double[]{bp.w - x, bp.d - z};
+            case COUNTERCLOCKWISE_90 -> new double[]{z, bp.w - x};
+        };
+        return new double[]{origin.getX() + o[0], origin.getY() + y, origin.getZ() + o[1]};
+    }
+
     /** Клетка чертежа по мировым координатам (KEEP — вне постройки). */
     public byte code(int wx, int wy, int wz) {
         int lx = wx - origin.getX(), y = wy - origin.getY(), lz = wz - origin.getZ();
