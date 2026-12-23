@@ -96,7 +96,7 @@ final class ShelterShots {
                 shot(context, sp, "shelter_big_kids", big, new double[]{13.5, -7.4, 6.6}, new double[]{13.4, -8.6, 2.5}, 20);
             }
             if (cel != null) {
-                shot(context, sp, "shelter_cellar_out", cel, new double[]{-3.2, 3.0, -6}, new double[]{2.4, .6, 3}, 60);
+                shot(context, sp, "shelter_cellar_out", cel, new double[]{1.2, 1.9, -5.2}, new double[]{2.5, 1.2, 1}, 60);
                 shot(context, sp, "shelter_cellar_out2", cel, new double[]{9.5, 4.5, -3}, new double[]{2, 0, 5}, 20);
                 shot(context, sp, "shelter_cellar_wide", cel, new double[]{-10, 9, -13}, new double[]{2.5, 0, 5}, 30);
                 shot(context, sp, "shelter_cellar_in", cel, new double[]{2.5, -3.3, 7.05}, new double[]{2.5, -4.4, 10.5}, 20);
@@ -108,8 +108,8 @@ final class ShelterShots {
                 visit(context, sp, o);
                 for (Shelter x : server.computeOnServer(s -> java.util.List.copyOf(VillageShelters.all())).subList(had, server.computeOnServer(s -> VillageShelters.all().size()))) {
                     String n = "shelter_" + x.wood + "_" + x.kind.file;
-                    if (x.kind == ShelterKind.BIG) shot(context, sp, n, x, new double[]{-5, 5, -9}, new double[]{2.5, 0.5, 3}, 80);
-                    else shot(context, sp, n, x, new double[]{-7, 6, -9}, new double[]{2.5, 0, 4}, 40);
+                    if (x.kind == ShelterKind.BIG) shot(context, sp, n, x, new double[]{0, 2.6, -7}, new double[]{2, 1, 1}, 80);
+                    else shot(context, sp, n, x, new double[]{1, 2.4, -6.5}, new double[]{2.5, 1, 2}, 40);
                 }
             }
             server.runCommand("tp @a -457 90 -5 0 60");

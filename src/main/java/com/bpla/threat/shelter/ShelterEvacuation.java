@@ -40,8 +40,10 @@ public final class ShelterEvacuation {
         final int slot;
         int lost;
         long leaveAt = -1;
-        double closest = Double.MAX_VALUE;                              // насколько близко уже подошёл ко входу
+        double closest = Double.MAX_VALUE;                              // насколько близко уже подошёл
         int progressAt;
+        List<BlockPos> route;                                           // дорога в обход, если напрямую не вышло
+        int step;
 
         Guest(ServerLevel level, Shelter shelter, int slot) {
             this.level = level;
@@ -100,10 +102,17 @@ public final class ShelterEvacuation {
                 } else drive(g, v, now);
                 continue;
             }
-            // отбой: выходят по одному, чтобы не толкаться на лестнице
+            // отбой: поднимаются по одному, чтобы не толкаться на лестнице; отпускаем уже наверху
             if (g.leaveAt < 0) g.leaveAt = now + 20 + queue++ * 12L;
             if (now < g.leaveAt) {
                 drive(g, v, now);
+                continue;
+            }
+            byte where = g.shelter.where(v.getX(), v.getY(), v.getZ());
+            if (where != ShelterBlueprint.KEEP && now < g.leaveAt + 1200) {
+                boolean up = where == ShelterBlueprint.STAIR || v.position().distanceToSqr(Vec3.atBottomCenterOf(g.shelter.landing)) < 2.2 * 2.2;
+                v.getBrain().eraseMemory(MemoryModuleType.HEARD_BELL_TIME);
+                v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(up ? g.shelter.entrance : g.shelter.landing, 0.6f, 0));
                 continue;
             }
             v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
@@ -113,19 +122,35 @@ public final class ShelterEvacuation {
         }
     }
 
-    /** Полминуты не приближается ко входу — туда не пройти. */
+    /** Не приближается: сначала пробуем дорогу в обход, если и её нет — туда не пройти. */
     private static boolean stuck(Guest g, Villager v, int now) {
         if (g.shelter.where(v.getX(), v.getY(), v.getZ()) != ShelterBlueprint.KEEP) {
             g.closest = 0;
             g.progressAt = now;
             return false;
         }
-        double d = Vec3.atBottomCenterOf(g.shelter.entrance).distanceTo(v.position());
+        BlockPos to = goal(g, v);
+        double d = Vec3.atBottomCenterOf(to).distanceTo(v.position()) + (g.route == null ? 0 : (g.route.size() - g.step) * 1.0);
         if (g.closest == Double.MAX_VALUE || d < g.closest - 1) {
             g.closest = d;
             g.progressAt = now;
         }
-        return now - g.progressAt > 600;
+        int still = now - g.progressAt;
+        if (g.route == null && still > 80) {
+            g.route = ShelterSite.route(g.level, g.shelter.entrance, v.blockPosition(), 2, 1);
+            if (g.route == null) return true;
+            g.step = 0;
+            g.closest = Double.MAX_VALUE;
+            return false;
+        }
+        return still > 400;
+    }
+
+    /** Куда идти по поверхности: ближайшая точка обходной дороги или сразу вход. */
+    private static BlockPos goal(Guest g, Villager v) {
+        if (g.route == null) return g.shelter.entrance;
+        while (g.step < g.route.size() - 1 && g.route.get(g.step).distToCenterSqr(v.position()) < 2.5 * 2.5) g.step = Math.min(g.step + 5, g.route.size() - 1);
+        return g.route.get(g.step);
     }
 
     private static void assign(ServerLevel level, Vec3 around) {
@@ -184,7 +209,7 @@ public final class ShelterEvacuation {
             to = s.landing;
             near = 0;
         } else {
-            to = s.entrance;
+            to = goal(g, v);
             near = 1;
         }
         brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(to, 0.8f, near));

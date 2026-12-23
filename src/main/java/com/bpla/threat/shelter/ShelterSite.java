@@ -9,7 +9,9 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -63,40 +65,48 @@ final class ShelterSite {
     }
 
     /**
-     * Дойдут ли люди: от входа «разливаемся» по поверхности (подъём не больше блока, спуск — до трёх) и смотрим,
-     * добрались ли до цели — колокола или дома. Без этого вход может оказаться на уступе, куда жителям не залезть.
+     * Дорога по поверхности: от входа «разливаемся» во все стороны (подъём не больше блока, спуск — до трёх), пока не дойдём
+     * до цели. Возвращает точки от цели ко входу или null, если пройти нельзя: вход на уступе, вокруг вода или забор.
      */
-    static boolean reachable(ServerLevel level, BlockPos approach, BlockPos goal, int within) {
+    static List<BlockPos> route(ServerLevel level, BlockPos approach, BlockPos goal, int within, int dyMax) {
         final int r = 44, w = 2 * r + 1;
-        byte[] seen = new byte[w * w];
-        int[] qx = new int[w * w], qz = new int[w * w], qy = new int[w * w];
+        boolean[] seen = new boolean[w * w];
+        int[] qx = new int[w * w], qz = new int[w * w], qy = new int[w * w], from = new int[w * w];
         int head = 0, tail = 0;
-        qx[tail] = approach.getX();
-        qz[tail] = approach.getZ();
-        qy[tail++] = approach.getY();
-        seen[r * w + r] = 1;
+        qx[0] = approach.getX();
+        qz[0] = approach.getZ();
+        qy[0] = approach.getY();
+        from[0] = -1;
+        tail++;
+        seen[r * w + r] = true;
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         while (head < tail) {
-            int x = qx[head], z = qz[head], y = qy[head++];
+            int at = head++;
+            int x = qx[at], z = qz[at], y = qy[at];
             int gx = x - goal.getX(), gz = z - goal.getZ();
-            if (gx * gx + gz * gz <= within * within && Math.abs(y - goal.getY()) <= 6) return true;
+            if (gx * gx + gz * gz <= within * within && Math.abs(y - goal.getY()) <= dyMax) {
+                List<BlockPos> out = new ArrayList<>();
+                for (int i = at; i >= 0; i = from[i]) out.add(new BlockPos(qx[i], qy[i], qz[i]));
+                return out;
+            }
             for (int k = 0; k < 4; k++) {
                 int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), nz = z + (k == 2 ? 1 : k == 3 ? -1 : 0);
                 int ix = nx - approach.getX() + r, iz = nz - approach.getZ() + r;
-                if (ix < 0 || iz < 0 || ix >= w || iz >= w || seen[ix * w + iz] != 0 || !level.hasChunk(nx >> 4, nz >> 4)) continue;
+                if (ix < 0 || iz < 0 || ix >= w || iz >= w || seen[ix * w + iz] || !level.hasChunk(nx >> 4, nz >> 4)) continue;
                 int ny = height(level, nx, nz);
                 if (y - ny > 1 || ny - y > 3) continue;                     // идут оттуда сюда: вверх — на блок, вниз — до трёх
-                seen[ix * w + iz] = 1;
+                seen[ix * w + iz] = true;
                 BlockState g = level.getBlockState(p.set(nx, ny - 1, nz));
                 if (!g.getFluidState().isEmpty()) continue;
                 String id = BuiltInRegistries.BLOCK.getKey(g.getBlock()).getPath();
                 if (id.endsWith("_fence") || id.endsWith("_wall") || id.endsWith("_fence_gate")) continue;
                 qx[tail] = nx;
                 qz[tail] = nz;
-                qy[tail++] = ny;
+                qy[tail] = ny;
+                from[tail++] = at;
             }
         }
-        return false;
+        return null;
     }
 
     /** Насколько неровно под постройкой и перед входом (0 — идеально ровно). */
@@ -161,17 +171,22 @@ final class ShelterSite {
         return null;
     }
 
-    /** Под землёй — только природные породы и пустоты: ни подвалов, ни воды, ни шахт. */
+    /** Под землёй — только сплошной природный грунт: ни подвалов, ни воды, ни пещер, ни прокопанных ходов. */
     static String depthProblem(ServerLevel level, ShelterBlueprint bp, BlockPos approach, Rotation rot) {
         BlockPos origin = Shelter.originFor(bp, approach, rot);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int x = 0; x < bp.w; x++)
             for (int z = 0; z < bp.d; z++) {
                 int[] o = Shelter.turn(bp, x, z, rot);
+                int top = height(level, origin.getX() + o[0], origin.getZ() + o[1]);
                 for (int y = 0; y < bp.ground - 1; y++) {
                     if (bp.code(x, y, z) == ShelterBlueprint.KEEP) continue;
                     BlockState st = level.getBlockState(p.set(origin.getX() + o[0], origin.getY() + y, origin.getZ() + o[1]));
-                    if (st.isAir()) continue;
+                    if (st.isAir()) {
+                        // выше местной поверхности — просто склон; ниже — пещера или чей-то ход: не трогаем
+                        if (origin.getY() + y < top) return "пустота";
+                        continue;
+                    }
                     if (!st.getFluidState().isEmpty()) return "вода";
                     if (!natural(st)) return "под землёй занято";
                 }

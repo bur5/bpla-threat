@@ -325,7 +325,7 @@ public final class VillageShelters {
             }
         spots.sort((a, b) -> Double.compare(a.score, b.score));
         int deep = 0, good = 0;
-        Spot best = null;
+        Spot best = null, spare = null;                                       // spare — место есть, но к самому колоколу дороги нет
         double bestScore = Double.MAX_VALUE;
         for (Spot s : spots) {
             if (!allLoaded(level, bp, s.at)) continue;
@@ -339,11 +339,15 @@ public final class VillageShelters {
             }
             if (++deep > 60) break;
             if (ShelterSite.depthProblem(level, bp, s.at, s.rot) != null) continue;
-            if (!ShelterSite.reachable(level, s.at, c, rMin + 4)) continue;
+            if (ShelterSite.route(level, s.at, c, kind == ShelterKind.BIG ? 5 : rMin + 4, kind == ShelterKind.BIG ? 2 : 6) == null) {
+                if (spare == null && ShelterSite.route(level, s.at, c, 14, 8) != null) spare = s;
+                continue;
+            }
             best = s;
             bestScore = total;
             if (++good >= 8) break;
         }
+        if (best == null) best = spare;
         return best == null ? null : new Shelter(dim(level), kind, Shelter.originFor(bp, best.at, best.rot), best.rot, wood(level, best.at));
     }
 
