@@ -22,6 +22,8 @@ public class BplaThreat implements ModInitializer {
     public static final String MOD_ID = "bpla_threat";
     public static final Logger LOG = LoggerFactory.getLogger(MOD_ID);
 
+    private static int shelterErrors;
+
     public static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
@@ -59,7 +61,7 @@ public class BplaThreat implements ModInitializer {
                     com.bpla.threat.shelter.VillageShelters.tick(server);
                     com.bpla.threat.shelter.ShelterEvacuation.tick(server);
                 } catch (RuntimeException e) {            // укрытия не должны ронять сервер
-                    if (server.getTickCount() % 200 == 0) LOG.error("[SHELTER] tick failed", e);
+                    if (shelterErrors++ < 5) LOG.error("[SHELTER] tick failed", e);
                 }
             });
             Perf.section("maidan", () -> {
