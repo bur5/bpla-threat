@@ -72,6 +72,12 @@ public final class Shelter {
         int bx = (int) Math.floor(x), by = (int) Math.floor(y + 0.05), bz = (int) Math.floor(z);
         byte a = code(bx, by, bz);
         if (a == ShelterBlueprint.BLOCK) a = code(bx, by + 1, bz);
+        // малыш забрался на нижние нары, взрослый прижался к лавке: сама клетка занята мебелью — смотрим на соседние
+        if (a == ShelterBlueprint.BLOCK)
+            for (int k = 0; k < 4 && a == ShelterBlueprint.BLOCK; k++) {
+                byte n = code(bx + (k == 0 ? 1 : k == 1 ? -1 : 0), by, bz + (k == 2 ? 1 : k == 3 ? -1 : 0));
+                if (n == ShelterBlueprint.SAFE || n == ShelterBlueprint.STAIR) a = n;
+            }
         return a == ShelterBlueprint.SAFE || a == ShelterBlueprint.STAIR ? a : ShelterBlueprint.KEEP;
     }
 

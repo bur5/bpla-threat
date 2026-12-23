@@ -48,6 +48,21 @@ final class ShelterShots {
         return new double[]{s.origin.getX() + o[0], s.origin.getY() + y, s.origin.getZ() + o[1]};
     }
 
+    /** Прилететь к деревне и подождать, пока мод построит укрытия. */
+    private static void visit(ClientGameTestContext context, TestSingleplayerContext sp, BlockPos v) {
+        var server = sp.getServer();
+        int had = server.computeOnServer(s -> VillageShelters.all().size());
+        server.runCommand(String.format(Locale.ROOT, "tp @a %d %d %d 0 60", v.getX(), v.getY() + 45, v.getZ()));
+        int last = -1, same = 0;
+        for (int i = 0; i < 60 && same < 8; i++) {
+            context.waitTicks(20);
+            int n = server.computeOnServer(s -> VillageShelters.all().size());
+            same = n > had && n == last ? same + 1 : 0;
+            last = n;
+        }
+        System.out.println("[shots] village " + v.toShortString() + ": " + (last - had) + " shelters");
+    }
+
     static void run(ClientGameTestContext context) {
         try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false)
                 .adjustSettings(s -> s.setSeed("bpla-shelters")).create()) {
@@ -62,18 +77,9 @@ final class ShelterShots {
                 c.villageShelterChance = c.villageShelterBigChance = 1;
                 c.villageCellarsMax = 3;
             });
-            BlockPos v = server.computeOnServer(s -> s.overworld().findNearestMapStructure(net.minecraft.tags.StructureTags.VILLAGE, BlockPos.ZERO, 100, false));
-            System.out.println("[shots] shelter village at " + v);
-            if (v == null) return;
-            server.runCommand(String.format(Locale.ROOT, "tp @a %d 120 %d 0 60", v.getX(), v.getZ()));
-            // мод должен сам заметить деревню и построить укрытия
-            int built = 0;
-            for (int i = 0; i < 60; i++) {
-                context.waitTicks(20);
-                int n = server.computeOnServer(s -> VillageShelters.all().size());
-                if (n > 0 && n == built && i > 20) break;
-                built = n;
-            }
+            // деревни этого мира: снежная (16 жителей), равнинная, саванна — мод должен сам их заметить и построить укрытия
+            BlockPos v = new BlockPos(-457, 60, -5);
+            visit(context, sp, v);
             System.out.println("[shots] shelters built by itself: " + server.computeOnServer(s -> VillageShelters.all().toString()));
             Shelter big = server.computeOnServer(s -> VillageShelters.all().stream().filter(x -> x.kind == ShelterKind.BIG).findFirst().orElse(null));
             Shelter cel = server.computeOnServer(s -> VillageShelters.all().stream().filter(x -> x.kind == ShelterKind.CELLAR).findFirst().orElse(null));
@@ -96,6 +102,18 @@ final class ShelterShots {
                 shot(context, sp, "shelter_cellar_in", cel, new double[]{2.5, -3.3, 7.05}, new double[]{2.5, -4.4, 10.5}, 20);
                 shot(context, sp, "shelter_cellar_in2", cel, new double[]{4.2, -3.4, 10.6}, new double[]{0.6, -4.5, 7.8}, 20);
             }
+            // другие биомы: только снаружи
+            for (BlockPos o : new BlockPos[]{new BlockPos(20, 114, -718), new BlockPos(1396, 79, -171)}) {
+                int had = server.computeOnServer(s -> VillageShelters.all().size());
+                visit(context, sp, o);
+                for (Shelter x : server.computeOnServer(s -> java.util.List.copyOf(VillageShelters.all())).subList(had, server.computeOnServer(s -> VillageShelters.all().size()))) {
+                    String n = "shelter_" + x.wood + "_" + x.kind.file;
+                    if (x.kind == ShelterKind.BIG) shot(context, sp, n, x, new double[]{-11, 9, -14}, new double[]{4, 0, 3}, 80);
+                    else shot(context, sp, n, x, new double[]{-7, 6, -9}, new double[]{2.5, 0, 4}, 40);
+                }
+            }
+            server.runCommand("tp @a -457 90 -5 0 60");
+            context.waitTicks(200);
             // указатель у колокола
             BlockPos sign = server.computeOnServer(s -> {
                 for (int cx = (v.getX() >> 4) - 5; cx <= (v.getX() >> 4) + 5; cx++)

@@ -39,5 +39,5 @@ send "stop" 5
 exec 6>&-
 wait
 echo "=== укрытия ==="
-grep -hE "SHELTER_(CHECK|STATUS|BLAST|GUESTS)|\[SHELTER\]|PERF shelters" server5.log server6.log | grep -v "System chat\|>>>" | cut -c1-420
+grep -hE "SHELTER_(CHECK|STATUS|BLAST|NOT)|\[SHELTER\]|PERF shelters" server5.log server6.log | grep -v "System chat\|>>>" | cut -c1-420
 grep -hE "Exception|ERROR|WARN.*bpla|Укрытие:" server5.log server6.log | grep -v "No key layers" | head -30

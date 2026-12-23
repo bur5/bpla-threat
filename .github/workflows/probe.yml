@@ -2,6 +2,8 @@ name: probe
 on:
   push:
     branches: ['feature/**']
+permissions:
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-24.04
@@ -20,12 +22,11 @@ jobs:
       - name: smoke
         shell: bash
         run: ./ci/smoke_shelters.sh 2>&1 | tail -150
-      - uses: actions/upload-artifact@v7
+      - name: publish
         if: always()
-        with:
-          name: logs
-          path: server*.log
-          if-no-files-found: ignore
+        shell: bash
+        run: |
+          mkdir -p plog && cd plog && cp ../server*.log . ; git init -q -b ci-probe-log && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "ci-probe-log ${GITHUB_SHA}" && git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-probe-log
   shots:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -47,9 +48,8 @@ jobs:
           grep -E "\[shots\]|SHELTER|error:|FAILED|Exception in|PERF" shots.log | cut -c1-400 | tail -60
           mkdir -p out; find . -name "*.png" -path "*screenshot*" -exec cp {} out/ \;
           ls out | head -50; tail -c 300000 shots.log > out/shots.log
-      - uses: actions/upload-artifact@v7
+      - name: publish
         if: always()
-        with:
-          name: shots
-          path: out/
-          if-no-files-found: ignore
+        shell: bash
+        run: |
+          mkdir -p out && cd out &&  git init -q -b ci-probe-shots && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "ci-probe-shots ${GITHUB_SHA}" && git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-probe-shots

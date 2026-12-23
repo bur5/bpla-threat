@@ -182,15 +182,15 @@ public final class ShelterEvacuation {
         return "жителей: бегут в укрытия " + c[0] + ", уже внутри " + c[1] + (c[2] > 0 ? ", на лестнице " + c[2] : "");
     }
 
-    /** Подробности для автотеста: кто где застрял. */
+    /** Подробности для автотеста: кто ещё не внизу и где он. */
     public static void dump() {
         List<String> out = new ArrayList<>();
         for (Map.Entry<UUID, Guest> en : GUESTS.entrySet()) {
             Guest g = en.getValue();
-            if (!(g.level.getEntity(en.getKey()) instanceof Villager v)) continue;
-            out.add(String.format("%s@%d,%d,%d->%s#%d w=%d", v.getVillagerData().profession().getRegisteredName(), v.getBlockX(), v.getBlockY(), v.getBlockZ(),
+            if (!(g.level.getEntity(en.getKey()) instanceof Villager v) || g.shelter.where(v.getX(), v.getY(), v.getZ()) == ShelterBlueprint.SAFE) continue;
+            out.add(String.format(java.util.Locale.ROOT, "%s%.1f %.2f %.1f -> %s #%d w=%d", v.isBaby() ? "baby " : "", v.getX(), v.getY(), v.getZ(),
                     g.shelter.entrance.toShortString(), g.slot, g.shelter.where(v.getX(), v.getY(), v.getZ())));
         }
-        BplaThreat.LOG.info("SHELTER_GUESTS {}", out);
+        BplaThreat.LOG.info("SHELTER_NOT_INSIDE {}", out);
     }
 }

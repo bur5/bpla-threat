@@ -275,7 +275,7 @@ public class BplaCommands {
                                 .then(Commands.argument("seconds", IntegerArgumentType.integer(5, 600))
                                         .executes(ctx -> shelterDrill(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "seconds")))))
                         .then(Commands.literal("blast").executes(ctx -> {
-                            var s = com.bpla.threat.shelter.VillageShelters.nearest(ctx.getSource().getLevel(), ctx.getSource().getPosition(), 64);
+                            var s = com.bpla.threat.shelter.VillageShelters.nearest(ctx.getSource().getLevel(), shelterPos(ctx.getSource()), 64);
                             if (s == null) {
                                 ctx.getSource().sendFailure(Component.literal("Рядом нет деревенского укрытия."));
                                 return 0;
