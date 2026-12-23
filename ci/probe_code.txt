@@ -1,0 +1,5 @@
+net.minecraft.world.entity.ai.behavior.MoveToTargetSink checkExtraStartConditions
+net.minecraft.world.entity.ai.behavior.MoveToTargetSink canStillUse
+net.minecraft.world.entity.ai.behavior.LocateHidingPlace lambda
+net.minecraft.world.entity.ai.behavior.SetHiddenState lambda
+net.minecraft.world.level.block.entity.ShelfBlockEntity loadAdditional
