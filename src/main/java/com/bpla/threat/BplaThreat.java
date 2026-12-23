@@ -54,6 +54,14 @@ public class BplaThreat implements ModInitializer {
                 AirDefense.tick(server);
                 ShelterManager.tick(server);
             });
+            Perf.section("shelters", () -> {
+                try {
+                    com.bpla.threat.shelter.VillageShelters.tick(server);
+                    com.bpla.threat.shelter.ShelterEvacuation.tick(server);
+                } catch (RuntimeException e) {            // укрытия не должны ронять сервер
+                    if (server.getTickCount() % 200 == 0) LOG.error("[SHELTER] tick failed", e);
+                }
+            });
             Perf.section("maidan", () -> {
                 MaidanLife.tick(server);
                 com.bpla.threat.maidan.MaidanFar.tick(server);
@@ -93,7 +101,10 @@ public class BplaThreat implements ModInitializer {
             Restore.load(server);
             com.bpla.threat.maidan.MaidanFar.load(server);
             com.bpla.threat.tcc.TccStore.load(server);
+            com.bpla.threat.shelter.VillageShelters.load(server);
         });
+        // мир уже сохранён (данные укрытий пишутся вместе с ним) — в одиночной игре не переносим их в другой мир
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> com.bpla.threat.shelter.VillageShelters.clear());
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             BplaStats.save();
             Restore.save(server);

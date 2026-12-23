@@ -44,7 +44,7 @@ public class MaidanShots implements FabricClientGameTest {
     }
 
     /** Дождаться отрисовки чанков: sp.getConnection().getClientLevel().waitForChunksRender() (имена — через отражение). */
-    private static void waitRender(Object sp) {
+    static void waitRender(Object sp) {
         Object[] roots = {sp, call(sp, "getConnection")};
         for (Object r : roots) {
             if (r == null) continue;
@@ -80,7 +80,7 @@ public class MaidanShots implements FabricClientGameTest {
     }
 
     /** Спрятать интерфейс клавишей F1 через тестовый ввод. */
-    private static void pressF1(ClientGameTestContext ctx) {
+    static void pressF1(ClientGameTestContext ctx) {
         try {
             Object in = ctx.getInput();
             for (var m : in.getClass().getMethods()) {
@@ -96,7 +96,7 @@ public class MaidanShots implements FabricClientGameTest {
         }
     }
 
-    private static void clearChat(Object mc) {
+    static void clearChat(Object mc) {
         try {
             Object gui = mc.getClass().getField("gui").get(mc);
             Object chat = gui.getClass().getMethod("getChat").invoke(gui);
@@ -134,6 +134,10 @@ public class MaidanShots implements FabricClientGameTest {
         try (var in = MaidanShots.class.getResourceAsStream("/bpla_shots_mode.txt")) {
             if (in != null) mode = new String(in.readAllBytes(), StandardCharsets.UTF_8).trim();
         } catch (Exception ignored) {
+        }
+        if (mode.contains("shelter")) {
+            ShelterShots.run(context);
+            if (!mode.contains("tcc") && !mode.contains("maidan")) return;
         }
         try (TestSingleplayerContext sp = context.worldBuilder().create()) {
             var server = sp.getServer();

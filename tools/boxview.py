@@ -114,7 +114,7 @@ def view(cells, out, eye, target, size=(760, 480), fov=60, skip=None):
     """cells: {(x,y,z): состояние}. skip(x,y,z,state) → True, если блок не рисовать (срез)."""
     rows = []
     for (x, y, z), st in cells.items():
-        if st in ('#air', '#safe', '#clear', '#keep') or (skip and skip(x, y, z, st)): continue
+        if st in ('#air', '#safe', '#stair', '#clear', '#keep') or (skip and skip(x, y, z, st)): continue
         c = col(st)
         for b in shapes(st):
             rows.append([x + b[0], y + b[1], z + b[2], x + b[3], y + b[4], z + b[5], *c, 1.0 if 'bulb' in st or 'lantern' in st else 0.0])

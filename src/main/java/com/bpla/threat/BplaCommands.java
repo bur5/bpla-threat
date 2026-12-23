@@ -25,7 +25,7 @@ import java.util.Map;
 
 /**
  * /bpla start [сек] | stop | status | false | ballistic [n] [iskander|kinzhal|oreshnik] | spawn | stats [игрок] | top | maidan | anthem | protester
- * | tcc raid|stop|retreat|return|status | reload
+ * | tcc raid|stop|retreat|return|status | shelter [status|village|big|cellar|drill [сек]] | reload
  */
 public class BplaCommands {
 
@@ -256,6 +256,41 @@ public class BplaCommands {
                             ctx.getSource().sendSuccess(() -> Component.literal(st), false);
                             return 1;
                         })))
+                .then(op("shelter")
+                        .executes(ctx -> shelterStatus(ctx.getSource()))
+                        .then(Commands.literal("status").executes(ctx -> shelterStatus(ctx.getSource())))
+                        .then(Commands.literal("village").executes(ctx -> {
+                            ServerLevel level = ctx.getSource().getLevel();
+                            BlockPos at = BlockPos.containing(ctx.getSource().getPosition());
+                            BlockPos bell = com.bpla.threat.shelter.VillageShelters.nearestBell(level, at);
+                            int n = com.bpla.threat.shelter.VillageShelters.buildVillage(level, bell == null ? at : bell);
+                            BplaThreat.LOG.info("SHELTER_VILLAGE built=" + n);
+                            ctx.getSource().sendSuccess(() -> Component.literal(n > 0 ? "Укрытий построено: " + n + ". Где они: /bpla shelter status"
+                                    : "Здесь укрытия уже есть или не нашлось ровного свободного места."), true);
+                            return Math.max(0, n);
+                        }))
+                        .then(Commands.literal("big").executes(ctx -> placeShelter(ctx.getSource(), com.bpla.threat.shelter.ShelterKind.BIG)))
+                        .then(Commands.literal("cellar").executes(ctx -> placeShelter(ctx.getSource(), com.bpla.threat.shelter.ShelterKind.CELLAR)))
+                        .then(Commands.literal("drill").executes(ctx -> shelterDrill(ctx.getSource(), 60))
+                                .then(Commands.argument("seconds", IntegerArgumentType.integer(5, 600))
+                                        .executes(ctx -> shelterDrill(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "seconds")))))
+                        .then(Commands.literal("blast").executes(ctx -> {
+                            var s = com.bpla.threat.shelter.VillageShelters.nearest(ctx.getSource().getLevel(), ctx.getSource().getPosition(), 64);
+                            if (s == null) {
+                                ctx.getSource().sendFailure(Component.literal("Рядом нет деревенского укрытия."));
+                                return 0;
+                            }
+                            String r = com.bpla.threat.shelter.ShelterTests.blast(ctx.getSource().getLevel(), s);
+                            ctx.getSource().sendSuccess(() -> Component.literal(r), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("check").then(Commands.argument("villages", IntegerArgumentType.integer(1, 20)).executes(ctx -> {
+                            String r = com.bpla.threat.shelter.VillageShelters.check(ctx.getSource().getLevel(), BlockPos.containing(ctx.getSource().getPosition()),
+                                    IntegerArgumentType.getInteger(ctx, "villages"));
+                            BplaThreat.LOG.info(r);
+                            ctx.getSource().sendSuccess(() -> Component.literal(r), false);
+                            return 1;
+                        }))))
                 .then(op("perf").then(Commands.argument("label", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> {
                     String st = Perf.report(ctx.getSource().getServer(), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "label"));
                     BplaThreat.LOG.info(st);
@@ -398,6 +433,36 @@ public class BplaCommands {
             int n = i + 1;
             src.sendSuccess(() -> Component.literal(n + ". " + s.name + " — " + s.totalDown()), false);
         }
+        return 1;
+    }
+
+    /** С консоли (автотест) команды укрытий работают у деревни, найденной через /bpla shelter check. */
+    private static Vec3 shelterPos(CommandSourceStack src) {
+        Vec3 last = com.bpla.threat.shelter.VillageShelters.lastCheck;
+        return src.getEntity() == null && last != null ? last : src.getPosition();
+    }
+
+    private static int shelterStatus(CommandSourceStack src) {
+        String s = com.bpla.threat.shelter.VillageShelters.status(src.getLevel(), shelterPos(src));
+        BplaThreat.LOG.info("SHELTER_STATUS " + s);
+        if (src.getEntity() == null) com.bpla.threat.shelter.ShelterEvacuation.dump();
+        src.sendSuccess(() -> Component.literal("Укрытия: " + s), false);
+        return 1;
+    }
+
+    private static int shelterDrill(CommandSourceStack src, int seconds) {
+        com.bpla.threat.shelter.ShelterEvacuation.drill(src.getLevel(), shelterPos(src), seconds);
+        src.sendSuccess(() -> Component.literal("Учебная тревога на " + seconds + " сек.: жители бегут в укрытия."), true);
+        return 1;
+    }
+
+    private static int placeShelter(CommandSourceStack src, com.bpla.threat.shelter.ShelterKind kind) {
+        var s = com.bpla.threat.shelter.VillageShelters.placeNear(src.getLevel(), kind, BlockPos.containing(src.getPosition()));
+        if (s == null) {
+            src.sendFailure(Component.literal("Рядом (28 блоков) нет ровного свободного места с природным грунтом."));
+            return 0;
+        }
+        src.sendSuccess(() -> Component.literal("Построено " + s), true);
         return 1;
     }
 

@@ -179,6 +179,7 @@ public class DroneEntity extends Creeper {
         } else if (!(e instanceof Mob) && !AirDefense.isDecoy(e)) {
             return false; // стойки для брони без брони и т.п.
         }
+        if (com.bpla.threat.shelter.VillageShelters.inside(e)) return false;   // в деревенском укрытии его не достать
         BplaConfig cfg = BplaConfig.get();
         if (e.distanceToSqr(this) > cfg.detectRange * cfg.detectRange * 2.25) return false;
         int depth = roofDepth(level, e);
@@ -352,6 +353,11 @@ public class DroneEntity extends Creeper {
         }
     }
 
+    /** Взорваться прямо здесь (проверка прочности укрытий). */
+    public void blast(ServerLevel level) {
+        detonate(level);
+    }
+
     /** Мгновенный взрыв при ударе (режим Шахед). Сила и разрушения как у крипера. */
     private void detonate(ServerLevel level) {
         if (!this.isAlive()) return;
@@ -373,7 +379,7 @@ public class DroneEntity extends Creeper {
             return;
         }
         com.bpla.threat.Restore.guard(level, c, power * 2.0 + 2, () ->
-                level.explode(this, x, y, z, power, Level.ExplosionInteraction.MOB));
+                level.explode(this, null, com.bpla.threat.shelter.ShelterBlastShield.at(level, x, y, z), x, y, z, power, false, Level.ExplosionInteraction.MOB));
         this.discard();
     }
 

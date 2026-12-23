@@ -5,6 +5,7 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -15,14 +16,40 @@ jobs:
       - run: chmod +x ./gradlew
       - name: compile
         shell: bash
-        run: ./gradlew compileJava compileClientJava --console=plain 2>&1 | tail -60 || true
-      - name: api
+        run: ./gradlew compileJava compileClientJava --console=plain 2>&1 | tail -80
+      - name: smoke
+        shell: bash
+        run: ./ci/smoke_shelters.sh 2>&1 | tail -150
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: logs
+          path: server*.log
+          if-no-files-found: ignore
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+          cache: 'gradle'
+      - run: chmod +x ./gradlew
+      - run: ./gradlew -Pshots compileGametestJava --console=plain 2>&1 | tail -30 || true
+      - run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-utils > /dev/null
+      - name: client
         shell: bash
         run: |
-          set +e +o pipefail
-          C=$(find ~/.gradle -name "minecraft-common-deobf-*.jar" | grep -v sources | head -1)
-          while read -r c; do [ -z "$c" ] && continue; echo "--- $c"; javap -classpath "$C" -protected "$c" 2>&1 | grep -v "^$" | head -90; done < ci/probe.txt
-          echo "=== bytecode"
-          while read -r c m; do [ -z "$c" ] && continue; echo "--- $c :: $m"; javap -classpath "$C" -p -c "$c" 2>&1 | grep -A70 -E "$m" | grep -E "invoke|ldc|getstatic|return|if|const|$m" | head -70; done < ci/probe_code.txt
-          echo "=== list"
-          unzip -l "$C" | awk '{print $4}' | grep -E "ai/behavior/(LocateHiding|SetHidden|MoveToTarget|ReactToBell|InteractWithDoor|SleepInBed)|blockstates|tags/worldgen/structure/|template_pool/village/(plains|desert)/" | head -60
+          export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.5 MESA_GLSL_VERSION_OVERRIDE=450
+          timeout 1800 xvfb-run -a -s "-screen 0 1600x900x24 +extension GLX +render -noreset" ./gradlew -Pshots runClientGameTest --stacktrace > shots.log 2>&1 || true
+          grep -E "\[shots\]|SHELTER|error:|FAILED|Exception in|PERF" shots.log | cut -c1-400 | tail -60
+          mkdir -p out; find . -name "*.png" -path "*screenshot*" -exec cp {} out/ \;
+          ls out | head -50; tail -c 300000 shots.log > out/shots.log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shots
+          path: out/
+          if-no-files-found: ignore

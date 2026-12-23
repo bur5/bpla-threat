@@ -188,7 +188,7 @@ public final class MaidanData {
     }
 
     /** "minecraft:oak_stairs[facing=east,half=bottom]" → BlockState. */
-    static BlockState parseState(String s) {
+    public static BlockState parseState(String s) {
         String name = s, props = null;
         int b = s.indexOf('[');
         if (b >= 0) {

@@ -1,0 +1,196 @@
+package com.bpla.threat.shelter;
+
+import com.bpla.threat.BplaConfig;
+import com.bpla.threat.BplaThreat;
+import com.bpla.threat.ShelterManager;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * По сирене жители бегут в укрытие, если оно рядом и есть места; остальные, как раньше, прячутся по домам.
+ * Маршрут — этапами (ко входу → на нижнюю площадку → на своё место): иначе поиск пути ведёт на крышу зала, а не к двери.
+ * Пока идёт тревога, цель «стой здесь» обновляется каждый тик — иначе «мозг» жителя уводит его домой к кровати.
+ */
+public final class ShelterEvacuation {
+    private ShelterEvacuation() {
+    }
+
+    /** Дальше этого расстояния до входа житель бежит домой, а не в укрытие. */
+    private static final double REACH = 64;
+
+    private static final class Guest {
+        final ServerLevel level;
+        final Shelter shelter;
+        final int slot;
+        int lost;
+        long leaveAt = -1;
+
+        Guest(ServerLevel level, Shelter shelter, int slot) {
+            this.level = level;
+            this.shelter = shelter;
+            this.slot = slot;
+        }
+    }
+
+    private static final Map<UUID, Guest> GUESTS = new LinkedHashMap<>();
+    private static long drillUntil = -1;
+    private static ServerLevel drillLevel;
+    private static Vec3 drillAt;
+
+    static void reset() {
+        GUESTS.clear();
+        drillUntil = -1;
+        drillLevel = null;
+        drillAt = null;
+    }
+
+    /** Учебная тревога: жители вокруг точки бегут в укрытия, атаки нет. */
+    public static void drill(ServerLevel level, Vec3 at, int seconds) {
+        drillLevel = level;
+        drillAt = at;
+        drillUntil = level.getServer().getTickCount() + seconds * 20L;
+    }
+
+    public static void tick(MinecraftServer server) {
+        BplaConfig cfg = BplaConfig.get();
+        int now = server.getTickCount();
+        boolean drill = now < drillUntil, alert = ShelterManager.anyAlert();
+        if (cfg.villagersHide && cfg.villagersRunToShelters && now % 20 == 5 && !VillageShelters.all().isEmpty()) {
+            if (alert) for (ServerPlayer p : server.getPlayerList().getPlayers()) assign((ServerLevel) p.level(), p.position());
+            if (drill) assign(drillLevel, drillAt);
+        }
+        if (GUESTS.isEmpty()) return;
+        int queue = 0;
+        for (Iterator<Map.Entry<UUID, Guest>> it = GUESTS.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<UUID, Guest> en = it.next();
+            Guest g = en.getValue();
+            if (!(g.level.getEntity(en.getKey()) instanceof Villager v) || !v.isAlive() || v.isLeashed() || v.isPassenger()) {
+                if (++g.lost > 100) it.remove();
+                continue;
+            }
+            g.lost = 0;
+            if (alert || drill) {
+                g.leaveAt = -1;
+                drive(g, v, now);
+                continue;
+            }
+            // отбой: выходят по одному, чтобы не толкаться на лестнице
+            if (g.leaveAt < 0) g.leaveAt = now + 20 + queue++ * 12L;
+            if (now < g.leaveAt) {
+                drive(g, v, now);
+                continue;
+            }
+            v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+            v.getBrain().eraseMemory(MemoryModuleType.HIDING_PLACE);
+            v.getBrain().eraseMemory(MemoryModuleType.HEARD_BELL_TIME);
+            it.remove();
+        }
+    }
+
+    private static void assign(ServerLevel level, Vec3 around) {
+        if (level == null || VillageShelters.near(level, around.x, around.y, around.z, 160).isEmpty()) return;
+        for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(around, around).inflate(96, 48, 96),
+                e -> e.isAlive() && !e.isLeashed() && !e.isPassenger() && !GUESTS.containsKey(e.getUUID()))) {
+            Shelter best = null;
+            int slot = -1;
+            double bd = REACH * REACH;
+            for (Shelter s : VillageShelters.near(level, v.getX(), v.getY(), v.getZ(), REACH)) {
+                double d = Vec3.atCenterOf(s.entrance).distanceToSqr(v.position());
+                if (d >= bd) continue;
+                int free = freeSlot(s);
+                if (free < 0) continue;
+                bd = d;
+                best = s;
+                slot = free;
+            }
+            if (best == null) continue;
+            GUESTS.put(v.getUUID(), new Guest(level, best, slot));
+            if (v.isSleeping()) v.stopSleeping();
+        }
+    }
+
+    private static int freeSlot(Shelter s) {
+        Set<Integer> busy = new HashSet<>();
+        for (Guest g : GUESTS.values()) if (g.shelter == s) busy.add(g.slot);
+        int n = s.blueprint().slots.length;
+        for (int i = 0; i < n; i++) if (!busy.contains(i)) return i;
+        return -1;
+    }
+
+    private static void drive(Guest g, Villager v, int now) {
+        Shelter s = g.shelter;
+        var brain = v.getBrain();
+        // держим жителя в режиме «спрятаться»: не работает, не торгуется, не ложится спать
+        if (now % 60 == 0 || !brain.hasMemoryValue(MemoryModuleType.HEARD_BELL_TIME)) brain.setMemory(MemoryModuleType.HEARD_BELL_TIME, g.level.getGameTime());
+        byte where = s.where(v.getX(), v.getY(), v.getZ());
+        BlockPos to;
+        int near;
+        if (where == ShelterBlueprint.SAFE) {
+            int[] slot = s.blueprint().slots[g.slot];
+            BlockPos own = s.world(slot[0], slot[1], slot[2]);
+            if (v.position().distanceToSqr(own.getX() + 0.5, own.getY(), own.getZ() + 0.5) < 1.2 * 1.2) {
+                to = v.blockPosition();                                    // на месте — стоит и смотрит на соседей
+                near = 1;
+                if (now % 40 == Math.floorMod(g.slot * 7, 40)) {
+                    BlockPos look = s.world(slot[3], slot[4], slot[5]);
+                    v.getLookControl().setLookAt(look.getX() + 0.5, look.getY() + 0.6, look.getZ() + 0.5);
+                }
+            } else {
+                to = own;
+                near = 0;
+            }
+        } else if (where == ShelterBlueprint.STAIR || v.position().distanceToSqr(Vec3.atBottomCenterOf(s.entrance)) < 2.5 * 2.5) {
+            to = s.landing;
+            near = 0;
+        } else {
+            to = s.entrance;
+            near = 1;
+        }
+        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(to, 0.8f, near));
+    }
+
+    /** Сколько жителей бежит и сколько уже внизу. */
+    public static int[] counts() {
+        int in = 0, stairs = 0;
+        for (Map.Entry<UUID, Guest> en : GUESTS.entrySet()) {
+            if (!(en.getValue().level.getEntity(en.getKey()) instanceof Villager v)) continue;
+            byte w = en.getValue().shelter.where(v.getX(), v.getY(), v.getZ());
+            if (w == ShelterBlueprint.SAFE) in++;
+            else if (w == ShelterBlueprint.STAIR) stairs++;
+        }
+        return new int[]{GUESTS.size(), in, stairs};
+    }
+
+    static String status() {
+        int[] c = counts();
+        return "жителей: бегут в укрытия " + c[0] + ", уже внутри " + c[1] + (c[2] > 0 ? ", на лестнице " + c[2] : "");
+    }
+
+    /** Подробности для автотеста: кто где застрял. */
+    public static void dump() {
+        List<String> out = new ArrayList<>();
+        for (Map.Entry<UUID, Guest> en : GUESTS.entrySet()) {
+            Guest g = en.getValue();
+            if (!(g.level.getEntity(en.getKey()) instanceof Villager v)) continue;
+            out.add(String.format("%s@%d,%d,%d->%s#%d w=%d", v.getVillagerData().profession().getRegisteredName(), v.getBlockX(), v.getBlockY(), v.getBlockZ(),
+                    g.shelter.entrance.toShortString(), g.slot, g.shelter.where(v.getX(), v.getY(), v.getZ())));
+        }
+        BplaThreat.LOG.info("SHELTER_GUESTS {}", out);
+    }
+}
