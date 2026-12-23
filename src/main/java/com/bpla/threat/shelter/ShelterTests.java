@@ -18,7 +18,7 @@ public final class ShelterTests {
     public static String blast(ServerLevel level, Shelter s) {
         ShelterBlueprint bp = s.blueprint();
         int before = ShelterBuilder.missing(level, s);
-        AABB hall = new AABB(s.world(0, 0, 0).getCenter(), s.world(bp.w - 1, bp.h - 1, bp.d - 1).getCenter()).inflate(1);
+        AABB hall = new AABB(Vec3.atCenterOf(s.world(0, 0, 0)), Vec3.atCenterOf(s.world(bp.w - 1, bp.h - 1, bp.d - 1))).inflate(1);
         var people = level.getEntitiesOfClass(Villager.class, hall, VillageShelters::inside);
         float hp = 0;
         for (Villager v : people) hp += v.getHealth();
