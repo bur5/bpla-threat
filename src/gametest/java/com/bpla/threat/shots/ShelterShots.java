@@ -141,7 +141,7 @@ final class ShelterShots {
             context.waitTicks(10);
             context.takeScreenshot("shelter_alert_b");
             context.waitTicks(420);
-            System.out.println("[shots] SHELTER_ALERT guests/inside/stairs " + java.util.Arrays.toString(server.computeOnServer(s -> ShelterEvacuation.counts())));
+            System.out.println("[shots] SHELTER_ALERT guests/inside/stairs " + server.computeOnServer(s -> java.util.Arrays.toString(ShelterEvacuation.counts())));
             // игрок спускается сам: «✔ в укрытии»
             server.runCommand(String.format(Locale.ROOT, "tp @a %d %d %d", main.landing.getX(), main.landing.getY(), main.landing.getZ()));
             context.waitTicks(30);
@@ -162,7 +162,7 @@ final class ShelterShots {
             server.runCommand("bpla perf shelter_alert");
             server.runCommand("bpla stop");
             context.waitTicks(500);
-            System.out.println("[shots] SHELTER_AFTER guests/inside/stairs " + java.util.Arrays.toString(server.computeOnServer(s -> ShelterEvacuation.counts())));
+            System.out.println("[shots] SHELTER_AFTER guests/inside/stairs " + server.computeOnServer(s -> java.util.Arrays.toString(ShelterEvacuation.counts())));
             int left = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class,
                     new net.minecraft.world.phys.AABB(main.entrance).inflate(100, 40, 100), VillageShelters::inside).size());
             System.out.println("[shots] SHELTER_AFTER villagers still inside " + left);
