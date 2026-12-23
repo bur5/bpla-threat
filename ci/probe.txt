@@ -8,7 +8,6 @@ net.minecraft.world.entity.ai.behavior.LocateHidingPlace
 net.minecraft.world.level.saveddata.SavedDataType
 net.minecraft.world.level.saveddata.SavedData
 net.minecraft.world.level.storage.SavedDataStorage
-net.minecraft.world.level.storage.DimensionDataStorage
 net.minecraft.tags.StructureTags
 net.minecraft.world.level.block.entity.SignText
 net.minecraft.world.level.block.entity.SignBlockEntity
@@ -21,3 +20,7 @@ net.minecraft.world.level.block.Rotation
 net.minecraft.world.level.chunk.ChunkAccess
 net.minecraft.world.entity.schedule.Activity
 net.minecraft.util.RandomSource
+net.minecraft.server.level.ServerChunkCache
+net.minecraft.world.level.levelgen.Heightmap$Types
+net.minecraft.world.level.levelgen.structure.StructureStart
+net.minecraft.world.level.StructureManager
