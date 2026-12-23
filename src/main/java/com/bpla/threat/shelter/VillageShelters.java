@@ -50,6 +50,8 @@ public final class VillageShelters {
 
     public static void clear() {
         data = null;
+        check = null;
+        lastCheck = null;
         ShelterEvacuation.reset();
     }
 
@@ -126,6 +128,7 @@ public final class VillageShelters {
 
     public static void tick(MinecraftServer server) {
         BplaConfig cfg = BplaConfig.get();
+        if (data != null) tickCheck();
         if (data == null || !cfg.villageSheltersEnabled) return;
         int now = server.getTickCount();
         if (now % 40 == 7) {
@@ -431,43 +434,82 @@ public final class VillageShelters {
 
     /**
      * Проверка на настоящих деревнях: находит ближайшие, генерирует их чанки, строит укрытия и сверяет с чертежом.
+     * Идёт по шагам: кровати и колокола новых чанков игра учитывает только через несколько тиков.
      * Чанки лучшей деревни остаются загруженными.
      */
-    public static String check(ServerLevel level, BlockPos from, int count) {
-        int villages = 0, big = 0, cellars = 0, broken = 0;
-        BlockPos best = null;
-        for (int i = 0; i < count * 3 && villages < count; i++) {
-            double a = i * 2.4, r = 600 * Math.sqrt(i);
-            BlockPos probe = from.offset((int) (Math.cos(a) * r), 0, (int) (Math.sin(a) * r));
-            BlockPos at = level.findNearestMapStructure(StructureTags.VILLAGE, probe, 60, false);
-            if (at == null) continue;
-            for (int cx = (at.getX() >> 4) - 6; cx <= (at.getX() >> 4) + 6; cx++)
-                for (int cz = (at.getZ() >> 4) - 6; cz <= (at.getZ() >> 4) + 6; cz++) level.getChunk(cx, cz);
-            BlockPos bell = nearestBell(level, new BlockPos(at.getX(), ShelterSite.height(level, at.getX(), at.getZ()), at.getZ()));
-            if (bell == null || known(level, bell) != null) continue;
-            villages++;
-            long t0 = System.nanoTime();
-            int from0 = data.shelters.size();
-            buildVillage(level, bell);
-            long ms = (System.nanoTime() - t0) / 1000000;
-            int b = 0, c = 0, miss = 0;
-            for (Shelter s : data.shelters.subList(from0, data.shelters.size())) {
-                if (s.kind == ShelterKind.BIG) b++;
-                else c++;
-                miss += ShelterBuilder.missing(level, s);
+    private static final class Check {
+        ServerLevel level;
+        BlockPos from, at, best;
+        int count, i, wait, villages, big, cellars, broken;
+    }
+
+    private static Check check;
+
+    public static void startCheck(ServerLevel level, BlockPos from, int count) {
+        check = new Check();
+        check.level = level;
+        check.from = from;
+        check.count = count;
+    }
+
+    private static void force(ServerLevel level, BlockPos c, int r, boolean on) {
+        for (int cx = (c.getX() >> 4) - r; cx <= (c.getX() >> 4) + r; cx++)
+            for (int cz = (c.getZ() >> 4) - r; cz <= (c.getZ() >> 4) + r; cz++) {
+                level.setChunkForced(cx, cz, on);
+                if (on) level.getChunk(cx, cz);
             }
-            big += b;
-            cellars += c;
-            broken += miss;
-            if (b > 0 && c > 0 && best == null) best = bell;
-            BplaThreat.LOG.info("SHELTER_CHECK village {} biome={} big={} cellars={} missing={} ms={}", bell.toShortString(),
-                    level.getBiome(bell).unwrapKey().map(k -> k.identifier().getPath()).orElse("?"), b, c, miss, ms);
+    }
+
+    private static void tickCheck() {
+        Check k = check;
+        if (k == null || --k.wait > 0) return;
+        if (k.at == null) {
+            if (k.i >= k.count * 4 || k.villages >= k.count) {
+                check = null;
+                if (k.best != null) lastCheck = Vec3.atCenterOf(k.best);
+                BplaThreat.LOG.info("SHELTER_CHECK_TOTAL villages={} big={} cellars={} missing={} best={}", k.villages, k.big, k.cellars, k.broken,
+                        k.best == null ? "none" : k.best.toShortString());
+                return;
+            }
+            double a = k.i * 2.4, r = 700 * Math.sqrt(k.i);
+            k.i++;
+            k.at = k.level.findNearestMapStructure(StructureTags.VILLAGE, k.from.offset((int) (Math.cos(a) * r), 0, (int) (Math.sin(a) * r)), 40, false);
+            if (k.at == null || known(k.level, k.at) != null) {
+                k.at = null;
+                k.wait = 1;
+                return;
+            }
+            force(k.level, k.at, 6, true);
+            k.wait = 40;
+            return;
         }
-        if (best != null) {
-            lastCheck = Vec3.atCenterOf(best);
-            for (int cx = (best.getX() >> 4) - 4; cx <= (best.getX() >> 4) + 4; cx++)
-                for (int cz = (best.getZ() >> 4) - 4; cz <= (best.getZ() >> 4) + 4; cz++) level.setChunkForced(cx, cz, true);
+        BlockPos at = k.at;
+        k.at = null;
+        k.wait = 5;
+        BlockPos bell = nearestBell(k.level, new BlockPos(at.getX(), ShelterSite.height(k.level, at.getX(), at.getZ()), at.getZ()));
+        if (bell == null || known(k.level, bell) != null) {
+            BplaThreat.LOG.info("SHELTER_CHECK skip {}: bell {}", at.toShortString(), bell);
+            force(k.level, at, 6, false);
+            return;
         }
-        return "SHELTER_CHECK_TOTAL villages=" + villages + " big=" + big + " cellars=" + cellars + " missing=" + broken + " best=" + (best == null ? "none" : best.toShortString());
+        k.villages++;
+        int from = data.shelters.size();
+        long t0 = System.nanoTime();
+        buildVillage(k.level, bell);
+        long ms = (System.nanoTime() - t0) / 1000000;
+        int b = 0, c = 0, miss = 0;
+        for (Shelter s : data.shelters.subList(from, data.shelters.size())) {
+            if (s.kind == ShelterKind.BIG) b++;
+            else c++;
+            miss += ShelterBuilder.missing(k.level, s);
+        }
+        k.big += b;
+        k.cellars += c;
+        k.broken += miss;
+        int people = k.level.getEntitiesOfClass(Mob.class, new AABB(bell).inflate(64, 32, 64), TccRaids::isResident).size();
+        BplaThreat.LOG.info("SHELTER_CHECK village {} biome={} people={} big={} cellars={} missing={} ms={}", bell.toShortString(),
+                k.level.getBiome(bell).unwrapKey().map(x -> x.identifier().getPath()).orElse("?"), people, b, c, miss, ms);
+        if (b > 0 && c > 0 && people >= 5 && k.best == null) k.best = bell;
+        else force(k.level, at, 6, false);
     }
 }

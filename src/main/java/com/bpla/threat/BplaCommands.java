@@ -285,10 +285,9 @@ public class BplaCommands {
                             return 1;
                         }))
                         .then(Commands.literal("check").then(Commands.argument("villages", IntegerArgumentType.integer(1, 20)).executes(ctx -> {
-                            String r = com.bpla.threat.shelter.VillageShelters.check(ctx.getSource().getLevel(), BlockPos.containing(ctx.getSource().getPosition()),
+                            com.bpla.threat.shelter.VillageShelters.startCheck(ctx.getSource().getLevel(), BlockPos.containing(ctx.getSource().getPosition()),
                                     IntegerArgumentType.getInteger(ctx, "villages"));
-                            BplaThreat.LOG.info(r);
-                            ctx.getSource().sendSuccess(() -> Component.literal(r), false);
+                            ctx.getSource().sendSuccess(() -> Component.literal("Проверка укрытий на настоящих деревнях началась, итог — в логе."), false);
                             return 1;
                         }))))
                 .then(op("perf").then(Commands.argument("label", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> {
