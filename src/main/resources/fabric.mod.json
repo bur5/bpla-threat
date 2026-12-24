@@ -3,7 +3,7 @@
   "id": "bpla_threat",
   "version": "${version}",
   "name": "BPLA Threat",
-  "description": "Тревога «Угроза БПЛА»: криперы под открытым небом превращаются в дронов.",
+  "description": "Air raid alerts, creepers that turn into drones, air defence from vanilla dispensers, ballistic missiles, shelters and post-attack world restoration.",
   "authors": [],
   "license": "All-Rights-Reserved",
   "environment": "*",
@@ -16,9 +16,9 @@
     ]
   },
   "depends": {
-    "fabricloader": ">=0.16.0",
+    "fabricloader": ">=0.19.5",
     "minecraft": "~26.3",
     "java": ">=25",
-    "fabric-api": "*"
+    "fabric-api": ">=0.166.0"
   }
 }

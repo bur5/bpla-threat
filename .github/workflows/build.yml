@@ -2,6 +2,8 @@ name: build
 on:
   push:
     branches: [main]
+  # проверка сборки в пул-реквестах: только build + smoke, без публикации в ci-log/ci-shots
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -29,11 +31,45 @@ jobs:
         continue-on-error: true
         shell: bash
         run: ./ci/smoke.sh > smoke.txt 2>&1
-        timeout-minutes: 30
+        timeout-minutes: 45
+      # Укрытия в настоящих деревнях обычного мира: постройка, жители по тревоге, прочность, перезапуск
+      - name: smoke test shelters
+        if: success()
+        continue-on-error: true
+        shell: bash
+        run: ./ci/smoke_shelters.sh > smoke_shelters.txt 2>&1
+        timeout-minutes: 15
       - name: inspect api
         if: always()
         shell: bash
         run: ./ci/inspect.sh > api.txt 2>&1 || true
+      # краткий итог автотеста прямо в логе шага (артефакты не всем удобно скачивать)
+      - name: smoke summary
+        if: always()
+        shell: bash
+        run: |
+          echo "=== маркеры автотеста ==="
+          for f in server*.log; do echo "--- $f"; grep -v ">>>" "$f" | grep -oE "(AA|CRATER|RESTORE|NO_DUPE|TCC|CAMP|MONUMENT|PROTESTERS|TRADERS|PAINTINGS|FRAMES|CONCERT|MOLOTOV|PLACE|CRASH)[A-Z0-9_]*$" | sort | uniq -c; done 2>/dev/null || true
+          echo "=== smoke.txt (хвост) ==="
+          tail -n 60 smoke.txt 2>/dev/null || true
+      # Шаги автотеста выше не останавливают сборку сами (чтобы логи всегда выложились), поэтому итог сверяем здесь:
+      # не хватает отметок — сборка красная
+      - name: verify tests
+        if: success()
+        shell: bash
+        run: ./ci/verify.sh
+      # логи автотеста и API — и для пул-реквестов (их можно скачать со страницы запуска)
+      - name: upload logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bpla_threat-logs
+          path: |
+            build.log
+            smoke.txt
+            api.txt
+            server*.log
+          if-no-files-found: ignore
       - name: upload jar
         if: success()
         uses: actions/upload-artifact@v7
@@ -42,14 +78,15 @@ jobs:
           path: build/libs/
       # Лог сборки и готовый jar кладутся в ветку ci-log, чтобы их было удобно читать и скачивать
       - name: publish log
-        if: always()
+        if: always() && github.event_name != 'pull_request'
         shell: bash
         run: |
           mkdir -p /tmp/out
-          cp api.txt server.log server2.log smoke.txt /tmp/out/ 2>/dev/null || true
+          cp api.txt server.log server2.log server2b.log server3.log server4.log smoke.txt /tmp/out/ 2>/dev/null || true
           cp run/maidan_edge.png /tmp/out/ 2>/dev/null || true
           cp build.log /tmp/out/ 2>/dev/null || echo "no log" > /tmp/out/build.log
           cp build/libs/*.jar /tmp/out/ 2>/dev/null || true
+          cp smoke_shelters.txt server5.log server6.log /tmp/out/ 2>/dev/null || true
           echo "${{ job.status }} ${GITHUB_SHA}" > /tmp/out/status.txt
           cd /tmp/out
           git init -q -b ci-log
@@ -59,6 +96,7 @@ jobs:
 
   # Скриншоты из настоящего клиента (виртуальный экран, программная отрисовка)
   shots:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:

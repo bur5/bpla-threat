@@ -197,7 +197,7 @@ public final class BallisticManager {
     private static Vec3 chooseAim(ServerLevel level, ServerPlayer tp, BplaConfig cfg, ThreadLocalRandom r) {
         BlockPos aa = AirDefense.findActiveAirDefense(level, tp.position(), cfg.ballisticBuildingRadius);
         if (aa != null && r.nextDouble() < 0.3) return Vec3.atCenterOf(aa);
-        int rad = cfg.ballisticBuildingRadius;
+        int rad = Math.max(9, cfg.ballisticBuildingRadius);            // меньше 9 — nextDouble(8, rad) падал
         // 1. здания: случайные столбцы, верхний блок — часть постройки
         BlockPos best = null;
         int bestScore = 0;

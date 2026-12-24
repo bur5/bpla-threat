@@ -116,7 +116,7 @@ public class PerformerEntity extends PathfinderMob {
     }
 
     public Component defaultName() {
-        return role() == DIVA ? Component.translatable("bpla.concert.name.0")
+        return role() == DIVA ? Concert.divaName()
                 : Component.translatable(index() % 2 == 0 ? "entity.bpla_threat.performer.dancer_f" : "entity.bpla_threat.performer.dancer_m");
     }
 
