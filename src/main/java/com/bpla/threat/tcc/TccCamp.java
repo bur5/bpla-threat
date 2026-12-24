@@ -208,6 +208,9 @@ public final class TccCamp {
         BplaThreat.LOG.info("[CAMP] player {} brought to camp, deadline in {} ticks", p.getName().getString(), cp.deadline - t);
     }
 
+    /** Поездка от дороги до двора КПП длится ~8 секунд; если прошло 30, а игрок не доехал, — бус потерялся. */
+    private static final int ARRIVE_TIMEOUT = 600;
+
     /** Бус приехал во двор КПП. */
     static void onArrived(ServerPlayer p) {
         CampPlayer cp = PLAYERS.get(p.getUUID());
@@ -727,6 +730,13 @@ public final class TccCamp {
                     escapedNow.add(p);
                 }
                 continue;
+            }
+            if (!cp.arrivedInCamp && t - cp.arrived > ARRIVE_TIMEOUT) {
+                // бус не довёз: игрок вышел из игры посреди поездки или сервер перезапустили — ставим у КПП сами
+                CampBuses.dropArrival(camp, p);
+                Vec3 at = CampWorld.spot("arrive");
+                p.teleportTo(at.x, at.y, at.z);
+                onArrived(p);
             }
             if (cp.jailUntil > 0 && cp.jailUntil <= t) {
                 cp.jailUntil = 0;
