@@ -140,7 +140,6 @@ public final class SelfTest {
         blow(l, B);
         chest(l, B, Items.EMERALD, 7);
         blow(l, B);
-        result("RESTORE_SECOND_HIT", items(l, B, Items.EMERALD) == 7, "emeralds=" + items(l, B, Items.EMERALD));
         // C: на месте взорванного камня — затопленная плита игрока
         l.setBlock(C, Blocks.COBBLESTONE.defaultBlockState(), 3);
         blow(l, C);
@@ -167,6 +166,8 @@ public final class SelfTest {
         ServerLevel l = server.overworld();
         result("RESTORE_SPILL", l.getBlockState(A).is(Blocks.STONE) && items(l, A, Items.DIAMOND) == 5,
                 "block=" + l.getBlockState(A) + " diamonds=" + items(l, A, Items.DIAMOND));
+        // считаем здесь, а не сразу после взрыва: в только что загруженном чанке предметы видны поиску лишь со следующих тиков
+        result("RESTORE_SECOND_HIT", items(l, B, Items.EMERALD) == 7, "emeralds=" + items(l, B, Items.EMERALD));
         int gold = l.getBlockEntity(B) instanceof Container c ? c.getItem(0).is(Items.GOLD_INGOT) ? c.getItem(0).getCount() : 0 : -1;
         result("RESTORE_FIRST_CHEST", gold == 3, "gold=" + gold);
         BlockState slab = l.getBlockState(C);
