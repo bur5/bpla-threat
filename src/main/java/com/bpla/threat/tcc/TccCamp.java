@@ -1118,6 +1118,24 @@ public final class TccCamp {
     // Сохранение
     // ======================================================================
 
+    /** Для автотеста: пленник не в сети, в шкафчике — один стак. */
+    static UUID testPrisoner(int count) {
+        CampPlayer cp = new CampPlayer();
+        cp.id = UUID.randomUUID();
+        cp.arrivedInCamp = true;
+        CompoundTag item = new CompoundTag();
+        item.putString("id", "minecraft:diamond");
+        item.putInt("count", count);
+        cp.locker.add(item);
+        PLAYERS.put(cp.id, cp);
+        return cp.id;
+    }
+
+    static int testMissedItems(UUID id) {
+        CampPlayer cp = MISSED.remove(id);
+        return cp == null ? -1 : cp.locker.size();
+    }
+
     static void save(CompoundTag root) {
         CompoundTag c = new CompoundTag();
         c.putBoolean("built", CampWorld.isBuilt());

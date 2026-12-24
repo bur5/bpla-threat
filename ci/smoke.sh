@@ -151,36 +151,46 @@ send "give @a bpla_threat:molotov 4" 1
 send "summon bpla_threat:molotov 5 -50 5 {Motion:[0.0,-0.5,0.0]}" 6
 say_if "if block 5 -60 5 minecraft:fire" "MOLOTOV_FIRE"
 say_if "if block 4 -60 5 minecraft:fire" "MOLOTOV_FIRE2"
-# --- Майдан через генерацию мира (/place structure) ---
-send "forceload add 528 -140 711 139" 8
-send "forceload add 712 -140 871 139" 15
-send "place structure bpla_threat:maidan 700 -60 0" 45
-say_if "if entity @e[type=bpla_threat:protester,x=528,y=-100,z=-140,dx=344,dy=150,dz=280]" "PLACE_STRUCTURE_OK"
-send "locate structure bpla_threat:maidan" 5
+# Генерация Майдана миром проверяется ниже, в обычном мире (maidancheck). В плоском /place structure всегда отвечал
+# «Failed to place structure» (уровень земли ниже моря), а прежняя отметка PLACE_STRUCTURE_OK срабатывала на людей
+# соседнего Майдана, построенного командой, — то есть ничего не проверяла.
 send "stop" 30
 exec 3>&-
 wait
-# --- второй запуск: обычный мир, проверка естественной генерации (locate) ---
-printf 'online-mode=false\nlevel-name=world_normal\nlevel-type=minecraft\\:normal\nspawn-protection=0\npause-when-empty-seconds=0\nmax-tick-time=-1\n' > run/server.properties
-rm -f /tmp/srvin2; mkfifo /tmp/srvin2
-(timeout 600 ./gradlew runServer --console=plain < /tmp/srvin2 > server2.log 2>&1; echo "EXIT $?" >> server2.log) &
-exec 4>/tmp/srvin2
-for i in $(seq 1 150); do grep -q "Done (" server2.log && break; sleep 5; done
-echo "locate structure bpla_threat:maidan" >&4; sleep 40
-echo "bpla maidancheck" >&4; sleep 240
-echo "stop" >&4; sleep 30
-exec 4>&-
-wait
-# --- третий запуск: «падение» сервера (kill -9) после сохранения мира — воронка не должна потеряться ---
-# Раньше данные восстановления писались только при нормальной остановке; теперь — штатным сохранением мира.
-printf 'online-mode=false\nlevel-name=world_crash\nlevel-type=minecraft\\:flat\nspawn-protection=0\npause-when-empty-seconds=0\n' > run/server.properties
+# --- второй запуск: обычный мир — естественная генерация Майдана, автотесты ревью (SELFTEST), затем «падение» ---
+touch run/bpla_selftest.flag
+printf 'online-mode=false\nlevel-name=world_normal\nlevel-seed=bpla-maidan\nlevel-type=minecraft\\:normal\nspawn-protection=0\npause-when-empty-seconds=0\nmax-tick-time=-1\n' > run/server.properties
 start_srv(){ # $1 — лог, $2 — fifo
   rm -f "$2"; mkfifo "$2"
-  (timeout 600 ./gradlew runServer --console=plain < "$2" > "$1" 2>&1; echo "EXIT $?" >> "$1") &
+  (timeout 900 ./gradlew runServer --console=plain < "$2" > "$1" 2>&1; echo "EXIT $?" >> "$1") &
   exec 5>"$2"
   for i in $(seq 1 150); do grep -q "Done (" "$1" && break; grep -q "^EXIT" "$1" && break; sleep 5; done
 }
 send5(){ echo "$1" >&5; echo ">>> $1" >> "$LOG5"; sleep "${2:-2}"; }
+waitfor(){ for i in $(seq 1 "$2"); do grep -v ">>>" "$LOG5" | grep -qE "$1" && return; grep -q "^EXIT" "$LOG5" && return; sleep 2; done; }
+kill_srv(){ # убиваем только java-процесс сервера (рабочая папка run/), без нормальной остановки
+  for p in $(pgrep -x java); do [ "$(readlink /proc/$p/cwd)" = "$PWD/run" ] && kill -9 "$p" && echo "killed $p" >> "$1"; done
+  exec 5>&-; sleep 10
+}
+LOG5=server2.log; start_srv server2.log /tmp/srvin2
+send5 "locate structure bpla_threat:maidan" 30
+send5 "bpla maidancheck" 2
+waitfor "MAIDAN_EDGE|Майдан не найден|не зарегистрирован" 150
+send5 "bpla_selftest run" 2
+waitfor "SELFTEST_DONE|SELFTEST exception" 60
+send5 "bpla_selftest maidan_mark" 3
+send5 "save-all flush" 15
+kill_srv server2.log
+LOG5=server2b.log; start_srv server2b.log /tmp/srvin2b
+send5 "bpla_selftest maidan_verify" 2
+waitfor "SELFTEST MAIDAN_CRASH" 60
+send5 "stop" 5
+exec 5>&-
+wait
+rm -f run/bpla_selftest.flag
+# --- третий запуск: «падение» сервера (kill -9) после сохранения мира — воронка не должна потеряться ---
+# Раньше данные восстановления писались только при нормальной остановке; теперь — штатным сохранением мира.
+printf 'online-mode=false\nlevel-name=world_crash\nlevel-type=minecraft\\:flat\nspawn-protection=0\npause-when-empty-seconds=0\n' > run/server.properties
 LOG5=server3.log; start_srv server3.log /tmp/srvin3
 send5 "forceload add -32 -32 32 32" 6
 send5 "fill -4 -60 -4 4 -56 4 minecraft:stone_bricks hollow" 1
@@ -188,10 +198,7 @@ send5 "execute positioned 0 -55 0 run bpla missile" 10
 send5 "execute unless block 0 -56 0 minecraft:stone_bricks run say CRASH_DAMAGED" 1
 send5 "bpla status" 2
 send5 "save-all flush" 10
-# убиваем только java-процесс сервера (рабочая папка run/), без нормальной остановки
-for p in $(pgrep -x java); do [ "$(readlink /proc/$p/cwd)" = "$PWD/run" ] && kill -9 "$p" && echo "killed $p" >> server3.log; done
-exec 5>&-
-sleep 10
+kill_srv server3.log
 ls -la run/world_crash/data run/world_crash/data/bpla_threat >> server3.log 2>&1
 LOG5=server4.log; start_srv server4.log /tmp/srvin4
 sleep 15
@@ -202,5 +209,5 @@ send5 "stop" 30
 exec 5>&-
 wait
 echo "=== crash test ==="; grep -E "CRASH_|Восстановление|killed|bpla_threat|restore|Exception" server3.log server4.log | grep -v "^.*>>>" | head -30
-grep -E "structure|Exception|ERROR" server2.log | grep -v "No key layers" | head -10
+grep -hE "structure|Exception|ERROR|SELFTEST|MAIDAN_" server2.log server2b.log | grep -v "No key layers\|>>>" | head -40
 echo "=== problems ==="; grep -nE "Exception|ERROR|Caused by|Couldn't|Failed|WARN.*bpla" server.log | grep -v "No key layers" | head -60

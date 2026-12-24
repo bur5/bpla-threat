@@ -155,6 +155,12 @@ public final class TccRaids {
         return raid == null ? List.of() : raid.villagersTaken;
     }
 
+    /** Для автотеста: облава с одним жителем в бусе (null — убрать). */
+    static void testHold(ServerLevel level, TccStore.Taken t) {
+        raid = level == null ? null : new Raid(1, level, Vec3.atCenterOf(t.home()), List.of());
+        if (raid != null) raid.villagersTaken.add(t);
+    }
+
     public static boolean isActive(long id) {
         return raid != null && raid.id == id;
     }

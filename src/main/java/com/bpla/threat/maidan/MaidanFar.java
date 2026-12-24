@@ -56,6 +56,19 @@ public final class MaidanFar {
             this.start = new ChunkPos((b.minX() + b.maxX()) / 2 >> 4, (b.minZ() + b.maxZ()) / 2 >> 4);
         }
 
+        public ResourceKey<Level> level() {
+            return dim;
+        }
+
+        /** Один и тот же (наименьший) достроенный дальний чанк — для автотеста; null, если таких ещё нет. */
+        public int[] anyDone() {
+            long best = Long.MAX_VALUE;
+            for (long k : done) best = Math.min(best, k);
+            if (done.isEmpty()) return null;
+            ChunkPos c = ChunkPos.unpack(best);
+            return new int[]{c.x(), c.z()};
+        }
+
         BoundingBox box() {
             return MaidanPlacer.box(origin, rot);
         }

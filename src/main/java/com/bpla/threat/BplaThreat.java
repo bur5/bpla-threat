@@ -155,6 +155,8 @@ public class BplaThreat implements ModInitializer {
                 (player, world, hand, entity, hit) -> com.bpla.threat.tcc.TccReturn.onUseEntity(player, world, hand, entity));
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) -> BplaCommands.register(dispatcher));
 
+        if (java.nio.file.Files.exists(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("bpla_selftest.flag")))
+            com.bpla.threat.tcc.SelfTest.register();                                              // только CI
         LOG.info("BPLA Threat loaded");
     }
 }
