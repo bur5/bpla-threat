@@ -105,7 +105,29 @@ final class ConfigShots {
         }
         BplaConfig.replace(before);
         ctx.setScreen(() -> null);
+        remote(ctx);
+        BplaConfig.replace(before);
         language(ctx, "en_us");
+    }
+
+    /** Отдельный сервер: на экране только сложность, кнопка отправляет серверу команду (игрок — оператор). */
+    private static void remote(ClientGameTestContext ctx) {
+        try (var server = ctx.worldBuilder().createServer(); var connection = server.connect()) {
+            connection.waitForChunksDownload();
+            server.runCommand("op @a");
+            ctx.waitTicks(20);
+            ctx.setScreen(() -> new ConfigScreen(null));
+            ctx.waitTicks(5);
+            ctx.takeScreenshot("config_remote");
+            ctx.clickScreenButton("bpla.difficulty.hard");
+            ctx.waitTicks(20);
+            ctx.takeScreenshot("config_remote_chat");
+            Difficulty now = Difficulty.current(BplaConfig.get());
+            System.out.println("[shots] remote server: difficulty " + now + (now == Difficulty.HARD ? " CONFIG_REMOTE_OK" : " CONFIG_REMOTE_FAIL"));
+        } catch (Throwable t) {
+            System.out.println("[shots] remote config failed " + t);
+            t.printStackTrace(System.out);
+        }
     }
 
     /** Mod Menu установлен: наш экран открывается его кнопкой. Обращение через отражение — без Mod Menu этот класс тоже собирается. */

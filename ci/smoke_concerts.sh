@@ -105,6 +105,16 @@ waitfor "starts in shelter" 60;                      check SIGN_SHELTER "\[CONCE
 if seen "did not reach the shelter"; then RESULT+="SIGN_SHELTER_WALK_FAIL"$'\n'; else RESULT+="SIGN_SHELTER_WALK_OK"$'\n'; fi
 send "bpla concert stop" 2
 
+# --- рядом только погреб: дива и двое танцоров поют там (саванна, дикий грунт у другой деревни) ---
+send "forceload add 1340 -230 1450 -110" 15
+CEL="execute positioned 1396 79 -171"
+mark; send "$CEL run bpla shelter cellar" 4;         check CELLAR_BUILT "построено: погреб"
+send "execute positioned 1396 79 -160 positioned over motion_blocking_no_leaves run bpla concert stage" 8
+send "$CEL run bpla shelter drill 20" 1
+waitfor "starts in shelter" 70;                      check CELLAR_CONCERT "\[CONCERT\] number 1/2 starts in shelter cellar"
+send "execute if entity @e[type=bpla_threat:performer]" 1; check CELLAR_THREE_ARTISTS "Test passed, count: 3|Test passed. Count: 3"
+send "bpla concert stop" 2
+
 # --- падение сервера посреди ночного концерта: артистов и невидимого света над сценой после запуска нет ---
 send "time set 18000" 2
 mark; send "$STAGE run bpla concert stage" 10
