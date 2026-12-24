@@ -127,3 +127,4 @@ grep -hE "Exception|ERROR|WARN.*bpla" server7.log server8.log | grep -v "No key 
 echo "=== итог ==="
 echo "$RESULT"
 echo "провалено: $(grep -c FAIL <<< "$RESULT"), прошло: $(grep -c _OK <<< "$RESULT")"
+[ "$(grep -c _OK <<< "$RESULT")" -gt 0 ] && ! grep -q FAIL <<< "$RESULT"

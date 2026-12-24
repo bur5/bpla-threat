@@ -93,6 +93,7 @@ final class ConcertShots {
                 .adjustSettings(s -> s.setSeed("bpla-shelters")).create()) {
             var server = sp.getServer();
             server.runCommand("gamemode spectator @a");
+            server.runCommand("op @a");
             server.runCommand("time set 5000");
             server.runCommand("weather clear");
             server.runOnServer(s -> {
@@ -192,7 +193,7 @@ final class ConcertShots {
                 inHall(context, sp, big, "concert_shelter_3", new double[]{4.4, 2.7, 6.3}, new double[]{9.5, 0.4, 9.6});
                 server.runCommand("bpla perf concert_shelter");
             }
-            waitStatus(context, sp, "FINALE", 2000);
+            waitStatus(context, sp, "FINALE", 4500);                      // с бисом, если зрителей хватило
             context.waitTicks(20);
             if (big != null) inHall(context, sp, big, "concert_shelter_finale", new double[]{12.4, 2.7, 9.5}, new double[]{5.5, 0.9, 8.6});
             System.out.println("[shots] " + status(sp) + ", alarm " + server.computeOnServer(s -> com.bpla.threat.ShelterManager.anyAlert()));

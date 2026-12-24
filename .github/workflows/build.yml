@@ -41,12 +41,14 @@ jobs:
         shell: bash
         run: ./ci/smoke_shelters.sh > smoke_shelters.txt 2>&1
         timeout-minutes: 15
-      # Пресеты сложности, сет-лист концерта, концерт в укрытии, падение сервера посреди концерта
+      # Пресеты сложности, сет-лист концерта, концерт в укрытии, падение сервера посреди концерта.
+      # Не прошла хотя бы одна проверка — сборка красная.
       - name: smoke test concerts
         if: success()
-        continue-on-error: true
         shell: bash
-        run: ./ci/smoke_concerts.sh > smoke_concerts.txt 2>&1
+        run: |
+          set -o pipefail
+          ./ci/smoke_concerts.sh 2>&1 | tee smoke_concerts.txt
         timeout-minutes: 25
       - name: inspect api
         if: always()
@@ -61,8 +63,6 @@ jobs:
           for f in server*.log; do echo "--- $f"; grep -v ">>>" "$f" | grep -oE "(AA|CRATER|RESTORE|NO_DUPE|TCC|CAMP|MONUMENT|PROTESTERS|TRADERS|PAINTINGS|FRAMES|CONCERT|MOLOTOV|PLACE|CRASH)[A-Z0-9_]*$" | sort | uniq -c; done 2>/dev/null || true
           echo "=== smoke.txt (хвост) ==="
           tail -n 60 smoke.txt 2>/dev/null || true
-          echo "=== smoke_concerts.txt ==="
-          cat smoke_concerts.txt 2>/dev/null || true
       # логи автотеста и API — и для пул-реквестов (их можно скачать со страницы запуска)
       - name: upload logs
         if: always()

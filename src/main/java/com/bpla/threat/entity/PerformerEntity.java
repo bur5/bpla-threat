@@ -248,13 +248,14 @@ public class PerformerEntity extends PathfinderMob {
             if (s == null) return;
             double d = mob.position().distanceToSqr(s.x, mob.getY(), s.z);
             if (d > 0.5) {
-                if (--repath <= 0 || mob.getNavigation().isDone() || !s.equals(last)) {
+                boolean done = mob.getNavigation().isDone();
+                if (done && d < 2.5 && s.equals(last)) {                       // путь пройден, но до места ещё шаг — доводка
+                    mob.setPos(s.x, Math.abs(mob.getY() - s.y) <= 1.2 ? s.y : mob.getY(), s.z);
+                } else if (--repath <= 0 || done || !s.equals(last)) {
                     repath = 20;
                     last = s;
                     mob.getNavigation().moveTo(s.x, s.y, s.z, mob.pace);
                 }
-                // доводка на последнем метре
-                if (d < 2.5 && mob.getNavigation().isDone()) mob.setPos(s.x, Math.abs(mob.getY() - s.y) <= 1.2 ? s.y : mob.getY(), s.z);
             } else {
                 mob.getNavigation().stop();
                 if (!mob.dancing()) {

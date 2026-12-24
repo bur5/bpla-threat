@@ -18,13 +18,13 @@
       "com.bpla.threat.client.ModMenuIntegration"
     ]
   },
+  "suggests": {
+    "modmenu": "*"
+  },
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~26.3",
     "java": ">=25",
     "fabric-api": "*"
-  },
-  "suggests": {
-    "modmenu": "*"
   }
 }

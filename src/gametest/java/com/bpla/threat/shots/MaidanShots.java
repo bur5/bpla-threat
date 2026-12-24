@@ -472,6 +472,11 @@ public class MaidanShots implements FabricClientGameTest {
     /** Концерт после облавы: гастрольный фургон, номер с подтанцовкой, финал с подарками; потом три образа дивы в ряд. */
     private static void concertScene(ClientGameTestContext context, TestSingleplayerContext sp, int X, int g, int Z) {
         var server = sp.getServer();
+        server.runOnServer(s -> {                                         // здесь — один номер; сет-лист и укрытие снимает ConcertShots
+            var c = com.bpla.threat.BplaConfig.get();
+            c.concertSongsMin = c.concertSongsMax = 1;
+            c.concertEncore = false;
+        });
         server.runCommand("gamemode spectator @a");
         server.runCommand("time set 6000");
         server.runCommand(String.format(java.util.Locale.ROOT, "execute in minecraft:overworld positioned %d %d %d run bpla concert van", X, g, Z + 6));

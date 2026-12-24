@@ -222,10 +222,11 @@ if '--check' in sys.argv:
 else:
     for i, n in enumerate(LANGS):
         d = load(n)
+        end = '\n' if open(D + n + '.json', encoding='utf-8').read().endswith('\n') else ''
         for k in [k for k in d if k.startswith(('bpla.config.', 'bpla.difficulty')) and k not in table]: del d[k]
         for k, v in table.items(): d[k] = v[i]
         with open(D + n + '.json', 'w', encoding='utf-8') as f:
             json.dump(d, f, ensure_ascii=False, indent=2)
-            f.write('\n')
+            f.write(end)
     print('записано ключей', len(table))
 if bad: sys.exit('ОШИБКИ:\n' + '\n'.join(bad))
