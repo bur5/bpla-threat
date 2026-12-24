@@ -63,7 +63,8 @@ public final class TccStore {
 
     public static void addTaken(MinecraftServer server, Taken t) {
         BplaConfig cfg = BplaConfig.get();
-        double days = ThreadLocalRandom.current().nextDouble(cfg.tccReturnDaysMin, cfg.tccReturnDaysMax);
+        // min == max (или max < min) в конфиге раньше давал IllegalArgumentException
+        double days = ThreadLocalRandom.current().nextDouble(cfg.tccReturnDaysMin, Math.max(cfg.tccReturnDaysMin + 0.01, cfg.tccReturnDaysMax));
         TAKEN.add(new Taken(t.dim(), t.tag(), t.home(), now(server) + (long) (days * 24000)));
     }
 

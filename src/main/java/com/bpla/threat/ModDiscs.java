@@ -42,8 +42,32 @@ public final class ModDiscs {
             Item item = Registry.register(BuiltInRegistries.ITEM, key,
                     new Item(new Item.Properties().setId(key).stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(song)));
             DISCS.add(item);
+            checkFile(n);
         }
         BplaThreat.LOG.info("BPLA Threat: пластинок {}", DISCS.size());
+    }
+
+    /**
+     * Подсказки в лог, если музыку пластинки заменили вручную: стерео (в проигрывателе будет слышно на весь мир
+     * одинаково) или длина в jukebox_song/disc_N.json не совпадает с файлом (проигрыватель оборвёт песню раньше).
+     */
+    private static void checkFile(String n) {
+        com.bpla.threat.concert.OggInfo info = com.bpla.threat.concert.OggInfo.read("/assets/bpla_threat/sounds/music/disc_" + n + ".ogg");
+        if (info == null) {
+            BplaThreat.LOG.warn("Пластинка {}: нет файла sounds/music/disc_{}.ogg или это не Ogg Vorbis", n, n);
+            return;
+        }
+        if (info.channels() != 1)
+            BplaThreat.LOG.warn("Пластинка {}: файл стерео ({} канала) — сохрани трек в моно, иначе звук не будет идти от проигрывателя", n, info.channels());
+        try (InputStream in = ModDiscs.class.getResourceAsStream("/data/bpla_threat/jukebox_song/disc_" + n + ".json")) {
+            if (in == null) return;
+            double len = com.google.gson.JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+                    .getAsJsonObject().get("length_in_seconds").getAsDouble();
+            if (info.seconds() > 1 && info.seconds() > len + 2)
+                BplaThreat.LOG.warn("Пластинка {}: файл {} с, а в jukebox_song/disc_{}.json length_in_seconds = {} — проигрыватель оборвёт песню. Поправь число.",
+                        n, String.format("%.1f", info.seconds()), n, len);
+        } catch (Exception ignored) {
+        }
     }
 
     private static List<String> readList() {

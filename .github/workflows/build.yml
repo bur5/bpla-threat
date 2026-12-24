@@ -2,6 +2,8 @@ name: build
 on:
   push:
     branches: [main]
+  # проверка сборки в пул-реквестах: только build + smoke, без публикации в ci-log/ci-shots
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -42,7 +44,7 @@ jobs:
           path: build/libs/
       # Лог сборки и готовый jar кладутся в ветку ci-log, чтобы их было удобно читать и скачивать
       - name: publish log
-        if: always()
+        if: always() && github.event_name != 'pull_request'
         shell: bash
         run: |
           mkdir -p /tmp/out
@@ -59,6 +61,7 @@ jobs:
 
   # Скриншоты из настоящего клиента (виртуальный экран, программная отрисовка)
   shots:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
