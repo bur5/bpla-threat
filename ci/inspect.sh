@@ -171,3 +171,8 @@ javap -classpath "$CP" -public net.minecraft.server.MinecraftServer | grep -iE "
 javap -classpath "$CP" -public net.minecraft.world.level.block.DoorBlock | grep -iE "setOpen|isOpen|static"
 javap -classpath "$CP" -public net.minecraft.world.entity.ai.village.poi.PoiManager | grep -iE "find|getInRange|static" | head
 javap -classpath "$CP" -public net.minecraft.world.entity.ai.memory.MemoryModuleType | grep -iE "HOME|HIDING|HEARD_BELL|NEAREST_BED" | head
+echo "=== v16 saveddata / block entity events ==="
+javap -classpath "$CP" -public net.minecraft.world.level.saveddata.SavedData
+javap -classpath "$CP" -public net.minecraft.world.level.saveddata.SavedDataType
+javap -classpath "$CP" -public net.minecraft.world.level.storage.SavedDataStorage
+for j in $(find ~/.gradle -name "fabric-lifecycle-events*.jar" | grep -v sources | head -1); do javap -classpath "$j:$CP" -public 'net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents' 'net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents$Load' 'net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents$Unload'; done
