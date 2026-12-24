@@ -15,6 +15,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Clearable;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -23,11 +24,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -65,6 +68,7 @@ public final class Restore {
     private static final Map<ResourceKey<Level>, Map<UUID, CompoundTag>> ENTITIES = new HashMap<>();
     private static long lastExplosionTick = -1;
     private static boolean restoring;
+    private static final String SPILLED = "bpla_spilled";
 
     public static int pendingBlocks() {
         int n = 0;
@@ -112,7 +116,7 @@ public final class Restore {
                     BlockState st = level.getBlockState(m);
                     if (st.isAir()) continue;
                     CompoundTag tag = null;
-                    BlockEntity be = level.getBlockEntity(m);
+                    BlockEntity be = st.hasBlockEntity() ? level.getBlockEntity(m) : null;
                     if (be != null) {
                         try {
                             tag = be.saveWithFullMetadata(reg);
@@ -144,6 +148,7 @@ public final class Restore {
         // что изменилось
         Map<Long, Saved> lost = BLOCKS.computeIfAbsent(level.dimension(), k -> new HashMap<>());
         int changed = 0;
+        List<Map.Entry<Long, Saved>> again = new ArrayList<>();
         for (Map.Entry<Long, Saved> en : before.entrySet()) {
             BlockPos p = BlockPos.of(en.getKey());
             BlockState now = level.getBlockState(p);
@@ -159,7 +164,8 @@ public final class Restore {
                     }
                 }
             } else {
-                lost.putIfAbsent(en.getKey(), s);
+                // это место уже ждёт восстановления (второй удар подряд): вернётся первый блок, а вещи из нового — выпадут
+                if (lost.putIfAbsent(en.getKey(), s) != null && s.be() != null) again.add(en);
                 changed++;
             }
         }
@@ -173,22 +179,69 @@ public final class Restore {
             }
         }
         // всё, что выпало при этом взрыве (обломки, содержимое, лут погибших), — убираем: оно вернётся при восстановлении
-        for (Entity e : level.getEntities((Entity) null, box.inflate(3), e -> (e instanceof ItemEntity || e instanceof ExperienceOrb) && e.tickCount == 0)) {
+        for (Entity e : level.getEntities((Entity) null, box.inflate(3), e -> (e instanceof ItemEntity || e instanceof ExperienceOrb) && e.tickCount == 0 && !e.entityTags().contains(SPILLED))) {
             e.discard();
         }
+        for (Map.Entry<Long, Saved> en : again) spill(level, BlockPos.of(en.getKey()), en.getValue());
         lastExplosionTick = level.getServer().getTickCount();
+        nextPass = 0;
         if (changed > 0 || dead > 0) markDirty();
         if (cfg.debug && (changed > 0 || dead > 0)) {
             BplaThreat.LOG.info("[RESTORE] запомнено: блоков {}, сущностей {} (всего ждут: {} / {})", changed, dead, pendingBlocks(), pendingEntities());
         }
     }
 
+    /** Высыпать содержимое сохранённого блока: сам он на место уже не вернётся, но вещи пропадать не должны. */
+    private static void spill(ServerLevel level, BlockPos p, Saved s) {
+        try {
+            if (!(BlockEntity.loadStatic(p, s.state(), s.be(), level.registryAccess()) instanceof Container c)) return;
+            BlockPos at = p;
+            for (int k = 0; k < 8 && !level.getBlockState(at).getCollisionShape(level, at).isEmpty(); k++) at = at.above();
+            int n = 0;
+            for (int i = 0; i < c.getContainerSize(); i++) {
+                ItemStack st = c.getItem(i);
+                if (st.isEmpty()) continue;
+                ItemEntity ie = new ItemEntity(level, at.getX() + 0.5, at.getY() + 0.3, at.getZ() + 0.5, st.copy());
+                ie.addTag(SPILLED);                          // второй взрыв в тот же тик не должен убрать их как «обломки»
+                level.addFreshEntity(ie);
+                n++;
+            }
+            if (n > 0) BplaThreat.LOG.info("[RESTORE] место {} занято — вещи из контейнера выложены рядом ({})", p.toShortString(), n);
+        } catch (Exception e) {
+            BplaThreat.LOG.warn("[RESTORE] не удалось вернуть вещи из {}: {}", p.toShortString(), e.toString());
+        }
+    }
+
+    /** На этом месте уже стоит тот же контейнер с тем же содержимым (мир сохранился позже, чем наш список). */
+    private static boolean sameContents(ServerLevel level, BlockPos p, Saved s) {
+        BlockEntity be = level.getBlockEntity(p);
+        return be != null && s.be().equals(be.saveWithFullMetadata(level.registryAccess()));
+    }
+
+    /** Здесь стоит игрок: блок вернём, когда он отойдёт, — иначе его замуровало бы в воронке. */
+    private static boolean playerIn(ServerLevel level, BlockPos p) {
+        AABB box = new AABB(p);
+        for (Player pl : level.players()) if (!pl.isSpectator() && pl.getBoundingBox().intersects(box)) return true;
+        return false;
+    }
+
     // ================= Восстановление =================
 
+    /** Раньше этого тика не пробовать: прошлый проход ничего не вернул (чанки не загружены). */
+    private static long nextPass;
+
     public static void tick(MinecraftServer server) {
+        if (server.getTickCount() < nextPass) return;
+        int before = pendingBlocks() + pendingEntities();
+        if (before == 0) return;
+        pass(server);
+        // ничего не вернулось — оставшееся лежит в незагруженных чанках. Раньше список сортировался, а существа
+        // разбирались из NBT каждый тик, пока кто-нибудь туда не придёт; теперь — раз в 2 секунды
+        if (restoring && pendingBlocks() + pendingEntities() == before) nextPass = server.getTickCount() + 40;
+    }
+
+    private static void pass(MinecraftServer server) {
         BplaConfig cfg = BplaConfig.get();
-        if (BLOCKS.isEmpty() && ENTITIES.isEmpty()) return;
-        if (pendingBlocks() == 0 && pendingEntities() == 0) return;
         if (!restoring) {
             if (ThreatManager.isAlert() || BallisticManager.isActive()) return;
             if (server.getTickCount() - lastExplosionTick < cfg.restoreDelaySeconds * 20L) return;
@@ -211,13 +264,18 @@ public final class Restore {
             for (Long k : keys) {
                 if (budget <= 0) break;
                 BlockPos p = BlockPos.of(k);
-                if (!level.isLoaded(p)) continue; // чанк не загружен — вернём позже
+                if (!level.isLoaded(p) || playerIn(level, p)) continue; // чанк не загружен или тут стоит игрок — вернём позже
                 Saved s = map.remove(k);
                 budget--;
                 markDirty();
                 BlockState cur = level.getBlockState(p);
-                boolean free = cur.isAir() || cur.getBlock() instanceof BaseFireBlock || cur.canBeReplaced() || !cur.getFluidState().isEmpty();
-                if (!free) continue; // игрок уже что-то поставил сюда — не трогаем
+                // вода и лава — свободное место, а затопленная ступенька или сундук — уже чья-то постройка
+                boolean fluid = !cur.getFluidState().isEmpty() && !cur.hasProperty(BlockStateProperties.WATERLOGGED);
+                boolean free = cur.isAir() || cur.getBlock() instanceof BaseFireBlock || cur.canBeReplaced() || fluid;
+                if (!free) { // игрок уже что-то поставил сюда (или осыпался песок) — блок не трогаем, а вещи из сундука отдаём
+                    if (s.be() != null && !sameContents(level, p, s)) spill(level, p, s);
+                    continue;
+                }
                 level.setBlock(p, s.state(), 2 | 16);
                 if (s.be() != null) {
                     BlockEntity be = level.getBlockEntity(p);
@@ -282,6 +340,7 @@ public final class Restore {
     /** Вернуть всё сразу (команда /bpla restore). */
     public static void restoreNow() {
         lastExplosionTick = -1_000_000;
+        nextPass = 0;
         restoring = true;
     }
 
@@ -376,6 +435,7 @@ public final class Restore {
         BLOCKS.clear();
         ENTITIES.clear();
         restoring = false;
+        nextPass = 0;
         data = null;
     }
 }
