@@ -263,10 +263,12 @@ public final class TccCamp {
             ItemStack s = inv.getItem(i);
             if (s.isEmpty()) continue;
             Tag tag = ItemStack.CODEC.encodeStart(ops, s).result().orElse(null);
-            if (tag != null) {
-                cp.locker.add(tag);
-                n++;
+            if (tag == null) {                                       // предмет из мода не записывается — оставляем игроку, а не стираем
+                BplaThreat.LOG.warn("[CAMP] cannot stash {}", s);
+                continue;
             }
+            cp.locker.add(tag);
+            n++;
             inv.setItem(i, ItemStack.EMPTY);
         }
         BplaThreat.LOG.info("[CAMP] stashed {} stacks", n);
@@ -295,12 +297,17 @@ public final class TccCamp {
     }
 
     private static void dress(ServerPlayer p) {
-        p.setItemSlot(EquipmentSlot.HEAD, dyed(Items.LEATHER_HELMET, 0x5B6B3A));
-        p.setItemSlot(EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, 0x66704A));
-        p.setItemSlot(EquipmentSlot.LEGS, dyed(Items.LEATHER_LEGGINGS, 0x5B6B3A));
-        p.setItemSlot(EquipmentSlot.FEET, dyed(Items.LEATHER_BOOTS, 0x2B2B2B));
+        wear(p, EquipmentSlot.HEAD, dyed(Items.LEATHER_HELMET, 0x5B6B3A));
+        wear(p, EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, 0x66704A));
+        wear(p, EquipmentSlot.LEGS, dyed(Items.LEATHER_LEGGINGS, 0x5B6B3A));
+        wear(p, EquipmentSlot.FEET, dyed(Items.LEATHER_BOOTS, 0x2B2B2B));
         p.getInventory().add(TccRaids.summons(p.getName().getString()));
         p.getInventory().add(new ItemStack(Items.BREAD, 3));
+    }
+
+    /** Форму — только в пустой слот: с keepInventory после смерти на игроке остаётся его собственная броня. */
+    private static void wear(ServerPlayer p, EquipmentSlot slot, ItemStack s) {
+        if (p.getItemBySlot(slot).isEmpty()) p.setItemSlot(slot, s);
     }
 
     /** ПКМ по шкафчику на складе штаба — забрать свои вещи. */
