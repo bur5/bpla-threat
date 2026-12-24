@@ -75,6 +75,8 @@ public final class AirDefense {
         COOLDOWN.clear();
         LAST_FIRED.clear();
         GUIDED.clear();
+        THREATS.clear();                 // цели держат ссылку на закрытый мир
+        LIGHT_CACHE.clear();             // время мира в новом мире меньше — старые записи никогда бы не устарели
     }
 
     // ================= Где стоят раздатчики (индекс) =================

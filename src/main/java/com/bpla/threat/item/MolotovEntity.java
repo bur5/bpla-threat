@@ -42,6 +42,9 @@ public class MolotovEntity extends ThrowableItemProjectile {
         level.playSound(null, p.x, p.y, p.z, SoundEvents.FIRECHARGE_USE, SoundSource.NEUTRAL, 1.5f, 0.8f);
         level.sendParticles(ParticleTypes.FLAME, p.x, p.y + 0.3, p.z, 60, 1.2, 0.4, 1.2, 0.04);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, p.x, p.y + 0.5, p.z, 15, 1.0, 0.5, 1.0, 0.02);
+        // огонь ставим только там, где бросивший и сам мог бы его поставить: не в защите спавна и не в режиме приключений
+        net.minecraft.world.entity.Entity thrower = this.getOwner();
+        boolean mayBuild = !(thrower instanceof net.minecraft.world.entity.player.Player pl) || pl.getAbilities().mayBuild;
         // огонь: 3x3 и немного разлива по краям
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -2; dz <= 2; dz++) {
@@ -49,6 +52,7 @@ public class MolotovEntity extends ThrowableItemProjectile {
                 if (edge && this.random.nextFloat() < 0.6f) continue;
                 for (int dy = 1; dy >= -2; dy--) {
                     BlockPos fp = center.offset(dx, dy, dz);
+                    if (!mayBuild || thrower != null && !level.mayInteract(thrower, fp)) continue;
                     if (level.getBlockState(fp).isAir() && BaseFireBlock.canBePlacedAt(level, fp, net.minecraft.core.Direction.UP)) {
                         level.setBlock(fp, BaseFireBlock.getState(level, fp), 11);
                         break;
