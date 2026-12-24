@@ -169,6 +169,9 @@ public final class MaidanFar {
         }
     }
 
+    /** Столько тиков игроки должны провести рядом с чанком (10 минут), чтобы считать его обжитым. */
+    private static final long SETTLED = 12000;
+
     /** Достроить всё, что ждёт (для команды проверки). */
     public static void flush(MinecraftServer server) {
         tick(server);
@@ -185,6 +188,12 @@ public final class MaidanFar {
         if (level == null || !level.hasChunk(cx, cz)) return;
         s.done.add(key);
         markDirty();
+        // в этом чанке уже живут (старый мир, в который добавили мод, или падение сервера сразу после достройки) —
+        // не ставим кусок Майдана поверх чужих построек
+        if (level.getChunk(cx, cz).getInhabitedTime() > SETTLED) {
+            BplaThreat.LOG.info("[MAIDAN] чанк {} {} обжит — не трогаю", cx, cz);
+            return;
+        }
         BoundingBox clip = new BoundingBox(cx << 4, level.getMinY(), cz << 4, (cx << 4) + 15, level.getMaxY() - 1, (cz << 4) + 15);
         RandomSource r = RandomSource.create(key ^ s.origin.asLong());
         MaidanPlacer.place(level, clip, s.origin, s.rot, r, true);
