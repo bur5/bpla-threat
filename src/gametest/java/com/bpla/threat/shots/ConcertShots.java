@@ -90,10 +90,12 @@ final class ConcertShots {
         BplaConfig before = BplaConfig.get().copy();
         net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save = null;
         try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false)
-                .adjustSettings(s -> s.setSeed("bpla-shelters")).create()) {
+                .adjustSettings(s -> {
+                    s.setSeed("bpla-shelters");
+                    s.setAllowCommands(true);
+                }).create()) {
             var server = sp.getServer();
             server.runCommand("gamemode spectator @a");
-            server.runCommand("op @a");
             server.runCommand("time set 5000");
             server.runCommand("weather clear");
             server.runOnServer(s -> {

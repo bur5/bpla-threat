@@ -99,7 +99,8 @@ send "$FAR run fill ~14 ~-1 ~-4 ~23 ~4 ~5 minecraft:stone_bricks hollow" 1
 send "$FAR run fill ~14 ~ ~ ~14 ~1 ~ minecraft:air" 1
 send "$FAR run setblock ~18 ~1 ~-3 minecraft:oak_wall_sign[facing=south]{front_text:{messages:[\"Укрытие\",\"\",\"\",\"\"]}}" 1
 mark; send "$FAR run bpla concert stage" 6
-send "$FAR run bpla shelter drill 15" 1
+send "$FAR run bpla shelter drill 15" 6
+send "execute as @e[type=bpla_threat:performer] at @s run tp @s ~ ~ ~" 1
 waitfor "starts in shelter" 60;                      check SIGN_SHELTER "\[CONCERT\] number 1/2 starts in shelter sign"
 send "bpla concert stop" 2
 

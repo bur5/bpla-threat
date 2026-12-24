@@ -671,9 +671,10 @@ public final class Concert {
             }
             // заблудились в чужом дворе — за полминуты не дошли: появляются на месте
             s.level.sendParticles(ParticleTypes.POOF, p.getX(), p.getY() + 1, p.getZ(), 10, 0.3, 0.5, 0.3, 0.02);
+            BplaThreat.LOG.info("[CONCERT] performer {} did not reach the shelter in time (stopped at {}, place {}), moved inside",
+                    p.role() == PerformerEntity.DIVA ? "diva" : p.index(), p.blockPosition().toShortString(), BlockPos.containing(own).toShortString());
             p.getNavigation().stop();
             p.snapTo(own.x, own.y, own.z, p.faceYaw, 0f);
-            BplaThreat.LOG.info("[CONCERT] performer {} did not reach the shelter in time, moved inside", p.role() == PerformerEntity.DIVA ? "diva" : p.index());
         }
         int[] people = s.refuge.shelter == null ? new int[2] : ShelterEvacuation.countsAt(s.refuge.shelter);
         boolean gathered = people[1] == 0 || people[0] >= Math.ceil(s.led * 0.7) || t > 20 * 35;      // последних не ждём: спустятся под музыку

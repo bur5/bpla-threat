@@ -1,1 +1,1 @@
-config concert
+config concert shelter tcc camp

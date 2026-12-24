@@ -139,6 +139,13 @@ send "bpla concert status" 60
 send "bpla concert status" 30
 send "bpla concert status" 2
 say_if "unless entity @e[type=bpla_threat:performer]" "CONCERT_GONE_OK"
+# тревога на Майдане: укрытия у сцены нет — артисты прячутся и после отбоя выходят снова
+send "execute positioned 461 -60 160 run bpla concert stage" 8
+send "execute positioned 461 -60 160 run bpla shelter drill 8" 4
+say_if "unless entity @e[type=bpla_threat:performer]" "CONCERT_PAUSE_OK"
+sleep 14
+say_if "if entity @e[type=bpla_threat:performer,nbt={BplaRole:0}]" "CONCERT_RESUME_OK"
+send "bpla concert stop" 2
 send "execute positioned -190 -60 212 run bpla concert van" 3
 send "bpla concert status" 40
 send "bpla concert status" 2
