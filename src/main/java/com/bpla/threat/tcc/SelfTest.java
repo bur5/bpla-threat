@@ -39,6 +39,8 @@ public final class SelfTest {
 
     private static final BlockPos A = new BlockPos(4, 250, 4), B = new BlockPos(8, 250, 4), C = new BlockPos(12, 250, 4), V = new BlockPos(8, 251, 12);
     private static int step = -1;
+    private static boolean waiting;
+    private static long since;
 
     public static void register() {
         CommandRegistrationCallback.EVENT.register((d, reg, env) -> d.register(Commands.literal("bpla_selftest")
@@ -61,9 +63,9 @@ public final class SelfTest {
         try {
             home(server, ow);
             camp(server);
-            restoreStart(ow);
-            heldVillagers(ow);
-            step = 0;
+            ow.setChunkForced(0, 0, true);
+            ow.getChunk(0, 0);
+            waiting = true;                 // дальше — tick(): существа чанка подгружаются в другом потоке
         } catch (Exception e) {
             BplaThreat.LOG.error("SELFTEST exception FAIL", e);
         }
@@ -128,8 +130,6 @@ public final class SelfTest {
     }
 
     private static void restoreStart(ServerLevel l) {
-        l.setChunkForced(0, 0, true);
-        l.getChunk(0, 0);
         for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) l.setBlock(new BlockPos(x, 249, z), Blocks.STONE.defaultBlockState(), 3);
         // A: на месте сундука игрок поставил камень
         chest(l, A, Items.DIAMOND, 5);
@@ -161,12 +161,19 @@ public final class SelfTest {
     }
 
     private static void tick(MinecraftServer server) {
-        if (step < 0 || ++step != 160) return;
-        step = -1;
         ServerLevel l = server.overworld();
+        if (waiting && l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(0, 0)) && l.isPositionEntityTicking(A)) {
+            waiting = false;
+            restoreStart(l);
+            heldVillagers(l);
+            step = 0;
+            since = System.nanoTime();
+        }
+        // и тики, и настоящее время: отставший сервер прогоняет 160 тиков за доли секунды
+        if (step < 0 || ++step < 160 || System.nanoTime() - since < 10_000_000_000L) return;
+        step = -1;
         result("RESTORE_SPILL", l.getBlockState(A).is(Blocks.STONE) && items(l, A, Items.DIAMOND) == 5,
                 "block=" + l.getBlockState(A) + " diamonds=" + items(l, A, Items.DIAMOND));
-        // считаем здесь, а не сразу после взрыва: в только что загруженном чанке предметы видны поиску лишь со следующих тиков
         result("RESTORE_SECOND_HIT", items(l, B, Items.EMERALD) == 7, "emeralds=" + items(l, B, Items.EMERALD));
         int gold = l.getBlockEntity(B) instanceof Container c ? c.getItem(0).is(Items.GOLD_INGOT) ? c.getItem(0).getCount() : 0 : -1;
         result("RESTORE_FIRST_CHEST", gold == 3, "gold=" + gold);
