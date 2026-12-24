@@ -121,6 +121,7 @@ final class ConcertShots {
             System.out.println("[shots] DIFFICULTY hard: small wave in " + next[0] + " (was 48000), big attack in " + next[1] + " (was 240000) "
                     + (next[0] < 26000 && next[1] < 121000 && next[1] > 100000 ? "DIFFICULTY_RESCALE_OK" : "DIFFICULTY_RESCALE_FAIL"));
             server.runCommand("bpla difficulty normal");
+            server.runCommand("gamerule send_command_feedback false");          // дальше в кадре не нужны ответы на команды съёмки
 
             BlockPos v = new BlockPos(-457, 60, -5);
             server.runCommand(String.format(Locale.ROOT, "tp @a %d %d %d 0 60", v.getX(), v.getY() + 45, v.getZ()));

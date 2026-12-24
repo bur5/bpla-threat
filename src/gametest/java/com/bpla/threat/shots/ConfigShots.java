@@ -113,7 +113,7 @@ final class ConfigShots {
     /** Отдельный сервер: на экране только сложность, кнопка отправляет серверу команду (игрок — оператор). */
     private static void remote(ClientGameTestContext ctx) {
         try (var server = ctx.worldBuilder().createServer(); var connection = server.connect()) {
-            connection.waitForChunksDownload();
+            ctx.waitTicks(60);                                                // всех чанков не ждём: дальность у сервера меньше, чем у клиента
             server.runCommand("op @a");
             ctx.waitTicks(20);
             ctx.setScreen(() -> new ConfigScreen(null));
