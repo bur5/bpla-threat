@@ -69,7 +69,7 @@ public final class VillageShelters {
     // ======================================================================
 
     /** Укрытия, чей вход не дальше r по горизонтали (с запасом на размер постройки). */
-    static List<Shelter> near(Level level, double x, double y, double z, double r) {
+    public static List<Shelter> near(Level level, double x, double y, double z, double r) {
         if (data == null || data.shelters.isEmpty()) return List.of();
         String dim = dim(level);
         List<Shelter> out = null;
@@ -119,6 +119,11 @@ public final class VillageShelters {
             }
         }
         return best;
+    }
+
+    /** Дорога по поверхности от точки до входа (для артистов концерта); null — пройти нельзя или дальше 44 блоков. */
+    public static List<BlockPos> road(ServerLevel level, Shelter s, BlockPos from) {
+        return ShelterSite.route(level, s.entrance, from, 3, 2);
     }
 
     // ======================================================================

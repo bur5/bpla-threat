@@ -58,8 +58,11 @@ public final class ShelterEvacuation {
     private static long drillUntil = -1;
     private static ServerLevel drillLevel;
     private static Vec3 drillAt;
+    /** Здесь сейчас концерт: часть мест заняли артисты, публика остаётся до конца номера даже после отбоя. */
+    private static Shelter concertAt;
 
     static void reset() {
+        concertAt = null;
         GUESTS.clear();
         AT_HOME.clear();
         drillUntil = -1;
@@ -72,6 +75,58 @@ public final class ShelterEvacuation {
         drillLevel = level;
         drillAt = at;
         drillUntil = level.getServer().getTickCount() + seconds * 20L;
+    }
+
+    /** Учебная тревога не дальше r от точки. */
+    public static boolean drillNear(ServerLevel level, Vec3 at, double r) {
+        return drillLevel == level && level.getServer().getTickCount() < drillUntil && drillAt.distanceToSqr(at) < r * r;
+    }
+
+    /** Концерт переехал в это укрытие (null — кончился). */
+    public static void concert(Shelter s) {
+        concertAt = s;
+    }
+
+    /** Дива ведёт публику за собой: этих жителей — в её укрытие, если там есть места. Возвращает, сколько идёт (или уже там). */
+    public static int lead(ServerLevel level, List<Villager> people, Shelter s) {
+        BplaConfig cfg = BplaConfig.get();
+        if (!cfg.villagersHide || !cfg.villagersRunToShelters) return 0;
+        int n = 0;
+        for (Villager v : people) {
+            Guest old = GUESTS.get(v.getUUID());
+            if (old != null) {
+                if (old.shelter == s && !onStage(s, old.slot)) {
+                    n++;
+                    continue;
+                }
+                if (old.shelter.where(v.getX(), v.getY(), v.getZ()) != ShelterBlueprint.KEEP && old.shelter != s) continue;   // уже спустился в другое
+                GUESTS.remove(v.getUUID());
+            }
+            int slot = AT_HOME.contains(v.getUUID()) ? -1 : freeSlot(s);
+            if (slot < 0) continue;
+            GUESTS.put(v.getUUID(), new Guest(level, s, slot));
+            if (v.isSleeping()) v.stopSleeping();
+            n++;
+        }
+        return n;
+    }
+
+    /** Сколько жителей уже внизу в этом укрытии и сколько ещё идёт. */
+    public static int[] countsAt(Shelter s) {
+        int in = 0, way = 0;
+        for (Map.Entry<UUID, Guest> en : GUESTS.entrySet()) {
+            Guest g = en.getValue();
+            if (g.shelter != s || !(g.level.getEntity(en.getKey()) instanceof Villager v)) continue;
+            if (s.where(v.getX(), v.getY(), v.getZ()) == ShelterBlueprint.SAFE) in++;
+            else way++;
+        }
+        return new int[]{in, way};
+    }
+
+    private static boolean onStage(Shelter s, int slot) {
+        if (s != concertAt) return false;
+        for (int i : s.blueprint().stageSlots) if (i == slot) return true;
+        return false;
     }
 
     public static void tick(MinecraftServer server) {
@@ -93,7 +148,7 @@ public final class ShelterEvacuation {
                 continue;
             }
             g.lost = 0;
-            if (alert || drill) {
+            if (alert || drill || g.shelter == concertAt) {
                 g.leaveAt = -1;
                 if (stuck(g, v, now)) {
                     AT_HOME.add(en.getKey());
@@ -179,7 +234,7 @@ public final class ShelterEvacuation {
         Set<Integer> busy = new HashSet<>();
         for (Guest g : GUESTS.values()) if (g.shelter == s) busy.add(g.slot);
         int n = s.blueprint().slots.length;
-        for (int i = 0; i < n; i++) if (!busy.contains(i)) return i;
+        for (int i = 0; i < n; i++) if (!busy.contains(i) && !onStage(s, i)) return i;
         return -1;
     }
 
@@ -197,7 +252,7 @@ public final class ShelterEvacuation {
             if (v.position().distanceToSqr(own.getX() + 0.5, own.getY(), own.getZ() + 0.5) < 1.2 * 1.2) {
                 to = v.blockPosition();                                    // на месте — стоит и смотрит на соседей
                 near = 1;
-                if (now % 40 == Math.floorMod(g.slot * 7, 40)) {
+                if (s != concertAt && now % 40 == Math.floorMod(g.slot * 7, 40)) {     // на концерте смотрят на диву
                     BlockPos look = s.world(slot[3], slot[4], slot[5]);
                     v.getLookControl().setLookAt(look.getX() + 0.5, look.getY() + 0.6, look.getZ() + 0.5);
                 }

@@ -137,6 +137,26 @@ public final class ShelterManager {
         }
     }
 
+    /** Табличка «Укрытие» рядом с точкой — ищем сразу, не дожидаясь обхода вокруг игроков (один раз, когда тревога прерывает концерт). */
+    public static BlockPos findSign(ServerLevel level, Vec3 from, int range) {
+        BlockPos best = null;
+        double bd = range * (double) range;
+        int cx0 = Mth.floor(from.x) >> 4, cz0 = Mth.floor(from.z) >> 4, r = range / 16 + 1;
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                if (!level.hasChunk(cx0 + dx, cz0 + dz)) continue;
+                for (BlockEntity be : new ArrayList<>(level.getChunk(cx0 + dx, cz0 + dz).getBlockEntities().values())) {
+                    if (!(be instanceof SignBlockEntity sign)) continue;
+                    double d = Vec3.atCenterOf(be.getBlockPos()).distanceToSqr(from);
+                    if (d >= bd || !isShelterSign(sign) || VillageShelters.owns(level, be.getBlockPos())) continue;
+                    bd = d;
+                    best = be.getBlockPos();
+                }
+            }
+        }
+        return best;
+    }
+
     /** Ближайшее укрытие: табличка или вход в деревенское убежище/погреб. */
     public static BlockPos nearestShelter(ServerLevel level, Vec3 from, double range) {
         BlockPos best = VillageShelters.nearestEntrance(level, from, range);

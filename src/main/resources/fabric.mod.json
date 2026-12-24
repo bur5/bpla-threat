@@ -13,6 +13,9 @@
     ],
     "client": [
       "com.bpla.threat.client.BplaThreatClient"
+    ],
+    "modmenu": [
+      "com.bpla.threat.client.ModMenuIntegration"
     ]
   },
   "depends": {
@@ -20,5 +23,8 @@
     "minecraft": "~26.3",
     "java": ">=25",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
   }
 }

@@ -54,7 +54,8 @@ public final class ShelterBlueprint {
         Chest[] chests;
         Data[] data;
         Paint[] paints;
-        int[][] vents, slots;
+        int[][] vents, slots, stage;
+        int[] stageDir, stageSlots;
     }
 
     public final ShelterKind kind;
@@ -62,6 +63,10 @@ public final class ShelterBlueprint {
     public final int[] approach, landing;
     /** Места для людей: x, y, z и точка, куда смотреть. */
     public final int[][] slots;
+    /** Концерт в укрытии: места артистов (первое — дива), куда они смотрят (dx, dz) и какие места публики при этом заняты. */
+    public final int[][] stage;
+    public final int[] stageDir;
+    final int[] stageSlots;
     final int[][] vents;
     final SignText[] signs;
     final Chest[] chests;
@@ -87,6 +92,9 @@ public final class ShelterBlueprint {
         approach = r.approach;
         landing = r.landing;
         slots = r.slots;
+        stage = r.stage;
+        stageDir = r.stageDir;
+        stageSlots = r.stageSlots;
         vents = r.vents;
         signs = r.signs;
         chests = r.chests;

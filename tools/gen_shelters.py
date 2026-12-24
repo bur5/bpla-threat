@@ -24,6 +24,7 @@ class Plan:
         s.c = {}
         s.signs, s.chests, s.data, s.slots, s.vents, s.paints = [], [], [], [], [], []
         s.approach = s.landing = None
+        s.stage, s.stage_dir, s.stage_slots = [], [0, 1], []
 
     def set(s, x, y, z, st):
         s.c[(x, y, z)] = st if st[0] in '#@' or ':' in st else M + st
@@ -47,6 +48,13 @@ class Plan:
     def slot(s, x, y, z, look=None):
         assert s.get(x, y, z) in ('#safe',), (s.name, x, y, z, s.get(x, y, z))
         s.slots.append([x, y, z] + list(look or (x, y, z)))
+
+    def concert(s, spots, direction, slots):
+        """Концерт в укрытии: места артистов (первое — дива), куда они смотрят (dx, dz) и какие места публики при этом заняты."""
+        for q in spots: assert s.get(*q) == '#safe', (s.name, 'место артиста занято', q, s.get(*q))
+        s.stage, s.stage_dir = [list(q) for q in spots], list(direction)
+        s.stage_slots = sorted(i for i, q in enumerate(s.slots) if (q[0], q[2]) in slots)
+        assert len(s.stage_slots) == len(slots), (s.name, 'нет такого места', slots)
 
 
 # ======================================================================
@@ -198,6 +206,8 @@ def big():
     look = (9, F + 1, 9)
     for x, z in ((8, 7), (9, 11), (10, 7), (8, 11), (7, 7), (10, 11), (7, 11), (9, 7), (12, 9), (12, 7), (12, 11), (6, 9), (6, 7), (11, 9)): p.slot(x, F, z, look)
     for x, z in ((5, 3), (12, 3), (13, 4), (14, 3), (9, 4), (5, 7)): p.slot(x, F, z, (x, F + 1, z + 3))
+    # концерт: дива у западной стены, лицом к столам; подтанцовка полукругом за ней
+    p.concert([(5, F, 8), (4, F, 7), (4, F, 9), (5, F, 6), (5, F, 10)], (1, 0), [(6, 9), (6, 7), (5, 7)])
     return p
 
 
@@ -293,6 +303,8 @@ def cellar():
     p.landing = [2, F, 7]
     for x, z in ((1, 9), (3, 9), (2, 9), (3, 8), (1, 8), (3, 7), (1, 7)): p.slot(x, F, z, (2, F + 1, 8))
     p.slots = p.slots[:6]
+    # концерт в погребе: дива и двое танцоров у лавки, лицом к лестнице (остальным места нет)
+    p.concert([(2, F, 9), (1, F, 9), (3, F, 9)], (0, -1), [(1, 9), (3, 9), (2, 9)])
     return p
 
 
@@ -318,7 +330,8 @@ def finish(p):
                 signs=[dict(s, pos=off(s['pos'])) for s in p.signs], chests=[dict(c, pos=off(c['pos'])) for c in p.chests],
                 data=[dict(c, pos=off(c['pos'])) for c in p.data], vents=[off(v) for v in p.vents],
                 paints=[dict(pos=[round(t[0] - x0, 3), round(t[1] - y0, 3), round(t[2] - z0, 3)], text=t[3], scale=t[4]) for t in p.paints],
-                slots=[off(s[:3]) + off(s[3:]) for s in p.slots])
+                slots=[off(s[:3]) + off(s[3:]) for s in p.slots],
+                stage=[off(s) for s in p.stage], stageDir=p.stage_dir, stageSlots=p.stage_slots)
     return data
 
 
@@ -339,7 +352,7 @@ def check(p):
                 n = (x + dx, y + dy, z + dz)
                 if n in seen or not stand(*n): continue
                 seen.add(n); q.append(n); break
-    bad = [s for s in p.slots if tuple(s[:3]) not in seen]
+    bad = [s for s in p.slots + p.stage if tuple(s[:3]) not in seen]
     assert not bad, (p.name, 'недостижимы места', bad)
     assert tuple(p.landing) in seen, (p.name, 'площадка недостижима')
     leaks = []

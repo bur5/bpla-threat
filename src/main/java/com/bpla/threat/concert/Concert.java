@@ -8,6 +8,7 @@ import com.bpla.threat.ModEntities;
 import com.bpla.threat.entity.BusEntity;
 import com.bpla.threat.entity.PerformerEntity;
 import com.bpla.threat.entity.ProtesterEntity;
+import com.bpla.threat.shelter.ShelterEvacuation;
 import com.bpla.threat.tcc.BusRoute;
 import com.bpla.threat.tcc.CampWorld;
 import com.bpla.threat.tcc.TccRaids;
@@ -17,6 +18,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.server.MinecraftServer;
@@ -28,6 +30,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
@@ -49,14 +53,20 @@ import java.util.concurrent.ThreadLocalRandom;
  * Гастрольный концерт: дива (собственный образ, см. tools/gen_performers.py) и 4 танцора.
  * Откуда берётся: после победы над облавой ТЦК (шанс), вечером на сцене Майдана (раз в N дней, если игрок рядом),
  * редкая встреча в мире (фургон заезжает к игроку), команда /bpla concert.
- * Ход: фургон приезжает (или артисты выходят на сцену) → расстановка → номер под трек (танцы в такт, свет,
- * конфетти, искры, зрители смотрят и подпрыгивают) → финал с подарками → уезжают.
+ * Ход: фургон приезжает (или артисты выходят на сцену) → расстановка → сет-лист из 2–3 номеров под треки (танцы в такт,
+ * свет, конфетти, искры, зрители смотрят и подпрыгивают), между номерами поклон и пауза; много зрителей — ещё один
+ * номер на бис → финал с подарками → уезжают.
+ * Тревога посреди концерта: музыка обрывается, дива уводит публику в ближайшее укрытие ({@link Refuge}) и поёт прерванный
+ * номер там; укрытия рядом нет — артисты пережидают и продолжают после отбоя.
  */
 public final class Concert {
     private Concert() {
     }
 
-    public enum Phase {ARRIVING, SETUP, SHOW, FINALE, LEAVING}
+    public enum Phase {ARRIVING, SETUP, SHOW, BREAK, EVACUATE, PAUSE, FINALE, LEAVING}
+
+    /** Пауза между номерами, тиков. */
+    private static final int BREAK_TICKS = 110;
 
     /**
      * Имя дивы — одна строка перевода во всех трёх языках (assets/bpla_threat/lang/*.json, ключ ниже).
@@ -82,8 +92,17 @@ public final class Concert {
         final List<UUID> dancers = new ArrayList<>();
         Phase phase;
         long phaseStart, showStart;
+        final List<ConcertTracks.Track> setlist = new ArrayList<>();
+        int number;                                                   // какой номер сет-листа идёт (с нуля)
+        boolean encore;                                               // на бис уже звали
         ConcertTracks.Track track;
         int showTicks;
+        final Set<UUID> hearing = new HashSet<>();                    // кому отправлена музыка этого номера
+        final java.util.Map<UUID, Vec3> guests = new java.util.LinkedHashMap<>();   // жители, которых позвали к сцене, и их места
+        boolean startedInAlarm, ignoreAlarm;
+        Refuge refuge;                                                // концерт ушёл в укрытие
+        Vec3 outside;                                                 // где была сцена до этого
+        int led;                                                      // сколько зрителей дива повела за собой
         int move = -1;
         ServerBossEvent bar;
         final List<BlockPos> lights = new ArrayList<>();
@@ -105,8 +124,10 @@ public final class Concert {
 
     public static String status() {
         if (show == null) return pending != null ? "Концерт ожидается" : "Концерта нет";
-        return String.format("Концерт: %s, фаза %s, трек %s, повод %s", show.stage == null ? "?" : BlockPos.containing(show.stage).toShortString(),
-                show.phase, show.track == null ? "-" : show.track.n(), show.reason);
+        return String.format("Концерт: %s, фаза %s, номер %d из %d%s, трек %s, зрителей %d, повод %s%s",
+                show.stage == null ? "?" : BlockPos.containing(show.stage).toShortString(), show.phase, show.number + 1, show.setlist.size(),
+                show.encore ? " (бис)" : "", show.track == null ? "-" : show.track.n(), show.stage == null ? 0 : spectators(show), show.reason,
+                show.refuge == null ? "" : ", в укрытии (" + show.refuge.name + ")");
     }
 
     // ======================================================================
@@ -124,7 +145,8 @@ public final class Concert {
         s.level = level;
         s.reason = reason;
         s.look = 0;                                                     // один образ дивы (присланный скин)
-        s.track = ConcertTracks.TRACKS.get(rnd.nextInt(ConcertTracks.TRACKS.size()));
+        planSetlist(s);
+        s.startedInAlarm = com.bpla.threat.ShelterManager.anyAlert() || ShelterEvacuation.drillNear(level, at, ALARM_NEAR);
         s.bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("bpla.concert.bar.arriving", divaName()),
                 BossEvent.BossBarColor.PINK, BossEvent.BossBarOverlay.PROGRESS);
         if (van) {
@@ -162,6 +184,25 @@ public final class Concert {
         announce(s, Component.translatable("bpla.concert.onstage", divaName()));
         BplaThreat.LOG.info("[CONCERT] on stage at {} ({}), look {}", BlockPos.containing(at).toShortString(), reason, s.look);
         return "ok";
+    }
+
+    /** Сет-лист: от concertSongsMin до concertSongsMax номеров, один и тот же трек не звучит дважды подряд. */
+    private static void planSetlist(Show s) {
+        BplaConfig c = BplaConfig.get();
+        int lo = Mth.clamp(c.concertSongsMin, 1, 12), hi = Mth.clamp(c.concertSongsMax, lo, 12);
+        int n = ConcertTracks.TRACKS.size() < 2 ? 1 : ThreadLocalRandom.current().nextInt(lo, hi + 1);   // единственный трек по кругу не крутим
+        while (s.setlist.size() < n) s.setlist.add(nextTrack(s));
+        s.track = s.setlist.get(0);
+    }
+
+    /** Трек, который в этом концерте звучал реже других (и не только что). */
+    private static ConcertTracks.Track nextTrack(Show s) {
+        List<ConcertTracks.Track> all = new ArrayList<>(ConcertTracks.TRACKS);
+        java.util.Collections.shuffle(all);
+        ConcertTracks.Track last = s.setlist.isEmpty() ? null : s.setlist.get(s.setlist.size() - 1);
+        if (all.size() > 1) all.remove(last);
+        all.sort(java.util.Comparator.comparingInt(t -> java.util.Collections.frequency(s.setlist, t)));
+        return all.get(0);
     }
 
     /** После победы над облавой — с шансом через 30 секунд в ту же деревню приедет концерт. */
@@ -262,6 +303,10 @@ public final class Concert {
     public static void tick(MinecraftServer server) {
         if (show == null) {
             if (pending != null && pending[0] instanceof ServerLevel pl && pl.getGameTime() >= (Long) pending[2]) {
+                if (com.bpla.threat.ShelterManager.anyAlert()) {             // едут не под тревогу, а после отбоя
+                    pending[2] = pl.getGameTime() + 200;
+                    return;
+                }
                 Object[] pd = pending;
                 pending = null;
                 start(pl, (Vec3) pd[1], true, (String) pd[3], null);
@@ -274,6 +319,10 @@ public final class Concert {
         long now = level.getGameTime();
         long t = now - s.phaseStart;
         if (server.getTickCount() % 20 == 0) updateBar(s);
+        if ((s.phase == Phase.SETUP || s.phase == Phase.SHOW || s.phase == Phase.BREAK) && s.refuge == null && !s.ignoreAlarm && alarm(s)) {
+            interrupt(s);
+            return;
+        }
         switch (s.phase) {
             case ARRIVING -> {
                 if (!(level.getEntity(s.vanId) instanceof BusEntity) || t > 20 * 90) stop("van lost");
@@ -285,10 +334,17 @@ public final class Concert {
                 if (ready && t > 40 || t > 20 * 12) beginShow(s);
             }
             case SHOW -> tickShow(s, now);
+            case BREAK -> tickBreak(s, t);
+            case EVACUATE -> tickEvacuate(s, t);
+            case PAUSE -> tickPause(s, t);
             case FINALE -> {
                 if (t == 1) finale(s);
                 if (t % 8 == 0 && t < 60) sparks(s, 3);
-                if (t > 100) beginLeaving(s);
+                if (t == 70) rest(s);
+                // допели, а тревога ещё идёт — наверх рано: ждём отбоя вместе с публикой
+                boolean wait = s.refuge != null && alarm(s) && t < 20 * 600;
+                if (wait && t % 400 == 200) say(s, "bpla.say.diva_wait.", 2);
+                if (t > 100 && !wait) beginLeaving(s);
             }
             case LEAVING -> {
                 if (s.van) {
@@ -298,11 +354,11 @@ public final class Concert {
                         return;
                     }
                     if (bus.arrived()) {
-                        // ждём, пока все сядут в фургон, потом уезжаем по маршруту обратно
+                        // ждём, пока все сядут в фургон (из укрытия — сначала наверх), потом уезжаем по маршруту обратно
                         List<PerformerEntity> tr = troupe(s);
                         for (PerformerEntity p : tr) {
-                            p.spot = bus.door();
-                            if (p.position().distanceToSqr(bus.door()) < 2.2 * 2.2 || t > 20 * 15) p.discard();
+                            p.spot = s.refuge == null ? bus.door() : s.refuge.wayOut(p, bus.door());
+                            if (p.position().distanceToSqr(bus.door()) < 2.2 * 2.2 || t > 20 * (s.refuge == null ? 15 : 60)) p.discard();
                         }
                         if (troupe(s).isEmpty()) {
                             List<Vec3> back = new ArrayList<>();
@@ -312,7 +368,7 @@ public final class Concert {
                             BplaThreat.LOG.info("[CONCERT] van leaving");
                         }
                     }
-                    if (t > 20 * 80) finish("timeout");
+                    if (t > 20 * (s.refuge == null ? 80 : 125)) finish("timeout");
                 } else {
                     if (t == 30) for (PerformerEntity p : troupe(s)) {
                         level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 16, 0.3, 0.8, 0.3, 0.05);
@@ -324,10 +380,13 @@ public final class Concert {
         }
     }
 
+    /** Начать номер сет-листа (s.number): танцы, музыка, свет. */
     private static void beginShow(Show s) {
         setPhase(s, Phase.SHOW);
+        s.track = s.setlist.get(s.number);
         s.showStart = s.level.getGameTime();
         s.showTicks = s.track.seconds() * 20;
+        s.move = -1;
         for (PerformerEntity p : troupe(s)) {
             p.spot = null;
             p.getNavigation().stop();
@@ -335,15 +394,20 @@ public final class Concert {
             p.setDancing(true);
             p.setBeat(s.showStart, s.track.bpm());
         }
-        // музыка: каждому игроку рядом — позиционный звук у сцены (слышно метров на 60–70)
+        // Музыка: каждому игроку рядом — позиционный звук у сцены (слышно метров на 60–70). Начать звук с середины Minecraft
+        // не умеет, поэтому подошедшие позже услышат следующий номер. Из-под земли слышно хуже.
+        s.hearing.clear();
         long seed = ThreadLocalRandom.current().nextLong();
+        double range = s.refuge == null ? 96 : 40;
         for (ServerPlayer p : s.level.players()) {
-            if (p.position().distanceToSqr(s.stage) > 96 * 96) continue;
+            if (p.position().distanceToSqr(s.stage) > range * range) continue;
             p.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(s.track.sound()), SoundSource.RECORDS,
-                    s.stage.x, s.stage.y + 2, s.stage.z, 4.5f, 1f, seed));
+                    s.stage.x, s.stage.y + 2, s.stage.z, s.refuge == null ? 4.5f : 2.0f, 1f, seed));
+            s.hearing.add(p.getUUID());
         }
-        // ночью — подсветка сцены
-        if (!s.level.isBrightOutside()) {
+        PerformerEntity d = diva(s);
+        // ночью — подсветка сцены (в укрытии свет свой)
+        if (s.refuge == null && s.lights.isEmpty() && !s.level.isBrightOutside()) {
             Vec3 side = new Vec3(-s.audienceDir.z, 0, s.audienceDir.x);
             for (double k : new double[]{-3, 0, 3}) {
                 BlockPos b = BlockPos.containing(s.stage.add(side.scale(k)).add(s.audienceDir.scale(1.5)).add(0, 2.5, 0));
@@ -352,11 +416,19 @@ public final class Concert {
                     s.lights.add(b);
                 }
             }
+            if (d != null) d.stageLights = s.lights.stream().flatMapToInt(b -> java.util.stream.IntStream.of(b.getX(), b.getY(), b.getZ())).toArray();
         }
-        PerformerEntity d = diva(s);
-        if (d != null) d.say(Component.translatable("bpla.say.diva_hello." + (1 + ThreadLocalRandom.current().nextInt(2))));
+        if (s.refuge != null) say(s, "bpla.say.diva_shelter.", 2);
+        else if (s.number == 0) say(s, "bpla.say.diva_hello.", 2);
         crowdUp(s);
-        BplaThreat.LOG.info("[CONCERT] show starts: track {} ({} s, {} bpm)", s.track.n(), s.track.seconds(), s.track.bpm());
+        callVillagers(s);
+        BplaThreat.LOG.info("[CONCERT] number {}/{}{} starts{}: track {} ({} s, {} bpm), music for {} players", s.number + 1, s.setlist.size(),
+                s.encore ? " (encore)" : "", s.refuge == null ? "" : " in shelter " + s.refuge.name, s.track.n(), s.track.seconds(), s.track.bpm(), s.hearing.size());
+    }
+
+    private static void say(Show s, String key, int variants) {
+        PerformerEntity d = diva(s);
+        if (d != null) d.say(Component.translatable(key + (1 + ThreadLocalRandom.current().nextInt(variants))));
     }
 
     private static void tickShow(Show s, long now) {
@@ -378,7 +450,7 @@ public final class Concert {
         for (PerformerEntity p : tr) {
             float yaw = s.faceYaw;
             if (p.role() == PerformerEntity.DANCER) {
-                if (move == 2 && onBeat && beat % 2 == 0 && p.onGround()) p.setDeltaMovement(0, 0.42, 0);        // прыжки
+                if (move == 2 && onBeat && beat % 2 == 0 && p.onGround()) p.setDeltaMovement(0, s.refuge == null ? 0.42 : 0.3, 0);   // прыжки (под потолком — ниже)
                 if (move == 3 && beat % 8 == 7) yaw += (float) (360 * frac) * (p.index() % 2 == 0 ? 1 : -1); // пируэт
             } else if (onBeat && beat % 32 == 31 && p.onGround()) {
                 p.setDeltaMovement(0, 0.3, 0);
@@ -393,10 +465,272 @@ public final class Concert {
         if (d != null && onBeat && beat % 24 == 12) d.say(Component.translatable("bpla.say.diva." + (1 + rnd.nextInt(6))));
         if (t % 10 == 0) audience(s, onBeat);
         if (t % 40 == 0) crowdUp(s);
-        if (t >= s.showTicks) {
-            setPhase(s, Phase.FINALE);
-            for (PerformerEntity p : tr) p.setMove(4);                // поклон
+        if (t % 10 == 5) callVillagers(s);
+        if (t % 40 == 20) tellLate(s, t);
+        if (t >= s.showTicks) endNumber(s, tr);
+    }
+
+    /** Номер кончился: поклон и дальше — следующий по сет-листу, на бис или финал. */
+    private static void endNumber(Show s, List<PerformerEntity> tr) {
+        BplaConfig c = BplaConfig.get();
+        int people = spectators(s);
+        boolean alarm = alarm(s);
+        BplaThreat.LOG.info("[CONCERT] number {}/{} finished{}, spectators {}{}", s.number + 1, s.setlist.size(), s.refuge == null ? "" : " in shelter",
+                people, alarm ? ", alarm" : "");
+        for (PerformerEntity p : tr) p.setMove(4);                    // поклон
+        boolean more = s.number + 1 < s.setlist.size() && people > 0;    // для пустой площади дальше не поют
+        if (s.refuge != null && !alarm) more = false;                  // прерванный номер допели, отбой был — пора наверх
+        else if (!more && people >= Math.max(1, c.concertEncoreAudience) && c.concertEncore && !s.encore) {
+            s.encore = true;
+            s.setlist.add(nextTrack(s));
+            more = true;
+            announce(s, Component.translatable("bpla.concert.encore", divaName()));
+            BplaThreat.LOG.info("[CONCERT] encore: {} spectators", people);
         }
+        if (more) s.number++;
+        setPhase(s, more ? Phase.BREAK : Phase.FINALE);
+    }
+
+    /** Между номерами: поклон, аплодисменты, пара слов — и следующий номер. */
+    private static void tickBreak(Show s, long t) {
+        if (t % 12 == 6 && t < 50) applause(s);
+        if (t == 45) {
+            rest(s);
+            say(s, s.encore ? "bpla.say.diva_encore." : "bpla.say.diva_next.", 2);
+        }
+        if (t % 10 == 5) callVillagers(s);
+        if (t > BREAK_TICKS) beginShow(s);
+    }
+
+    /** Артисты переводят дух: стоят, не танцуют. */
+    private static void rest(Show s) {
+        for (PerformerEntity p : troupe(s)) {
+            p.setDancing(false);
+            p.setMove(0);
+        }
+    }
+
+    private static void applause(Show s) {
+        List<Villager> v = villagers(s);
+        if (v.isEmpty()) return;
+        Villager one = v.get(ThreadLocalRandom.current().nextInt(v.size()));
+        one.playSound(SoundEvents.VILLAGER_CELEBRATE, 1f, 0.9f + ThreadLocalRandom.current().nextFloat() * 0.3f);
+        s.level.sendParticles(ParticleTypes.HEART, one.getX(), one.getEyeY() + 0.6, one.getZ(), 1, 0.2, 0.1, 0.2, 0);
+    }
+
+    /** Кто подошёл посреди номера, музыки не слышит — подскажем, когда следующий. */
+    private static void tellLate(Show s, long t) {
+        if (s.number + 1 >= s.setlist.size() || alarm(s)) return;
+        int left = (int) ((s.showTicks - t + BREAK_TICKS) / 20);
+        for (ServerPlayer p : s.level.players())
+            if (!s.hearing.contains(p.getUUID()) && p.position().distanceToSqr(s.stage) < 48 * 48)
+                p.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable("bpla.concert.next_in", left).withStyle(ChatFormatting.LIGHT_PURPLE)));
+    }
+
+    // ======================================================================
+    // Зрители
+    // ======================================================================
+
+    /** Жители у сцены (в укрытии — те, кто внизу вместе с дивой). */
+    private static List<Villager> villagers(Show s) {
+        AABB box = s.refuge == null ? new AABB(s.stage, s.stage).inflate(24, 8, 24) : new AABB(s.stage, s.stage).inflate(14, 3, 14);
+        return s.level.getEntitiesOfClass(Villager.class, box, v -> v.isAlive() && (s.refuge == null ? !v.isSleeping() : s.refuge.inside(v)));
+    }
+
+    /** Сколько людей слушает: игроки, жители и протестующие. */
+    private static int spectators(Show s) {
+        int n = villagers(s).size();
+        for (ServerPlayer p : s.level.players())
+            if (p.isAlive() && p.position().distanceToSqr(s.stage) < 64 * 64 && (s.refuge == null || s.refuge.inside(p))) n++;
+        for (ProtesterEntity p : s.crowd) if (p.isAlive() && p.position().distanceToSqr(s.stage) < 32 * 32) n++;
+        return n;
+    }
+
+    /** Место зрителя номер i: ряды по девять человек перед сценой. */
+    private static Vec3 seat(Show s, int i) {
+        Vec3 side = new Vec3(-s.audienceDir.z, 0, s.audienceDir.x);
+        int row = i / 9, col = i % 9 - 4;
+        Vec3 spot = s.stage.add(s.audienceDir.scale(5 + row * 2.0)).add(side.scale(col * 2.0 + (row % 2) * 0.8));
+        int y = s.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(spot.x), Mth.floor(spot.z));
+        return new Vec3(Math.floor(spot.x) + 0.5, y, Math.floor(spot.z) + 0.5);
+    }
+
+    /** Жители деревни бросают дела и собираются у сцены (спящих и занятых торговлей не трогаем). */
+    private static void callVillagers(Show s) {
+        if (s.refuge != null || !BplaConfig.get().concertVillagersCome || alarm(s)) return;
+        if (s.guests.size() < 24 && s.level.getGameTime() % 60 < 10) {
+            int seat = s.crowd.size() + s.guests.size();
+            for (Villager v : s.level.getEntitiesOfClass(Villager.class, new AABB(s.stage, s.stage).inflate(40, 12, 40),
+                    v -> v.isAlive() && !v.isSleeping() && !v.isLeashed() && !v.isPassenger() && !v.isTrading() && !s.guests.containsKey(v.getUUID()))) {
+                Vec3 at = seat(s, seat++);
+                for (int k = 0; k < 6 && Math.abs(at.y - s.stage.y) > 2; k++) at = seat(s, seat++);      // место на крыше дома не годится
+                if (Math.abs(at.y - s.stage.y) > 2 || seat > 63) break;
+                s.guests.put(v.getUUID(), at);
+            }
+        }
+        for (var it = s.guests.entrySet().iterator(); it.hasNext(); ) {
+            var en = it.next();
+            if (!(s.level.getEntity(en.getKey()) instanceof Villager v) || !v.isAlive() || v.isSleeping() || v.isLeashed() || v.isPassenger()) {
+                it.remove();
+                continue;
+            }
+            boolean there = v.position().distanceToSqr(en.getValue()) < 2 * 2;
+            v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, there ? new WalkTarget(v.blockPosition(), 0.5f, 1) : new WalkTarget(en.getValue(), 0.65f, 1));
+        }
+    }
+
+    private static void releaseVillagers(Show s) {
+        for (UUID u : s.guests.keySet())
+            if (s.level.getEntity(u) instanceof Villager v) v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+        s.guests.clear();
+    }
+
+    // ======================================================================
+    // Тревога посреди концерта
+    // ======================================================================
+
+    /** Учебная тревога (/bpla shelter drill) тоже считается, если она рядом со сценой. */
+    private static final double ALARM_NEAR = 96;
+
+    private static boolean alarm(Show s) {
+        return com.bpla.threat.ShelterManager.anyAlert()
+                || ShelterEvacuation.drillNear(s.level, s.outside != null ? s.outside : s.stage, ALARM_NEAR);
+    }
+
+    /** Сирена: музыка обрывается; рядом есть укрытие — дива ведёт всех туда, нет — концерт встаёт на паузу до отбоя. */
+    private static void interrupt(Show s) {
+        BplaConfig c = BplaConfig.get();
+        Refuge r = c.concertShelterEnabled ? Refuge.find(s.level, s.stage) : null;
+        if (!c.concertShelterEnabled || r == null && s.startedInAlarm) {     // выключено, или OP сам начал концерт под сирену — поют как раньше
+            s.ignoreAlarm = true;
+            return;
+        }
+        boolean middle = s.phase == Phase.SHOW;
+        List<Villager> people = villagers(s);
+        silence(s);
+        rest(s);
+        clearLights(s);
+        releaseCrowd(s);
+        releaseVillagers(s);
+        s.outside = s.stage;
+        say(s, r != null ? "bpla.say.diva_alarm." : "bpla.say.diva_pause.", 2);
+        if (r == null) {
+            announce(s, Component.translatable("bpla.concert.paused", divaName()));
+            setPhase(s, Phase.PAUSE);
+            BplaThreat.LOG.info("[CONCERT] alarm, number {}/{} {}: no shelter within {} blocks, waiting for the all-clear", s.number + 1, s.setlist.size(),
+                    middle ? "interrupted" : "not started", Refuge.REACH);
+            return;
+        }
+        s.refuge = r;
+        announce(s, Component.translatable("bpla.concert.to_shelter", divaName()));
+        if (r.shelter != null) {
+            ShelterEvacuation.concert(r.shelter);
+            s.led = ShelterEvacuation.lead(s.level, people, r.shelter);
+        }
+        // места внутри: дива, потом танцоры, сколько поместится; остальные пережидают в фургоне
+        int i = 0;
+        for (PerformerEntity p : troupe(s)) {
+            p.pace = 1.3;
+            p.roadStep = 0;
+            if (p.role() == PerformerEntity.DIVA) continue;
+            if (i++ >= r.dancers.size()) {
+                s.level.sendParticles(ParticleTypes.POOF, p.getX(), p.getY() + 1, p.getZ(), 8, 0.3, 0.5, 0.3, 0.02);
+                p.discard();
+            }
+        }
+        setPhase(s, Phase.EVACUATE);
+        BplaThreat.LOG.info("[CONCERT] alarm, number {}/{} {}: moving to shelter {} at {}, {} spectators follow", s.number + 1, s.setlist.size(),
+                middle ? "interrupted" : "not started", r.name, BlockPos.containing(r.diva).toShortString(), s.led);
+    }
+
+    /** Место артиста в укрытии: у дивы своё, у танцоров — по порядку. */
+    private static Vec3 refugeSpot(Show s, PerformerEntity p) {
+        if (p.role() == PerformerEntity.DIVA) return s.refuge.diva;
+        int k = Math.max(0, s.dancers.indexOf(p.getUUID()));
+        return s.refuge.dancers.get(Math.min(k, s.refuge.dancers.size() - 1));
+    }
+
+    private static void tickEvacuate(Show s, long t) {
+        List<PerformerEntity> tr = troupe(s);
+        if (tr.isEmpty()) {                                            // артистов выгрузило вместе с чанками: игроки ушли
+            if (t > 100) stop("nobody around");
+            return;
+        }
+        if (t % 5 != 0) return;
+        if (t % 160 == 80) say(s, "bpla.say.diva_calm.", 2);
+        if (t == 40 && s.refuge.shelter != null) s.led = Math.max(s.led, ShelterEvacuation.lead(s.level, nearOutside(s), s.refuge.shelter));   // отставшие
+        boolean ready = true;
+        for (PerformerEntity p : tr) {
+            Vec3 own = refugeSpot(s, p);
+            p.faceYaw = (float) (Mth.atan2(s.refuge.dir.z, s.refuge.dir.x) * Mth.RAD_TO_DEG) - 90f;
+            p.spot = s.refuge.wayIn(p, own);
+            if (p.position().distanceToSqr(own) < 1.0) continue;
+            if (t < 20 * 30) {
+                ready = false;
+                continue;
+            }
+            // заблудились в чужом дворе — за полминуты не дошли: появляются на месте
+            s.level.sendParticles(ParticleTypes.POOF, p.getX(), p.getY() + 1, p.getZ(), 10, 0.3, 0.5, 0.3, 0.02);
+            p.getNavigation().stop();
+            p.snapTo(own.x, own.y, own.z, p.faceYaw, 0f);
+            BplaThreat.LOG.info("[CONCERT] performer {} did not reach the shelter in time, moved inside", p.role() == PerformerEntity.DIVA ? "diva" : p.index());
+        }
+        int[] people = s.refuge.shelter == null ? new int[2] : ShelterEvacuation.countsAt(s.refuge.shelter);
+        boolean gathered = people[1] == 0 || people[0] >= Math.ceil(s.led * 0.75) || t > 20 * 45;
+        if (!ready || !gathered || t < 60) return;
+        layout(s, s.refuge.diva, s.refuge.dir);
+        for (PerformerEntity p : tr) p.pace = 0.9;
+        BplaThreat.LOG.info("[CONCERT] everyone is in the shelter after {} s: {} villagers inside, {} on the way", t / 20, people[0], people[1]);
+        beginShow(s);
+    }
+
+    private static List<Villager> nearOutside(Show s) {
+        return s.level.getEntitiesOfClass(Villager.class, new AABB(s.outside, s.outside).inflate(24, 8, 24), Villager::isAlive);
+    }
+
+    /** Укрытия рядом нет: артисты прячутся (в фургон или за кулисы) и после отбоя начинают прерванный номер заново. */
+    private static void tickPause(Show s, long t) {
+        BusEntity bus = s.van && s.level.getEntity(s.vanId) instanceof BusEntity b ? b : null;
+        for (PerformerEntity p : troupe(s)) {
+            p.spot = bus != null ? bus.door() : p.spot;
+            if (bus != null ? p.position().distanceToSqr(bus.door()) > 2.2 * 2.2 && t < 20 * 10 : t < 30) continue;
+            if (bus == null) s.level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 16, 0.3, 0.8, 0.3, 0.05);
+            p.discard();
+        }
+        if (t > 20 * 600 || s.van && bus == null && t > 100) {
+            stop("alarm too long");
+            return;
+        }
+        if (t < 20 * 11 || alarm(s)) return;
+        if (!s.level.isLoaded(BlockPos.containing(s.stage))) {
+            stop("nobody around");
+            return;
+        }
+        s.dancers.clear();
+        spawnTroupe(s, bus != null ? bus.door() : s.stage, bus == null);
+        setPhase(s, Phase.SETUP);
+        announce(s, Component.translatable("bpla.concert.resumed", divaName()));
+        BplaThreat.LOG.info("[CONCERT] all clear, number {}/{} starts again", s.number + 1, s.setlist.size());
+    }
+
+    /** Оборвать музыку у всех, кому её включили. */
+    private static void silence(Show s) {
+        if (s.track == null || s.hearing.isEmpty()) return;
+        ClientboundStopSoundPacket stopPkt = new ClientboundStopSoundPacket(s.track.id(), SoundSource.RECORDS);
+        for (UUID u : s.hearing) {
+            ServerPlayer p = s.level.getServer().getPlayerList().getPlayer(u);
+            if (p != null) p.connection.send(stopPkt);
+        }
+        s.hearing.clear();
+    }
+
+    /** Команда /bpla concert next: закончить номер сейчас и перейти к следующему (или к финалу). */
+    public static boolean next() {
+        Show s = show;
+        if (s == null || s.phase != Phase.SHOW) return false;
+        silence(s);
+        s.showTicks = 0;
+        return true;
     }
 
     /** Финал: залп искр, «Дякую!», подарки зрителям рядом. */
@@ -429,10 +763,13 @@ public final class Concert {
         setPhase(s, Phase.LEAVING);
         clearLights(s);
         releaseCrowd(s);
+        releaseVillagers(s);
+        ShelterEvacuation.concert(null);                               // публика свободна (во время тревоги жители и так остаются внизу)
         for (PerformerEntity p : troupe(s)) {
             p.setDancing(false);
             p.setMove(0);
-            if (s.van && s.level.getEntity(s.vanId) instanceof BusEntity bus) p.spot = bus.door();
+            p.pace = 0.9;
+            if (s.van && s.refuge == null && s.level.getEntity(s.vanId) instanceof BusEntity bus) p.spot = bus.door();
         }
         s.bar.setName(Component.translatable("bpla.concert.bar.bye", divaName()));
     }
@@ -441,13 +778,18 @@ public final class Concert {
         ThreadLocalRandom r = ThreadLocalRandom.current();
         int[] cols = {0xff4fa0, 0xffd23c, 0x4fb4ff, 0x7cff6a, 0xffffff, 0xc070ff};
         for (int i = 0; i < n; i++) {
-            Vec3 c = s.stage.add(r.nextDouble(-5, 5), 3.5 + r.nextDouble(2), r.nextDouble(-5, 5));
+            double w = s.refuge == null ? 5 : 2.5, h = s.refuge == null ? 3.5 + r.nextDouble(2) : 2.3;
+            Vec3 c = s.stage.add(r.nextDouble(-w, w), h, r.nextDouble(-w, w));
             s.level.sendParticles(new DustParticleOptions(cols[r.nextInt(cols.length)], 1.2f), c.x, c.y, c.z, 3, 0.6, 0.3, 0.6, 0);
         }
     }
 
     private static void sparks(Show s, int bursts) {
         ThreadLocalRandom r = ThreadLocalRandom.current();
+        if (s.refuge != null) {                                        // под землёй — без салюта, только искорки над сценой
+            s.level.sendParticles(ParticleTypes.END_ROD, s.stage.x, s.stage.y + 2.2, s.stage.z, 6 * bursts, 1.2, 0.2, 1.2, 0.02);
+            return;
+        }
         for (int i = 0; i < bursts; i++) {
             Vec3 c = s.stage.add(r.nextDouble(-6, 6), 7 + r.nextDouble(4), r.nextDouble(-6, 6));
             s.level.sendParticles(ParticleTypes.FIREWORK, c.x, c.y, c.z, 40, 0.2, 0.2, 0.2, 0.18);
@@ -462,8 +804,7 @@ public final class Concert {
         ThreadLocalRandom r = ThreadLocalRandom.current();
         PerformerEntity d = diva(s);
         Vec3 look = d != null ? d.position().add(0, 1.6, 0) : s.stage.add(0, 1.6, 0);
-        AABB box = new AABB(s.stage, s.stage).inflate(22, 8, 22);
-        for (Villager v : level.getEntitiesOfClass(Villager.class, box, Villager::isAlive)) {
+        for (Villager v : villagers(s)) {
             v.getLookControl().setLookAt(look.x, look.y, look.z);
             if (onBeat && v.onGround() && r.nextDouble() < 0.12) v.setDeltaMovement(v.getDeltaMovement().add(0, 0.38, 0));
             if (r.nextDouble() < 0.04) level.sendParticles(ParticleTypes.HAPPY_VILLAGER, v.getX(), v.getEyeY() + 0.5, v.getZ(), 2, 0.2, 0.2, 0.2, 0);
@@ -473,29 +814,22 @@ public final class Concert {
             if (onBeat && p.onGround() && r.nextDouble() < 0.1) p.setDeltaMovement(p.getDeltaMovement().add(0, 0.38, 0));
         }
         for (ServerPlayer p : level.players()) {
-            if (p.position().distanceToSqr(s.stage) < 32 * 32) {
-                s.bar.addPlayer(p);
-                if (s.seen.add(p.getUUID())) Achievements.award(p, "concert");
-            } else s.bar.removePlayer(p);
+            if (p.position().distanceToSqr(s.stage) < 32 * 32 && s.seen.add(p.getUUID())) Achievements.award(p, "concert");
         }
     }
 
     /** Протестующие рядом (Майдан) собираются рядами перед сценой и смотрят на диву. */
     private static void crowdUp(Show s) {
+        if (s.refuge != null || alarm(s)) return;
         ServerLevel level = s.level;
         List<ProtesterEntity> near = level.getEntitiesOfClass(ProtesterEntity.class, new AABB(s.stage, s.stage).inflate(40, 12, 40),
                 p -> p.isAlive() && !s.crowd.contains(p) && p.outdoor());
         if (near.isEmpty() && !s.crowd.isEmpty()) return;
         near.sort(java.util.Comparator.comparingDouble(p -> p.position().distanceToSqr(s.stage)));
-        Vec3 side = new Vec3(-s.audienceDir.z, 0, s.audienceDir.x);
         Vec3 look = s.stage.add(0, 1.6, 0);
         for (ProtesterEntity p : near) {
             if (s.crowd.size() >= 54) break;
-            int i = s.crowd.size();
-            int row = i / 9, col = i % 9 - 4;
-            Vec3 spot = s.stage.add(s.audienceDir.scale(5 + row * 2.0)).add(side.scale(col * 2.0 + (row % 2) * 0.8));
-            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(spot.x), Mth.floor(spot.z));
-            p.anthemSpot = new Vec3(Math.floor(spot.x) + 0.5, y, Math.floor(spot.z) + 0.5);
+            p.anthemSpot = seat(s, s.crowd.size());
             p.anthemLook = look;
             s.crowd.add(p);
         }
@@ -512,14 +846,24 @@ public final class Concert {
     private static void clearLights(Show s) {
         for (BlockPos b : s.lights) if (s.level.getBlockState(b).is(Blocks.LIGHT)) s.level.setBlock(b, Blocks.AIR.defaultBlockState(), 3);
         s.lights.clear();
+        PerformerEntity d = diva(s);
+        if (d != null) d.stageLights = new int[0];
     }
 
     private static void updateBar(Show s) {
         Component name = divaName();
         if (s.phase == Phase.SHOW) {
-            s.bar.setName(Component.translatable("bpla.concert.bar", name));
+            Component what = s.encore ? Component.translatable("bpla.concert.bar.encore", name)
+                    : s.setlist.size() == 1 ? Component.translatable("bpla.concert.bar", name)
+                    : Component.translatable("bpla.concert.bar.number", name, s.number + 1, s.setlist.size());
+            s.bar.setName(s.refuge == null ? what : Component.translatable("bpla.concert.bar.shelter", what));
             s.bar.setProgress(Mth.clamp(1f - (s.level.getGameTime() - s.showStart) / (float) Math.max(1, s.showTicks), 0f, 1f));
+        } else if (s.phase == Phase.EVACUATE || s.phase == Phase.PAUSE) {
+            s.bar.setName(Component.translatable(s.phase == Phase.PAUSE ? "bpla.concert.bar.paused" : "bpla.concert.bar.to_shelter", name));
+            s.bar.setProgress(1f);
         }
+        // кто вышел с сервера, возродился или ушёл в другое измерение — полоса ему больше не нужна
+        for (ServerPlayer p : new ArrayList<>(s.bar.getPlayers())) if (p.hasDisconnected() || p.isRemoved() || p.level() != s.level) s.bar.removePlayer(p);
         Vec3 c = s.stage != null ? s.stage : s.level.getEntity(s.vanId) instanceof BusEntity b ? b.position() : null;
         if (c == null) return;
         for (ServerPlayer p : s.level.players()) {
@@ -616,11 +960,10 @@ public final class Concert {
         show = null;
         clearLights(s);
         releaseCrowd(s);
+        releaseVillagers(s);
+        ShelterEvacuation.concert(null);
         s.bar.removeAllPlayers();
-        if (s.track != null) {
-            ClientboundStopSoundPacket stopPkt = new ClientboundStopSoundPacket(s.track.id(), SoundSource.RECORDS);
-            for (ServerPlayer p : s.level.players()) if (s.stage == null || p.position().distanceToSqr(s.stage) < 128 * 128) p.connection.send(stopPkt);
-        }
+        silence(s);
         BplaThreat.LOG.info("[CONCERT] finished: {}", why);
     }
 

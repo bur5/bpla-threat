@@ -25,7 +25,7 @@ import java.util.Map;
 
 /**
  * /bpla start [сек] | stop | status | false | ballistic [n] [iskander|kinzhal|oreshnik] | spawn | stats [игрок] | top | maidan | anthem | protester
- * | tcc raid|stop|retreat|return|status | shelter [status|village|big|cellar|drill [сек]] | reload
+ * | difficulty [easy|normal|hard] | concert [van|stage|next|stop|status] | tcc raid|stop|retreat|return|status | shelter [status|village|big|cellar|drill [сек]] | reload
  */
 public class BplaCommands {
 
@@ -245,6 +245,11 @@ public class BplaCommands {
                         .executes(ctx -> concert(ctx.getSource(), true))
                         .then(Commands.literal("van").executes(ctx -> concert(ctx.getSource(), true)))
                         .then(Commands.literal("stage").executes(ctx -> concert(ctx.getSource(), false)))
+                        .then(Commands.literal("next").executes(ctx -> {
+                            boolean ok = com.bpla.threat.concert.Concert.next();
+                            ctx.getSource().sendSuccess(() -> Component.literal(ok ? "Номер закончен, переходим к следующему." : "Сейчас никто не поёт."), true);
+                            return ok ? 1 : 0;
+                        }))
                         .then(Commands.literal("stop").executes(ctx -> {
                             com.bpla.threat.concert.Concert.stop("command");
                             ctx.getSource().sendSuccess(() -> Component.literal("Концерт остановлен."), true);
@@ -346,8 +351,11 @@ public class BplaCommands {
                             ctx.getSource().sendSuccess(() -> Component.literal("Шаблон учебки поставлен от " + at.toShortString()), true);
                             return 1;
                         })))
+                .then(difficultyCommand())
                 .then(op("reload").executes(ctx -> {
+                    BplaConfig was = BplaConfig.get();
                     BplaConfig.load();
+                    ThreatManager.onConfigChanged(ctx.getSource().getServer(), was, BplaConfig.get());
                     ctx.getSource().sendSuccess(() -> Component.literal("Конфиг bpla_threat перезагружен."), true);
                     return 1;
                 })));
@@ -355,6 +363,32 @@ public class BplaCommands {
 
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> op(String name) {
         return Commands.literal(name).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+    }
+
+    /** /bpla difficulty — что сейчас; /bpla difficulty easy|normal|hard — поставить пресет (сохраняется в конфиге). */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> difficultyCommand() {
+        var cmd = op("difficulty").executes(ctx -> difficulty(ctx.getSource(), null));
+        for (Difficulty d : Difficulty.values()) cmd.then(Commands.literal(d.id).executes(ctx -> difficulty(ctx.getSource(), d)));
+        return cmd;
+    }
+
+    private static int difficulty(CommandSourceStack src, Difficulty d) {
+        if (d != null) {
+            BplaConfig was = BplaConfig.get(), c = was.copy();
+            d.apply(c);
+            boolean saved = BplaConfig.replace(c);
+            ThreatManager.onConfigChanged(src.getServer(), was, c);
+            src.sendSuccess(() -> Component.translatable("bpla.difficulty.set", d.title()).withStyle(ChatFormatting.GOLD), true);
+            if (!saved) src.sendFailure(Component.translatable("bpla.difficulty.not_saved"));
+        }
+        BplaConfig c = BplaConfig.get();
+        Difficulty now = Difficulty.current(c);
+        BplaThreat.LOG.info("DIFFICULTY {}{} small={}-{} big={}-{} ballistic={} raid={} quota={}-{} concert={} next_small={} next_big={}", d == null ? "" : "SET ",
+                now == null ? "custom" : now.id, c.smallWaveDaysMin, c.smallWaveDaysMax, c.bigAttackDaysMin, c.bigAttackDaysMax, c.ballisticPerHour,
+                c.tccRaidChancePerDay, c.tccQuotaMin, c.tccQuotaMax, c.concertAfterVictoryChance, BplaStats.global().nextSmallWave, BplaStats.global().nextBigAttack);
+        if (d == null) src.sendSuccess(() -> Component.translatable("bpla.difficulty.now", Difficulty.title(now)).withStyle(ChatFormatting.GOLD), false);
+        for (Component line : Difficulty.describe(c)) src.sendSuccess(() -> line.copy().withStyle(ChatFormatting.GRAY), false);
+        return 1;
     }
 
     private static int start(CommandSourceStack src, int seconds, boolean falseAlarm, ThreatManager.Kind kind) {

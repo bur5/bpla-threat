@@ -9,6 +9,16 @@ repositories {
 	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
 	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
 	// for more information about repositories.
+	// Mod Menu (кнопка настроек); из этого хранилища берём только его
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'TerraformersMC'
+				url = 'https://maven.terraformersmc.com/'
+			}
+		}
+		filter { includeGroup 'com.terraformersmc' }
+	}
 }
 
 loom {
@@ -29,6 +39,12 @@ dependencies {
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Mod Menu — необязательный: собираемся с его интерфейсом, но в jar он не входит. С -Pmodmenu запускается вместе с модом (проверка кнопки).
+	clientCompileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive = false }
+	if (project.hasProperty('modmenu')) {
+		runtimeOnly("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive = false }
+	}
 }
 
 processResources {
