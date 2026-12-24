@@ -117,7 +117,7 @@ campDays | Дней до удара по учебке | Днів до удару
 campRecaptureDays | То же после повторной поимки | Те саме після повторного затримання | Same after being caught again
 campJailSeconds | Гауптвахта, сек. | Гауптвахта, с | Guardhouse time, sec
 wantedDays | «В розыске» после побега, дней | «У розшуку» після втечі, днів | Wanted after an escape, days
-concertEnabled | Концерты приходят сами | Концерти приходять самі | Concerts start on their own
+concertEnabled | Концерты начинаются сами | Концерти починаються самі | Concerts start on their own
 concertAfterVictoryChance | Шанс после победы над облавой (0–1) | Шанс після перемоги над облавою (0–1) | Chance after beating a raid (0–1)
 concertMaidanDays | На Майдане: раз в … дней | На Майдані: раз на … днів | On Maidan: every … days
 concertRandomChancePerDay | Фургон заедет сам: шанс в день (0–1) | Фургон заїде сам: шанс на день (0–1) | Tour van visit chance per day (0–1)

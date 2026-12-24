@@ -178,7 +178,7 @@
   "bpla.config.field.campRecaptureDays": "То же после повторной поимки",
   "bpla.config.field.campJailSeconds": "Гауптвахта, сек.",
   "bpla.config.field.wantedDays": "«В розыске» после побега, дней",
-  "bpla.config.field.concertEnabled": "Концерты приходят сами",
+  "bpla.config.field.concertEnabled": "Концерты начинаются сами",
   "bpla.config.field.concertAfterVictoryChance": "Шанс после победы над облавой (0–1)",
   "bpla.config.field.concertMaidanDays": "На Майдане: раз в … дней",
   "bpla.config.field.concertRandomChancePerDay": "Фургон заедет сам: шанс в день (0–1)",
