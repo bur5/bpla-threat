@@ -191,7 +191,7 @@ public class PerformerEntity extends PathfinderMob {
 
     @Override
     public boolean isPushable() {
-        return !dancing();
+        return !dancing() && pace < 1;           // бегом в укрытие проходят сквозь своих, а не застревают на лестнице и у сцены
     }
 
     @Override

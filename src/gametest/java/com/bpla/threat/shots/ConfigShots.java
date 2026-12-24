@@ -64,7 +64,7 @@ final class ConfigShots {
 
     private static boolean canSave(Minecraft c) {
         for (GuiEventListener e : c.gui.screen().children())
-            if (e instanceof Button b && b.getMessage().equals(net.minecraft.network.chat.Component.translatable("bpla.config.save"))) return b.active;
+            if (e instanceof Button b && b.getMessage().getString().equals(net.minecraft.client.resources.language.I18n.get("bpla.config.save"))) return b.active;
         throw new IllegalStateException("нет кнопки «Сохранить»");
     }
 

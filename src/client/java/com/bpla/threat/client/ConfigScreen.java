@@ -295,7 +295,7 @@ public class ConfigScreen extends Screen {
             this.field = field;
             this.label = name(field);
             this.control = control();
-            this.reset = Button.builder(Component.literal("↺"), b -> {
+            this.reset = Button.builder(Component.literal("←"), b -> {
                 write(this.field, read(DEFAULTS.copy(), this.field));
                 int at = rows.children().indexOf(this);
                 double scroll = rows.scrollAmount();

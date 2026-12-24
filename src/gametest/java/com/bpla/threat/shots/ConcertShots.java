@@ -57,8 +57,8 @@ final class ConcertShots {
     private static double[] flat(ServerLevel l, BlockPos c) {
         double best = 1e9;
         double[] out = null;
-        for (int dx = -30; dx <= 30; dx += 2)
-            for (int dz = -30; dz <= 30; dz += 2)
+        for (int dx = -40; dx <= 40; dx += 2)
+            for (int dz = -40; dz <= 40; dz += 2)
                 for (int[] dir : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
                     int x = c.getX() + dx, z = c.getZ() + dz, y = top(l, x, z);
                     double bad = Math.hypot(dx, dz) * 0.4;
@@ -66,7 +66,8 @@ final class ConcertShots {
                         for (int b = -5; b <= 5; b++) {
                             int px = x + dir[0] * a + dir[1] * b, pz = z + dir[1] * a + dir[0] * b, py = top(l, px, pz);
                             bad += Math.min(6, Math.abs(py - y));
-                            if (!l.getFluidState(new BlockPos(px, py - 1, pz)).isEmpty()) bad += 3;
+                            BlockPos under = new BlockPos(px, py - 1, pz);
+                            if (!l.getFluidState(under).isEmpty() || l.getBlockState(under).is(net.minecraft.tags.BlockTags.ICE)) bad += 4;
                         }
                     if (bad < best) {
                         best = bad;
@@ -87,6 +88,7 @@ final class ConcertShots {
 
     static void run(ClientGameTestContext context) {
         BplaConfig before = BplaConfig.get().copy();
+        net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save = null;
         try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false)
                 .adjustSettings(s -> s.setSeed("bpla-shelters")).create()) {
             var server = sp.getServer();
@@ -100,6 +102,7 @@ final class ConcertShots {
                 c.villageShelterChance = c.villageShelterBigChance = 1;
                 c.concertSongsMin = c.concertSongsMax = 2;
                 c.concertEncoreAudience = 5;
+                c.alertMinSeconds = 80;                                      // тревога дольше, чем спуск в убежище
             });
             // --- сложность командой: уже назначенная большая атака сдвигается, значения видны в чате
             server.runOnServer(s -> {
@@ -107,7 +110,8 @@ final class ConcertShots {
                 BplaStats.global().nextSmallWave = t + 48000;
                 BplaStats.global().nextBigAttack = t + 240000;
             });
-            server.runCommand("execute as @a run bpla difficulty hard");
+            context.waitTicks(160);
+            context.runOnClient(c -> c.player.connection.sendCommand("bpla difficulty hard"));      // как набрал бы игрок: ответ — в чат
             context.waitTicks(10);
             context.takeScreenshot("difficulty_chat");
             long[] next = server.computeOnServer(s -> new long[]{BplaStats.global().nextSmallWave - s.overworld().getGameTime(), BplaStats.global().nextBigAttack - s.overworld().getGameTime()});
@@ -127,6 +131,12 @@ final class ConcertShots {
             System.out.println("[shots] concert: shelters " + server.computeOnServer(s -> VillageShelters.all().toString()));
             double[] f = server.computeOnServer(s -> flat(s.overworld(), v));
             Vec3 stage = new Vec3(f[0], f[1], f[2]), dir = new Vec3(f[3], 0, f[4]), side = new Vec3(-dir.z, 0, dir.x);
+
+            // деревня маленькая и рассыпана по склонам — добавим у сцены ещё жителей
+            for (int i = 0; i < 10; i++) {
+                Vec3 p = stage.add(dir.scale(7 + i % 3 * 2)).add(side.scale(i % 5 * 2 - 4));
+                server.runCommand(String.format(Locale.ROOT, "execute positioned %.1f %.1f %.1f positioned over motion_blocking_no_leaves run summon minecraft:villager ~ ~ ~", p.x, p.y, p.z));
+            }
 
             // --- номер 1: игрок далеко, музыки не слышит; подошёл посреди номера
             server.runCommand(String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f", stage.x + 150, stage.y + 40, stage.z));
@@ -151,8 +161,13 @@ final class ConcertShots {
             // --- тревога посреди второго номера
             camera(context, sp, stage.add(dir.scale(15)).add(side.scale(5)).add(0, 7, 0), stage.add(dir.scale(3)), 5);
             server.runCommand("bpla start small");
-            context.waitTicks(50);
+            context.waitTicks(45);
             context.takeScreenshot("concert_alarm");
+            context.waitTicks(20);
+            Vec3 star = diva(sp, stage);                                      // дива впереди, за ней публика
+            camera(context, sp, star.add(side.scale(7)).add(dir.scale(3)).add(0, 5, 0), star.add(0, 1, 0), 2);
+            context.waitTicks(40);
+            context.takeScreenshot("concert_alarm2");
             System.out.println("[shots] " + status(sp));
             if (big != null) {
                 BlockPos e = big.entrance;
@@ -170,16 +185,16 @@ final class ConcertShots {
             waitStatus(context, sp, "SHOW", 1400);
             System.out.println("[shots] " + status(sp) + "; guests/inside/stairs " + server.computeOnServer(s -> java.util.Arrays.toString(ShelterEvacuation.counts())));
             if (big != null) {
-                context.waitTicks(40);
-                inHall(context, sp, big, "concert_shelter_1", new double[]{12.6, 1.9, 6.6}, new double[]{5, 1.0, 8.6});
-                context.waitTicks(200);
-                inHall(context, sp, big, "concert_shelter_2", new double[]{7.6, 1.95, 6.4}, new double[]{4.6, 1.0, 8.8});
-                inHall(context, sp, big, "concert_shelter_3", new double[]{4.6, 2.2, 11.6}, new double[]{9.5, 0.4, 8.2});
+                context.waitTicks(120);
+                inHall(context, sp, big, "concert_shelter_1", new double[]{12.4, 2.7, 9.5}, new double[]{5.5, 0.9, 8.6});
+                context.waitTicks(160);
+                inHall(context, sp, big, "concert_shelter_2", new double[]{8.6, 2.6, 6.3}, new double[]{4.9, 0.9, 8.9});
+                inHall(context, sp, big, "concert_shelter_3", new double[]{4.4, 2.7, 6.3}, new double[]{9.5, 0.4, 9.6});
                 server.runCommand("bpla perf concert_shelter");
             }
             waitStatus(context, sp, "FINALE", 2000);
             context.waitTicks(20);
-            if (big != null) inHall(context, sp, big, "concert_shelter_finale", new double[]{12.6, 1.9, 6.6}, new double[]{5, 1.0, 8.6});
+            if (big != null) inHall(context, sp, big, "concert_shelter_finale", new double[]{12.4, 2.7, 9.5}, new double[]{5.5, 0.9, 8.6});
             System.out.println("[shots] " + status(sp) + ", alarm " + server.computeOnServer(s -> com.bpla.threat.ShelterManager.anyAlert()));
             for (int i = 0; i < 100 && server.computeOnServer(s -> Concert.active()); i++) context.waitTicks(20);
             context.waitTicks(500);
@@ -187,8 +202,28 @@ final class ConcertShots {
                     + server.computeOnServer(s -> s.overworld().getEntitiesOfClass(PerformerEntity.class, new AABB(stage, stage).inflate(120, 60, 120), x -> true).size())
                     + ", guests/inside/stairs " + server.computeOnServer(s -> java.util.Arrays.toString(ShelterEvacuation.counts())));
             MaidanShots.pressF1(context);
+
+            // --- игрок вышел посреди концерта и зашёл снова: ни артистов, ни концерта
+            server.runOnServer(s -> Concert.start(s.overworld(), stage, false, "command", stage.add(dir.scale(8))));
+            waitStatus(context, sp, "SHOW", 400);
+            context.waitTicks(60);
+            save = sp.getWorldSave();
         } catch (Throwable t) {
             System.out.println("[shots] concert failed " + t);
+            t.printStackTrace(System.out);
+        }
+        if (save != null) try (TestSingleplayerContext again = save.open()) {
+            context.waitTicks(100);
+            int left = again.getServer().computeOnServer(s -> {
+                int n = 0;
+                for (var e : s.overworld().getAllEntities()) if (e instanceof PerformerEntity) n++;
+                return n;
+            });
+            boolean active = again.getServer().computeOnServer(s -> Concert.active());
+            System.out.println("[shots] after leaving mid-show and joining again: performers " + left + ", active " + active + " "
+                    + (left == 0 && !active ? "CONCERT_REJOIN_OK" : "CONCERT_REJOIN_FAIL"));
+        } catch (Throwable t) {
+            System.out.println("[shots] rejoin failed " + t);
             t.printStackTrace(System.out);
         }
         BplaConfig.replace(before);

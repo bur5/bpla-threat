@@ -676,7 +676,7 @@ public final class Concert {
             BplaThreat.LOG.info("[CONCERT] performer {} did not reach the shelter in time, moved inside", p.role() == PerformerEntity.DIVA ? "diva" : p.index());
         }
         int[] people = s.refuge.shelter == null ? new int[2] : ShelterEvacuation.countsAt(s.refuge.shelter);
-        boolean gathered = people[1] == 0 || people[0] >= Math.ceil(s.led * 0.75) || t > 20 * 45;
+        boolean gathered = people[1] == 0 || people[0] >= Math.ceil(s.led * 0.7) || t > 20 * 35;      // последних не ждём: спустятся под музыку
         if (!ready || !gathered || t < 60) return;
         layout(s, s.refuge.diva, s.refuge.dir);
         for (PerformerEntity p : tr) p.pace = 0.9;

@@ -69,6 +69,13 @@ waitfor "starts in shelter" 70;                      check EARLY_ALARM "not star
 check EARLY_ALARM_SUNG "\[CONCERT\] number 1/2 starts in shelter"
 send "bpla concert next" 1; waitfor "\[CONCERT\] finished" 200; check EARLY_ALARM_END "\[CONCERT\] finished"
 
+# --- гастрольный фургон: из убежища артисты поднимаются к нему и уезжают ---
+mark; send "$STAGE run bpla concert van" 5
+waitfor "number 1/2 starts" 90; sleep 5; send "$S run bpla shelter drill 20" 1
+waitfor "starts in shelter" 70;                      check VAN_SHELTER "\[CONCERT\] number 1/2 starts in shelter"
+send "bpla concert next" 1; waitfor "\[CONCERT\] finished" 200
+check VAN_LEAVES "\[CONCERT\] van leaving";          check VAN_GONE "\[CONCERT\] finished: left"
+
 # --- выключатель: концерт поёт под сирену, как раньше ---
 sed -i 's/"concertShelterEnabled": true/"concertShelterEnabled": false/' $CFG; send "bpla reload" 1
 mark; send "$STAGE run bpla concert stage" 8
@@ -86,6 +93,15 @@ waitfor "number 1/2 starts" 20; sleep 3; send "bpla concert next" 1
 waitfor "\[CONCERT\] finished" 30;                   check NO_AUDIENCE "\[CONCERT\] number 1/2 finished, spectators 0"
 check NO_AUDIENCE_END "\[CONCERT\] finished: bowed"
 if seen "number 2/2 starts"; then RESULT+="NO_AUDIENCE_SECOND_FAIL"$'\n'; else RESULT+="NO_AUDIENCE_SECOND_OK"$'\n'; fi
+
+# --- укрытие игрока: каменная комната с дверью и табличкой ---
+send "$FAR run fill ~14 ~-1 ~-4 ~23 ~4 ~5 minecraft:stone_bricks hollow" 1
+send "$FAR run fill ~14 ~ ~ ~14 ~1 ~ minecraft:air" 1
+send "$FAR run setblock ~18 ~1 ~-3 minecraft:oak_wall_sign[facing=south]{front_text:{messages:[\"Укрытие\",\"\",\"\",\"\"]}}" 1
+mark; send "$FAR run bpla concert stage" 6
+send "$FAR run bpla shelter drill 15" 1
+waitfor "starts in shelter" 60;                      check SIGN_SHELTER "\[CONCERT\] number 1/2 starts in shelter sign"
+send "bpla concert stop" 2
 
 # --- падение сервера посреди ночного концерта: артистов и невидимого света над сценой после запуска нет ---
 send "time set 18000" 2
