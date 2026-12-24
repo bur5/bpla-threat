@@ -4,7 +4,7 @@ set -u
 mkdir -p run
 echo "eula=true" > run/eula.txt
 printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\ndifficulty=normal\ngenerate-structures=true\npause-when-empty-seconds=0\n' > run/server.properties
-mkdir -p run/config && echo '{"debug": true, "randomEnabled": false, "ballisticRandom": false, "missileInterceptChance": 1.0, "tccRaidSeconds": 70, "tccEnabled": false}' > run/config/bpla_threat.json
+mkdir -p run/config && echo '{"debug": true, "randomEnabled": false, "ballisticRandom": false, "missileInterceptChance": 1.0, "tccRaidSeconds": 70, "tccEnabled": false, "concertSongsMin": 1, "concertSongsMax": 1, "concertEncore": false}' > run/config/bpla_threat.json
 rm -f /tmp/srvin; mkfifo /tmp/srvin
 (timeout 1800 ./gradlew runServer --console=plain < /tmp/srvin > server.log 2>&1; echo "EXIT $?" >> server.log) &
 exec 3>/tmp/srvin
@@ -139,6 +139,13 @@ send "bpla concert status" 60
 send "bpla concert status" 30
 send "bpla concert status" 2
 say_if "unless entity @e[type=bpla_threat:performer]" "CONCERT_GONE_OK"
+# тревога на Майдане: укрытия у сцены нет — артисты прячутся и после отбоя выходят снова
+send "execute positioned 461 -60 160 run bpla concert stage" 8
+send "execute positioned 461 -60 160 run bpla shelter drill 8" 4
+say_if "unless entity @e[type=bpla_threat:performer]" "CONCERT_PAUSE_OK"
+sleep 14
+say_if "if entity @e[type=bpla_threat:performer,nbt={BplaRole:0}]" "CONCERT_RESUME_OK"
+send "bpla concert stop" 2
 send "execute positioned -190 -60 212 run bpla concert van" 3
 send "bpla concert status" 40
 send "bpla concert status" 2
@@ -171,5 +178,36 @@ echo "bpla maidancheck" >&4; sleep 240
 echo "stop" >&4; sleep 30
 exec 4>&-
 wait
+# --- третий запуск: «падение» сервера (kill -9) после сохранения мира — воронка не должна потеряться ---
+# Раньше данные восстановления писались только при нормальной остановке; теперь — штатным сохранением мира.
+printf 'online-mode=false\nlevel-name=world_crash\nlevel-type=minecraft\\:flat\nspawn-protection=0\npause-when-empty-seconds=0\n' > run/server.properties
+start_srv(){ # $1 — лог, $2 — fifo
+  rm -f "$2"; mkfifo "$2"
+  (timeout 600 ./gradlew runServer --console=plain < "$2" > "$1" 2>&1; echo "EXIT $?" >> "$1") &
+  exec 5>"$2"
+  for i in $(seq 1 150); do grep -q "Done (" "$1" && break; grep -q "^EXIT" "$1" && break; sleep 5; done
+}
+send5(){ echo "$1" >&5; echo ">>> $1" >> "$LOG5"; sleep "${2:-2}"; }
+LOG5=server3.log; start_srv server3.log /tmp/srvin3
+send5 "forceload add -32 -32 32 32" 6
+send5 "fill -4 -60 -4 4 -56 4 minecraft:stone_bricks hollow" 1
+send5 "execute positioned 0 -55 0 run bpla missile" 10
+send5 "execute unless block 0 -56 0 minecraft:stone_bricks run say CRASH_DAMAGED" 1
+send5 "bpla status" 2
+send5 "save-all flush" 10
+# убиваем только java-процесс сервера (рабочая папка run/), без нормальной остановки
+for p in $(pgrep -x java); do [ "$(readlink /proc/$p/cwd)" = "$PWD/run" ] && kill -9 "$p" && echo "killed $p" >> server3.log; done
+exec 5>&-
+sleep 10
+ls -la run/world_crash/data run/world_crash/data/bpla_threat >> server3.log 2>&1
+LOG5=server4.log; start_srv server4.log /tmp/srvin4
+sleep 15
+send5 "forceload add -32 -32 32 32" 10
+send5 "execute if block 0 -56 0 minecraft:stone_bricks run say CRASH_RESTORE_OK" 1
+send5 "bpla status" 2
+send5 "stop" 30
+exec 5>&-
+wait
+echo "=== crash test ==="; grep -E "CRASH_|Восстановление|killed|bpla_threat|restore|Exception" server3.log server4.log | grep -v "^.*>>>" | head -30
 grep -E "structure|Exception|ERROR" server2.log | grep -v "No key layers" | head -10
 echo "=== problems ==="; grep -nE "Exception|ERROR|Caused by|Couldn't|Failed|WARN.*bpla" server.log | grep -v "No key layers" | head -60

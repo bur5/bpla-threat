@@ -302,6 +302,22 @@ public class ThreatManager {
         }
     }
 
+    /**
+     * Настройки сменились (пресет сложности, экран настроек, /bpla reload): уже назначенные атаки сдвигаются пропорционально,
+     * чтобы «тяжело» почувствовалось сразу, а не после следующей большой атаки. Туда и обратно — вернётся как было.
+     */
+    public static void onConfigChanged(MinecraftServer server, BplaConfig was, BplaConfig now) {
+        BplaStats.Global g = BplaStats.global();
+        long t = server.overworld().getGameTime();
+        g.nextSmallWave = rescale(g.nextSmallWave, t, was.smallWaveDaysMin + was.smallWaveDaysMax, now.smallWaveDaysMin + now.smallWaveDaysMax);
+        g.nextBigAttack = rescale(g.nextBigAttack, t, was.bigAttackDaysMin + was.bigAttackDaysMax, now.bigAttackDaysMin + now.bigAttackDaysMax);
+        BplaStats.markDirty();
+    }
+
+    private static long rescale(long at, long t, double was, double now) {
+        return at <= t || was <= 0 || now <= 0 || was == now ? at : t + Math.max(1, Math.round((at - t) * now / was));
+    }
+
     private static void beginBig(MinecraftServer server, BplaConfig cfg, long t) {
         BplaStats.global().nextBigAttack = t + days(cfg.bigAttackDaysMin, cfg.bigAttackDaysMax);
         bigAlertsLeft = ThreadLocalRandom.current().nextInt(cfg.bigAttackAlertsMin, Math.max(cfg.bigAttackAlertsMin, cfg.bigAttackAlertsMax) + 1) - 1;

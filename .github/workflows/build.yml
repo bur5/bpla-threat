@@ -2,6 +2,8 @@ name: build
 on:
   push:
     branches: [main]
+  # проверка сборки в пул-реквестах: только build + smoke, без публикации в ci-log/ci-shots
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -19,6 +21,8 @@ jobs:
           distribution: 'microsoft'
           cache: 'gradle'
       - run: chmod +x ./gradlew
+      - name: settings and translations
+        run: python3 tools/config_lang.py --check
       - name: build
         shell: bash
         run: |
@@ -29,11 +33,50 @@ jobs:
         continue-on-error: true
         shell: bash
         run: ./ci/smoke.sh > smoke.txt 2>&1
-        timeout-minutes: 30
+        timeout-minutes: 45
+      # Укрытия в настоящих деревнях обычного мира: постройка, жители по тревоге, прочность, перезапуск
+      - name: smoke test shelters
+        if: success()
+        continue-on-error: true
+        shell: bash
+        run: ./ci/smoke_shelters.sh > smoke_shelters.txt 2>&1
+        timeout-minutes: 15
+      # Пресеты сложности, сет-лист концерта, концерт в укрытии, падение сервера посреди концерта.
+      # Не прошла хотя бы одна проверка — сборка красная.
+      - name: smoke test concerts
+        if: success()
+        shell: bash
+        run: |
+          set -o pipefail
+          ./ci/smoke_concerts.sh 2>&1 | tee smoke_concerts.txt
+        timeout-minutes: 25
       - name: inspect api
         if: always()
         shell: bash
         run: ./ci/inspect.sh > api.txt 2>&1 || true
+      # краткий итог автотеста прямо в логе шага (артефакты не всем удобно скачивать)
+      - name: smoke summary
+        if: always()
+        shell: bash
+        run: |
+          echo "=== маркеры автотеста ==="
+          for f in server*.log; do echo "--- $f"; grep -v ">>>" "$f" | grep -oE "(AA|CRATER|RESTORE|NO_DUPE|TCC|CAMP|MONUMENT|PROTESTERS|TRADERS|PAINTINGS|FRAMES|CONCERT|MOLOTOV|PLACE|CRASH)[A-Z0-9_]*$" | sort | uniq -c; done 2>/dev/null || true
+          echo "=== smoke.txt (хвост) ==="
+          tail -n 60 smoke.txt 2>/dev/null || true
+      # логи автотеста и API — и для пул-реквестов (их можно скачать со страницы запуска)
+      - name: upload logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bpla_threat-logs
+          path: |
+            build.log
+            smoke.txt
+            smoke_shelters.txt
+            smoke_concerts.txt
+            api.txt
+            server*.log
+          if-no-files-found: ignore
       - name: upload jar
         if: success()
         uses: actions/upload-artifact@v7
@@ -42,14 +85,16 @@ jobs:
           path: build/libs/
       # Лог сборки и готовый jar кладутся в ветку ci-log, чтобы их было удобно читать и скачивать
       - name: publish log
-        if: always()
+        if: always() && github.event_name != 'pull_request'
         shell: bash
         run: |
           mkdir -p /tmp/out
-          cp api.txt server.log server2.log smoke.txt /tmp/out/ 2>/dev/null || true
+          cp api.txt server.log server2.log server3.log server4.log smoke.txt /tmp/out/ 2>/dev/null || true
           cp run/maidan_edge.png /tmp/out/ 2>/dev/null || true
           cp build.log /tmp/out/ 2>/dev/null || echo "no log" > /tmp/out/build.log
           cp build/libs/*.jar /tmp/out/ 2>/dev/null || true
+          cp smoke_shelters.txt server5.log server6.log /tmp/out/ 2>/dev/null || true
+          cp smoke_concerts.txt server7.log server8.log /tmp/out/ 2>/dev/null || true
           echo "${{ job.status }} ${GITHUB_SHA}" > /tmp/out/status.txt
           cd /tmp/out
           git init -q -b ci-log
@@ -59,6 +104,7 @@ jobs:
 
   # Скриншоты из настоящего клиента (виртуальный экран, программная отрисовка)
   shots:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -80,6 +126,9 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.5 MESA_GLSL_VERSION_OVERRIDE=450
           xvfb-run -a -s "-screen 0 1600x900x24 +extension GLX +render -noreset" glxinfo -B 2>&1 | head -20 || true
           xvfb-run -a -s "-screen 0 1600x900x24 +extension GLX +render -noreset" ./gradlew -Pshots runClientGameTest --stacktrace 2>&1 | tail -c 400000 > shots.log || true
+          # отдельно — вместе с Mod Menu: открывается ли экран настроек его кнопкой (кадры первого запуска откладываем: папка очищается)
+          mkdir -p screenshots_main && find build run -name "*.png" -path "*screenshots*" -exec cp {} screenshots_main/ \; 2>/dev/null || true
+          xvfb-run -a -s "-screen 0 1600x900x24 +extension GLX +render -noreset" ./gradlew -Pshots -Pmodmenu -PshotsMode=modmenu runClientGameTest --stacktrace 2>&1 | tail -c 200000 > shots_modmenu.log || true
           for j in $(find ~/.gradle -name "fabric-client-gametest-api-v1*.jar" | grep -v sources | head -1); do javap -classpath "$j" -public net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext 2>&1 | head -80; done > api_gametest.txt || true
       - name: publish shots
         if: always()
@@ -87,7 +136,7 @@ jobs:
         run: |
           mkdir -p /tmp/shots
           cp shots.log /tmp/shots/ 2>/dev/null || echo "no log" > /tmp/shots/shots.log
-          cp api_gametest.txt /tmp/shots/ 2>/dev/null || true
+          cp api_gametest.txt shots_modmenu.log /tmp/shots/ 2>/dev/null || true
           find . -path ./node_modules -prune -o -name "*.png" -path "*screenshot*" -print | head -400 | while read f; do cp "$f" /tmp/shots/; done
           find . -name "latest.log" -path "*run*" | head -3 | while read f; do cp "$f" /tmp/shots/client-$(echo $f | md5sum | cut -c1-6).log; done
           ls /tmp/shots | head -5

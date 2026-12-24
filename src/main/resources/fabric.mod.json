@@ -13,7 +13,13 @@
     ],
     "client": [
       "com.bpla.threat.client.BplaThreatClient"
+    ],
+    "modmenu": [
+      "com.bpla.threat.client.ModMenuIntegration"
     ]
+  },
+  "suggests": {
+    "modmenu": "*"
   },
   "depends": {
     "fabricloader": ">=0.16.0",

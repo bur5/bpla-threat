@@ -13,6 +13,11 @@ import java.nio.file.Path;
 public class BplaConfig {
     /** Подробный лог для отладки. */
     public boolean debug = false;
+    /**
+     * Последний выбранный пресет сложности: easy, normal или hard (команда /bpla difficulty или экран настроек).
+     * Сам по себе ничего не меняет: пресет один раз записывает значения в поля ниже (какие — см. {@link Difficulty}).
+     */
+    public String difficulty = "normal";
 
     // --- Распорядок атак (игровые дни; время идёт, только когда на сервере есть игроки) ---
     /** Малая волна: 2–3 дрона, ПВО обычно справляется. */
@@ -219,6 +224,16 @@ public class BplaConfig {
     public double concertMaidanDays = 2.0;
     /** Шанс в сутки, что гастрольный фургон сам заедет к игроку в мире. */
     public double concertRandomChancePerDay = 0.04;
+    /** Сколько номеров подряд в одном концерте: от и до. Поставь 1 и 1 — будет один номер, как раньше. */
+    public int concertSongsMin = 2;
+    public int concertSongsMax = 3;
+    /** Ещё один номер «на бис», если зрителей (игроков, жителей, протестующих) не меньше этого числа. */
+    public boolean concertEncore = true;
+    public int concertEncoreAudience = 8;
+    /** Жители деревни собираются у сцены на время концерта. */
+    public boolean concertVillagersCome = true;
+    /** Тревога прерывает концерт: дива уводит зрителей в укрытие и допевает там (укрытия нет — пауза до отбоя). false — поёт под сирену. */
+    public boolean concertShelterEnabled = true;
 
     // --- Укрытия ---
     /** Табличка с любым из этих слов — укрытие. */
@@ -227,6 +242,16 @@ public class BplaConfig {
     public int shelterRadius = 8;
     public int shelterSearchRadius = 128;
     public boolean villagersHide = true;
+    /** Укрытия в деревнях: большое убежище у площади и погреба возле домов. false — новые не появляются. */
+    public boolean villageSheltersEnabled = true;
+    /** Доля деревень, в которых есть укрытия (0–1). */
+    public double villageShelterChance = 0.6;
+    /** Доля таких деревень, где кроме погребов есть большое убежище. */
+    public double villageShelterBigChance = 0.75;
+    /** Сколько погребов бывает в одной деревне: от 1 до этого числа. 0 — без погребов. */
+    public int villageCellarsMax = 3;
+    /** По сирене жители бегут в укрытие, если оно рядом и есть места. */
+    public boolean villagersRunToShelters = true;
 
     // --- Майдан ---
     /** Снег на Майдане (по умолчанию выключен; в снежных биомах он и так есть). */
@@ -234,7 +259,10 @@ public class BplaConfig {
     public int anthemIntervalMinutes = 15;
     public int chantIntervalSeconds = 25;
 
-    private static BplaConfig INSTANCE = new BplaConfig();
+    /** Экран настроек меняет конфиг из потока клиента, поэтому volatile. */
+    private static volatile BplaConfig INSTANCE = new BplaConfig();
+    /** Файл есть, но не читается (опечатка в JSON): прежде чем перезаписать, отложим его копию. */
+    private static boolean broken;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public static BplaConfig get() {
@@ -260,11 +288,41 @@ public class BplaConfig {
                     }
                 }
             }
-            try (Writer w = Files.newBufferedWriter(p)) {
-                GSON.toJson(INSTANCE, w); // дописываем новые поля, если их не было
-            }
+            broken = false;
+            save(); // дописываем новые поля, если их не было
         } catch (Exception e) {
+            broken = true;
             BplaThreat.LOG.error("Не удалось прочитать конфиг bpla_threat.json, использую значения по умолчанию", e);
         }
+    }
+
+    /** Записать текущие настройки в файл (через временный файл, чтобы сбой посреди записи не испортил конфиг). */
+    public static boolean save() {
+        Path p = path(), tmp = p.resolveSibling("bpla_threat.json.tmp");
+        try {
+            if (broken && Files.exists(p)) {
+                Files.copy(p, p.resolveSibling("bpla_threat.json.broken"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                broken = false;
+            }
+            try (Writer w = Files.newBufferedWriter(tmp)) {
+                GSON.toJson(INSTANCE, w);
+            }
+            Files.move(tmp, p, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            return true;
+        } catch (Exception e) {
+            BplaThreat.LOG.error("Не удалось записать конфиг bpla_threat.json", e);
+            return false;
+        }
+    }
+
+    /** Независимая копия настроек (для экрана настроек и пресетов). */
+    public BplaConfig copy() {
+        return GSON.fromJson(GSON.toJson(this), BplaConfig.class);
+    }
+
+    /** Заменить настройки целиком и сохранить. Расписание атак подстраивается отдельно: {@link ThreatManager#onConfigChanged}. */
+    public static boolean replace(BplaConfig c) {
+        INSTANCE = c;
+        return save();
     }
 }

@@ -17,15 +17,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
-import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -80,37 +77,85 @@ public final class AirDefense {
         GUIDED.clear();
     }
 
+    // ================= Где стоят раздатчики (индекс) =================
+    // Раньше каждые 5 тиков перебирались блок-сущности всех чанков вокруг каждой цели (до 23×23 = 529 чанков).
+    // Теперь мод сам помнит, где стоят раздатчики: событие Fabric приходит, когда блок-сущность появляется
+    // (поставили блок / загрузился чанк) и исчезает (сломали / чанк выгрузился).
+
+    /** Измерение → позиции раздатчиков (BlockPos.asLong) в загруженных чанках. */
+    private static final Map<ResourceKey<Level>, Set<Long>> DISPENSERS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static void registerIndex() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((be, level) -> {
+            if (be instanceof DispenserBlockEntity)
+                DISPENSERS.computeIfAbsent(level.dimension(), k -> java.util.concurrent.ConcurrentHashMap.newKeySet()).add(be.getBlockPos().asLong());
+        });
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((be, level) -> {
+            if (!(be instanceof DispenserBlockEntity)) return;
+            Set<Long> set = DISPENSERS.get(level.dimension());
+            if (set != null) set.remove(be.getBlockPos().asLong());
+        });
+    }
+
+    public static void clearIndex() {
+        DISPENSERS.clear();
+    }
+
     // ================= Тик =================
+
+    /** Цели в каждом измерении: обновляются раз в 5 тиков (как раньше), используются следующие 5 тиков. */
+    private static final Map<ResourceKey<Level>, List<Entity>> THREATS = new HashMap<>();
 
     public static void tick(MinecraftServer server) {
         tickGuided();
-        if (!BplaConfig.get().airDefenseEnabled || server.getTickCount() % 5 != 0) return;
-        for (ServerLevel level : server.getAllLevels()) tickLevel(level);
+        if (!BplaConfig.get().airDefenseEnabled) return;
+        int phase = server.getTickCount() % 5;
+        if (phase == 0) THREATS.clear();
+        for (ServerLevel level : server.getAllLevels()) {
+            Set<Long> disp = DISPENSERS.get(level.dimension());
+            if (disp == null || disp.isEmpty()) continue;             // в измерении нет ни одного раздатчика — нечего делать
+            List<Entity> threats;
+            if (phase == 0) {
+                threats = new ArrayList<>();
+                threats.addAll(level.getEntities(ModEntities.DRONE, d -> d.isAlive() && !d.isJammed()));
+                threats.addAll(level.getEntities(ModEntities.MISSILE, Entity::isAlive));
+                THREATS.put(level.dimension(), threats);
+            } else {
+                threats = THREATS.get(level.dimension());
+                if (threats == null) continue;
+                // список собран 1–4 тика назад: убираем сбитых/заглушённых, координаты берутся живые
+                threats.removeIf(t -> !t.isAlive() || t instanceof DroneEntity d && d.isJammed());
+            }
+            if (threats.isEmpty()) continue;
+            tickLevel(level, disp, threats, phase);
+        }
     }
 
-    private static void tickLevel(ServerLevel level) {
-        List<Entity> threats = new ArrayList<>();
-        threats.addAll(level.getEntities(ModEntities.DRONE, d -> d.isAlive() && !d.isJammed()));
-        threats.addAll(level.getEntities(ModEntities.MISSILE, Entity::isAlive));
-        if (threats.isEmpty()) return;
-
+    /**
+     * Каждый раздатчик проверяется раз в 5 тиков, как и раньше, но раздатчики разнесены по 5 тикам
+     * (по позиции), чтобы большая база не давала пик нагрузки в один тик.
+     * Кто проверяется — так же, как раньше: раздатчик в чанке не дальше r чанков от какой-либо цели.
+     */
+    private static void tickLevel(ServerLevel level, Set<Long> disp, List<Entity> threats, int phase) {
         BplaConfig cfg = BplaConfig.get();
         int r = (int) Math.ceil(Math.max(Math.max(cfg.aaArrowRange, cfg.aaFireworkRange), cfg.samRange) / 16.0) + 1;
-        Set<Long> chunks = new HashSet<>();
-        for (Entity t : threats) {
-            int cx = Mth.floor(t.getX()) >> 4, cz = Mth.floor(t.getZ()) >> 4;
-            for (int dx = -r; dx <= r; dx++)
-                for (int dz = -r; dz <= r; dz++)
-                    chunks.add(((long) (cx + dx) << 32) | ((cz + dz) & 0xffffffffL));
+        int n = threats.size();
+        int[] tcx = new int[n], tcz = new int[n];
+        for (int i = 0; i < n; i++) {
+            Entity t = threats.get(i);
+            tcx[i] = Mth.floor(t.getX()) >> 4;
+            tcz[i] = Mth.floor(t.getZ()) >> 4;
         }
-        for (long key : chunks) {
-            int cx = (int) (key >> 32), cz = (int) key;
-            if (!level.hasChunk(cx, cz)) continue;
-            LevelChunk chunk = level.getChunk(cx, cz);
-            for (BlockEntity be : new ArrayList<>(chunk.getBlockEntities().values())) {
-                if (be instanceof DispenserBlockEntity d && be.getBlockState().is(Blocks.DISPENSER)) {
-                    tryFire(level, d, threats, cfg);
-                }
+        for (long key : disp.toArray(new Long[0])) {
+            if (Math.floorMod(Long.hashCode(key), 5) != phase) continue;
+            int x = BlockPos.getX(key), z = BlockPos.getZ(key);
+            int cx = x >> 4, cz = z >> 4;
+            boolean near = false;
+            for (int i = 0; i < n && !near; i++)
+                near = Math.abs(cx - tcx[i]) <= r && Math.abs(cz - tcz[i]) <= r;
+            if (!near || !level.hasChunk(cx, cz)) continue;
+            if (level.getBlockEntity(BlockPos.of(key)) instanceof DispenserBlockEntity d && d.getBlockState().is(Blocks.DISPENSER)) {
+                tryFire(level, d, threats, cfg);
             }
         }
     }
@@ -150,12 +195,15 @@ public final class AirDefense {
         Entity best = null;
         double bestD = Double.MAX_VALUE;
         boolean useFirework = false;
+        double arrowRange2 = arrowRange * arrowRange, fwRange2 = fwRange * fwRange;
         for (Entity t : threats) {
-            double d = t.position().distanceTo(muzzle);
+            // сначала квадрат расстояния (без корня): большинство целей обычно вне досягаемости
+            double d2 = t.position().distanceToSqr(muzzle);
             boolean missile = t instanceof MissileEntity;
-            boolean canArrow = !missile && arrowSlot >= 0 && d <= arrowRange;
-            boolean canFw = fireworkSlot >= 0 && d <= fwRange;
+            boolean canArrow = !missile && arrowSlot >= 0 && d2 <= arrowRange2;
+            boolean canFw = fireworkSlot >= 0 && d2 <= fwRange2;
             if (!canArrow && !canFw) continue;
+            double d = Math.sqrt(d2);
             // баллистика важнее дронов
             double score = missile ? d - 1000 : d;
             if (score < bestD) {
