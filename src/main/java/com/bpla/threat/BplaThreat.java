@@ -22,6 +22,8 @@ public class BplaThreat implements ModInitializer {
     public static final String MOD_ID = "bpla_threat";
     public static final Logger LOG = LoggerFactory.getLogger(MOD_ID);
 
+    private static int shelterErrors;
+
     public static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
@@ -53,6 +55,14 @@ public class BplaThreat implements ModInitializer {
                 BallisticManager.tick(server);
                 AirDefense.tick(server);
                 ShelterManager.tick(server);
+            });
+            Perf.section("shelters", () -> {
+                try {
+                    com.bpla.threat.shelter.VillageShelters.tick(server);
+                    com.bpla.threat.shelter.ShelterEvacuation.tick(server);
+                } catch (RuntimeException e) {            // укрытия не должны ронять сервер
+                    if (shelterErrors++ < 5) LOG.error("[SHELTER] tick failed", e);
+                }
             });
             Perf.section("maidan", () -> {
                 MaidanLife.tick(server);
@@ -93,7 +103,10 @@ public class BplaThreat implements ModInitializer {
             Restore.load(server);
             com.bpla.threat.maidan.MaidanFar.load(server);
             com.bpla.threat.tcc.TccStore.load(server);
+            com.bpla.threat.shelter.VillageShelters.load(server);
         });
+        // мир уже сохранён (данные укрытий пишутся вместе с ним) — в одиночной игре не переносим их в другой мир
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> com.bpla.threat.shelter.VillageShelters.clear());
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             BplaStats.save();
             // Restore и TccStore больше не пишут свои файлы здесь: их данные (BplaSavedData) запишет

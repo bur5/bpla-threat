@@ -175,13 +175,18 @@ public class MissileEntity extends Mob {
         BallisticManager.onSplit(level, p);
     }
 
+    /** Удар прямо здесь (проверка прочности укрытий). */
+    public void blast(ServerLevel level) {
+        impact(level);
+    }
+
     private void impact(ServerLevel level) {
         Vec3 p = this.position();
         this.discard();
         // штатный звук взрыва глушим: звук прилёта — запись, которая придёт с задержкой
         float power = power();
         com.bpla.threat.Restore.guard(level, p, power * 2.0 + 2, () ->
-                level.explode(this, null, null, p.x, p.y, p.z, power, false,
+                level.explode(this, null, com.bpla.threat.shelter.ShelterBlastShield.at(level, p.x, p.y, p.z), p.x, p.y, p.z, power, false,
                         Level.ExplosionInteraction.TNT, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER,
                         net.minecraft.util.random.WeightedList.of(), BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.SILENT)));
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, p.x, p.y + 1, p.z, 3, 2, 1, 2, 0);

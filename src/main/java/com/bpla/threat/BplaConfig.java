@@ -227,6 +227,16 @@ public class BplaConfig {
     public int shelterRadius = 8;
     public int shelterSearchRadius = 128;
     public boolean villagersHide = true;
+    /** Укрытия в деревнях: большое убежище у площади и погреба возле домов. false — новые не появляются. */
+    public boolean villageSheltersEnabled = true;
+    /** Доля деревень, в которых есть укрытия (0–1). */
+    public double villageShelterChance = 0.6;
+    /** Доля таких деревень, где кроме погребов есть большое убежище. */
+    public double villageShelterBigChance = 0.75;
+    /** Сколько погребов бывает в одной деревне: от 1 до этого числа. 0 — без погребов. */
+    public int villageCellarsMax = 3;
+    /** По сирене жители бегут в укрытие, если оно рядом и есть места. */
+    public boolean villagersRunToShelters = true;
 
     // --- Майдан ---
     /** Снег на Майдане (по умолчанию выключен; в снежных биомах он и так есть). */

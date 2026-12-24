@@ -1,5 +1,6 @@
 package com.bpla.threat;
 
+import com.bpla.threat.shelter.VillageShelters;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,7 +34,8 @@ import java.util.UUID;
 /**
  * Укрытия: табличка со словом «Укрытие» (или «Укриття», «Shelter»...).
  * Во время тревоги над хотбаром — стрелка и расстояние до ближайшего укрытия.
- * Жители по сирене прячутся по домам (как при звоне колокола).
+ * Жители по сирене прячутся по домам (как при звоне колокола), а если рядом деревенское укрытие — бегут туда
+ * (см. пакет shelter: убежища и погреба, которые мод ставит в деревнях).
  */
 public final class ShelterManager {
     private ShelterManager() {
@@ -77,7 +79,7 @@ public final class ShelterManager {
             ServerLevel level = (ServerLevel) p.level();
             BlockPos nearest = nearestShelter(level, p.position(), cfg.shelterSearchRadius);
             boolean covered = roofed(level, p);
-            if (nearest != null && covered && Vec3.atCenterOf(nearest).distanceTo(p.position()) <= cfg.shelterRadius) {
+            if (VillageShelters.inside(p) || nearest != null && covered && Vec3.atCenterOf(nearest).distanceTo(p.position()) <= cfg.shelterRadius) {
                 actionBar(p, Component.translatable("bpla.shelter.inside").withStyle(ChatFormatting.GREEN));
                 if (COUNTED.add(p.getUUID())) {
                     BplaStats.player(p).shelter++;
@@ -111,6 +113,7 @@ public final class ShelterManager {
             for (Component line : sign.getText(slot).getMessages(false)) sb.append(line.getString()).append(' ');
         }
         String text = sb.toString().toLowerCase(Locale.ROOT);
+        if (text.contains("➡") || text.contains("⬅")) return false;        // указатель «укрытие там», а не само укрытие
         for (String k : BplaConfig.get().shelterKeywords) if (!k.isBlank() && text.contains(k.toLowerCase(Locale.ROOT))) return true;
         return false;
     }
@@ -126,7 +129,7 @@ public final class ShelterManager {
                 LevelChunk chunk = level.getChunk(cx0 + dx, cz0 + dz);
                 for (BlockEntity be : new ArrayList<>(chunk.getBlockEntities().values())) {
                     if (be instanceof SignBlockEntity sign) {
-                        if (isShelterSign(sign)) set.add(be.getBlockPos().asLong());
+                        if (isShelterSign(sign) && !VillageShelters.owns(level, be.getBlockPos())) set.add(be.getBlockPos().asLong());
                         else set.remove(be.getBlockPos().asLong());
                     }
                 }
@@ -134,11 +137,12 @@ public final class ShelterManager {
         }
     }
 
+    /** Ближайшее укрытие: табличка или вход в деревенское убежище/погреб. */
     public static BlockPos nearestShelter(ServerLevel level, Vec3 from, double range) {
+        BlockPos best = VillageShelters.nearestEntrance(level, from, range);
+        double bd = best == null ? range * range : Vec3.atCenterOf(best).distanceToSqr(from);
         Set<Long> set = SHELTERS.get(level.dimension());
-        if (set == null || set.isEmpty()) return null;
-        BlockPos best = null;
-        double bd = range * range;
+        if (set == null || set.isEmpty()) return best;
         Iterator<Long> it = set.iterator();
         while (it.hasNext()) {
             BlockPos p = BlockPos.of(it.next());
