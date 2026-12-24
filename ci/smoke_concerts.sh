@@ -85,7 +85,8 @@ sed -i 's/"concertShelterEnabled": false/"concertShelterEnabled": true/' $CFG; s
 
 # --- укрытия рядом нет, зрителей нет: пауза до отбоя, номер заново, для пустого поля второй не поют ---
 send "forceload add 200 200 260 260" 8
-FAR="execute positioned 230 64 230 positioned over motion_blocking_no_leaves"
+send "fill 218 99 218 256 99 242 minecraft:stone" 1                    # ровная площадка в воздухе: внизу здесь море
+FAR="execute positioned 230 100 230"
 mark; send "$FAR run bpla concert stage" 8
 send "$FAR run bpla shelter drill 8" 12;             check NO_SHELTER_PAUSE "no shelter within 64 blocks, waiting for the all-clear"
 waitfor "starts again" 30;                           check NO_SHELTER_RESUME "all clear, number 1/2 starts again"
@@ -99,9 +100,9 @@ send "$FAR run fill ~14 ~-1 ~-4 ~23 ~4 ~5 minecraft:stone_bricks hollow" 1
 send "$FAR run fill ~14 ~ ~ ~14 ~1 ~ minecraft:air" 1
 send "$FAR run setblock ~18 ~1 ~-3 minecraft:oak_wall_sign[facing=south]{front_text:{messages:[\"Укрытие\",\"\",\"\",\"\"]}}" 1
 mark; send "$FAR run bpla concert stage" 6
-send "$FAR run bpla shelter drill 15" 6
-send "execute as @e[type=bpla_threat:performer] at @s run tp @s ~ ~ ~" 1
+send "$FAR run bpla shelter drill 15" 1
 waitfor "starts in shelter" 60;                      check SIGN_SHELTER "\[CONCERT\] number 1/2 starts in shelter sign"
+if seen "did not reach the shelter"; then RESULT+="SIGN_SHELTER_WALK_FAIL"$'\n'; else RESULT+="SIGN_SHELTER_WALK_OK"$'\n'; fi
 send "bpla concert stop" 2
 
 # --- падение сервера посреди ночного концерта: артистов и невидимого света над сценой после запуска нет ---
