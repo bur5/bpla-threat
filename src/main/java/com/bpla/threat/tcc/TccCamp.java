@@ -922,10 +922,7 @@ public final class TccCamp {
         p.removeEffect(MobEffects.INVISIBILITY);
         restoreMode(p, cp);
         boolean lastMoment = strikeStage >= 1;
-        ServerLevel home = server.getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.parse(cp.homeDim)));
-        if (home == null) home = server.overworld();
-        int y = home.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(cp.hx), (int) Math.floor(cp.hz));
-        p.teleportTo(home, cp.hx, Math.max(y, home.getMinY() + 1), cp.hz, java.util.Set.of(), p.getYRot(), 0f, true);
+        sendHome(p, cp);
         Achievements.award(p, "tcc_escape");
         if (lastMoment) Achievements.award(p, "tcc_last_moment");
         BplaStats.player(p).campEscapes++;
@@ -937,6 +934,47 @@ public final class TccCamp {
         }
         Wanted.start(p, BplaConfig.get().wantedDays);
         BplaThreat.LOG.info("[CAMP] {} escaped via {}", p.getName().getString(), route);
+    }
+
+    /** Место в мире: измерение и точка. */
+    record Spot(ServerLevel level, Vec3 at) {
+    }
+
+    private static void sendHome(ServerPlayer p, CampPlayer cp) {
+        MinecraftServer server = p.level().getServer();
+        ServerLevel home = server.getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.parse(cp.homeDim)));
+        Spot s = homeSpot(home == null ? server.overworld() : home, cp.hx, cp.hy, cp.hz);
+        p.teleportTo(s.level(), s.at().x, s.at().y, s.at().z, java.util.Set.of(), p.getYRot(), 0f, true);
+    }
+
+    /**
+     * Куда поставить вернувшегося игрока. Пока он сидел в учебке, чанк его дома выгрузился, а Level.getHeight для
+     * незагруженного чанка отвечает «дно мира» — раньше беглец оказывался в бедроке и задыхался. Поэтому чанк
+     * сначала загружаем. Под потолком (Незер) карта высот дала бы крышу из бедрока — там ищем место рядом с точкой поимки.
+     */
+    static Spot homeSpot(ServerLevel home, double x, double y, double z) {
+        int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+        home.getChunk(bx >> 4, bz >> 4);
+        if (home.dimensionType().hasCeiling()) {
+            BlockPos was = BlockPos.containing(x, y, z);
+            for (int d = 0; d <= 40; d++) {
+                if (standable(home, was.above(d))) return new Spot(home, new Vec3(x, was.getY() + d, z));
+                if (standable(home, was.below(d))) return new Spot(home, new Vec3(x, was.getY() - d, z));
+            }
+        } else {
+            int top = home.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+            if (top > home.getMinY() + 1) return new Spot(home, new Vec3(x, top, z));
+        }
+        // стоять негде (пустота Края, лава): возвращаем в верхний мир
+        ServerLevel ow = home.getServer().overworld();
+        ow.getChunk(0, 0);
+        return new Spot(ow, new Vec3(0.5, Math.max(ow.getMinY() + 1, ow.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0)), 0.5));
+    }
+
+    /** Есть пол, а на уровне ног и головы — пусто. */
+    private static boolean standable(ServerLevel level, BlockPos p) {
+        if (level.isOutsideBuildHeight(p) || level.isOutsideBuildHeight(p.below())) return false;
+        return level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir() && level.getBlockState(p.below()).isSolid();
     }
 
     /** Вещи после побега (через сутки) или после гибели (сразу при возрождении). */
