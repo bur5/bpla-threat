@@ -338,7 +338,7 @@ public final class TccCamp {
         return m.palette[v];
     }
 
-    private static void restoreCell(ServerLevel level, JsonArray c) {
+    static void restoreCell(ServerLevel level, JsonArray c) {
         BlockState st = templateState(c.get(0).getAsInt(), c.get(1).getAsInt(), c.get(2).getAsInt());
         if (st != null) level.setBlock(CampWorld.wb(c), st, 2);
     }

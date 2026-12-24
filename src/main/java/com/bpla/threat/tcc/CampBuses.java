@@ -53,6 +53,11 @@ public final class CampBuses {
     public static void reset(ServerLevel level) {
         for (BusEntity b : level.getEntitiesOfClass(BusEntity.class, CampWorld.bounds().inflate(64), e -> true)) b.discard();
         BUSES.clear();
+        // сервер остановили, пока ворота были открыты: список снятых прутьев не сохраняется — ставим их по чертежу
+        if (GATE_SAVE.isEmpty()) {
+            for (String g : new String[]{"inner", "outer"})
+                for (JsonElement e : CampWorld.layout().getAsJsonObject("gates").getAsJsonArray(g)) TccCamp.restoreCell(level, e.getAsJsonArray());
+        }
         JsonArray bays = CampWorld.layout().getAsJsonObject("bus").getAsJsonArray("bays");
         for (int i = 0; i < bays.size(); i++) {
             Bus b = new Bus();
