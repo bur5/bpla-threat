@@ -135,6 +135,13 @@ public class MaidanShots implements FabricClientGameTest {
             if (in != null) mode = new String(in.readAllBytes(), StandardCharsets.UTF_8).trim();
         } catch (Exception ignored) {
         }
+        String only = System.getProperty("bpla.shots.mode", "");       // -PshotsMode=… — другой набор кадров без правки файла
+        if (!only.isEmpty()) mode = only;
+        System.out.println("[shots] mode " + mode);
+        if (mode.contains("modmenu")) ConfigShots.modMenu(context);
+        if (mode.contains("config")) ConfigShots.run(context);
+        if (mode.contains("concert")) ConcertShots.run(context);
+        if (!mode.contains("shelter") && !mode.contains("tcc") && !mode.contains("maidan") && !mode.contains("all")) return;
         if (mode.contains("shelter")) {
             ShelterShots.run(context);
             if (!mode.contains("tcc") && !mode.contains("maidan")) return;

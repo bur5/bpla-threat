@@ -1,11 +1,33 @@
-# ВРЕМЕННО: быстрая компиляция и сведения об API прямо в лог шага. Удаляется перед PR.
+# ВРЕМЕННО: быстрые проверки ветки. Удаляется перед PR.
 name: probe
 on:
   push:
     branches: ['feature/difficulty-and-concerts']
+permissions:
+  contents: write
 jobs:
-  probe:
+  smoke:
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+          cache: 'gradle'
+      - run: chmod +x ./gradlew && python3 tools/config_lang.py --check
+      - name: compile
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew -Pshots compileJava compileClientJava compileGametestJava --console=plain 2>&1 | tail -80
+      - name: smoke
+        shell: bash
+        run: ./ci/smoke_concerts.sh; tail -60 server7.log; tail -15 server8.log
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -14,17 +36,23 @@ jobs:
           distribution: 'microsoft'
           cache: 'gradle'
       - run: chmod +x ./gradlew
-      - name: compile
+      - run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-utils > /dev/null
+      - name: shots
         shell: bash
         run: |
-          set -o pipefail
-          ./gradlew -Pshots compileJava compileClientJava compileGametestJava --console=plain 2>&1 | tail -80
-      - name: api
+          export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.5 MESA_GLSL_VERSION_OVERRIDE=450
+          for m in "modmenu -Pmodmenu" "config concert"; do
+            set -- $m; extra=""; mode="$m"; [ "$1" = modmenu ] && { mode=modmenu; extra=-Pmodmenu; }
+            xvfb-run -a -s "-screen 0 1600x900x24 +extension GLX +render -noreset" ./gradlew -Pshots $extra "-PshotsMode=$mode" runClientGameTest --stacktrace > "shots_${1}.log" 2>&1 || true
+            mkdir -p screenshots_main && find build run -name "*.png" -path "*screenshots*" -exec cp {} screenshots_main/ \; 2>/dev/null || true
+            grep -E "\[shots\]|\[CONCERT\]|DIFFICULTY|PERF|SHELTER_|Exception|ERROR|BUILD|error:" "shots_${1}.log" | grep -v "clearChat\|System chat\|narrat" | cut -c1-400 | tail -120
+          done
+      - name: publish
         if: always()
         shell: bash
         run: |
-          set +e +o pipefail
-          [ -f ci/probe.txt ] || exit 0
-          C=$(find ~/.gradle -name "minecraft-common-deobf-*.jar" | grep -v sources | head -1)
-          K=$(find ~/.gradle -name "minecraft-clientonly-deobf-*.jar" | grep -v sources | head -1)
-          while read -r c; do [ -z "$c" ] && continue; echo "--- $c"; javap -classpath "$C:$K" -protected "$c" 2>&1 | grep -v "^$" | head -200; done < ci/probe.txt
+          mkdir -p /tmp/shots && cp screenshots_main/*.png shots_*.log /tmp/shots/ 2>/dev/null || true
+          echo "${GITHUB_SHA}" > /tmp/shots/status.txt
+          cd /tmp/shots && git init -q -b ci-shots && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "shots ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-shots

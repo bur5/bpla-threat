@@ -121,6 +121,7 @@ if (project.hasProperty('shots')) {
 				vmArg "-Xmx3G"
 				property "fabric.client.gametest.disableNetworkSynchronizer", "true"
 				property "bpla.quiet", "true"
+				property "bpla.shots.mode", (project.findProperty('shotsMode') ?: "").toString()
 			}
 		}
 	}
