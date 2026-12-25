@@ -211,12 +211,18 @@ def two_players():
     srv.send("time set 5000")
     srv.send("weather clear")
     srv.send("gamerule send_command_feedback false")
+    srv.send("forceload add -560 -110 -350 100")                   # деревня далеко от точки появления: сначала загрузить
+    if not srv.ask(f"execute positioned {VX} 64 19 if loaded ~ ~ ~", "Test passed", 5):
+        time.sleep(15)
+    time.sleep(5)
     put(srv, "RobotA", VX, 19)
     B.do("connect " + ADDR)
     put(srv, "RobotB", VX + 1, 13, 0, 5)
     time.sleep(8)
     who = srv.ask("list", r"There are (\d+) of")
     a, b = A.state(), B.state()
+    if abs(a["x"] - VX) > 8:
+        raise RuntimeError(f"RobotA не попал в деревню: {a['x']:.0f} {a['y']:.0f} {a['z']:.0f}")
     A.do("clear")
     A.do("shot 08_two_players")
     check("two_players", who and who.group(1) == "2" and a["near"].get("minecraft:player") == 2 and b["near"].get("minecraft:player") == 2,
