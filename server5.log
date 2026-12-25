@@ -1,0 +1,216 @@
+Calculating task graph as configuration cache cannot be reused because directory '.' has changed.
+
+> Configure project :
+Fabric Loom: 1.19.7
+
+> Task :processResources UP-TO-DATE
+> Task :generateLog4jConfig UP-TO-DATE
+> Task :generateDLIConfig UP-TO-DATE
+> Task :configureLaunch UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :classes UP-TO-DATE
+
+> Task :runServer
+[12:54:40] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 26.3 with Fabric Loader 0.20.1
+[12:54:40] [main/INFO] (FabricLoader/Mappings) Mappings not present!
+[12:54:40] [main/INFO] (FabricLoader) Loading 44 mods:
+	- bpla_threat 1.0.0
+	- fabric-advancement-api-v1 1.0.1+38c7a2d55d
+	- fabric-api 0.166.2+26.3
+	- fabric-api-base 2.0.6+fcdff87f5d
+	- fabric-api-lookup-api-v1 2.0.24+3434d6d95d
+	- fabric-biome-api-v1 20.2.0+423307765d
+	- fabric-block-api-v1 3.1.0+0ae6f9115d
+	- fabric-block-getter-api-v2 2.0.9+3434d6d95d
+	- fabric-command-api-v2 3.1.2+fcdff87f5d
+	- fabric-content-registries-v0 15.0.7+74ed1ea55d
+	- fabric-convention-tags-v2 4.10.5+187b64905d
+	- fabric-crash-report-info-v1 1.0.7+fcdff87f5d
+	- fabric-creative-tab-api-v1 5.0.22+fcdff87f5d
+	- fabric-data-attachment-api-v1 2.2.35+af2d4d095d
+	- fabric-data-generation-api-v1 27.4.3+187b64905d
+	- fabric-debug-api-v1 1.0.5+5af7744b5d
+	- fabric-dimensions-v1 5.1.20+5af7744b5d
+	- fabric-entity-events-v1 6.0.4+3434d6d95d
+	- fabric-events-interaction-v0 5.3.10+b9b88df45d
+	- fabric-game-rule-api-v1 4.0.10+3434d6d95d
+	- fabric-gametest-api-v1 4.0.36+3434d6d95d
+	- fabric-item-api-v1 14.8.1+8f511c9f5d
+	- fabric-lifecycle-events-v1 4.1.9+ffef5f675d
+	- fabric-loot-api-v3 4.0.9+4068fd645d
+	- fabric-menu-api-v1 2.0.31+ed66f0a35d
+	- fabric-message-api-v1 7.1.0+3e5b46335d
+	- fabric-networking-api-v1 6.4.1+c58129785d
+	- fabric-object-builder-api-v1 24.1.13+e2f63d3e5d
+	- fabric-particles-v1 5.0.28+3434d6d95d
+	- fabric-permission-api-v1 1.0.8+fcdff87f5d
+	- fabric-recipe-api-v1 10.0.12+b9b88df45d
+	- fabric-registry-sync-v0 8.0.5+1ca9f6365d
+	- fabric-rendering-fluids-v1 6.0.6+3434d6d95d
+	- fabric-resource-conditions-api-v1 6.2.1+fd3b1d565d
+	- fabric-resource-loader-v0 3.3.27+4fc5413f5d
+	- fabric-resource-loader-v1 3.1.0+5af7744b5d
+	- fabric-serialization-api-v1 2.0.8+bb0d41e65d
+	- fabric-tag-api-v1 2.1.11+fcdff87f5d
+	- fabric-transfer-api-v1 8.0.27+c8357e785d
+	- fabric-transitive-access-wideners-v1 8.1.17+e2f63d3e5d
+	- fabricloader 0.20.1
+	- java 25
+	- minecraft 26.3
+	- mixinextras 0.5.5
+[12:54:40] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[12:54:41] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[12:54:46] [main/INFO] (bpla_threat) BPLA Threat: пластинок 8
+[12:54:46] [main/INFO] (bpla_threat) BPLA Threat: концертных треков 2
+[12:54:46] [main/INFO] (bpla_threat) BPLA Threat loaded
+[12:54:47] [main/INFO] (Minecraft) Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[12:54:47] [Worker-Main-3/INFO] (Minecraft) No existing world data, creating new world
+[12:54:48] [Worker-Main-1/INFO] (Minecraft) Loaded 1890 advancements
+[12:54:48] [main/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 67 new biomes in 1.027 ms
+[12:54:48] [Server thread/INFO] (Minecraft) Starting minecraft server version 26.3
+[12:54:48] [Server thread/INFO] (Minecraft) Loading properties
+[12:54:48] [Server thread/INFO] (Minecraft) Default game type: SURVIVAL
+[12:54:48] [Server thread/INFO] (Minecraft) Generating keypair
+[12:54:48] [Server thread/INFO] (Minecraft) Starting Minecraft server on *:25565
+[12:54:49] [Server thread/WARN] (Minecraft) **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[12:54:49] [Server thread/WARN] (Minecraft) The server will make no attempt to authenticate usernames. Beware.
+[12:54:49] [Server thread/WARN] (Minecraft) While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[12:54:49] [Server thread/WARN] (Minecraft) To change this, set "online-mode" to "true" in the server.properties file.
+[12:54:49] [Server thread/INFO] (Minecraft) Preparing level "world_shelters"
+[12:54:49] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[12:54:51] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[12:54:51] [Server thread/INFO] (Minecraft) Preparing spawn area: 100%
+[12:54:51] [Server thread/INFO] (Minecraft) Time elapsed: 2572 ms
+[12:54:51] [Server thread/INFO] (Minecraft) Done (2.747s)! For help, type "help"
+[12:54:51] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_shelters]'/minecraft:overworld
+[12:54:51] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_shelters]'/bpla_threat:training_camp
+[12:54:51] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_shelters]'/minecraft:the_end
+[12:54:51] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_shelters]'/minecraft:the_nether
+[12:54:51] [Server thread/WARN] (TranslationConventionLogWarnings) 
+	Dev warning - Untranslated Item Tags detected. Please translate your item tags so other mods such as recipe viewers can properly display your tag's name.
+	The format desired is tag.item.<namespace>.<path> for the translation key with slashes in path turned into periods.
+	To disable this message, set this system property in your runs: `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=SILENCED`.
+	To see individual untranslated item tags found, set the system property to `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=VERBOSE`.
+	Default is `SHORT`.
+
+[12:54:53] [Server thread/INFO] (Minecraft) System chat: Проверка укрытий на настоящих деревнях началась, итог — в логе.
+[12:55:02] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8080ms or 161 ticks behind
+[12:55:04] [Server thread/INFO] (bpla_threat) [SHELTER] деревня -243, 67, -525: убежищ 1, погребов 1
+[12:55:04] [Server thread/INFO] (bpla_threat) [SHELTER] построено: убежище -237 65 -525 (spruce), вход смотрит на south
+[12:55:04] [Server thread/INFO] (bpla_threat) [SHELTER] убежище у -243, 67, -525: 44.0 мс
+[12:55:04] [Server thread/INFO] (bpla_threat) [SHELTER] построено: погреб -228 63 -568 (spruce), вход смотрит на east
+[12:55:04] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у -243, 67, -525: 22.0 мс
+[12:55:04] [Server thread/INFO] (bpla_threat) [SHELTER] указатель у -243, 67, -525: 0.8 мс
+[12:55:04] [Server thread/INFO] (bpla_threat) SHELTER_CHECK village -243, 67, -525 biome=snowy_plains people=0 big=1 cellars=1 missing=0 ms=69
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] деревня -457, 60, -5: убежищ 1, погребов 3
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] построено: убежище -467 64 -11 (spruce), вход смотрит на east
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] убежище у -457, 60, -5: 42.0 мс
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] построено: погреб -495 64 -31 (spruce), вход смотрит на east
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у -457, 60, -5: 18.4 мс
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] построено: погреб -470 63 8 (spruce), вход смотрит на east
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у -457, 60, -5: 24.2 мс
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] построено: погреб -417 63 -14 (oak), вход смотрит на south
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у -457, 60, -5: 10.7 мс
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] указатель у -457, 60, -5: 0.2 мс
+[12:55:10] [Server thread/INFO] (bpla_threat) SHELTER_CHECK village -457, 60, -5 biome=snowy_plains people=16 big=1 cellars=3 missing=0 ms=96
+[12:55:15] [Server thread/INFO] (bpla_threat) [SHELTER] деревня 20, 114, -718: убежищ 1, погребов 1
+[12:55:15] [Server thread/INFO] (bpla_threat) [SHELTER] построено: убежище 10 112 -706 (oak), вход смотрит на north
+[12:55:15] [Server thread/INFO] (bpla_threat) [SHELTER] убежище у 20, 114, -718: 10.5 мс
+[12:55:15] [Server thread/INFO] (bpla_threat) [SHELTER] построено: погреб 47 119 -705 (oak), вход смотрит на north
+[12:55:15] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у 20, 114, -718: 11.8 мс
+[12:55:15] [Server thread/INFO] (bpla_threat) [SHELTER] указатель у 20, 114, -718: 0.5 мс
+[12:55:15] [Server thread/INFO] (bpla_threat) SHELTER_CHECK village 20, 114, -718 biome=plains people=7 big=1 cellars=1 missing=0 ms=24
+[12:55:21] [Server thread/INFO] (bpla_threat) [SHELTER] деревня 1350, 63, 630: убежищ 0, погребов 2
+[12:55:21] [Server thread/INFO] (bpla_threat) [SHELTER] построено: погреб 1324 64 613 (acacia), вход смотрит на east
+[12:55:21] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у 1350, 63, 630: 15.1 мс
+[12:55:21] [Server thread/INFO] (bpla_threat) [SHELTER] построено: погреб 1371 65 645 (oak), вход смотрит на west
+[12:55:21] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у 1350, 63, 630: 10.2 мс
+[12:55:21] [Server thread/INFO] (bpla_threat) [SHELTER] указатель у 1350, 63, 630: 0.1 мс
+[12:55:21] [Server thread/INFO] (bpla_threat) SHELTER_CHECK village 1350, 63, 630 biome=savanna people=6 big=0 cellars=2 missing=0 ms=26
+[12:55:26] [Server thread/INFO] (bpla_threat) [SHELTER] деревня -1267, 84, -269: убежищ 1, погребов 1
+[12:55:26] [Server thread/INFO] (bpla_threat) [SHELTER] построено: убежище -1253 80 -265 (spruce), вход смотрит на north
+[12:55:26] [Server thread/INFO] (bpla_threat) [SHELTER] убежище у -1267, 84, -269: 19.7 мс
+[12:55:26] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у -1267, 84, -269: 22.2 мс
+[12:55:26] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у -1267, 84, -269: 19.6 мс
+[12:55:26] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у -1267, 84, -269: 19.6 мс
+[12:55:26] [Server thread/INFO] (bpla_threat) [SHELTER] указатель у -1267, 84, -269: 0.3 мс
+[12:55:26] [Server thread/INFO] (bpla_threat) SHELTER_CHECK village -1267, 84, -269 biome=snowy_plains people=5 big=1 cellars=0 missing=0 ms=82
+[12:55:33] [Server thread/INFO] (Minecraft) Villager Villager['Villager'/263, l='ServerLevel[world_shelters]', x=-403.72, y=64.50, z=0.37] died, message: 'Villager suffocated in a wall'
+[12:55:34] [Server thread/INFO] (bpla_threat) [SHELTER] деревня 1396, 79, -171: убежищ 1, погребов 2
+[12:55:34] [Server thread/INFO] (bpla_threat) [SHELTER] построено: убежище 1378 85 -181 (acacia), вход смотрит на south
+[12:55:34] [Server thread/INFO] (bpla_threat) [SHELTER] убежище у 1396, 79, -171: 8.9 мс
+[12:55:34] [Server thread/INFO] (bpla_threat) [SHELTER] построено: погреб 1421 72 -162 (acacia), вход смотрит на west
+[12:55:34] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у 1396, 79, -171: 11.1 мс
+[12:55:34] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у 1396, 79, -171: 4.5 мс
+[12:55:34] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у 1396, 79, -171: 4.2 мс
+[12:55:34] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у 1396, 79, -171: 3.6 мс
+[12:55:34] [Server thread/INFO] (bpla_threat) [SHELTER] указатель у 1396, 79, -171: 0.3 мс
+[12:55:34] [Server thread/INFO] (bpla_threat) SHELTER_CHECK village 1396, 79, -171 biome=savanna people=4 big=1 cellars=1 missing=0 ms=34
+[12:55:34] [Server thread/INFO] (bpla_threat) SHELTER_CHECK_TOTAL villages=6 big=5 cellars=8 missing=0 best=-457, 60, -5
+[12:55:34] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 17559ms or 351 ticks behind
+[12:55:36] [Server thread/INFO] (Minecraft) System chat: Set minecraft:overworld to time marker minecraft:day
+[12:55:37] [Server thread/INFO] (bpla_threat) PERF shelters_idle ticks=200 mspt_avg=70.58 p95=70.74 max=6411.01 | mod: threat=0.058 shelters=165.844 maidan=0.016 raids=0.021 camp=0.039 concert=0.012 | entities=87 tcc=0 protesters=0 drones=0
+[12:55:37] [Server thread/INFO] (Minecraft) System chat: PERF shelters_idle ticks=200 mspt_avg=70.58 p95=70.74 max=6411.01 | mod: threat=0.058 shelters=165.844 maidan=0.016 raids=0.021 camp=0.039 concert=0.012 | entities=87 tcc=0 protesters=0 drones=0
+[12:55:38] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 0, уже внутри 0
+[12:55:38] [Server thread/INFO] (bpla_threat) SHELTER_NOT_INSIDE []
+[12:55:38] [Server thread/INFO] (Minecraft) System chat: Укрытия: деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 0, уже внутри 0
+[12:55:39] [Server thread/INFO] (Minecraft) System chat: Учебная тревога на 100 сек.: жители бегут в укрытия.
+[12:55:54] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 15, уже внутри 12
+[12:55:54] [Server thread/INFO] (bpla_threat) SHELTER_NOT_INSIDE [-461.2 61.00 -9.6 -> -467, 64, -11 #2 w=0, -461.7 61.00 -9.1 -> -467, 64, -11 #3 w=0, -461.7 61.00 -9.7 -> -467, 64, -11 #4 w=0]
+[12:55:54] [Server thread/INFO] (Minecraft) System chat: Укрытия: деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 15, уже внутри 12
+[12:56:09] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 13, уже внутри 12, спрятались дома 2
+[12:56:09] [Server thread/INFO] (bpla_threat) SHELTER_NOT_INSIDE [-461.7 61.00 -9.1 -> -467, 64, -11 #3 w=0]
+[12:56:09] [Server thread/INFO] (Minecraft) System chat: Укрытия: деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 13, уже внутри 12, спрятались дома 2
+[12:56:24] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 12, уже внутри 12, спрятались дома 3
+[12:56:24] [Server thread/INFO] (bpla_threat) SHELTER_NOT_INSIDE []
+[12:56:24] [Server thread/INFO] (Minecraft) System chat: Укрытия: деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 12, уже внутри 12, спрятались дома 3
+[12:56:25] [Server thread/INFO] (bpla_threat) PERF shelters_drill ticks=200 mspt_avg=3.03 p95=4.59 max=7.78 | mod: threat=0.034 shelters=0.100 maidan=0.014 raids=0.013 camp=0.022 concert=0.008 | entities=86 tcc=0 protesters=0 drones=0
+[12:56:25] [Server thread/INFO] (Minecraft) System chat: PERF shelters_drill ticks=200 mspt_avg=3.03 p95=4.59 max=7.78 | mod: threat=0.034 shelters=0.100 maidan=0.014 raids=0.013 camp=0.022 concert=0.008 | entities=86 tcc=0 protesters=0 drones=0
+[12:56:26] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 77, сущностей 0 (всего ждут: 77 / 0)
+[12:56:26] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 52, сущностей 0 (всего ждут: 129 / 0)
+[12:56:26] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 64, сущностей 0 (всего ждут: 192 / 0)
+[12:56:26] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 452, сущностей 0 (всего ждут: 644 / 0)
+[12:56:26] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -476, 60, -4
+[12:56:26] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 21, сущностей 1 (всего ждут: 665 / 1)
+[12:56:26] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -470, 68, -11
+[12:56:26] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 86, сущностей 0 (всего ждут: 751 / 1)
+[12:56:26] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 68, сущностей 0 (всего ждут: 809 / 1)
+[12:56:26] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 69, сущностей 0 (всего ждут: 876 / 1)
+[12:56:26] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 344, сущностей 0 (всего ждут: 1217 / 1)
+[12:56:26] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -467, 59, -11
+[12:56:26] [Server thread/INFO] (bpla_threat) SHELTER_BLAST big hits=12 blocks=998 lost=0 people=2 alive=2 hp=40/40 crater=true SHELTER_BLAST_OK
+[12:56:26] [Server thread/INFO] (Minecraft) System chat: SHELTER_BLAST big hits=12 blocks=998 lost=0 people=2 alive=2 hp=40/40 crater=true SHELTER_BLAST_OK
+[12:56:34] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 12, уже внутри 12, спрятались дома 3
+[12:56:34] [Server thread/INFO] (bpla_threat) SHELTER_NOT_INSIDE []
+[12:56:34] [Server thread/INFO] (Minecraft) System chat: Укрытия: деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 12, уже внутри 12, спрятались дома 3
+[12:57:34] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 2, уже внутри 2
+[12:57:34] [Server thread/INFO] (bpla_threat) SHELTER_NOT_INSIDE []
+[12:57:34] [Server thread/INFO] (Minecraft) System chat: Укрытия: деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 2, уже внутри 2
+[12:57:56] [Server thread/INFO] (bpla_threat) [RESTORE] начинаю: блоков 1217, сущностей 1
+[12:57:56] [Server thread/INFO] (bpla_threat) [RESTORE] блоки в minecraft:overworld восстановлены
+[12:57:56] [Server thread/INFO] (bpla_threat) [RESTORE] всё восстановлено
+[12:58:04] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 0, уже внутри 0
+[12:58:04] [Server thread/INFO] (bpla_threat) SHELTER_NOT_INSIDE []
+[12:58:04] [Server thread/INFO] (Minecraft) System chat: Укрытия: деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 0, уже внутри 0
+[12:58:05] [Server thread/INFO] (Minecraft) System chat: Восстановление: блоков 0, существ 0.
+[12:58:10] [Server thread/INFO] (Minecraft) System chat: Set minecraft:overworld to time marker minecraft:midnight
+[12:58:30] [Server thread/INFO] (Minecraft) System chat: Учебная тревога на 60 сек.: жители бегут в укрытия.
+[12:59:10] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 11, уже внутри 11, спрятались дома 4
+[12:59:10] [Server thread/INFO] (bpla_threat) SHELTER_NOT_INSIDE []
+[12:59:10] [Server thread/INFO] (Minecraft) System chat: Укрытия: деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 11, уже внутри 11, спрятались дома 4
+[12:59:50] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 0, уже внутри 0
+[12:59:50] [Server thread/INFO] (bpla_threat) SHELTER_NOT_INSIDE []
+[12:59:50] [Server thread/INFO] (Minecraft) System chat: Укрытия: деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 0, уже внутри 0
+[12:59:51] [Server thread/INFO] (Minecraft) System chat: Stopping the server
+[12:59:51] [Server thread/INFO] (Minecraft) Stopping server
+[12:59:51] [Server thread/INFO] (Minecraft) Saving players
+[12:59:51] [Server thread/INFO] (Minecraft) Saving worlds
+[12:59:51] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_shelters]'/minecraft:overworld
+[12:59:52] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_shelters]'/bpla_threat:training_camp
+[12:59:52] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_shelters]'/minecraft:the_end
+[12:59:52] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_shelters]'/minecraft:the_nether
+
+BUILD SUCCESSFUL in 5m 14s
+5 actionable tasks: 1 executed, 4 up-to-date
+Configuration cache entry stored.
+EXIT 0

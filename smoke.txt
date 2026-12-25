@@ -1,0 +1,41 @@
+=== crash test ===
+server3.log:	- bpla_threat 1.0.0
+server3.log:[12:52:39] [main/INFO] (bpla_threat) BPLA Threat: пластинок 8
+server3.log:[12:52:39] [main/INFO] (bpla_threat) BPLA Threat: концертных треков 2
+server3.log:[12:52:39] [main/INFO] (bpla_threat) BPLA Threat loaded
+server3.log:[12:52:42] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_crash]'/bpla_threat:training_camp
+server3.log:[12:52:55] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 9, сущностей 0 (всего ждут: 9 / 0)
+server3.log:[12:52:55] [Server thread/INFO] (bpla_threat) [BAL] прилёт в 0, -55, 0
+server3.log:[12:53:02] [Server thread/INFO] (Minecraft) [Not Secure] [Server] CRASH_DAMAGED
+server3.log:ls: cannot access 'run/world_crash/data/bpla_threat': No such file or directory
+server4.log:	- bpla_threat 1.0.0
+server4.log:[12:53:34] [main/INFO] (bpla_threat) BPLA Threat: пластинок 8
+server4.log:[12:53:34] [main/INFO] (bpla_threat) BPLA Threat: концертных треков 2
+server4.log:[12:53:34] [main/INFO] (bpla_threat) BPLA Threat loaded
+server4.log:[12:53:37] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_crash]'/bpla_threat:training_camp
+server4.log:[12:53:37] [Server thread/INFO] (bpla_threat) Восстановление: ждут 9 блоков и 0 сущностей
+server4.log:[12:53:37] [Server thread/INFO] (bpla_threat) [RESTORE] начинаю: блоков 9, сущностей 0
+server4.log:[12:53:37] [Server thread/INFO] (bpla_threat) [RESTORE] блоки в minecraft:overworld восстановлены
+server4.log:[12:53:37] [Server thread/INFO] (bpla_threat) [RESTORE] всё восстановлено
+server4.log:[12:54:05] [Server thread/INFO] (Minecraft) [Not Secure] [Server] CRASH_RESTORE_OK
+server4.log:[12:54:09] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_crash]'/bpla_threat:training_camp
+[12:51:16] [Server thread/INFO] (bpla_threat) MAIDAN_CHECK at -2016, 0, 720 chunks=437 near=695/695 far=64/64
+[12:51:16] [Server thread/INFO] (Minecraft) System chat: MAIDAN_CHECK at -2016, 0, 720 chunks=437 near=695/695 far=64/64
+[12:51:20] [Server thread/INFO] (bpla_threat) MAIDAN_EDGE ring=45396 cliffs(step>3)=1793 maxStep=63 heights 31..153
+[12:51:21] [Server thread/INFO] (bpla_threat) SELFTEST HOME_OVERWORLD OK old_y=-63 new_y=63 floor=Block{minecraft:grass_block}[snowy=false]
+[12:51:21] [Server thread/INFO] (bpla_threat) SELFTEST HOME_NETHER OK minecraft:the_nether y=65.0
+[12:51:27] [Server thread/INFO] (bpla_threat) SELFTEST OFFLINE_ITEMS OK stacks=1
+[12:51:27] [Server thread/INFO] (bpla_threat) SELFTEST GATES OK bars_open=0 bars_after_restart=48
+[12:51:29] [Server thread/INFO] (bpla_threat) SELFTEST HELD_SAVED OK saved=1
+[12:51:39] [Server thread/INFO] (bpla_threat) SELFTEST RESTORE_SPILL OK block=Block{minecraft:stone} diamonds=5
+[12:51:39] [Server thread/INFO] (bpla_threat) SELFTEST RESTORE_SECOND_HIT OK emeralds=7
+[12:51:39] [Server thread/INFO] (bpla_threat) SELFTEST RESTORE_FIRST_CHEST OK gold=3
+[12:51:39] [Server thread/INFO] (bpla_threat) SELFTEST RESTORE_WATERLOGGED OK Block{minecraft:stone_slab}[type=bottom,waterlogged=true]
+[12:51:39] [Server thread/INFO] (bpla_threat) SELFTEST HELD_RETURNED OK villagers=1
+[12:51:39] [Server thread/INFO] (bpla_threat) SELFTEST_DONE
+[12:51:40] [Server thread/INFO] (bpla_threat) SELFTEST_MARKED -2184, 62, 584 chunk -137 36
+[12:52:23] [Server thread/INFO] (bpla_threat) SELFTEST MAIDAN_CRASH OK sites=1 chunk -137 36
+=== problems ===
+577:[12:38:02] [Worker-Main-6/WARN] (bpla_threat) Майдан: неизвестный блок minecraft:polished_andesite_wall
+578:[12:38:02] [Worker-Main-6/WARN] (bpla_threat) Майдан: неизвестный блок minecraft:black_stained_iron_bars
+579:[12:38:02] [Worker-Main-6/WARN] (bpla_threat) Майдан: неизвестный блок minecraft:polished_andesite_wall

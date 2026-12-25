@@ -1,0 +1,136 @@
+=== концерты и сложность ===
+[13:00:33] [Server thread/INFO] (bpla_threat) DIFFICULTY normal small=2.0-5.0 big=10.0-20.0 ballistic=0.15 raid=0.35 quota=3-4 concert=0.5 next_small=0 next_big=0
+[13:00:34] [Server thread/INFO] (bpla_threat) DIFFICULTY SET hard small=1.0-2.5 big=5.0-10.0 ballistic=0.4 raid=0.6 quota=4-6 concert=0.3 next_small=0 next_big=0
+[13:00:35] [Server thread/INFO] (bpla_threat) DIFFICULTY SET easy small=4.0-8.0 big=20.0-35.0 ballistic=0.05 raid=0.15 quota=1-2 concert=0.75 next_small=0 next_big=0
+[13:00:37] [Server thread/INFO] (bpla_threat) DIFFICULTY custom small=4.0-8.0 big=20.0-35.0 ballistic=0.05 raid=0.15 quota=1-3 concert=0.75 next_small=0 next_big=0
+[13:00:40] [Server thread/INFO] (bpla_threat) DIFFICULTY SET hard small=1.0-2.5 big=5.0-10.0 ballistic=0.4 raid=0.6 quota=4-6 concert=0.3 next_small=0 next_big=0
+[13:01:06] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 1, с укрытиями 1, укрытий 4, ближайшее: убежище -465 64 -11 (10 м); жителей: направлено в укрытия 0, уже внутри 0
+[13:01:07] [Server thread/INFO] (bpla_threat) [CONCERT] on stage at -457, 63, 12 (command), look 0
+[13:01:07] [Server thread/INFO] (bpla_threat) [CONCERT] command start: ok
+[13:01:09] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 starts: track 2 (72 s, 120 bpm), music for 0 players
+[13:01:37] [Server thread/INFO] (bpla_threat) CONCERT_STATUS Концерт: -457, 63, 12, фаза SHOW, номер 1 из 2, трек 2, зрителей 12, повод command
+[13:01:38] [Server thread/INFO] (bpla_threat) PERF concert_show ticks=200 mspt_avg=3.78 p95=8.51 max=12.07 | mod: threat=0.086 shelters=0.031 maidan=0.030 raids=0.037 camp=0.038 concert=0.116 | entities=98 tcc=0 protesters=0 drones=0
+[13:02:21] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 finished, spectators 13
+[13:02:26] [Server thread/INFO] (bpla_threat) [CONCERT] number 2/2 starts: track 1 (72 s, 120 bpm), music for 0 players
+[13:03:38] [Server thread/INFO] (bpla_threat) [CONCERT] number 2/2 finished, spectators 13
+[13:03:38] [Server thread/INFO] (bpla_threat) [CONCERT] encore: 13 spectators
+[13:03:44] [Server thread/INFO] (bpla_threat) [CONCERT] number 3/3 (encore) starts: track 2 (72 s, 120 bpm), music for 0 players
+[13:04:56] [Server thread/INFO] (bpla_threat) [CONCERT] number 3/3 finished, spectators 13
+[13:04:56] [Server thread/INFO] (bpla_threat) [CONCERT] finale, gifts for 0 players
+[13:05:03] [Server thread/INFO] (bpla_threat) [CONCERT] finished: bowed
+[13:05:03] [Server thread/INFO] (bpla_threat) [CONCERT] on stage at -457, 63, 12 (command), look 0
+[13:05:03] [Server thread/INFO] (bpla_threat) [CONCERT] command start: ok
+[13:05:06] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 starts: track 2 (72 s, 120 bpm), music for 0 players
+[13:05:28] [Server thread/INFO] (bpla_threat) [CONCERT] alarm, number 1/2 interrupted: moving to shelter big at -475, 55, -7, 14 spectators follow
+[13:05:36] [Server thread/INFO] (bpla_threat) CONCERT_STATUS Концерт: -457, 63, 12, фаза EVACUATE, номер 1 из 2, трек 2, зрителей 0, повод command, в укрытии (big)
+[13:05:37] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 1, с укрытиями 1, укрытий 4, ближайшее: убежище -465 64 -11 (10 м); жителей: направлено в укрытия 14, уже внутри 0, на лестнице 4
+[13:05:43] [Server thread/INFO] (bpla_threat) [CONCERT] everyone is in the shelter after 14 s: 10 villagers inside, 4 on the way
+[13:05:43] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 starts in shelter big: track 2 (72 s, 120 bpm), music for 0 players
+[13:05:43] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 1, с укрытиями 1, укрытий 4, ближайшее: убежище -465 64 -11 (10 м); жителей: направлено в укрытия 14, уже внутри 9, на лестнице 1
+[13:05:44] [Server thread/INFO] (bpla_threat) PERF concert_in_shelter ticks=200 mspt_avg=4.10 p95=5.84 max=22.24 | mod: threat=0.152 shelters=0.126 maidan=0.076 raids=0.071 camp=0.091 concert=0.422 | entities=98 tcc=0 protesters=0 drones=0
+[13:05:45] [Server thread/INFO] (bpla_threat) CONCERT_STATUS Концерт: -475, 55, -7, фаза SHOW, номер 1 из 2, трек 2, зрителей 10, повод command, в укрытии (big)
+[13:06:55] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 finished in shelter, spectators 11
+[13:06:55] [Server thread/INFO] (bpla_threat) [CONCERT] finale, gifts for 0 players
+[13:07:02] [Server thread/INFO] (bpla_threat) [CONCERT] finished: bowed
+[13:07:04] [Server thread/INFO] (bpla_threat) [CONCERT] on stage at -457, 63, 12 (command), look 0
+[13:07:04] [Server thread/INFO] (bpla_threat) [CONCERT] command start: ok
+[13:07:05] [Server thread/INFO] (bpla_threat) [CONCERT] alarm, number 1/2 not started: moving to shelter big at -475, 55, -7, 14 spectators follow
+[13:07:16] [Server thread/INFO] (bpla_threat) [CONCERT] everyone is in the shelter after 11 s: 11 villagers inside, 3 on the way
+[13:07:16] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 starts in shelter big: track 1 (72 s, 120 bpm), music for 0 players
+[13:07:17] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 finished in shelter, spectators 11, alarm
+[13:07:22] [Server thread/INFO] (bpla_threat) [CONCERT] number 2/2 starts in shelter big: track 2 (72 s, 120 bpm), music for 0 players
+[13:08:34] [Server thread/INFO] (bpla_threat) [CONCERT] number 2/2 finished in shelter, spectators 12
+[13:08:34] [Server thread/INFO] (bpla_threat) [CONCERT] finale, gifts for 0 players
+[13:08:41] [Server thread/INFO] (bpla_threat) [CONCERT] finished: bowed
+[13:08:42] [Server thread/INFO] (bpla_threat) [CONCERT] van coming to -457, 63, 12 (command), look 0
+[13:08:42] [Server thread/INFO] (bpla_threat) [CONCERT] command start: ok
+[13:08:51] [Server thread/INFO] (bpla_threat) [CONCERT] van parked, troupe out
+[13:09:03] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 starts: track 1 (72 s, 120 bpm), music for 0 players
+[13:09:08] [Server thread/INFO] (bpla_threat) [CONCERT] alarm, number 1/2 interrupted: moving to shelter big at -475, 55, -7, 10 spectators follow
+[13:09:22] [Server thread/INFO] (bpla_threat) [CONCERT] everyone is in the shelter after 13 s: 8 villagers inside, 2 on the way
+[13:09:22] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 starts in shelter big: track 1 (72 s, 120 bpm), music for 0 players
+[13:09:22] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 finished in shelter, spectators 8, alarm
+[13:09:28] [Server thread/INFO] (bpla_threat) [CONCERT] number 2/2 starts in shelter big: track 2 (72 s, 120 bpm), music for 0 players
+[13:10:40] [Server thread/INFO] (bpla_threat) [CONCERT] number 2/2 finished in shelter, spectators 8
+[13:10:40] [Server thread/INFO] (bpla_threat) [CONCERT] finale, gifts for 0 players
+[13:11:02] [Server thread/INFO] (bpla_threat) [CONCERT] van leaving
+[13:11:09] [Server thread/INFO] (bpla_threat) [CONCERT] finished: left
+[13:11:10] [Server thread/INFO] (bpla_threat) [CONCERT] on stage at -457, 63, 12 (command), look 0
+[13:11:10] [Server thread/INFO] (bpla_threat) [CONCERT] command start: ok
+[13:11:13] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 starts: track 1 (72 s, 120 bpm), music for 0 players
+[13:11:23] [Server thread/INFO] (bpla_threat) CONCERT_STATUS Концерт: -457, 63, 12, фаза SHOW, номер 1 из 2, трек 1, зрителей 10, повод command
+[13:11:24] [Server thread/INFO] (bpla_threat) [CONCERT] finished: command
+[13:11:35] [Server thread/INFO] (bpla_threat) [CONCERT] on stage at 230, 100, 230 (command), look 0
+[13:11:35] [Server thread/INFO] (bpla_threat) [CONCERT] command start: ok
+[13:11:38] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 starts: track 2 (72 s, 120 bpm), music for 0 players
+[13:11:43] [Server thread/INFO] (bpla_threat) [CONCERT] alarm, number 1/2 interrupted: no shelter within 64 blocks, waiting for the all-clear
+[13:11:54] [Server thread/INFO] (bpla_threat) [CONCERT] all clear, number 1/2 starts again
+[13:11:57] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 starts: track 2 (72 s, 120 bpm), music for 0 players
+[13:11:59] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 finished, spectators 0
+[13:11:59] [Server thread/INFO] (bpla_threat) [CONCERT] finale, gifts for 0 players
+[13:12:06] [Server thread/INFO] (bpla_threat) [CONCERT] finished: bowed
+[13:12:10] [Server thread/INFO] (bpla_threat) [CONCERT] on stage at 230, 100, 230 (command), look 0
+[13:12:10] [Server thread/INFO] (bpla_threat) [CONCERT] command start: ok
+[13:12:12] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 starts: track 2 (72 s, 120 bpm), music for 0 players
+[13:12:16] [Server thread/INFO] (bpla_threat) [CONCERT] alarm, number 1/2 interrupted: moving to shelter sign at 252, 100, 234, 0 spectators follow
+[13:12:20] [Server thread/INFO] (bpla_threat) [CONCERT] everyone is in the shelter after 4 s: 0 villagers inside, 0 on the way
+[13:12:20] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 starts in shelter sign: track 2 (72 s, 120 bpm), music for 0 players
+[13:12:21] [Server thread/INFO] (bpla_threat) [CONCERT] finished: command
+[13:12:42] [Server thread/INFO] (bpla_threat) [CONCERT] on stage at 1396, 78, -160 (command), look 0
+[13:12:42] [Server thread/INFO] (bpla_threat) [CONCERT] command start: ok
+[13:12:44] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 starts: track 2 (72 s, 120 bpm), music for 0 players
+[13:12:50] [Server thread/INFO] (bpla_threat) [CONCERT] alarm, number 1/2 interrupted: moving to shelter cellar at 1377, 80, -189, 3 spectators follow
+[13:13:11] [Server thread/INFO] (bpla_threat) [CONCERT] everyone is in the shelter after 21 s: 3 villagers inside, 0 on the way
+[13:13:11] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 starts in shelter cellar: track 2 (72 s, 120 bpm), music for 0 players
+[13:13:13] [Server thread/INFO] (bpla_threat) [CONCERT] finished: command
+[13:13:17] [Server thread/INFO] (bpla_threat) [CONCERT] on stage at -457, 63, 12 (command), look 0
+[13:13:17] [Server thread/INFO] (bpla_threat) [CONCERT] command start: ok
+[13:13:19] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 starts: track 1 (72 s, 120 bpm), music for 0 players
+[13:14:19] [Server thread/INFO] (bpla_threat) DIFFICULTY hard small=1.0-2.5 big=5.0-10.0 ballistic=0.4 raid=0.6 quota=4-6 concert=0.3 next_small=0 next_big=0
+[13:14:20] [Server thread/INFO] (bpla_threat) CONCERT_STATUS Концерта нет
+[13:14:24] [Server thread/INFO] (bpla_threat) DIFFICULTY SET normal small=2.0-5.0 big=10.0-20.0 ballistic=0.15 raid=0.35 quota=3-4 concert=0.5 next_small=0 next_big=0
+[13:00:39] [Server thread/ERROR] (bpla_threat) Не удалось прочитать конфиг bpla_threat.json, использую значения по умолчанию
+com.google.gson.JsonSyntaxException: java.io.EOFException: End of input at line 2 column 1 path $.oops
+Caused by: java.io.EOFException: End of input at line 2 column 1 path $.oops
+=== итог ===
+DIFFICULTY_DEFAULT_OK
+DIFFICULTY_HARD_OK
+DIFFICULTY_HARD_SAVED_OK
+DIFFICULTY_HARD_FIELDS_OK
+DIFFICULTY_KEEPS_OTHERS_OK
+DIFFICULTY_EASY_OK
+DIFFICULTY_CUSTOM_OK
+DIFFICULTY_UNKNOWN_OK
+DIFFICULTY_AFTER_BROKEN_OK
+CONFIG_BROKEN_KEPT_OK
+CONCERT_SECOND_SONG_OK
+CONCERT_ENCORE_OK
+CONCERT_FULL_SET_OK
+SHELTER_CONCERT_OK
+SHELTER_CONCERT_SUNG_OK
+SHELTER_CONCERT_END_OK
+SHELTER_AUDIENCE_OK
+EARLY_ALARM_OK
+EARLY_ALARM_SUNG_OK
+EARLY_ALARM_END_OK
+VAN_SHELTER_OK
+VAN_LEAVES_OK
+VAN_GONE_OK
+SHELTER_CONCERT_OFF_OK
+NO_SHELTER_PAUSE_OK
+NO_SHELTER_RESUME_OK
+NO_AUDIENCE_OK
+NO_AUDIENCE_END_OK
+NO_AUDIENCE_SECOND_OK
+SIGN_SHELTER_OK
+SIGN_SHELTER_WALK_OK
+CELLAR_BUILT_OK
+CELLAR_CONCERT_OK
+CELLAR_THREE_ARTISTS_OK
+DIFFICULTY_AFTER_RESTART_OK
+CRASH_CONCERT_OVER_OK
+CRASH_PERFORMERS_GONE_OK
+CRASH_LIGHTS_GONE_OK
+DIFFICULTY_BACK_TO_NORMAL_OK
+
+провалено: 0, прошло: 39

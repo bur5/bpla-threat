@@ -1,0 +1,75 @@
+=== укрытия ===
+[12:55:04] [Server thread/INFO] (bpla_threat) [SHELTER] деревня -243, 67, -525: убежищ 1, погребов 1
+[12:55:04] [Server thread/INFO] (bpla_threat) [SHELTER] построено: убежище -237 65 -525 (spruce), вход смотрит на south
+[12:55:04] [Server thread/INFO] (bpla_threat) [SHELTER] убежище у -243, 67, -525: 44.0 мс
+[12:55:04] [Server thread/INFO] (bpla_threat) [SHELTER] построено: погреб -228 63 -568 (spruce), вход смотрит на east
+[12:55:04] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у -243, 67, -525: 22.0 мс
+[12:55:04] [Server thread/INFO] (bpla_threat) [SHELTER] указатель у -243, 67, -525: 0.8 мс
+[12:55:04] [Server thread/INFO] (bpla_threat) SHELTER_CHECK village -243, 67, -525 biome=snowy_plains people=0 big=1 cellars=1 missing=0 ms=69
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] деревня -457, 60, -5: убежищ 1, погребов 3
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] построено: убежище -467 64 -11 (spruce), вход смотрит на east
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] убежище у -457, 60, -5: 42.0 мс
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] построено: погреб -495 64 -31 (spruce), вход смотрит на east
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у -457, 60, -5: 18.4 мс
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] построено: погреб -470 63 8 (spruce), вход смотрит на east
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у -457, 60, -5: 24.2 мс
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] построено: погреб -417 63 -14 (oak), вход смотрит на south
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у -457, 60, -5: 10.7 мс
+[12:55:10] [Server thread/INFO] (bpla_threat) [SHELTER] указатель у -457, 60, -5: 0.2 мс
+[12:55:10] [Server thread/INFO] (bpla_threat) SHELTER_CHECK village -457, 60, -5 biome=snowy_plains people=16 big=1 cellars=3 missing=0 ms=96
+[12:55:15] [Server thread/INFO] (bpla_threat) [SHELTER] деревня 20, 114, -718: убежищ 1, погребов 1
+[12:55:15] [Server thread/INFO] (bpla_threat) [SHELTER] построено: убежище 10 112 -706 (oak), вход смотрит на north
+[12:55:15] [Server thread/INFO] (bpla_threat) [SHELTER] убежище у 20, 114, -718: 10.5 мс
+[12:55:15] [Server thread/INFO] (bpla_threat) [SHELTER] построено: погреб 47 119 -705 (oak), вход смотрит на north
+[12:55:15] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у 20, 114, -718: 11.8 мс
+[12:55:15] [Server thread/INFO] (bpla_threat) [SHELTER] указатель у 20, 114, -718: 0.5 мс
+[12:55:15] [Server thread/INFO] (bpla_threat) SHELTER_CHECK village 20, 114, -718 biome=plains people=7 big=1 cellars=1 missing=0 ms=24
+[12:55:21] [Server thread/INFO] (bpla_threat) [SHELTER] деревня 1350, 63, 630: убежищ 0, погребов 2
+[12:55:21] [Server thread/INFO] (bpla_threat) [SHELTER] построено: погреб 1324 64 613 (acacia), вход смотрит на east
+[12:55:21] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у 1350, 63, 630: 15.1 мс
+[12:55:21] [Server thread/INFO] (bpla_threat) [SHELTER] построено: погреб 1371 65 645 (oak), вход смотрит на west
+[12:55:21] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у 1350, 63, 630: 10.2 мс
+[12:55:21] [Server thread/INFO] (bpla_threat) [SHELTER] указатель у 1350, 63, 630: 0.1 мс
+[12:55:21] [Server thread/INFO] (bpla_threat) SHELTER_CHECK village 1350, 63, 630 biome=savanna people=6 big=0 cellars=2 missing=0 ms=26
+[12:55:26] [Server thread/INFO] (bpla_threat) [SHELTER] деревня -1267, 84, -269: убежищ 1, погребов 1
+[12:55:26] [Server thread/INFO] (bpla_threat) [SHELTER] построено: убежище -1253 80 -265 (spruce), вход смотрит на north
+[12:55:26] [Server thread/INFO] (bpla_threat) [SHELTER] убежище у -1267, 84, -269: 19.7 мс
+[12:55:26] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у -1267, 84, -269: 22.2 мс
+[12:55:26] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у -1267, 84, -269: 19.6 мс
+[12:55:26] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у -1267, 84, -269: 19.6 мс
+[12:55:26] [Server thread/INFO] (bpla_threat) [SHELTER] указатель у -1267, 84, -269: 0.3 мс
+[12:55:26] [Server thread/INFO] (bpla_threat) SHELTER_CHECK village -1267, 84, -269 biome=snowy_plains people=5 big=1 cellars=0 missing=0 ms=82
+[12:55:34] [Server thread/INFO] (bpla_threat) [SHELTER] деревня 1396, 79, -171: убежищ 1, погребов 2
+[12:55:34] [Server thread/INFO] (bpla_threat) [SHELTER] построено: убежище 1378 85 -181 (acacia), вход смотрит на south
+[12:55:34] [Server thread/INFO] (bpla_threat) [SHELTER] убежище у 1396, 79, -171: 8.9 мс
+[12:55:34] [Server thread/INFO] (bpla_threat) [SHELTER] построено: погреб 1421 72 -162 (acacia), вход смотрит на west
+[12:55:34] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у 1396, 79, -171: 11.1 мс
+[12:55:34] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у 1396, 79, -171: 4.5 мс
+[12:55:34] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у 1396, 79, -171: 4.2 мс
+[12:55:34] [Server thread/INFO] (bpla_threat) [SHELTER] погреб у 1396, 79, -171: 3.6 мс
+[12:55:34] [Server thread/INFO] (bpla_threat) [SHELTER] указатель у 1396, 79, -171: 0.3 мс
+[12:55:34] [Server thread/INFO] (bpla_threat) SHELTER_CHECK village 1396, 79, -171 biome=savanna people=4 big=1 cellars=1 missing=0 ms=34
+[12:55:34] [Server thread/INFO] (bpla_threat) SHELTER_CHECK_TOTAL villages=6 big=5 cellars=8 missing=0 best=-457, 60, -5
+[12:55:37] [Server thread/INFO] (bpla_threat) PERF shelters_idle ticks=200 mspt_avg=70.58 p95=70.74 max=6411.01 | mod: threat=0.058 shelters=165.844 maidan=0.016 raids=0.021 camp=0.039 concert=0.012 | entities=87 tcc=0 protesters=0 drones=0
+[12:55:38] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 0, уже внутри 0
+[12:55:38] [Server thread/INFO] (bpla_threat) SHELTER_NOT_INSIDE []
+[12:55:54] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 15, уже внутри 12
+[12:55:54] [Server thread/INFO] (bpla_threat) SHELTER_NOT_INSIDE [-461.2 61.00 -9.6 -> -467, 64, -11 #2 w=0, -461.7 61.00 -9.1 -> -467, 64, -11 #3 w=0, -461.7 61.00 -9.7 -> -467, 64, -11 #4 w=0]
+[12:56:09] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 13, уже внутри 12, спрятались дома 2
+[12:56:09] [Server thread/INFO] (bpla_threat) SHELTER_NOT_INSIDE [-461.7 61.00 -9.1 -> -467, 64, -11 #3 w=0]
+[12:56:24] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 12, уже внутри 12, спрятались дома 3
+[12:56:24] [Server thread/INFO] (bpla_threat) SHELTER_NOT_INSIDE []
+[12:56:25] [Server thread/INFO] (bpla_threat) PERF shelters_drill ticks=200 mspt_avg=3.03 p95=4.59 max=7.78 | mod: threat=0.034 shelters=0.100 maidan=0.014 raids=0.013 camp=0.022 concert=0.008 | entities=86 tcc=0 protesters=0 drones=0
+[12:56:26] [Server thread/INFO] (bpla_threat) SHELTER_BLAST big hits=12 blocks=998 lost=0 people=2 alive=2 hp=40/40 crater=true SHELTER_BLAST_OK
+[12:56:34] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 12, уже внутри 12, спрятались дома 3
+[12:56:34] [Server thread/INFO] (bpla_threat) SHELTER_NOT_INSIDE []
+[12:57:34] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 2, уже внутри 2
+[12:57:34] [Server thread/INFO] (bpla_threat) SHELTER_NOT_INSIDE []
+[12:58:04] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 0, уже внутри 0
+[12:58:04] [Server thread/INFO] (bpla_threat) SHELTER_NOT_INSIDE []
+[12:59:10] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 11, уже внутри 11, спрятались дома 4
+[12:59:10] [Server thread/INFO] (bpla_threat) SHELTER_NOT_INSIDE []
+[12:59:50] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: убежище -467 64 -11 (12 м); жителей: направлено в укрытия 0, уже внутри 0
+[12:59:50] [Server thread/INFO] (bpla_threat) SHELTER_NOT_INSIDE []
+[13:00:11] [Server thread/INFO] (bpla_threat) SHELTER_STATUS деревень осмотрено 6, с укрытиями 6, укрытий 13, ближайшее: погреб -417 63 -14 (417 м); жителей: направлено в укрытия 0, уже внутри 0
+[13:00:11] [Server thread/INFO] (bpla_threat) SHELTER_NOT_INSIDE []

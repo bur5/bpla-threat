@@ -1,0 +1,766 @@
+Calculating task graph as no cached configuration is available for tasks: runServer
+
+> Configure project :
+Fabric Loom: 1.19.7
+
+> Task :generateLog4jConfig
+> Task :processResources UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :generateDLIConfig
+> Task :configureLaunch
+
+> Task :runServer
+[12:31:22] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 26.3 with Fabric Loader 0.20.1
+[12:31:22] [main/INFO] (FabricLoader/Mappings) Mappings not present!
+[12:31:23] [main/INFO] (FabricLoader) Loading 44 mods:
+	- bpla_threat 1.0.0
+	- fabric-advancement-api-v1 1.0.1+38c7a2d55d
+	- fabric-api 0.166.2+26.3
+	- fabric-api-base 2.0.6+fcdff87f5d
+	- fabric-api-lookup-api-v1 2.0.24+3434d6d95d
+	- fabric-biome-api-v1 20.2.0+423307765d
+	- fabric-block-api-v1 3.1.0+0ae6f9115d
+	- fabric-block-getter-api-v2 2.0.9+3434d6d95d
+	- fabric-command-api-v2 3.1.2+fcdff87f5d
+	- fabric-content-registries-v0 15.0.7+74ed1ea55d
+	- fabric-convention-tags-v2 4.10.5+187b64905d
+	- fabric-crash-report-info-v1 1.0.7+fcdff87f5d
+	- fabric-creative-tab-api-v1 5.0.22+fcdff87f5d
+	- fabric-data-attachment-api-v1 2.2.35+af2d4d095d
+	- fabric-data-generation-api-v1 27.4.3+187b64905d
+	- fabric-debug-api-v1 1.0.5+5af7744b5d
+	- fabric-dimensions-v1 5.1.20+5af7744b5d
+	- fabric-entity-events-v1 6.0.4+3434d6d95d
+	- fabric-events-interaction-v0 5.3.10+b9b88df45d
+	- fabric-game-rule-api-v1 4.0.10+3434d6d95d
+	- fabric-gametest-api-v1 4.0.36+3434d6d95d
+	- fabric-item-api-v1 14.8.1+8f511c9f5d
+	- fabric-lifecycle-events-v1 4.1.9+ffef5f675d
+	- fabric-loot-api-v3 4.0.9+4068fd645d
+	- fabric-menu-api-v1 2.0.31+ed66f0a35d
+	- fabric-message-api-v1 7.1.0+3e5b46335d
+	- fabric-networking-api-v1 6.4.1+c58129785d
+	- fabric-object-builder-api-v1 24.1.13+e2f63d3e5d
+	- fabric-particles-v1 5.0.28+3434d6d95d
+	- fabric-permission-api-v1 1.0.8+fcdff87f5d
+	- fabric-recipe-api-v1 10.0.12+b9b88df45d
+	- fabric-registry-sync-v0 8.0.5+1ca9f6365d
+	- fabric-rendering-fluids-v1 6.0.6+3434d6d95d
+	- fabric-resource-conditions-api-v1 6.2.1+fd3b1d565d
+	- fabric-resource-loader-v0 3.3.27+4fc5413f5d
+	- fabric-resource-loader-v1 3.1.0+5af7744b5d
+	- fabric-serialization-api-v1 2.0.8+bb0d41e65d
+	- fabric-tag-api-v1 2.1.11+fcdff87f5d
+	- fabric-transfer-api-v1 8.0.27+c8357e785d
+	- fabric-transitive-access-wideners-v1 8.1.17+e2f63d3e5d
+	- fabricloader 0.20.1
+	- java 25
+	- minecraft 26.3
+	- mixinextras 0.5.5
+[12:31:23] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[12:31:23] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[12:31:29] [main/INFO] (bpla_threat) BPLA Threat: пластинок 8
+[12:31:29] [main/INFO] (bpla_threat) BPLA Threat: концертных треков 2
+[12:31:29] [main/INFO] (bpla_threat) BPLA Threat loaded
+[12:31:29] [main/INFO] (Minecraft) Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[12:31:30] [Worker-Main-3/INFO] (Minecraft) No existing world data, creating new world
+[12:31:30] [Worker-Main-3/ERROR] (Minecraft) No key layers in MapLike[{}]
+[12:31:31] [Worker-Main-1/INFO] (Minecraft) Loaded 1890 advancements
+[12:31:31] [main/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 67 new biomes in 1.351 ms
+[12:31:31] [Server thread/INFO] (Minecraft) Starting minecraft server version 26.3
+[12:31:31] [Server thread/INFO] (Minecraft) Loading properties
+[12:31:31] [Server thread/INFO] (Minecraft) Default game type: SURVIVAL
+[12:31:31] [Server thread/INFO] (Minecraft) Generating keypair
+[12:31:32] [Server thread/INFO] (Minecraft) Starting Minecraft server on *:25565
+[12:31:32] [Server thread/WARN] (Minecraft) **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[12:31:32] [Server thread/WARN] (Minecraft) The server will make no attempt to authenticate usernames. Beware.
+[12:31:32] [Server thread/WARN] (Minecraft) While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[12:31:32] [Server thread/WARN] (Minecraft) To change this, set "online-mode" to "true" in the server.properties file.
+[12:31:32] [Server thread/INFO] (Minecraft) Preparing level "world"
+[12:31:32] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[12:31:32] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[12:31:32] [Server thread/INFO] (Minecraft) Preparing spawn area: 100%
+[12:31:32] [Server thread/INFO] (Minecraft) Time elapsed: 380 ms
+[12:31:32] [Server thread/INFO] (Minecraft) Done (0.553s)! For help, type "help"
+[12:31:32] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[12:31:32] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[12:31:32] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/bpla_threat:training_camp
+[12:31:32] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[12:31:32] [Server thread/WARN] (TranslationConventionLogWarnings) 
+	Dev warning - Untranslated Item Tags detected. Please translate your item tags so other mods such as recipe viewers can properly display your tag's name.
+	The format desired is tag.item.<namespace>.<path> for the translation key with slashes in path turned into periods.
+	To disable this message, set this system property in your runs: `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=SILENCED`.
+	To see individual untranslated item tags found, set the system property to `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=VERBOSE`.
+	Default is `SHORT`.
+
+[12:31:36] [Server thread/INFO] (Minecraft) System chat: Game rule mob_griefing is already set to true
+[12:31:47] [Server thread/INFO] (bpla_threat) PERF idle_start ticks=200 mspt_avg=0.29 p95=0.44 max=1.27 | mod: threat=0.037 shelters=0.009 maidan=0.009 raids=0.017 camp=0.009 concert=0.013 | entities=0 tcc=0 protesters=0 drones=0
+[12:31:47] [Server thread/INFO] (Minecraft) System chat: PERF idle_start ticks=200 mspt_avg=0.29 p95=0.44 max=1.27 | mod: threat=0.037 shelters=0.009 maidan=0.009 raids=0.017 camp=0.009 concert=0.013 | entities=0 tcc=0 protesters=0 drones=0
+[12:31:49] [Server thread/INFO] (Minecraft) System chat: Marked 49 chunks in minecraft:overworld from [-3, -3] to [3, 3] to be force loaded
+[12:31:53] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:31:54] [Server thread/INFO] (Minecraft) System chat: Dropped 9 items
+[12:31:55] [Server thread/INFO] (Minecraft) System chat: 0, -50, 0 has the following block data: [{count: 7, Slot: 0b, id: "bpla_threat:molotov"}, {components: {"minecraft:written_book_content": {pages: [{raw: "ПРИХОДЬ НА МАЙДАН!\n\nНеділя, 12:00\nМайдан Незалежності"}, {raw: "Візьми з собою:\n• теплий одяг\n• термос з чаєм\n• друзів\n• прапор"}, {raw: "Ми не підемо, поки нас не почують.\n\nСлава Україні!"}], author: "Ініціативна група", title: {raw: "Листівка: Приходь!"}, resolved: 1b}}, count: 1, Slot: 1b, id: "minecraft:written_book"}, {count: 2, Slot: 2b, id: "minecraft:glass_bottle"}, {count: 5, Slot: 3b, id: "minecraft:stick"}, {count: 6, Slot: 4b, id: "minecraft:baked_potato"}, {count: 2, Slot: 5b, id: "minecraft:apple"}, {count: 9, Slot: 6b, id: "minecraft:oak_log"}]
+[12:31:56] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:31:57] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:31:58] [Server thread/INFO] (Minecraft) System chat: Dropped 10 items
+[12:31:59] [Server thread/INFO] (Minecraft) System chat: 0, -50, 0 has the following block data: [{count: 22, Slot: 0b, id: "minecraft:cobblestone"}, {count: 1, Slot: 1b, id: "minecraft:flint_and_steel"}, {count: 12, Slot: 2b, id: "minecraft:copper_ingot"}, {count: 5, Slot: 3b, id: "minecraft:iron_ingot"}, {count: 34, Slot: 4b, id: "minecraft:oak_planks"}, {count: 7, Slot: 5b, id: "minecraft:charcoal"}, {count: 2, Slot: 6b, id: "minecraft:lead"}, {count: 48, Slot: 7b, id: "minecraft:coal"}, {count: 32, Slot: 8b, id: "minecraft:oak_log"}]
+[12:32:00] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:01] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:02] [Server thread/INFO] (Minecraft) System chat: Dropped 7 items
+[12:32:03] [Server thread/INFO] (Minecraft) System chat: 0, -50, 0 has the following block data: [{count: 6, Slot: 0b, id: "minecraft:cookie"}, {count: 6, Slot: 1b, id: "minecraft:emerald"}, {count: 1, Slot: 2b, id: "minecraft:yellow_banner"}, {components: {"minecraft:written_book_content": {pages: [{raw: "1 грудня\nНа Майдан прийшло стільки людей, що не видно краю. Ми з дівчатами весь день різали хліб і розливали чай."}, {raw: "5 грудня\nПриїхали хлопці зі Львова і Харкова. Спали в наметі поруч, всю ніч топили буржуйку. Хтось грав на гітарі."}, {raw: "11 грудня, ніч\nБила тривога. Дзвонили дзвони Михайлівського. До ранку на площі стояли тисячі. Ніхто не пішов."}, {raw: "19 грудня\nМороз. Бабуся з Броварів принесла три каструлі борщу. Сказала: «Їжте, діти, бо холодно»."}, {raw: "31 грудня\nЗустріли Новий рік тут, на площі. Опівночі весь Майдан співав гімн. Я плакала й співала разом з усіма."}], author: "Оксана", title: {raw: "Щоденник волонтерки"}, resolved: 1b}}, count: 1, Slot: 3b, id: "minecraft:written_book"}, {count: 64, Slot: 4b, id: "minecraft:paper"}, {count: 20, Slot: 5b, id: "minecraft:paper"}]
+[12:32:04] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:05] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:06] [Server thread/INFO] (Minecraft) System chat: Dropped 9 items
+[12:32:07] [Server thread/INFO] (Minecraft) System chat: 0, -50, 0 has the following block data: [{count: 5, Slot: 0b, id: "minecraft:bread"}, {count: 16, Slot: 1b, id: "minecraft:apple"}, {count: 10, Slot: 2b, id: "minecraft:cookie"}, {count: 4, Slot: 3b, id: "minecraft:egg"}, {count: 1, Slot: 4b, id: "minecraft:cooked_chicken"}, {count: 3, Slot: 5b, id: "minecraft:cooked_salmon"}, {count: 28, Slot: 6b, id: "minecraft:potato"}]
+[12:32:08] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:09] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:10] [Server thread/INFO] (Minecraft) System chat: Dropped 7 items
+[12:32:11] [Server thread/INFO] (Minecraft) System chat: 0, -50, 0 has the following block data: [{count: 14, Slot: 0b, id: "bpla_threat:molotov"}, {count: 1, Slot: 1b, id: "minecraft:leather_chestplate"}, {count: 1, Slot: 2b, id: "minecraft:leather_chestplate"}, {count: 1, Slot: 3b, id: "minecraft:iron_sword"}, {count: 1, Slot: 4b, id: "minecraft:shield"}]
+[12:32:12] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:13] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:14] [Server thread/INFO] (Minecraft) System chat: Dropped 8 items
+[12:32:15] [Server thread/INFO] (Minecraft) System chat: 0, -50, 0 has the following block data: [{count: 23, Slot: 0b, id: "minecraft:paper"}, {components: {"minecraft:potion_contents": {potion: "minecraft:healing"}}, count: 1, Slot: 1b, id: "minecraft:potion"}, {count: 2, Slot: 2b, id: "minecraft:glistering_melon_slice"}, {count: 15, Slot: 3b, id: "minecraft:white_wool"}, {count: 5, Slot: 4b, id: "minecraft:honey_bottle"}]
+[12:32:16] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:17] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:18] [Server thread/INFO] (Minecraft) System chat: Dropped 7 items
+[12:32:19] [Server thread/INFO] (Minecraft) System chat: 0, -50, 0 has the following block data: [{count: 1, Slot: 0b, id: "minecraft:leather_helmet"}, {count: 1, Slot: 1b, id: "minecraft:leather_chestplate"}, {count: 6, Slot: 2b, id: "minecraft:leather"}, {count: 5, Slot: 3b, id: "minecraft:red_wool"}, {count: 26, Slot: 4b, id: "minecraft:white_wool"}, {components: {"minecraft:stored_enchantments": {"minecraft:mending": 1}}, count: 1, Slot: 5b, id: "minecraft:enchanted_book"}]
+[12:32:20] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:21] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:22] [Server thread/INFO] (Minecraft) System chat: Dropped 7 items
+[12:32:23] [Server thread/INFO] (Minecraft) System chat: 0, -50, 0 has the following block data: [{count: 39, Slot: 0b, id: "minecraft:string"}, {components: {"minecraft:written_book_content": {pages: [{raw: "ПРИХОДЬ НА МАЙДАН!\n\nНеділя, 12:00\nМайдан Незалежності"}, {raw: "Візьми з собою:\n• теплий одяг\n• термос з чаєм\n• друзів\n• прапор"}, {raw: "Ми не підемо, поки нас не почують.\n\nСлава Україні!"}], author: "Ініціативна група", title: {raw: "Листівка: Приходь!"}, resolved: 1b}}, count: 1, Slot: 1b, id: "minecraft:written_book"}, {count: 1, Slot: 2b, id: "minecraft:bundle"}, {count: 29, Slot: 3b, id: "minecraft:paper"}]
+[12:32:24] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:25] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:26] [Server thread/INFO] (Minecraft) System chat: Dropped 7 items
+[12:32:27] [Server thread/INFO] (Minecraft) System chat: 0, -50, 0 has the following block data: [{count: 1, Slot: 0b, id: "minecraft:leather_chestplate"}, {count: 1, Slot: 1b, id: "minecraft:compass"}, {count: 3, Slot: 2b, id: "minecraft:gold_nugget"}, {count: 12, Slot: 3b, id: "minecraft:white_wool"}, {count: 2, Slot: 4b, id: "minecraft:book"}, {count: 8, Slot: 5b, id: "minecraft:bread"}]
+[12:32:28] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:29] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:30] [Server thread/INFO] (Minecraft) System chat: Dropped 8 items
+[12:32:31] [Server thread/INFO] (Minecraft) System chat: 0, -50, 0 has the following block data: [{count: 3, Slot: 0b, id: "minecraft:flower_pot"}, {count: 5, Slot: 1b, id: "minecraft:apple"}, {count: 1, Slot: 2b, id: "minecraft:clock"}, {count: 1, Slot: 3b, id: "minecraft:blue_banner"}, {count: 5, Slot: 4b, id: "minecraft:candle"}, {count: 1, Slot: 5b, id: "minecraft:leather_chestplate"}, {count: 3, Slot: 6b, id: "minecraft:book"}, {count: 7, Slot: 7b, id: "minecraft:bread"}]
+[12:32:32] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:33] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:34] [Server thread/INFO] (Minecraft) System chat: Dropped 1 [Щит Майдану]
+[12:32:35] [Server thread/INFO] (Minecraft) System chat: 0, -50, 0 has the following block data: [{components: {"minecraft:lore": [{color: "gray", text: "Саморобний щит самооборони.", italic: 1b}, {color: "gray", text: "На ньому — синьо-жовтий прапор.", italic: 1b}], "minecraft:enchantments": {"minecraft:mending": 1, "minecraft:unbreaking": 3}, "minecraft:base_color": "yellow", "minecraft:custom_name": {color: "gold", text: "Щит Майдану", italic: 0b}, "minecraft:banner_patterns": [{color: "blue", pattern: "minecraft:half_horizontal"}]}, count: 1, Slot: 0b, id: "minecraft:shield"}]
+[12:32:36] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:37] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:38] [Server thread/INFO] (Minecraft) System chat: Dropped 1 [Каска сотника]
+[12:32:39] [Server thread/INFO] (Minecraft) System chat: 0, -50, 0 has the following block data: [{components: {"minecraft:lore": [{color: "gray", text: "Жовта, з синьою смугою — розмалювали фарбою з балончика.", italic: 1b}, {color: "gray", text: "Пережила не один штурм.", italic: 1b}], "minecraft:attribute_modifiers": [{amount: 3.0d, id: "bpla_threat:helmet_armor", slot: "head", type: "minecraft:armor", operation: "add_value"}, {amount: 2.0d, id: "bpla_threat:helmet_toughness", slot: "head", type: "minecraft:armor_toughness", operation: "add_value"}, {amount: 0.1d, id: "bpla_threat:helmet_kb", slot: "head", type: "minecraft:knockback_resistance", operation: "add_value"}], "minecraft:enchantments": {"minecraft:projectile_protection": 4, "minecraft:unbreaking": 3, "minecraft:protection": 4}, "minecraft:custom_name": {color: "gold", text: "Каска сотника", italic: 0b}, "minecraft:trim": {material: "minecraft:lapis", pattern: "minecraft:flow"}, "minecraft:dyed_color": 16373276}, count: 1, Slot: 0b, id: "minecraft:leather_helmet"}]
+[12:32:40] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:41] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:42] [Server thread/INFO] (Minecraft) System chat: Dropped 1 [Прапор з барикад]
+[12:32:43] [Server thread/INFO] (Minecraft) System chat: 0, -50, 0 has the following block data: [{components: {"minecraft:lore": [{color: "gray", text: "Простріляний вітром і часом.", italic: 1b}, {color: "gray", text: "Його тримали на барикаді Інститутської.", italic: 1b}], "minecraft:custom_name": {color: "gold", text: "Прапор з барикад", italic: 0b}, "minecraft:banner_patterns": [{color: "blue", pattern: "minecraft:half_horizontal"}]}, count: 1, Slot: 0b, id: "minecraft:yellow_banner"}]
+[12:32:44] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:45] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:46] [Server thread/INFO] (Minecraft) System chat: Dropped 12 items
+[12:32:47] [Server thread/INFO] (Minecraft) System chat: 0, -50, 0 has the following block data: [{components: {"minecraft:lore": [{color: "gray", text: "Біла сорочка з червоним узором.", italic: 1b}, {color: "gray", text: "Її шили для свята, а вдягли на барикади.", italic: 1b}], "minecraft:attribute_modifiers": [{amount: 8.0d, id: "bpla_threat:vyshyvanka_armor", slot: "chest", type: "minecraft:armor", operation: "add_value"}, {amount: 2.0d, id: "bpla_threat:vyshyvanka_toughness", slot: "chest", type: "minecraft:armor_toughness", operation: "add_value"}], "minecraft:enchantments": {"minecraft:mending": 1, "minecraft:unbreaking": 3, "minecraft:protection": 4}, "minecraft:custom_name": {color: "gold", text: "Вишиванка", italic: 0b}, "minecraft:trim": {material: "minecraft:redstone", pattern: "minecraft:flow"}, "minecraft:dyed_color": 15921906}, count: 1, Slot: 0b, id: "minecraft:leather_chestplate"}, {components: {"minecraft:lore": [{color: "gray", text: "Жовта, з синьою смугою — розмалювали фарбою з балончика.", italic: 1b}, {color: "gray", text: "Пережила не один штурм.", italic: 1b}], "minecraft:attribute_modifiers": [{amount: 3.0d, id: "bpla_threat:helmet_armor", slot: "head", type: "minecraft:armor", operation: "add_value"}, {amount: 2.0d, id: "bpla_threat:helmet_toughness", slot: "head", type: "minecraft:armor_toughness", operation: "add_value"}, {amount: 0.1d, id: "bpla_threat:helmet_kb", slot: "head", type: "minecraft:knockback_resistance", operation: "add_value"}], "minecraft:enchantments": {"minecraft:projectile_protection": 4, "minecraft:unbreaking": 3, "minecraft:protection": 4}, "minecraft:custom_name": {color: "gold", text: "Каска сотника", italic: 0b}, "minecraft:trim": {material: "minecraft:lapis", pattern: "minecraft:flow"}, "minecraft:dyed_color": 16373276}, count: 1, Slot: 1b, id: "minecraft:leather_helmet"}, {components: {"minecraft:lore": [{color: "gray", text: "Саморобний щит самооборони.", italic: 1b}, {color: "gray", text: "На ньому — синьо-жовтий прапор.", italic: 1b}], "minecraft:enchantments": {"minecraft:mending": 1, "minecraft:unbreaking": 3}, "minecraft:base_color": "yellow", "minecraft:custom_name": {color: "gold", text: "Щит Майдану", italic: 0b}, "minecraft:banner_patterns": [{color: "blue", pattern: "minecraft:half_horizontal"}]}, count: 1, Slot: 2b, id: "minecraft:shield"}, {components: {"minecraft:lore": [{color: "gray", text: "Звичайна палиця. Але в руках сотні — зброя.", italic: 1b}], "minecraft:attribute_modifiers": [{amount: 8.0d, id: "bpla_threat:club_damage", slot: "mainhand", type: "minecraft:attack_damage", operation: "add_value"}, {amount: -2.4d, id: "bpla_threat:club_speed", slot: "mainhand", type: "minecraft:attack_speed", operation: "add_value"}], "minecraft:enchantments": {"minecraft:sharpness": 5, "minecraft:knockback": 2, "minecraft:unbreaking": 3}, "minecraft:custom_name": {color: "gold", text: "Кийок сотні", italic: 0b}, "minecraft:enchantment_glint_override": 1b}, count: 1, Slot: 3b, id: "minecraft:stick"}, {components: {"minecraft:written_book_content": {pages: [{raw: "ЛІТОПИС МАЙДАНУ\n2013–2014\n\nЗаписано тими, хто стояв на площі."}, {raw: "21 листопада 2013\nУряд зупинив підготовку угоди про асоціацію з ЄС. Увечері на Майдан вийшли перші люди."}, {raw: "30 листопада\nНа світанку силовики розігнали студентів. 1 грудня на вулиці Києва вийшли сотні тисяч."}, {raw: "Грудень\nНамети, барикади, польові кухні, сцена, медпункти. Майдан став містом у місті."}, {raw: "16 січня 2014\nУхвалено закони, що обмежували протести. За кілька днів почалися сутички на Грушевського."}, {raw: "18–20 лютого\nНайтрагічніші дні протесту. Загинули десятки людей — їх назвали Небесною сотнею."}, {raw: "22 лютого\nВерховна Рада проголосувала за усунення Януковича з посади президента.\n\nПам'ятаємо."}], author: "Свідки", title: {raw: "Літопис Майдану"}}}, count: 1, Slot: 4b, id: "minecraft:written_book"}, {components: {"minecraft:lore": [{color: "gray", text: "Простріляний вітром і часом.", italic: 1b}, {color: "gray", text: "Його тримали на барикаді Інститутської.", italic: 1b}], "minecraft:custom_name": {color: "gold", text: "Прапор з барикад", italic: 0b}, "minecraft:banner_patterns": [{color: "blue", pattern: "minecraft:half_horizontal"}]}, count: 1, Slot: 5b, id: "minecraft:yellow_banner"}, {count: 10, Slot: 6b, id: "minecraft:diamond"}, {count: 26, Slot: 7b, id: "minecraft:emerald"}, {count: 4, Slot: 8b, id: "minecraft:golden_apple"}, {count: 1, Slot: 9b, id: "minecraft:enchanted_golden_apple"}, {count: 1, Slot: 10b, id: "minecraft:totem_of_undying"}, {components: {"minecraft:stored_enchantments": {"minecraft:mending": 1}}, count: 1, Slot: 11b, id: "minecraft:enchanted_book"}]
+[12:32:48] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -50, 0
+[12:32:49] [Server thread/INFO] (Minecraft) System chat: No chunks were marked for force loading
+[12:32:53] [Server thread/INFO] (Minecraft) System chat: Changed the block at 10, -60, 10
+[12:32:54] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) at 10, -60, 10 with [Arrow]
+[12:32:55] [Server thread/INFO] (Minecraft) System chat: Changed the block at 14, -60, 10
+[12:32:56] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) at 14, -60, 10 with [Firework Rocket]
+[12:32:57] [Server thread/INFO] (Minecraft) System chat: Changed the block at 20, -60, 20
+[12:32:58] [Server thread/INFO] (Minecraft) System chat: Summoned new Creeper
+[12:32:59] [Server thread/INFO] (Minecraft) System chat: Summoned new Sheep
+[12:33:00] [Server thread/INFO] (Minecraft) System chat: [ALERT] Drone attack threat! Drones in the air in 15 s. Get under a roof or into a shelter.
+[12:33:00] [Server thread/INFO] (Minecraft) System chat: [Monitoring] MASSIVE ATTACK! A swarm of strike drones from the northwest, heading for unknown. Several waves expected.
+[12:33:00] [Server thread/INFO] (Minecraft) System chat: Тревога объявлена.
+[12:33:15] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 стреляет ракетой по drone (14 м)
+[12:33:15] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 стреляет стрелой по drone (11 м)
+[12:33:15] [Server thread/INFO] (bpla_threat) [AA] попадание по drone (сближение 2.7 м)
+[12:33:15] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Air defense downed a drone!
+[12:33:18] [Server thread/INFO] (Minecraft) System chat: Дрон создан. Без активной тревоги он через ~5 сек. станет крипером.
+[12:33:18] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 стреляет ракетой по drone (31 м)
+[12:33:18] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 стреляет стрелой по drone (31 м)
+[12:33:19] [Server thread/INFO] (bpla_threat) [AA] попадание по drone (сближение 0.9 м)
+[12:33:19] [Server thread/INFO] (Minecraft) System chat: Дрон создан. Без активной тревоги он через ~5 сек. станет крипером.
+[12:33:19] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 стреляет стрелой по drone (31 м)
+[12:33:20] [Server thread/INFO] (Minecraft) System chat: Дрон создан. Без активной тревоги он через ~5 сек. станет крипером.
+[12:33:20] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 стреляет стрелой по drone (29 м)
+[12:33:20] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 стреляет ракетой по drone (29 м)
+[12:33:21] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 стреляет стрелой по drone (26 м)
+[12:33:21] [Server thread/INFO] (bpla_threat) [AA] попадание по drone (сближение 1.2 м)
+[12:33:21] [Server thread/INFO] (Minecraft) System chat: Дрон создан. Без активной тревоги он через ~5 сек. станет крипером.
+[12:33:21] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 стреляет стрелой по drone (26 м)
+[12:33:22] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 стреляет ракетой по drone (22 м)
+[12:33:22] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 стреляет стрелой по drone (24 м)
+[12:33:23] [Server thread/INFO] (bpla_threat) [AA] попадание по drone (сближение 2.5 м)
+[12:33:23] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Air defense downed a drone!
+[12:33:23] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 стреляет стрелой по drone (23 м)
+[12:33:23] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Air defense downed a drone!
+[12:33:46] [Server thread/INFO] (Minecraft) System chat: 10, -60, 10 has the following block data: [{count: 56, Slot: 0b, id: "minecraft:arrow"}]
+[12:33:47] [Server thread/INFO] (Minecraft) System chat: 14, -60, 10 has the following block data: [{count: 12, Slot: 0b, id: "minecraft:firework_rocket"}]
+[12:33:48] [Server thread/INFO] (Minecraft) [Not Secure] [Server] AA_ARROWS_USED
+[12:33:49] [Server thread/INFO] (Minecraft) [Not Secure] [Server] AA_FIREWORKS_USED
+[12:33:50] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Attack summary: 5 of 5 drones downed (0 jammed by EW).
+[12:33:50] [Server thread/INFO] (Minecraft) System chat: [ALL CLEAR] The threat has passed.
+[12:33:50] [Server thread/INFO] (Minecraft) System chat: Отбой объявлен.
+[12:33:56] [Server thread/INFO] (Minecraft) System chat: Top drone hunters:
+[12:33:58] [Server thread/INFO] (Minecraft) System chat: [ALERT] Drone attack threat! Drones in the air in 15 s. Get under a roof or into a shelter.
+[12:33:58] [Server thread/INFO] (Minecraft) System chat: [Monitoring] A group of strike drones from the east, heading for unknown.
+[12:33:58] [Server thread/INFO] (Minecraft) System chat: Тревога объявлена.
+[12:34:23] [Server thread/INFO] (Minecraft) System chat: Атака БПЛА, до отбоя 410 сек.
+[12:34:25] [Server thread/INFO] (Minecraft) System chat: [ALL CLEAR] The threat has passed.
+[12:34:25] [Server thread/INFO] (Minecraft) System chat: Отбой объявлен.
+[12:34:29] [Server thread/INFO] (Minecraft) System chat: [ALERT] Drone attack threat! Drones in the air in 15 s. Get under a roof or into a shelter.
+[12:34:29] [Server thread/INFO] (Minecraft) System chat: [Monitoring] A group of strike drones from the southwest, heading for unknown.
+[12:34:29] [Server thread/INFO] (Minecraft) System chat: Ложная тревога объявлена.
+[12:34:49] [Server thread/INFO] (Minecraft) System chat: Атака БПЛА, до отбоя 46 сек.
+[12:34:51] [Server thread/INFO] (Minecraft) System chat: [Monitoring] False alarm: no targets confirmed.
+[12:34:51] [Server thread/INFO] (Minecraft) System chat: [ALL CLEAR] The threat has passed.
+[12:34:51] [Server thread/INFO] (Minecraft) System chat: Отбой объявлен.
+[12:34:55] [Server thread/INFO] (Minecraft) System chat: [Monitoring] High-speed target! Ballistic threat from the south! Take cover — 20 seconds!
+[12:34:55] [Server thread/INFO] (bpla_threat) [BAL] тревога баллистики: 2 ракет, сирена отправлена 0 игрокам
+[12:34:55] [Server thread/INFO] (Minecraft) System chat: Угроза баллистики объявлена.
+[12:35:15] [Server thread/INFO] (bpla_threat) [BAL] пуск, ракет в полёте: 0
+[12:35:15] [Server thread/INFO] (bpla_threat) [BAL] завершено, прилётов: 0
+[12:35:15] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Ballistic attack: 0 impacts. Check on your people.
+[12:35:15] [Server thread/INFO] (Minecraft) System chat: [ALL CLEAR] Ballistic threat is over.
+[12:35:20] [Server thread/INFO] (Minecraft) System chat: Тревоги нет.
+[12:35:22] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) at 14, -60, 10 with [Firework Rocket]
+[12:35:23] [Server thread/INFO] (Minecraft) System chat: Marked 120 chunks in minecraft:overworld from [-6, -6] to [6, 6] to be force loaded
+[12:35:29] [Server thread/INFO] (Minecraft) System chat: Ракета запущена.
+[12:35:29] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:29] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:29] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:29] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:30] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:30] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:30] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:30] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:30] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:30] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:30] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:30] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:31] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:31] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:31] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:31] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:31] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:31] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:31] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:31] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:32] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:32] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:32] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 318, сущностей 0 (всего ждут: 318 / 0)
+[12:35:32] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -40, -60, -30
+[12:35:39] [Server thread/INFO] (Minecraft) [Not Secure] [Server] CRATER_OK
+[12:35:40] [Server thread/INFO] (Minecraft) System chat: Ракета запущена.
+[12:35:40] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:40] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:40] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:40] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:41] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:41] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:41] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:41] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:41] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:41] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:41] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:41] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:42] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:42] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:42] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:42] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:42] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 стреляет ракетой по missile (53 м)
+[12:35:42] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:42] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:42] [Server thread/INFO] (bpla_threat) [AA] попадание по missile (сближение 18.8 м)
+[12:35:42] [Server thread/INFO] (bpla_threat) [BAL] перехват в 14, -44, 32
+[12:35:42] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Air defense intercepted a ballistic missile!
+[12:35:45] [Server thread/INFO] (Minecraft) System chat: Ракета запущена.
+[12:35:45] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:45] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:45] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:45] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:46] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:46] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:46] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:46] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:46] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:46] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:46] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:46] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:47] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:47] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:47] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:47] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:47] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 стреляет ракетой по missile (53 м)
+[12:35:47] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:47] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:47] [Server thread/INFO] (bpla_threat) [AA] попадание по missile (сближение 18.8 м)
+[12:35:47] [Server thread/INFO] (bpla_threat) [BAL] перехват в 17, -44, 32
+[12:35:47] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Air defense intercepted a ballistic missile!
+[12:35:50] [Server thread/INFO] (Minecraft) System chat: Ракета запущена.
+[12:35:50] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:50] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:50] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:50] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:51] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:51] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:51] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:51] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:51] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:51] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:51] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:51] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:52] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:52] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:52] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:52] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:52] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 стреляет ракетой по missile (53 м)
+[12:35:52] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:52] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:52] [Server thread/INFO] (bpla_threat) [AA] попадание по missile (сближение 18.9 м)
+[12:35:52] [Server thread/INFO] (bpla_threat) [BAL] перехват в 20, -44, 32
+[12:35:52] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Air defense intercepted a ballistic missile!
+[12:35:55] [Server thread/INFO] (Minecraft) System chat: Ракета запущена.
+[12:35:55] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:55] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:55] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:55] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:56] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:56] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:56] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:56] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:56] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:56] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:56] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:56] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:57] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:57] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:57] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:35:57] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:57] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 стреляет ракетой по missile (53 м)
+[12:35:57] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:57] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:35:57] [Server thread/INFO] (bpla_threat) [AA] попадание по missile (сближение 19.1 м)
+[12:35:57] [Server thread/INFO] (bpla_threat) [BAL] перехват в 23, -44, 32
+[12:35:57] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Air defense intercepted a ballistic missile!
+[12:36:00] [Server thread/INFO] (Minecraft) System chat: Ракета запущена.
+[12:36:00] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:00] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:00] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:00] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:01] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:01] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:01] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:01] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:01] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:01] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:01] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:01] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:02] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:02] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:02] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:02] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:02] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 стреляет ракетой по missile (54 м)
+[12:36:02] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:02] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:02] [Server thread/INFO] (bpla_threat) [AA] попадание по missile (сближение 19.5 м)
+[12:36:02] [Server thread/INFO] (bpla_threat) [BAL] перехват в 26, -44, 32
+[12:36:02] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Air defense intercepted a ballistic missile!
+[12:36:05] [Server thread/INFO] (Minecraft) System chat: Ракета запущена.
+[12:36:05] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:05] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:05] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:05] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:06] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:06] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:06] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:06] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:06] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:06] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:06] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:06] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:07] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:07] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:07] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:07] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:07] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 стреляет ракетой по missile (55 м)
+[12:36:07] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:07] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:07] [Server thread/INFO] (bpla_threat) [AA] попадание по missile (сближение 20.0 м)
+[12:36:07] [Server thread/INFO] (bpla_threat) [BAL] перехват в 29, -44, 32
+[12:36:07] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Air defense intercepted a ballistic missile!
+[12:36:10] [Server thread/INFO] (Minecraft) System chat: Ракета запущена.
+[12:36:10] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:10] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:10] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:10] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:11] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:11] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:11] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:11] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:11] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:11] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:11] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:11] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:12] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:12] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:12] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:12] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:12] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 стреляет ракетой по missile (56 м)
+[12:36:12] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:12] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:13] [Server thread/INFO] (bpla_threat) [AA] попадание по missile (сближение 17.1 м)
+[12:36:13] [Server thread/INFO] (bpla_threat) [BAL] перехват в 32, -48, 32
+[12:36:13] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Air defense intercepted a ballistic missile!
+[12:36:15] [Server thread/INFO] (Minecraft) System chat: Ракета запущена.
+[12:36:15] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:15] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:15] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:15] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:16] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:16] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:16] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:16] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:16] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:16] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:16] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:16] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:17] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:17] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:17] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:17] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:17] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 стреляет ракетой по missile (60 м)
+[12:36:17] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:17] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:18] [Server thread/INFO] (bpla_threat) [AA] попадание по missile (сближение 17.1 м)
+[12:36:18] [Server thread/INFO] (bpla_threat) [BAL] перехват в 35, -48, 32
+[12:36:18] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Air defense intercepted a ballistic missile!
+[12:36:20] [Server thread/INFO] (Minecraft) System chat: Ракета запущена.
+[12:36:20] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:20] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:20] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:20] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:21] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:21] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:21] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:21] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:21] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:21] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:21] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:21] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:22] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:22] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:22] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:22] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:22] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 стреляет ракетой по missile (61 м)
+[12:36:22] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:22] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:23] [Server thread/INFO] (bpla_threat) [AA] попадание по missile (сближение 18.1 м)
+[12:36:23] [Server thread/INFO] (bpla_threat) [BAL] перехват в 38, -48, 32
+[12:36:23] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Air defense intercepted a ballistic missile!
+[12:36:25] [Server thread/INFO] (Minecraft) System chat: Ракета запущена.
+[12:36:25] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:25] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:25] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:25] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:26] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:26] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:26] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:26] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:26] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:26] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:26] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:26] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:27] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:27] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:27] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:27] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:27] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 стреляет ракетой по missile (62 м)
+[12:36:27] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:27] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:28] [Server thread/INFO] (bpla_threat) [AA] попадание по missile (сближение 19.4 м)
+[12:36:28] [Server thread/INFO] (bpla_threat) [BAL] перехват в 41, -48, 32
+[12:36:28] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Air defense intercepted a ballistic missile!
+[12:36:30] [Server thread/INFO] (Minecraft) System chat: Ракета запущена.
+[12:36:30] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:30] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:30] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:30] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:31] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:31] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:31] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:31] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:31] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:31] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:31] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:31] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:32] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:32] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:32] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 366, сущностей 0 (всего ждут: 684 / 0)
+[12:36:32] [Server thread/INFO] (bpla_threat) [BAL] прилёт в 0, -60, 80
+[12:36:38] [Server thread/INFO] (Minecraft) System chat: Ракета запущена.
+[12:36:38] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:38] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:38] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:38] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:39] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:39] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:39] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:39] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:39] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:39] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=1 — цель вне досягаемости
+[12:36:39] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:36:39] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Oreshnik has split into warheads!
+[12:36:40] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=6 — цель вне досягаемости
+[12:36:40] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=6 — цель вне досягаемости
+[12:36:40] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=6 — цель вне досягаемости
+[12:36:40] [Server thread/INFO] (bpla_threat) [AA] 10, -60, 10 arrows=0 fw=-1 threats=6 — цель вне досягаемости
+[12:36:40] [Server thread/INFO] (bpla_threat) [AA] 14, -60, 10 arrows=-1 fw=0 threats=6 — цель вне досягаемости
+[12:36:40] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 194, сущностей 0 (всего ждут: 878 / 0)
+[12:36:40] [Server thread/INFO] (bpla_threat) [BAL] прилёт в 43, -60, 79
+[12:36:40] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 190, сущностей 0 (всего ждут: 1068 / 0)
+[12:36:40] [Server thread/INFO] (bpla_threat) [BAL] прилёт в 35, -60, 91
+[12:36:40] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 193, сущностей 0 (всего ждут: 1261 / 0)
+[12:36:40] [Server thread/INFO] (bpla_threat) [BAL] прилёт в 21, -60, 91
+[12:36:40] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 195, сущностей 0 (всего ждут: 1456 / 0)
+[12:36:40] [Server thread/INFO] (bpla_threat) [BAL] прилёт в 16, -60, 78
+[12:36:40] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 192, сущностей 0 (всего ждут: 1648 / 0)
+[12:36:40] [Server thread/INFO] (bpla_threat) [BAL] прилёт в 27, -60, 72
+[12:36:40] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 189, сущностей 0 (всего ждут: 1837 / 0)
+[12:36:40] [Server thread/INFO] (bpla_threat) [BAL] прилёт в 38, -60, 71
+[12:36:50] [Server thread/INFO] (Minecraft) System chat: [Monitoring] High-speed target! Ballistic threat from the south! Take cover — 20 seconds!
+[12:36:50] [Server thread/INFO] (bpla_threat) [BAL] тревога баллистики: 3 ракет, сирена отправлена 0 игрокам
+[12:36:50] [Server thread/INFO] (Minecraft) System chat: Угроза баллистики объявлена.
+[12:36:53] [Server thread/INFO] (Minecraft) System chat: Marked 61 chunks in minecraft:overworld from [-7, -1] to [7, 9] to be force loaded
+[12:36:59] [Server thread/INFO] (Minecraft) System chat: Changed the block at 14, -60, 10
+[12:37:00] [Server thread/INFO] (Minecraft) System chat: Changed the block at 10, -60, 10
+[12:37:01] [Server thread/INFO] (Minecraft) System chat: Successfully filled 170 block(s)
+[12:37:02] [Server thread/INFO] (Minecraft) System chat: Changed the block at -7, -59, 63
+[12:37:03] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) at -7, -59, 63 with [Diamond]
+[12:37:04] [Server thread/INFO] (Minecraft) System chat: Summoned new Cow
+[12:37:05] [Server thread/INFO] (Minecraft) System chat: Ракета запущена.
+[12:37:08] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 10, сущностей 1 (всего ждут: 1847 / 1)
+[12:37:08] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -7, -55, 63
+[12:37:10] [Server thread/INFO] (bpla_threat) [BAL] пуск, ракет в полёте: 0
+[12:37:10] [Server thread/INFO] (bpla_threat) [BAL] завершено, прилётов: 1
+[12:37:10] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Ballistic attack: 1 impacts. Check on your people.
+[12:37:10] [Server thread/INFO] (Minecraft) System chat: [ALL CLEAR] Ballistic threat is over.
+[12:37:13] [Server thread/INFO] (Minecraft) [Not Secure] [Server] RESTORE_DAMAGED
+[12:37:14] [Server thread/INFO] (Minecraft) [Not Secure] [Server] RESTORE_COW_KILLED
+[12:37:15] [Server thread/INFO] (Minecraft) [Not Secure] [Server] NO_DUPE_DROPS
+[12:37:16] [Server thread/INFO] (Minecraft) System chat: Тревоги нет.
+[12:37:16] [Server thread/INFO] (Minecraft) System chat: Ждут восстановления: блоков 1847, существ 1 (вернутся через 90 сек. после отбоя).
+[12:37:18] [Server thread/INFO] (Minecraft) System chat: Восстановление: блоков 1847, существ 1.
+[12:37:18] [Server thread/INFO] (bpla_threat) [RESTORE] блоки в minecraft:overworld восстановлены
+[12:37:18] [Server thread/INFO] (bpla_threat) [RESTORE] всё восстановлено
+[12:37:26] [Server thread/INFO] (Minecraft) [Not Secure] [Server] RESTORE_BLOCKS_OK
+[12:37:27] [Server thread/INFO] (Minecraft) [Not Secure] [Server] RESTORE_CHEST_OK
+[12:37:28] [Server thread/INFO] (Minecraft) [Not Secure] [Server] RESTORE_COW_OK
+[12:37:29] [Server thread/INFO] (Minecraft) System chat: Changed the block at 60, -61, -60
+[12:37:30] [Server thread/INFO] (Minecraft) System chat: Changed the block at 60, -60, -60
+[12:37:31] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) at 60, -60, -60 with [Firework Rocket]
+[12:37:32] [Server thread/INFO] (Minecraft) System chat: Marked 37 chunks in minecraft:overworld from [0, -10] to [7, -1] to be force loaded
+[12:37:36] [Server thread/INFO] (Minecraft) System chat: Ракета запущена.
+[12:37:36] [Server thread/INFO] (bpla_threat) [AA] 60, -60, -60 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:37:36] [Server thread/INFO] (bpla_threat) [AA] 60, -60, -60 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:37:37] [Server thread/INFO] (bpla_threat) [AA] 60, -60, -60 arrows=-1 fw=0 threats=1 — цель вне досягаемости
+[12:37:37] [Server thread/INFO] (bpla_threat) [AA] 60, -60, -60 стреляет ракетой по missile (150 м) [ЗРК]
+[12:37:38] [Server thread/INFO] (bpla_threat) [AA] попадание по missile (сближение 18.6 м)
+[12:37:38] [Server thread/INFO] (bpla_threat) [BAL] перехват в 59, 22, -139
+[12:37:38] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Air defense intercepted a ballistic missile!
+[12:37:46] [Server thread/INFO] (Minecraft) System chat: Marked 119 chunks in minecraft:overworld from [-17, 8] to [-7, 18] to be force loaded
+[12:37:54] [Server thread/INFO] (Minecraft) System chat: Summoned new Villager
+[12:37:55] [Server thread/INFO] (Minecraft) System chat: Summoned new Villager
+[12:37:56] [Server thread/INFO] (Minecraft) System chat: Summoned new Villager
+[12:37:57] [Server thread/INFO] (Minecraft) System chat: Summoned new Villager
+[12:37:58] [Server thread/INFO] (Minecraft) System chat: Summoned new Villager
+[12:37:59] [Server thread/INFO] (Minecraft) System chat: Summoned new Villager
+[12:38:00] [Server thread/INFO] (Minecraft) System chat: Summoned new Villager
+[12:38:01] [Server thread/INFO] (Minecraft) System chat: Changed the block at -190, -60, 200
+[12:38:02] [Server thread/INFO] (bpla_threat) [TCC] raid started at -188, -60, 209 residents=7 members=8 quota=4 route=45
+[12:38:02] [Server thread/INFO] (bpla_threat) TCC_RAID ok
+[12:38:02] [Server thread/INFO] (Minecraft) System chat: Облава ТЦК началась: бус едет.
+[12:38:02] [Worker-Main-6/WARN] (bpla_threat) Майдан: неизвестный блок minecraft:polished_andesite_wall
+[12:38:02] [Worker-Main-6/WARN] (bpla_threat) Майдан: неизвестный блок minecraft:black_stained_iron_bars
+[12:38:02] [Worker-Main-6/WARN] (bpla_threat) Майдан: неизвестный блок minecraft:polished_andesite_wall
+[12:38:02] [Worker-Main-6/INFO] (bpla_threat) Майдан: данных блоков 22, картин и рамок 187, деревьев 0
+[12:38:02] [Worker-Main-6/INFO] (bpla_threat) Майдан загружен: 300x56x248, палитра 325, сундуков 21, табличек 151, людей 75
+[12:38:02] [Server thread/INFO] (bpla_threat) [CAMP] building 320 chunks
+[12:38:05] [Server thread/INFO] (Minecraft) [Not Secure] [Server] TCC_BUS_OK
+[12:38:06] [Server thread/INFO] (bpla_threat) TCC_STATUS Облава #241962: ARRIVING, работников 0/8 живы 0, забрали 0/4, в бусе игроков 0, центр -188, -60, 209
+[12:38:06] [Server thread/INFO] (Minecraft) System chat: Облава #241962: ARRIVING, работников 0/8 живы 0, забрали 0/4, в бусе игроков 0, центр -188, -60, 209
+[12:38:09] [Server thread/INFO] (bpla_threat) [CAMP] built
+[12:38:09] [Server thread/INFO] (bpla_threat) [CAMP] people spawned: 75
+[12:38:10] [Server thread/INFO] (bpla_threat) [TCC] bus parked at -176, -60, 209
+[12:38:31] [Server thread/INFO] (Minecraft) [Not Secure] [Server] TCC_SPAWN_OK
+[12:38:32] [Server thread/INFO] (bpla_threat) PERF raid_arrival ticks=200 mspt_avg=2.79 p95=5.21 max=36.02 | mod: threat=0.922 shelters=0.120 maidan=0.126 raids=0.157 camp=8.987 concert=0.054 tcc_ai=0.436 | entities=18 tcc=8 protesters=0 drones=0
+[12:38:32] [Server thread/INFO] (Minecraft) System chat: PERF raid_arrival ticks=200 mspt_avg=2.79 p95=5.21 max=36.02 | mod: threat=0.922 shelters=0.120 maidan=0.126 raids=0.157 camp=8.987 concert=0.054 tcc_ai=0.436 | entities=18 tcc=8 protesters=0 drones=0
+[12:38:34] [Server thread/INFO] (bpla_threat) TCC_STATUS Облава #241962: ACTIVE, работников 8/8 живы 8, забрали 0/4, в бусе игроков 0, центр -188, -60, 209
+[12:38:34] [Server thread/INFO] (Minecraft) System chat: Облава #241962: ACTIVE, работников 8/8 живы 8, забрали 0/4, в бусе игроков 0, центр -188, -60, 209
+[12:38:41] [Server thread/INFO] (bpla_threat) [TCC] villager taken 1/4
+[12:38:45] [Server thread/INFO] (bpla_threat) [TCC] villager taken 2/4
+[12:39:04] [Server thread/INFO] (bpla_threat) PERF raid_active ticks=200 mspt_avg=1.68 p95=1.91 max=2.50 | mod: threat=0.013 shelters=0.005 maidan=0.010 raids=0.031 camp=0.015 concert=0.004 tcc_ai=0.415 | entities=16 tcc=8 protesters=0 drones=0
+[12:39:04] [Server thread/INFO] (Minecraft) System chat: PERF raid_active ticks=200 mspt_avg=1.68 p95=1.91 max=2.50 | mod: threat=0.013 shelters=0.005 maidan=0.010 raids=0.031 camp=0.015 concert=0.004 tcc_ai=0.415 | entities=16 tcc=8 protesters=0 drones=0
+[12:39:05] [Server thread/INFO] (bpla_threat) TCC_STATUS Облава #241962: ACTIVE, работников 8/8 живы 8, забрали 2/4, в бусе игроков 0, центр -188, -60, 209
+[12:39:05] [Server thread/INFO] (Minecraft) System chat: Облава #241962: ACTIVE, работников 8/8 живы 8, забрали 2/4, в бусе игроков 0, центр -188, -60, 209
+[12:39:15] [Server thread/INFO] (bpla_threat) [TCC] villager taken 3/4
+[12:39:20] [Server thread/INFO] (bpla_threat) [TCC] retreat taken=3
+[12:39:22] [Server thread/INFO] (bpla_threat) [TCC] villager taken 4/4
+[12:39:22] [Server thread/INFO] (bpla_threat) [TCC] bus leaving villagers=4 players=0
+[12:39:29] [Server thread/INFO] (bpla_threat) [TCC] raid finished, villagers taken=4
+[12:39:35] [Server thread/INFO] (bpla_threat) TCC_STATUS Облавы нет. Задержанных: 0. Ждут возвращения: 4
+[12:39:35] [Server thread/INFO] (Minecraft) System chat: Облавы нет. Задержанных: 0. Ждут возвращения: 4
+[12:39:37] [Server thread/INFO] (Minecraft) System chat: ТЦК уезжают.
+[12:40:27] [Server thread/INFO] (bpla_threat) TCC_STATUS Облавы нет. Задержанных: 0. Ждут возвращения: 4
+[12:40:27] [Server thread/INFO] (Minecraft) System chat: Облавы нет. Задержанных: 0. Ждут возвращения: 4
+[12:40:52] [Server thread/INFO] (bpla_threat) TCC_STATUS Облавы нет. Задержанных: 0. Ждут возвращения: 4
+[12:40:52] [Server thread/INFO] (Minecraft) System chat: Облавы нет. Задержанных: 0. Ждут возвращения: 4
+[12:40:54] [Server thread/INFO] (Minecraft) [Not Secure] [Server] TCC_BUS_GONE
+[12:40:55] [Server thread/INFO] (Minecraft) System chat: Забранные жители скоро вернутся (когда рядом будет игрок).
+[12:40:57] [Server thread/INFO] (bpla_threat) [TCC] villager returned near -179, -60, 205
+[12:40:57] [Server thread/INFO] (bpla_threat) [TCC] villager returned near -180, -60, 207
+[12:40:57] [Server thread/INFO] (bpla_threat) [TCC] villager returned near -179, -60, 209
+[12:40:57] [Server thread/INFO] (bpla_threat) [TCC] villager returned near -179, -60, 209
+[12:41:07] [Server thread/INFO] (bpla_threat) TCC_STATUS Облавы нет. Задержанных: 0. Ждут возвращения: 0
+[12:41:07] [Server thread/INFO] (Minecraft) System chat: Облавы нет. Задержанных: 0. Ждут возвращения: 0
+[12:41:09] [Server thread/INFO] (Minecraft) System chat: Marked 95 chunks in minecraft:overworld from [-3, -21] to [15, -17] to be force loaded
+[12:41:19] [Server thread/INFO] (bpla_threat) GOLEM_TEST started: 6 trials (3 × 1 golem, 3 × 2 golems), 7 TCC each
+[12:41:19] [Server thread/INFO] (Minecraft) System chat: Тест: 6 поединков «ТЦК против голема» в ряд на восток. Итоги — в чате.
+[12:41:24] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2516, l='ServerLevel[world]', x=-46.30, y=-60.00, z=-300.88] died: Draft Officer was slain by Iron Golem
+[12:41:25] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2536, l='ServerLevel[world]', x=30.67, y=-60.00, z=-301.73] died: Draft Officer was slain by Iron Golem
+[12:41:26] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2549, l='ServerLevel[world]', x=99.59, y=-60.00, z=-304.10] died: Draft Officer was slain by Iron Golem
+[12:41:26] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Squad Commander'/2556, l='ServerLevel[world]', x=135.00, y=-60.00, z=-301.09] died: Draft Squad Commander was slain by Iron Golem
+[12:41:26] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2523, l='ServerLevel[world]', x=-9.62, y=-60.00, z=-301.62] died: Draft Officer was slain by Iron Golem
+[12:41:26] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2548, l='ServerLevel[world]', x=106.93, y=-60.00, z=-301.26] died: Draft Officer was slain by Iron Golem
+[12:41:27] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Squad Commander'/2538, l='ServerLevel[world]', x=70.75, y=-58.17, z=-297.00] died: Draft Squad Commander was slain by Iron Golem
+[12:41:27] [Server thread/INFO] (bpla_threat) [DISC] выпала пластинка у BlockPos{x=70, y=-59, z=-297}
+[12:41:28] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2543, l='ServerLevel[world]', x=71.54, y=-60.00, z=-298.08] died: Draft Officer was slain by Iron Golem
+[12:41:29] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2533, l='ServerLevel[world]', x=24.27, y=-60.00, z=-301.21] died: Draft Officer was slain by Iron Golem
+[12:41:29] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2541, l='ServerLevel[world]', x=69.58, y=-60.00, z=-295.32] died: Draft Officer was slain by Iron Golem
+[12:41:30] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2520, l='ServerLevel[world]', x=-43.65, y=-60.00, z=-300.42] died: Draft Officer was slain by Iron Golem
+[12:41:30] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2562, l='ServerLevel[world]', x=133.54, y=-60.00, z=-292.71] died: Draft Officer was slain by Iron Golem
+[12:41:30] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2527, l='ServerLevel[world]', x=-5.03, y=-60.00, z=-305.51] died: Draft Officer was slain by Iron Golem
+[12:41:30] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2553, l='ServerLevel[world]', x=102.12, y=-60.00, z=-307.00] died: Draft Officer was slain by Iron Golem
+[12:41:31] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Squad Commander'/2547, l='ServerLevel[world]', x=110.72, y=-60.00, z=-302.29] died: Draft Squad Commander was slain by Iron Golem
+[12:41:33] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2542, l='ServerLevel[world]', x=70.19, y=-60.00, z=-301.59] died: Draft Officer was slain by Iron Golem
+[12:41:35] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2534, l='ServerLevel[world]', x=37.21, y=-60.00, z=-302.61] died: Draft Officer was slain by Iron Golem
+[12:41:35] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Squad Commander'/2522, l='ServerLevel[world]', x=-4.29, y=-60.00, z=-294.48] died: Draft Squad Commander was slain by Iron Golem
+[12:41:35] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2552, l='ServerLevel[world]', x=105.45, y=-60.00, z=-297.76] died: Draft Officer was slain by Iron Golem
+[12:41:35] [Server thread/INFO] (bpla_threat) GOLEM_TEST trial=1 golems=1 winner=TCC tcc_left=5/7 golems_left=0/1 seconds=16
+[12:41:36] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2560, l='ServerLevel[world]', x=146.89, y=-60.00, z=-302.10] died: Draft Officer was slain by Iron Golem
+[12:41:37] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2544, l='ServerLevel[world]', x=67.93, y=-60.00, z=-294.56] died: Draft Officer was slain by Iron Golem
+[12:41:37] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2540, l='ServerLevel[world]', x=69.47, y=-60.00, z=-298.43] died: Draft Officer was slain by Iron Golem
+[12:41:38] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2550, l='ServerLevel[world]', x=96.80, y=-60.00, z=-299.25] died: Draft Officer was slain by Iron Golem
+[12:41:40] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2526, l='ServerLevel[world]', x=-3.06, y=-60.00, z=-301.12] died: Draft Officer was slain by Iron Golem
+[12:41:40] [Server thread/INFO] (bpla_threat) GOLEM_TEST trial=2 golems=1 winner=TCC tcc_left=3/7 golems_left=0/1 seconds=21
+[12:41:40] [Server thread/INFO] (bpla_threat) GOLEM_TEST trial=3 golems=1 winner=TCC tcc_left=4/7 golems_left=0/1 seconds=21
+[12:41:41] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2559, l='ServerLevel[world]', x=142.46, y=-58.17, z=-302.88] died: Draft Officer was slain by Iron Golem
+[12:41:41] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2551, l='ServerLevel[world]', x=101.28, y=-57.95, z=-300.16] died: Draft Officer was slain by Iron Golem
+[12:41:41] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2539, l='ServerLevel[world]', x=63.21, y=-60.00, z=-302.63] died: Draft Officer was slain by Iron Golem
+[12:41:42] [Server thread/INFO] (bpla_threat) GOLEM_TEST trial=4 golems=2 winner=GOLEM tcc_left=0/7 golems_left=2/2 seconds=23
+[12:41:42] [Server thread/INFO] (bpla_threat) GOLEM_TEST trial=5 golems=2 winner=GOLEM tcc_left=0/7 golems_left=1/2 seconds=23
+[12:41:45] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2557, l='ServerLevel[world]', x=138.04, y=-60.00, z=-308.53] died: Draft Officer was slain by Iron Golem
+[12:41:50] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2558, l='ServerLevel[world]', x=137.60, y=-60.00, z=-303.99] died: Draft Officer was slain by Iron Golem
+[12:41:54] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/2561, l='ServerLevel[world]', x=135.93, y=-60.00, z=-294.42] died: Draft Officer was slain by Iron Golem
+[12:41:54] [Server thread/INFO] (bpla_threat) [DISC] выпала пластинка у BlockPos{x=135, y=-60, z=-295}
+[12:41:54] [Server thread/INFO] (bpla_threat) GOLEM_TEST trial=6 golems=2 winner=GOLEM tcc_left=0/7 golems_left=1/2 seconds=35
+[12:42:09] [Server thread/INFO] (bpla_threat) PERF golem_fights ticks=200 mspt_avg=1.71 p95=2.16 max=2.80 | mod: threat=0.071 shelters=0.019 maidan=0.041 raids=0.147 camp=0.047 concert=0.018 tcc_ai=0.787 | entities=72 tcc=0 protesters=0 drones=0
+[12:42:09] [Server thread/INFO] (Minecraft) System chat: PERF golem_fights ticks=200 mspt_avg=1.71 p95=2.16 max=2.80 | mod: threat=0.071 shelters=0.019 maidan=0.041 raids=0.147 camp=0.047 concert=0.018 tcc_ai=0.787 | entities=72 tcc=0 protesters=0 drones=0
+[12:42:54] [Server thread/INFO] (Minecraft) System chat: Учебка строится (несколько секунд).
+[12:42:54] [Server thread/INFO] (bpla_threat) [CAMP] building 320 chunks
+[12:42:56] [Server thread/INFO] (bpla_threat) [CAMP] built
+[12:42:56] [Server thread/INFO] (bpla_threat) [CAMP] people spawned: 75
+[12:43:24] [Server thread/INFO] (Minecraft) System chat: Marked 4 chunks in bpla_threat:training_camp from [-8, -7] to [-7, -6] to be force loaded
+[12:43:28] [Server thread/INFO] (Minecraft) System chat: Marked 4 chunks in bpla_threat:training_camp from [0, 5] to [1, 6] to be force loaded
+[12:43:32] [Server thread/INFO] (Minecraft) System chat: Marked 4 chunks in bpla_threat:training_camp from [-5, 3] to [-4, 4] to be force loaded
+[12:43:40] [Server thread/INFO] (bpla_threat) CAMP_STATUS Учебка: построена=true строится=false, игроков 0, слабое место -1, обстрел через —, этап 0, розшук 0
+[12:43:40] [Server thread/INFO] (Minecraft) System chat: Учебка: построена=true строится=false, игроков 0, слабое место -1, обстрел через —, этап 0, розшук 0
+[12:43:42] [Server thread/INFO] (Minecraft) System chat: Test passed. Count: 36
+[12:43:43] [Server thread/INFO] (Minecraft) [Not Secure] [Server] CAMP_PEOPLE_OK
+[12:43:44] [Server thread/INFO] (Minecraft) [Not Secure] [Server] CAMP_BUS_OK
+[12:43:45] [Server thread/INFO] (Minecraft) [Not Secure] [Server] CAMP_FENCE_OK
+[12:43:46] [Server thread/INFO] (Minecraft) System chat: The target block is not a block entity
+[12:43:47] [Server thread/INFO] (bpla_threat) PERF camp_forceloaded ticks=200 mspt_avg=2.38 p95=2.85 max=4.96 | mod: threat=0.039 shelters=0.005 maidan=0.015 raids=0.017 camp=1.909 concert=0.005 tcc_ai=0.057 | entities=130 tcc=36 protesters=0 drones=0
+[12:43:47] [Server thread/INFO] (Minecraft) System chat: PERF camp_forceloaded ticks=200 mspt_avg=2.38 p95=2.85 max=4.96 | mod: threat=0.039 shelters=0.005 maidan=0.015 raids=0.017 camp=1.909 concert=0.005 tcc_ai=0.057 | entities=130 tcc=36 protesters=0 drones=0
+[12:43:59] [Server thread/INFO] (bpla_threat) PERF camp_forceloaded2 ticks=200 mspt_avg=2.30 p95=2.59 max=8.89 | mod: threat=0.005 shelters=0.001 maidan=0.002 raids=0.001 camp=0.001 concert=0.000 tcc_ai=0.024 | entities=130 tcc=36 protesters=0 drones=0
+[12:43:59] [Server thread/INFO] (Minecraft) System chat: PERF camp_forceloaded2 ticks=200 mspt_avg=2.30 p95=2.59 max=8.89 | mod: threat=0.005 shelters=0.001 maidan=0.002 raids=0.001 camp=0.001 concert=0.000 tcc_ai=0.024 | entities=130 tcc=36 protesters=0 drones=0
+[12:44:00] [Server thread/INFO] (Minecraft) System chat: Marked 216 chunks in minecraft:overworld from [18, 0] to [29, 17] to be force loaded
+[12:44:08] [Server thread/INFO] (Minecraft) System chat: Marked 198 chunks in minecraft:overworld from [30, 0] to [40, 17] to be force loaded
+[12:44:23] [Server thread/INFO] (bpla_threat) Майдан: данных блоков 748, картин и рамок 2077, деревьев 0
+[12:44:23] [Server thread/INFO] (bpla_threat) Майдан загружен: 344x120x280, палитра 572, сундуков 4769, табличек 394, людей 831
+[12:44:26] [Server thread/INFO] (Minecraft) System chat: Майдан построен: от 300, -60, 0 на восток и юг (344x280).
+[12:44:26] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2581ms or 51 ticks behind
+[12:45:08] [Server thread/INFO] (Minecraft) [Not Secure] [Server] MONUMENT_OK
+[12:45:09] [Server thread/INFO] (Minecraft) [Not Secure] [Server] PROTESTERS_OK
+[12:45:10] [Server thread/INFO] (Minecraft) [Not Secure] [Server] TRADERS_OK
+[12:45:11] [Server thread/INFO] (Minecraft) [Not Secure] [Server] PAINTINGS_OK
+[12:45:12] [Server thread/INFO] (Minecraft) [Not Secure] [Server] FRAMES_OK
+[12:45:13] [Server thread/INFO] (Minecraft) System chat: Test passed. Count: 1408
+[12:45:14] [Server thread/INFO] (Minecraft) System chat: Test passed. Count: 586
+[12:45:15] [Server thread/INFO] (bpla_threat) [MAIDAN] выкрик: Разом — ми сила! / Разом — ми сила!
+[12:45:15] [Server thread/INFO] (Minecraft) System chat: Выкрик.
+[12:45:18] [Server thread/INFO] (bpla_threat) [MAIDAN] выкрик: Позор! / Позор!
+[12:45:18] [Server thread/INFO] (Minecraft) System chat: Выкрик.
+[12:45:21] [Server thread/INFO] (bpla_threat) [MAIDAN] гимн: 38 человек
+[12:45:21] [Server thread/INFO] (Minecraft) System chat: Гимн поют 12 голосов.
+[12:45:46] [Server thread/INFO] (bpla_threat) PERF maidan_crowd ticks=200 mspt_avg=6.56 p95=8.30 max=13.79 | mod: threat=0.298 shelters=0.005 maidan=0.037 raids=0.010 camp=0.010 concert=0.004 tcc_ai=0.793 protester_ai=6.656 | entities=2949 tcc=36 protesters=750 drones=0
+[12:45:46] [Server thread/INFO] (Minecraft) System chat: PERF maidan_crowd ticks=200 mspt_avg=6.56 p95=8.30 max=13.79 | mod: threat=0.298 shelters=0.005 maidan=0.037 raids=0.010 camp=0.010 concert=0.004 tcc_ai=0.793 protester_ai=6.656 | entities=2949 tcc=36 protesters=750 drones=0
+[12:45:47] [Server thread/INFO] (bpla_threat) [CONCERT] on stage at 461, -60, 160 (command), look 0
+[12:45:47] [Server thread/INFO] (bpla_threat) [CONCERT] command start: ok
+[12:45:47] [Server thread/INFO] (Minecraft) System chat: Концерт начинается!
+[12:45:49] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/1 starts: track 2 (72 s, 120 bpm), music for 0 players
+[12:45:50] [Server thread/INFO] (bpla_threat) CONCERT_STATUS Концерт: 461, -60, 160, фаза SHOW, номер 1 из 1, трек 2, зрителей 16, повод command
+[12:45:50] [Server thread/INFO] (Minecraft) System chat: Концерт: 461, -60, 160, фаза SHOW, номер 1 из 1, трек 2, зрителей 16, повод command
+[12:46:04] [Server thread/INFO] (Minecraft) [Not Secure] [Server] CONCERT_DIVA_OK
+[12:46:05] [Server thread/INFO] (Minecraft) System chat: Test passed. Count: 4
+[12:46:06] [Server thread/INFO] (bpla_threat) PERF concert_show ticks=200 mspt_avg=7.49 p95=9.01 max=15.55 | mod: threat=0.069 shelters=0.001 maidan=0.009 raids=0.002 camp=0.002 concert=0.087 protester_ai=1.559 tcc_ai=0.028 | entities=2954 tcc=36 protesters=750 drones=0
+[12:46:06] [Server thread/INFO] (Minecraft) System chat: PERF concert_show ticks=200 mspt_avg=7.49 p95=9.01 max=15.55 | mod: threat=0.069 shelters=0.001 maidan=0.009 raids=0.002 camp=0.002 concert=0.087 protester_ai=1.559 tcc_ai=0.028 | entities=2954 tcc=36 protesters=750 drones=0
+[12:46:07] [Server thread/INFO] (bpla_threat) CONCERT_STATUS Концерт: 461, -60, 160, фаза SHOW, номер 1 из 1, трек 2, зрителей 16, повод command
+[12:46:07] [Server thread/INFO] (Minecraft) System chat: Концерт: 461, -60, 160, фаза SHOW, номер 1 из 1, трек 2, зрителей 16, повод command
+[12:47:01] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/1 finished, spectators 19
+[12:47:01] [Server thread/INFO] (bpla_threat) [CONCERT] finale, gifts for 0 players
+[12:47:07] [Server thread/INFO] (bpla_threat) CONCERT_STATUS Концерт: 461, -60, 160, фаза LEAVING, номер 1 из 1, трек 2, зрителей 0, повод command
+[12:47:07] [Server thread/INFO] (Minecraft) System chat: Концерт: 461, -60, 160, фаза LEAVING, номер 1 из 1, трек 2, зрителей 0, повод command
+[12:47:08] [Server thread/INFO] (bpla_threat) [CONCERT] finished: bowed
+[12:47:37] [Server thread/INFO] (bpla_threat) CONCERT_STATUS Концерта нет
+[12:47:37] [Server thread/INFO] (Minecraft) System chat: Концерта нет
+[12:47:39] [Server thread/INFO] (Minecraft) [Not Secure] [Server] CONCERT_GONE_OK
+[12:47:40] [Server thread/INFO] (bpla_threat) [CONCERT] on stage at 461, -60, 160 (command), look 0
+[12:47:40] [Server thread/INFO] (bpla_threat) [CONCERT] command start: ok
+[12:47:40] [Server thread/INFO] (Minecraft) System chat: Концерт начинается!
+[12:47:42] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/1 starts: track 1 (72 s, 120 bpm), music for 0 players
+[12:47:48] [Server thread/INFO] (Minecraft) System chat: Учебная тревога на 8 сек.: жители бегут в укрытия.
+[12:47:48] [Server thread/INFO] (bpla_threat) [CONCERT] alarm, number 1/1 interrupted: no shelter within 64 blocks, waiting for the all-clear
+[12:47:52] [Server thread/INFO] (Minecraft) [Not Secure] [Server] CONCERT_PAUSE_OK
+[12:47:59] [Server thread/INFO] (bpla_threat) [CONCERT] all clear, number 1/1 starts again
+[12:48:01] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/1 starts: track 1 (72 s, 120 bpm), music for 0 players
+[12:48:07] [Server thread/INFO] (Minecraft) [Not Secure] [Server] CONCERT_RESUME_OK
+[12:48:08] [Server thread/INFO] (bpla_threat) [CONCERT] finished: command
+[12:48:08] [Server thread/INFO] (Minecraft) System chat: Концерт остановлен.
+[12:48:10] [Server thread/INFO] (bpla_threat) [CONCERT] van coming to -190, -60, 212 (command), look 0
+[12:48:10] [Server thread/INFO] (bpla_threat) [CONCERT] command start: ok
+[12:48:10] [Server thread/INFO] (Minecraft) System chat: Гастрольный фургон выехал. Статус: /bpla concert status
+[12:48:13] [Server thread/INFO] (bpla_threat) CONCERT_STATUS Концерт: ?, фаза ARRIVING, номер 1 из 1, трек 1, зрителей 0, повод command
+[12:48:13] [Server thread/INFO] (Minecraft) System chat: Концерт: ?, фаза ARRIVING, номер 1 из 1, трек 1, зрителей 0, повод command
+[12:48:19] [Server thread/INFO] (bpla_threat) [CONCERT] van parked, troupe out
+[12:48:21] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/1 starts: track 1 (72 s, 120 bpm), music for 0 players
+[12:48:53] [Server thread/INFO] (bpla_threat) CONCERT_STATUS Концерт: -177, -60, 207, фаза SHOW, номер 1 из 1, трек 1, зрителей 7, повод command
+[12:48:53] [Server thread/INFO] (Minecraft) System chat: Концерт: -177, -60, 207, фаза SHOW, номер 1 из 1, трек 1, зрителей 7, повод command
+[12:48:55] [Server thread/INFO] (Minecraft) [Not Secure] [Server] CONCERT_VAN_OK
+[12:48:56] [Server thread/INFO] (bpla_threat) CONCERT_STATUS Концерт: -177, -60, 207, фаза SHOW, номер 1 из 1, трек 1, зрителей 7, повод command
+[12:48:56] [Server thread/INFO] (Minecraft) System chat: Концерт: -177, -60, 207, фаза SHOW, номер 1 из 1, трек 1, зрителей 7, повод command
+[12:49:16] [Server thread/INFO] (Minecraft) [Not Secure] [Server] CONCERT_VAN_TROUPE_OK
+[12:49:17] [Server thread/INFO] (bpla_threat) [CONCERT] finished: command
+[12:49:17] [Server thread/INFO] (Minecraft) System chat: Концерт остановлен.
+[12:49:21] [Server thread/INFO] (Minecraft) [Not Secure] [Server] CONCERT_STOP_OK
+[12:49:22] [Server thread/INFO] (Minecraft) System chat: No player was found
+[12:49:23] [Server thread/INFO] (Minecraft) System chat: Summoned new Molotov Cocktail
+[12:49:29] [Server thread/INFO] (Minecraft) [Not Secure] [Server] MOLOTOV_FIRE
+[12:49:30] [Server thread/INFO] (Minecraft) [Not Secure] [Server] MOLOTOV_FIRE2
+[12:49:31] [Server thread/INFO] (Minecraft) System chat: Stopping the server
+[12:49:31] [Server thread/INFO] (Minecraft) Stopping server
+[12:49:31] [Server thread/INFO] (Minecraft) Saving players
+[12:49:31] [Server thread/INFO] (Minecraft) Saving worlds
+[12:49:32] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[12:49:35] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[12:49:35] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/bpla_threat:training_camp
+[12:49:35] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+
+BUILD SUCCESSFUL in 18m 14s
+5 actionable tasks: 3 executed, 2 up-to-date
+Configuration cache entry stored.
+EXIT 0
