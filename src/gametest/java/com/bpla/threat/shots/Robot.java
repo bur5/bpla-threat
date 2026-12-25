@@ -118,8 +118,12 @@ final class Robot {
         idle(ctx);
     }
 
+    /** Перед снимком: старый чат и всплывающие плашки игры в кадре не нужны. */
     static void clearChat(ClientGameTestContext ctx) {
-        ctx.runOnClient(c -> c.gui.hud.getChat().clearMessages(false));
+        ctx.runOnClient(c -> {
+            c.gui.hud.getChat().clearMessages(false);
+            c.gui.toastManager().clear();
+        });
     }
 
     /** Набрать команду как игрок (не консоль): проверяются и права, и ответ в чат. */

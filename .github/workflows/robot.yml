@@ -29,15 +29,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
       - uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: 'microsoft'
           cache: 'gradle'
-      - name: together with PR 4
-        run: ./ci/robot/merge.sh
       - name: break the mod on purpose
         if: env.MUTANTS == 'yes'
         run: python3 ci/robot/mutants.py break solo
@@ -76,15 +72,11 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
       - uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: 'microsoft'
           cache: 'gradle'
-      - name: together with PR 4
-        run: ./ci/robot/merge.sh
       - name: break the mod on purpose
         if: env.MUTANTS == 'yes'
         run: python3 ci/robot/mutants.py break duo

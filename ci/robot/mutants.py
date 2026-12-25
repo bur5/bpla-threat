@@ -13,12 +13,14 @@ C = "src/client/java/com/bpla/threat/client/"
 # сценарий → (что сломано, файл, было, стало, какие проверки обязаны упасть)
 MUTANTS = {
     "solo": [
-        ("сложность только отвечает в чат, а чисел не меняет", M + "Difficulty.java",
+        ("сложность отвечает в чат, но частоту атак и состав облавы не меняет", M + "Difficulty.java",
          "for (String f : FIELDS) {\n                Field field = BplaConfig.class.getField(f);\n                field.set(",
-         "for (String f : List.of(\"ballisticPerHour\")) {\n                Field field = BplaConfig.class.getField(f);\n                field.set(",
-         ["difficulty_schedule_easy", "difficulty_schedule_hard", "difficulty_order", "difficulty_big_hard", "difficulty_raid_hard"]),
+         "for (String f : FIELDS) {\n                if (f.contains(\"Days\") || f.startsWith(\"tcc\")) continue;\n                Field field = BplaConfig.class.getField(f);\n                field.set(",
+         ["difficulty_schedule_easy", "difficulty_schedule_hard", "difficulty_raid_easy"]),
+        ("размер роя от сложности не зависит", M + "ThreatManager.java",
+         "int n = r.nextInt(cfg.bigWaveDronesMin, Math.max(cfg.bigWaveDronesMin, cfg.bigWaveDronesMax) + 1);", "int n = 40;", ["difficulty_big_easy", "difficulty_big_hard"]),
         ("дроны появляются там, где мир стоит на паузе (ошибка, найденная роботом)", M + "ThreatManager.java",
-         "if (!level.isPositionEntityTicking(bp)) {", "if (!level.isLoaded(bp)) {", ["difficulty_felt"]),
+         "if (!level.isPositionEntityTicking(bp)) {", "if (!level.isLoaded(bp)) {", ["drones_fly"]),
         ("атака закрытого мира не забывается (ошибка, найденная роботом)", M + "ThreatManager.java",
          "        bigAlertsLeft = 0;\n        bigNextAlertTick = -1;\n", "", ["world_leftovers"]),
         ("настройки не пишутся в файл", M + "BplaConfig.java",

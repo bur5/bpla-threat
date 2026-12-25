@@ -87,10 +87,7 @@ final class RobotClient {
             case "disconnect" -> leave(ctx);
             case "cmd" -> ctx.runOnClient(c -> c.player.connection.sendCommand(arg));
             case "shot" -> Robot.shot(ctx, arg);
-            case "clear" -> {                                                // перед снимком: старый чат и всплывающие плашки
-                Robot.clearChat(ctx);
-                ctx.runOnClient(c -> c.gui.toastManager().clear());
-            }
+            case "clear" -> Robot.clearChat(ctx);
             case "crowd" -> {                                                // где стоят жители вокруг точки: x y z радиус
                 double[] a = java.util.Arrays.stream(arg.split(" ")).mapToDouble(Double::parseDouble).toArray();
                 return ctx.computeOnClient(c -> {

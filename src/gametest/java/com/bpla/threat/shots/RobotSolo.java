@@ -159,6 +159,7 @@ final class RobotSolo {
                 Robot.check("difficulty_big_" + d.id, a[0] >= w.swarmFrom && a[0] <= w.swarmTo && a[1] >= w.alertsFrom && a[1] <= w.alertsTo,
                         "в большой атаке дронов " + a[0] + " (надо " + w.swarmFrom + "–" + w.swarmTo + "), тревог за ночь " + a[1] + " (надо " + w.alertsFrom + "–" + w.alertsTo + ")");
             }
+            Robot.check("drones_fly", frozen == 0, "за пять атак зависло в небе на краю прогрузки дронов " + frozen);
             Robot.check("difficulty_felt", swarm[0] < swarm[2] && few[0] < few[2], "дронов: малая " + few[0] + " → " + few[2] + ", большая " + swarm[0] + " → " + swarm[2]);
 
             // --- облава: сколько приедет и скольких хотят увезти
@@ -184,6 +185,9 @@ final class RobotSolo {
             Robot.say("закрываю мир посреди атаки: фаза " + ThreatManager.phase());
         }
     }
+
+    /** Дроны, которые появились, но так и не сдвинулись: мир вокруг них стоит на паузе (край прогрузки). */
+    private static int frozen;
 
     /** Подвести расписание к атаке и дождаться её. Возвращает: сколько дронов вылетело, сколько тревог за ночь назначено. */
     private static int[] attack(ClientGameTestContext ctx, TestServerContext server, boolean big, int ticks, String shot) throws Exception {
@@ -221,6 +225,7 @@ final class RobotSolo {
             }
         }
         int drones = server.computeOnServer(s -> BplaStats.global().drones) - before;
+        frozen += server.computeOnServer(s -> (int) s.overworld().getEntities(ModEntities.DRONE, Entity::isAlive).stream().filter(e -> e.tickCount == 0).count());
         server.runCommand("bpla stop");
         ctx.waitTicks(5);
         return new int[]{drones, alerts};
@@ -497,7 +502,11 @@ final class RobotSolo {
         Robot.camera(ctx, sp, plan(big, -4, 5, -6), Vec3.atBottomCenterOf(big.entrance));
         Robot.clearChat(ctx);
         Robot.command(ctx, "bpla shelter drill 60");
-        ctx.waitTicks(45);
+        for (int i = 0; i < 40; i++) {
+            ctx.waitTicks(5);
+            int close = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(Villager.class, new AABB(big.entrance).inflate(6, 3, 6), v -> !VillageShelters.inside(v)).size());
+            if (close >= 3) break;
+        }
         boolean said = Robot.heard(t0, "CHAT", "Учебная тревога на 60 сек.");
         Robot.shot(ctx, "05_drill");
         int[] down = waitInside(ctx, server, true, 1050);
