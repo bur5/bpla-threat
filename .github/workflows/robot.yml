@@ -1,6 +1,7 @@
 # Робот-игрок: настоящий клиент Minecraft с картинкой проверяет мод вместо человека (описание — ci/robot/README.md).
 # Запускается кнопкой (Actions → robot player → Run workflow) или меткой в сообщении коммита ветки test/robot-player:
-#   [solo] — один игрок, [duo] — два игрока на отдельном сервере, [load] — к duo добавить 10 минут нагрузки.
+#   [solo] — один игрок, [duo] — два игрока на отдельном сервере, [load] — к duo добавить 10 минут нагрузки,
+#   [mutants] — вместе с solo/duo: мод нарочно сломан, и проверки обязаны это заметить.
 name: robot player
 on:
   workflow_dispatch:
@@ -19,6 +20,7 @@ env:
   LIBGL_ALWAYS_SOFTWARE: '1'
   MESA_GL_VERSION_OVERRIDE: '4.5'
   MESA_GLSL_VERSION_OVERRIDE: '450'
+  MUTANTS: ${{ contains(github.event.head_commit.message, '[mutants]') && 'yes' || 'no' }}
 
 jobs:
   solo:
@@ -36,6 +38,9 @@ jobs:
           cache: 'gradle'
       - name: together with PR 4
         run: ./ci/robot/merge.sh
+      - name: break the mod on purpose
+        if: env.MUTANTS == 'yes'
+        run: python3 ci/robot/mutants.py break
       - name: compile
         shell: bash
         run: |
@@ -44,6 +49,7 @@ jobs:
       - name: packages
         run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers libgl1-mesa-dri libglx-mesa0 libegl-mesa0 python3-pil > /dev/null
       - name: one player
+        continue-on-error: ${{ contains(github.event.head_commit.message, '[mutants]') }}
         shell: bash
         run: |
           play(){ xvfb-run -a -s "-screen 0 1600x900x24 +extension GLX +render -noreset" ./gradlew -Pshots -Probot=solo "$@" runClientGameTest --console=plain; }
@@ -54,7 +60,9 @@ jobs:
           exit $code
       - name: results
         if: always()
-        run: python3 ci/robot/collect.py solo build/run/robot_solo
+        run: |
+          if [ "$MUTANTS" = yes ]; then python3 ci/robot/collect.py solo build/run/robot_solo || true; python3 ci/robot/mutants.py verdict solo
+          else python3 ci/robot/collect.py solo build/run/robot_solo; fi
       - if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -77,6 +85,9 @@ jobs:
           cache: 'gradle'
       - name: together with PR 4
         run: ./ci/robot/merge.sh
+      - name: break the mod on purpose
+        if: env.MUTANTS == 'yes'
+        run: python3 ci/robot/mutants.py break
       - name: compile
         shell: bash
         run: |
@@ -85,6 +96,7 @@ jobs:
       - name: packages
         run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers libgl1-mesa-dri libglx-mesa0 libegl-mesa0 python3-pil > /dev/null
       - name: two players
+        continue-on-error: ${{ contains(github.event.head_commit.message, '[mutants]') }}
         shell: bash
         env:
           LOAD: ${{ (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[load]')) && '--load' || '' }}
@@ -93,7 +105,9 @@ jobs:
           timeout 2100 python3 -u ci/robot/duo.py $LOAD 2>&1 | tee robot_out/duo.txt
       - name: results
         if: always()
-        run: python3 ci/robot/collect.py duo build/run/robot_a build/run/robot_b
+        run: |
+          if [ "$MUTANTS" = yes ]; then python3 ci/robot/collect.py duo build/run/robot_a build/run/robot_b || true; python3 ci/robot/mutants.py verdict duo
+          else python3 ci/robot/collect.py duo build/run/robot_a build/run/robot_b; fi
       - if: always()
         uses: actions/upload-artifact@v7
         with:

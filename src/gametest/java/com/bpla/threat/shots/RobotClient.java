@@ -87,7 +87,25 @@ final class RobotClient {
             case "disconnect" -> leave(ctx);
             case "cmd" -> ctx.runOnClient(c -> c.player.connection.sendCommand(arg));
             case "shot" -> Robot.shot(ctx, arg);
-            case "clear" -> Robot.clearChat(ctx);
+            case "clear" -> {                                                // перед снимком: старый чат и всплывающие плашки
+                Robot.clearChat(ctx);
+                ctx.runOnClient(c -> c.gui.toastManager().clear());
+            }
+            case "crowd" -> {                                                // где стоят жители вокруг точки: x y z радиус
+                double[] a = java.util.Arrays.stream(arg.split(" ")).mapToDouble(Double::parseDouble).toArray();
+                return ctx.computeOnClient(c -> {
+                    double x = 0, y = 0, z = 0;
+                    int n = 0;
+                    for (Entity e : c.level.entitiesForRendering()) {
+                        if (!(e instanceof net.minecraft.world.entity.npc.villager.Villager) || e.distanceToSqr(a[0], a[1], a[2]) > a[3] * a[3]) continue;
+                        x += e.getX();
+                        y += e.getY();
+                        z += e.getZ();
+                        n++;
+                    }
+                    return new Gson().toJson(n == 0 ? new double[]{0} : new double[]{n, x / n, y / n, z / n});
+                });
+            }
             case "look" -> {
                 String[] a = arg.split(" ");
                 double[] me = ctx.computeOnClient(c -> new double[]{c.player.getX(), c.player.getEyeY(), c.player.getZ()});

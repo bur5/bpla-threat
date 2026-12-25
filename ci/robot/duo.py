@@ -20,6 +20,7 @@ OUT.mkdir(exist_ok=True)
 LOAD = "--load" in sys.argv
 LOAD_SECONDS = 600
 VX, VZ = -457, -5                      # снежная деревня в мире bpla-shelters
+SX, SZ = -503, -31                     # ровное место на её краю: здесь стоит RobotA, сцена — в 7 блоках к востоку от него
 failed, total = [], 0
 servers = []
 
@@ -186,6 +187,18 @@ def put(srv, name, x, z, yaw=180, pitch=5):
     srv.send(f"execute positioned {x} 64 {z} positioned over motion_blocking_no_leaves run tp {name} ~ ~ ~ {yaw} {pitch}")
 
 
+def film(srv, bot, name, eye, to):
+    """Снимок со стороны: робот на секунду становится наблюдателем, потом возвращается на место."""
+    s = bot.state()
+    srv.send(f"gamemode spectator {bot.name}")
+    srv.send("tp %s %.2f %.2f %.2f facing %.2f %.2f %.2f" % (bot.name, *eye, *to))
+    time.sleep(3)
+    bot.do("clear")
+    bot.do("shot " + name)
+    srv.send(f"gamemode {s['mode']} {bot.name}")
+    srv.send("tp %s %.2f %.2f %.2f" % (bot.name, s["x"], s["y"], s["z"]))
+
+
 # ---------------------------------------------------------------- подготовка
 os.chdir(ROOT)
 (ROOT / "run/config").mkdir(parents=True, exist_ok=True)
@@ -215,13 +228,13 @@ def two_players():
     if not srv.ask(f"execute positioned {VX} 64 19 if loaded ~ ~ ~", "Test passed", 5):
         time.sleep(15)
     time.sleep(5)
-    put(srv, "RobotA", VX, 19)
+    put(srv, "RobotA", SX, SZ, -90)
     B.do("connect " + ADDR)
-    put(srv, "RobotB", VX + 1, 13, 0, 5)
+    put(srv, "RobotB", SX + 5, SZ, 90, 5)
     time.sleep(8)
     who = srv.ask("list", r"There are (\d+) of")
     a, b = A.state(), B.state()
-    if abs(a["x"] - VX) > 8:
+    if abs(a["x"] - SX) > 8:
         raise RuntimeError(f"RobotA не попал в деревню: {a['x']:.0f} {a['y']:.0f} {a['z']:.0f}")
     A.do("clear")
     A.do("shot 08_two_players")
@@ -241,7 +254,7 @@ def concert():
     """Опоздавший: зашёл на сервер посреди номера — музыки не слышит, видит, когда следующий, и слышит его сначала и от сцены."""
     B.do("disconnect")
     srv.send("tp RobotA ~ ~ ~")
-    put(srv, "RobotA", VX, 19)
+    put(srv, "RobotA", SX, SZ, -90)
     time.sleep(2)
     t0, at = time.time(), srv.mark()
     A.do("cmd bpla concert stage")
@@ -254,14 +267,14 @@ def concert():
     time.sleep(6)
     B.do("connect " + ADDR)
     tb = time.time()
-    put(srv, "RobotB", VX + 4, 21, 160, 5)
+    put(srv, "RobotB", SX + 1, SZ + 4, -110, 5)
     hint = B.hear(tb, "BAR", "♪", 12)
     left = int(re.search(r"(\d+)", hint[2]).group(1)) if hint else -1
     want = int(n1.group(2)) + 5.5 - (hint[0] - began if hint else 0)
     check("late_hint", hint and abs(left - want) <= 3 and not B.events(tb, "SOUND", "concert"),
           f"опоздавший видит «{hint and hint[2]}» (по часам осталось {want:.0f} с), обрывка музыки нет: {not B.events(tb, 'SOUND', 'concert')}")
-    A.do("look %f %f %f" % (stage[0], stage[1] + 1.4, stage[2]))
-    A.do("shot 06_concert")
+    film(srv, A, "06_concert", (stage[0] - 13, stage[1] + 5, stage[2] + 4), (stage[0], stage[1] + 1, stage[2]))
+    B.do("clear")
     B.do("look %f %f %f" % (stage[0], stage[1] + 1.4, stage[2]))
     B.do("shot 06_concert_late")
     at, t1 = srv.mark(), time.time()
@@ -273,7 +286,7 @@ def concert():
           f"второй номер: музыка для {n2 and n2.group(2)} игроков; опоздавший получил {b2 and b2[2]}, хозяин {a2 and a2[2]}")
     world["stage"] = stage
     time.sleep(8)
-    A.do("shot 06_concert_second")
+    film(srv, A, "06_concert_second", (stage[0] - 5, stage[1] + 2.2, stage[2] + 2.5), (stage[0], stage[1] + 1.2, stage[2]))
 
 
 def concert_shelter():
@@ -286,19 +299,23 @@ def concert_shelter():
         return
     down = tuple(int(v) + 0.5 for v in go.groups()[1:4])
     stopped = [bool(b.hear(t0, "STOP", "concert", 5)) for b in (A, B)]
-    time.sleep(4)
+    time.sleep(2)
     A.do("shot 06_concert_alarm")
-    start = srv.wait(r"number 2/2 starts in shelter (\w+): track (\d+)", 60, at)
+    start, end = None, time.time() + 60
+    while not start and time.time() < end:                         # друг спускается вместе с жителями
+        srv.send(f"execute positioned {down[0]} {down[1]} {down[2]} as @e[type=minecraft:villager,limit=1,sort=nearest,distance=2.5..6] at @s run tp RobotB ~ ~ ~")
+        start = srv.wait(r"number 2/2 starts in shelter (\w+): track (\d+)", 1, at)
     b = B.hear(t0, "SOUND", "concert", 5)
     people = srv.wait(r"everyone is in the shelter after (\d+) s: (\d+) villagers inside", 2, at)
     check("concert_to_shelter", all(stopped) and start and b and near(sound(b)[1], down, 4) and sound(b)[1][1] < world["stage"][1] - 4,
           f"музыка оборвалась у обоих {stopped}; номер начат внизу ({go.group(1)}) в {down}, друг получил {b and b[2]}")
     check("concert_audience", people and int(people.group(2)) >= 4, f"в укрытии зрителей-жителей {people and people.group(2)}")
     time.sleep(5)
-    srv.send(f"execute positioned {down[0]} {down[1]} {down[2]} run tp RobotB @e[type=minecraft:villager,limit=1,sort=nearest,distance=2.5..9]")
-    time.sleep(2)
-    B.do("look %f %f %f" % (down[0], down[1] + 1.3, down[2]))
-    B.do("shot 06_concert_shelter")
+    crowd = json.loads(B.do("crowd %f %f %f 9" % down))
+    b = B.state()
+    check("friend_in_shelter", crowd[0] >= 4 and abs(b["y"] - down[1]) < 3, f"друг внизу (y={b['y']:.0f}), рядом с дивой жителей {crowd[0]:.0f}")
+    if crowd[0]:
+        film(srv, B, "06_concert_shelter", (crowd[1], down[1] + 1.4, crowd[3]), (down[0], down[1] + 0.8, down[2]))
     lost = srv.mark()
     srv.send("bpla concert next")
     end = srv.wait(r"\[CONCERT\] finished: (\w+)", 120, lost)
@@ -333,7 +350,7 @@ def pack(mode):
 
 def to_camp():
     t0, at = time.time(), srv.mark()
-    put(srv, "RobotB", VX + 4, 21)
+    put(srv, "RobotB", SX + 2, SZ + 4)
     time.sleep(1)
     srv.send("execute as RobotB at @s run bpla camp go")
     srv.wait(r"player RobotB brought to camp", 40, at)
@@ -371,6 +388,7 @@ def offline_strike():
         B.do("shot 07_too_late")
         B.do("respawn")
     s = B.until(home_with_items, 20)
+    B.do("clear")
     B.do("shot 07_items_back")
     check("offline_items", hit and home_with_items(s), f"удар прошёл без игрока: {bool(hit)}; вернулся: измерение {s.get('dim')}, режим {s.get('mode')}, алмазы и кираса {mine(s)} (надо ({DIAMONDS}, 1))")
 
@@ -379,7 +397,7 @@ def crash():
     """Сервер убит без остановки: воронка с сундуком и сложность — после сохранения мира, вещи в шкафчике — сразу после выхода игрока."""
     global srv
     A.do("cmd bpla difficulty hard")
-    x, z = VX + 14, 30
+    x, z = SX + 6, SZ + 1
     srv.send(f"execute positioned {x} 64 {z} positioned over motion_blocking_no_leaves run setblock ~ ~ ~ minecraft:chest")
     srv.send(f"execute positioned {x} 64 {z} positioned over motion_blocking_no_leaves positioned ~ ~-1 ~ run item replace block ~ ~ ~ container.0 with minecraft:emerald 11")
     y = srv.ask(f"execute positioned {x} 64 {z} positioned over motion_blocking_no_leaves run summon minecraft:marker ~ ~-1 ~ {{Tags:[\"robot\"]}}", r"Summoned|summoned", 3)
@@ -391,6 +409,7 @@ def crash():
     time.sleep(7)
     gone = srv.ask(f"execute unless block {chest} minecraft:chest", r"Test passed", 4)
     A.do("look %d %d %d" % (cx, cy, cz))
+    A.do("clear")
     A.do("shot 07_crater")
     srv.ask("save-all flush", r"Saved the game", 60)
     pack("survival")
@@ -405,12 +424,13 @@ def crash():
     hard = srv.ask("bpla difficulty", r"DIFFICULTY (\w+) ")
     check("crash_difficulty", hard and hard.group(1) == "hard", f"сложность после падения сервера: {hard and hard.group(1)}")
     A.do("connect " + ADDR)
-    put(srv, "RobotA", VX, 19)
+    put(srv, "RobotA", SX, SZ, -90)
     back = None
     end = time.time() + 60
     while not back and time.time() < end:
         back = srv.ask(f"execute if items block {chest} container.0 minecraft:emerald", r"Test passed", 2)
     A.do("look %d %d %d" % (cx, cy, cz))
+    A.do("clear")
     A.do("shot 07_after_crash")
     check("crash_crater", full and gone and back, f"сундук был {bool(full)}, взорван {bool(gone)}, после падения сервера вернулся с вещами {bool(back)}; A увидел обрыв связи: {not dropped['online']}")
     B.do("connect " + ADDR)
@@ -449,7 +469,7 @@ def load():
     srv.send("bpla difficulty hard")
     srv.send("gamemode creative @a")
     srv.send("kill @e[type=minecraft:marker,tag=robot]")
-    put(srv, "RobotA", VX, 19)
+    put(srv, "RobotA", SX, SZ, -90)
     put(srv, "RobotB", VX + 20, -15)
     time.sleep(5)
     base = heap()

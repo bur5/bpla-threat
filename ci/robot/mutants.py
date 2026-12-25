@@ -34,6 +34,12 @@ MUTANTS = [
      "if (s.number + 1 >= s.setlist.size() || alarm(s)) return;", "if (s != null) return;", ["late_hint"]),
     ("duo", "вещи вышедшего из игры стираются (ошибка до ревью)", M + "tcc/TccCamp.java",
      "else MISSED.put(cp.id, cp);", "", ["offline_items"]),
+    ("duo", "данные учебки ждут автосохранения (ошибка, найденная роботом)", M + "tcc/TccStore.java",
+     "server.overworld().getDataStorage().scheduleSave();", "", ["crash_locker"]),
+    ("solo", "атака закрытого мира не забывается (ошибка, найденная роботом)", M + "ThreatManager.java",
+     "        bigAlertsLeft = 0;\n        bigNextAlertTick = -1;\n", "", ["world_leftovers"]),
+    ("solo", "дроны появляются там, где мир стоит на паузе (ошибка, найденная роботом)", M + "ThreatManager.java",
+     "if (!level.isPositionEntityTicking(bp)) {", "if (!level.isLoaded(bp)) {", ["difficulty_felt"]),
     ("duo", "воронки не попадают в сохранение мира", M + "Restore.java",
      "if (data != null) data.setDirty();", "", ["crash_crater"]),
 ]

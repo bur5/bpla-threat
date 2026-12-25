@@ -140,6 +140,8 @@ public class BplaThreat implements ModInitializer {
                 }
             }
         });
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register(
+                (handler, server) -> com.bpla.threat.tcc.TccStore.onPlayerLeave(server));
         net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
             try {
                 com.bpla.threat.tcc.TccCamp.onRespawn(newPlayer);

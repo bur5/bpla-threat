@@ -148,6 +148,18 @@ public final class TccStore {
         }
     }
 
+    /**
+     * Игрок выходит: его инвентарь игра пишет на диск сразу, а наши данные — только с автосохранением мира (раз в 5 минут).
+     * Если сервер падал в этом промежутке, на диске оставался игрок с пустыми карманами в учебке, а о его шкафчике никто не помнил:
+     * вещи пропадали навсегда. Поэтому пишем вместе с ним. (И наоборот: только что возвращённые вещи не выдадут второй раз.)
+     */
+    public static void onPlayerLeave(MinecraftServer server) {
+        if (data == null || !data.isDirty() && write().equals(lastSnapshot)) return;
+        lastSnapshot = write();
+        data.setDirty();
+        server.overworld().getDataStorage().scheduleSave();
+    }
+
     private static Path legacyFile(MinecraftServer server) {
         return server.getWorldPath(LevelResource.ROOT).resolve("bpla_tcc.dat");
     }
