@@ -1,0 +1,72 @@
+# Робот-игрок: настоящий клиент Minecraft с картинкой проверяет мод вместо человека (см. ci/robot/README.md).
+# Запускается кнопкой (Actions → robot player → Run workflow) или меткой в сообщении коммита ветки test/robot-player:
+#   [solo] — один игрок, [duo] — два игрока на отдельном сервере, [load] — к duo добавить 10 минут нагрузки,
+#   [mutants] — те же проверки на нарочно сломанном коде (обязаны упасть).
+name: robot player
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/robot-player]
+
+concurrency:
+  group: robot-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    if: contains(github.event.head_commit.message, '[probe]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+          cache: 'gradle'
+      - name: together with PR 4
+        run: ./ci/robot/merge.sh
+      - name: compile
+        shell: bash
+        run: |
+          mkdir -p out && set -o pipefail
+          ./gradlew -Pshots gametestClasses --stacktrace 2>&1 | tail -n 200 | tee out/compile.log
+      - if: always()
+        run: ./ci/robot/probe.sh > out/probe.txt 2>&1 || true
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: robot-probe
+          path: out
+          if-no-files-found: ignore
+
+  # Снимки и журналы — обычным push в служебную ветку ci-shots, папка robot/<номер запуска>
+  publish:
+    needs: [probe]
+    if: always() && !cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ci-shots
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          path: robot/${{ github.run_number }}
+          pattern: robot-*
+      - shell: bash
+        run: |
+          mkdir -p "robot/$GITHUB_RUN_NUMBER"
+          echo "$GITHUB_SHA probe=${{ needs.probe.result }}" > "robot/$GITHUB_RUN_NUMBER/status.txt"
+          git add robot
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "robot run $GITHUB_RUN_NUMBER"
+          for i in 1 2 3; do git push origin HEAD:ci-shots && exit 0; sleep 5; git -c user.name=ci -c user.email=ci@users.noreply.github.com pull --rebase origin ci-shots; done
+          exit 1
