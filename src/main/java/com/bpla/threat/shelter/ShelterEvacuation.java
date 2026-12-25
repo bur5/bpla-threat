@@ -218,7 +218,9 @@ public final class ShelterEvacuation {
             Shelter best = null;
             int slot = -1;
             double bd = REACH * REACH;
-            for (Shelter s : VillageShelters.near(level, v.getX(), v.getY(), v.getZ(), REACH)) {
+            // кто уже внизу, там и остаётся: раньше его могло отправить под взрывами в соседний погреб, если вход туда ближе
+            Shelter here = VillageShelters.of(level, v.position(), true);
+            for (Shelter s : here != null ? List.of(here) : VillageShelters.near(level, v.getX(), v.getY(), v.getZ(), REACH)) {
                 double d = Vec3.atCenterOf(s.entrance).distanceToSqr(v.position());
                 if (d >= bd) continue;
                 int free = freeSlot(s);

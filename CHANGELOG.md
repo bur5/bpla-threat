@@ -17,11 +17,12 @@
 - Belongings stored in the training camp survive a server crash right after the player logs out.
 - `/bpla restore` with nothing to restore no longer makes the next crater heal instantly.
 - Villagers no longer crowd in a corner of the shelter when there is a crater in front of the exit; they wait in their seats until it is restored.
+- Villagers who are already in a shelter when an alert starts stay there instead of running to another one.
 - Players who come back after the camp strike always share the same fate; it used to depend on how fast their computer loaded the world.
 - Raid drones no longer hang motionless at the edge of the simulated area and keep the alert running.
 - Building the training camp during the first draft raid no longer slows the server down; if it is not ready when the van arrives, the van waits.
 - Villagers and animals standing in a crater are no longer buried alive when it is restored; the ground lifts them (and players) up.
-- Rebuilding the training camp after a strike no longer leaves a second set of paintings, item frames and mannequins; missiles of the strike no longer hang in the sky and hit the new camp.
+- Rebuilding the training camp after a strike no longer leaves a second set of paintings and item frames; missiles of the strike no longer hang in the sky and hit the new camp.
 - Building the training camp no longer litters it with thousands of dropped flowers and seeds, which slowed the server down when a player arrived.
 - The arrow to the nearest shelter is no longer hidden behind the chat: for the first 10 seconds of an alert it is shown in large text.
 - An attack or a half-built training camp from a closed single-player world no longer continues in the next one.

@@ -287,7 +287,6 @@ def first_raid():
 
     Игроки не должны заметить ни стройку, ни приезд: 20 тактов в секунду и без рывков. А чтобы проверить и медленный компьютер, где стройка
     не успевает, всю дорогу начинаем её заново: бус обязан подождать, а не достраивать учебку за один такт."""
-    srv.send("bpla difficulty easy")                               # самая маленькая облава
     srv.send("clear RobotB")
     srv.send("gamemode survival RobotB")
     perf("calm")
@@ -296,7 +295,7 @@ def first_raid():
     marks = {"built": r"\[CAMP\] built", "parked": "bus parked at", "check": "document check of RobotB", "passed": "RobotB passed the document check",
              "caught": "player RobotB detained", "in_bus": "RobotB put into the bus", "leaving": "bus leaving", "waits": "bus waits for the camp",
              "arrived": "player RobotB brought to camp"}
-    at, t0, seen, rows = srv.mark(), time.time(), {}, []
+    at, t0, seen, rows, met = srv.mark(), time.time(), {}, [], 0
     srv.send(f"execute positioned {VX} 64 {VZ} run bpla tcc raid")
     while time.time() - t0 < 240 and time.time() < seen.get("arrived", time.time()) + 8:
         text = srv.text(at)
@@ -304,10 +303,12 @@ def first_raid():
             if k not in seen and re.search(rx, text):
                 seen[k] = time.time()
         srv.send("kill @e[type=minecraft:iron_golem]")             # голем отбил бы облаву
-        if "parked" in seen and "check" not in seen:               # игрок стоит прямо там, где они выходят, и не сопротивляется
-            srv.send("execute as RobotB at @e[type=bpla_threat:tcc,distance=0..,limit=1] run tp @s ~ ~ ~")      # distance — только в этом мире, а не в учебке
+        if "parked" in seen and "check" not in seen and time.time() - max(met, seen["parked"] - 6.5) > 8:
+            # игрок стоит прямо там, где они выходят, и не сопротивляется; старший сам к нему подойдёт (distance — только в этом мире, а не в учебке)
+            srv.send("execute at @e[type=bpla_threat:bus,distance=0..,limit=1] at @e[type=bpla_threat:tcc,distance=..16,sort=nearest,limit=1] run tp RobotB ~ ~ ~")
+            met = time.time()
         if "passed" in seen and "caught" not in seen:              # документы иногда оказываются в порядке — тогда игрок задирается сам
-            srv.send("execute as @e[type=bpla_threat:tcc,distance=0..,limit=1] run damage @s 1 minecraft:player_attack by RobotB")
+            srv.send("execute at RobotB as @e[type=bpla_threat:tcc,distance=0..,sort=nearest,limit=1] run damage @s 1 minecraft:player_attack by RobotB")
         if "leaving" in seen and "arrived" not in seen and time.time() - seen["leaving"] < 10:
             srv.send("bpla camp build")
             time.sleep(0.2)
@@ -339,7 +340,6 @@ def first_raid():
     srv.send("execute as RobotB at @s run bpla camp escape")
     B.until(lambda s: s.get("dim") == "minecraft:overworld", 20)
     srv.send("gamemode creative RobotB")
-    srv.send("bpla difficulty normal")
     world["decor"], floor = decor()
     world["rebuilt"] = len(re.findall(r"\[CAMP\] building", log))
     check("camp_clean", sum(floor.values()) <= 50, f"после постройки учебки на полу предметов {sum(floor.values())}: {dict(floor.most_common(8))}")
@@ -453,7 +453,7 @@ def concert_shelter():
         start = srv.wait(r"number 2/2 starts in shelter (\w+): track (\d+)", 1, at)
     b = B.hear(t0, "SOUND", "concert", 5)
     people = srv.wait(r"everyone is in the shelter after (\d+) s: (\d+) villagers inside", 2, at)
-    seats = 4 if go.group(1) == "big" else 2                       # в погребе шесть мест, половину занимают артисты
+    seats = 3 if go.group(1) == "big" else 2                       # в погребе шесть мест, половину занимают артисты
     check("concert_to_shelter", all(stopped) and start and b and near(sound(b)[1], down, 4) and sound(b)[1][1] < world["stage"][1],
           f"музыка оборвалась у обоих {stopped}; номер начат внизу ({go.group(1)}) в {down}, друг получил {b and b[2]}")
     check("concert_audience", people and int(people.group(2)) >= seats, f"в укрытии зрителей-жителей {people and people.group(2)} (надо не меньше {seats})")
