@@ -135,6 +135,7 @@ final class Robot {
         sp.getServer().runCommand(String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", eye.x, eye.y - 1.62, eye.z, yaw, pitch));
         ctx.waitTicks(10);
         render(ctx, sp);
+        clearChat(ctx);                                                      // ответы на команды съёмки в кадре не нужны
     }
 
     static void render(ClientGameTestContext ctx, TestSingleplayerContext sp) {

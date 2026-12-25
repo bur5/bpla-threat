@@ -97,7 +97,8 @@ final class RobotClient {
                     double x = 0, y = 0, z = 0;
                     int n = 0;
                     for (Entity e : c.level.entitiesForRendering()) {
-                        if (!(e instanceof net.minecraft.world.entity.npc.villager.Villager) || e.distanceToSqr(a[0], a[1], a[2]) > a[3] * a[3]) continue;
+                        if (!(e instanceof net.minecraft.world.entity.npc.villager.Villager) || e.distanceToSqr(a[0], a[1], a[2]) > a[3] * a[3]
+                                || Math.abs(e.getY() - a[1]) > 1.5) continue;
                         x += e.getX();
                         y += e.getY();
                         z += e.getZ();
@@ -112,6 +113,19 @@ final class RobotClient {
                 double dx = Double.parseDouble(a[0]) - me[0], dy = Double.parseDouble(a[1]) - me[1], dz = Double.parseDouble(a[2]) - me[2];
                 ctx.getInput().lookAt((float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
                 ctx.waitTicks(3);
+            }
+            case "use" -> {                                                  // правая кнопка: бросить, нажать, открыть
+                ctx.getInput().pressKey(o -> o.keyUse);
+                ctx.waitTicks(3);
+            }
+            case "settings" -> {                                             // экран настроек на чужом сервере и кнопка сложности на нём
+                Robot.big(ctx);
+                ctx.setScreen(() -> new com.bpla.threat.client.ConfigScreen(null));
+                ctx.waitTicks(3);
+                ctx.takeScreenshot("03_settings_server");
+                ctx.clickScreenButton("bpla.difficulty." + arg);
+                ctx.waitTicks(3);
+                Robot.idle(ctx);
             }
             case "forward" -> ctx.getInput().holdKeyFor(o -> o.keyUp, Integer.parseInt(arg));
             case "respawn" -> {

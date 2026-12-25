@@ -40,7 +40,7 @@ jobs:
         run: ./ci/robot/merge.sh
       - name: break the mod on purpose
         if: env.MUTANTS == 'yes'
-        run: python3 ci/robot/mutants.py break
+        run: python3 ci/robot/mutants.py break solo
       - name: compile
         shell: bash
         run: |
@@ -87,7 +87,7 @@ jobs:
         run: ./ci/robot/merge.sh
       - name: break the mod on purpose
         if: env.MUTANTS == 'yes'
-        run: python3 ci/robot/mutants.py break
+        run: python3 ci/robot/mutants.py break duo
       - name: compile
         shell: bash
         run: |

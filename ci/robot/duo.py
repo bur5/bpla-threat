@@ -191,7 +191,7 @@ def film(srv, bot, name, eye, to):
     """Снимок со стороны: робот на секунду становится наблюдателем, потом возвращается на место."""
     s = bot.state()
     srv.send(f"gamemode spectator {bot.name}")
-    srv.send("tp %s %.2f %.2f %.2f facing %.2f %.2f %.2f" % (bot.name, *eye, *to))
+    srv.send("tp %s %.2f %.2f %.2f facing %.2f %.2f %.2f" % (bot.name, eye[0], eye[1] - 1.62, eye[2], to[0], to[1] - 1.62, to[2]))      # «facing» считает от ног
     time.sleep(3)
     bot.do("clear")
     bot.do("shot " + name)
@@ -204,7 +204,7 @@ os.chdir(ROOT)
 (ROOT / "run/config").mkdir(parents=True, exist_ok=True)
 (ROOT / "run/eula.txt").write_text("eula=true\n")
 (ROOT / "run/server.properties").write_text(
-    "online-mode=false\nlevel-name=world_robot\nlevel-seed=bpla-shelters\nspawn-protection=0\npause-when-empty-seconds=0\nmax-tick-time=-1\n"
+    "online-mode=false\nlevel-name=world_robot\nlevel-seed=bpla-shelters\nspawn-protection=16\npause-when-empty-seconds=0\nmax-tick-time=-1\n"
     "white-list=false\nenforce-whitelist=false\ngamemode=creative\nview-distance=8\nsimulation-distance=8\nenforce-secure-profile=false\n")
 (ROOT / "run/config/bpla_threat.json").write_text(json.dumps({
     "debug": True, "randomEnabled": False, "ballisticRandom": False, "tccEnabled": False, "concertRandomChancePerDay": 0,
@@ -248,6 +248,53 @@ def two_players():
     B.do("cmd bpla difficulty hard")                               # друг без прав
     time.sleep(2)
     check("friend_cannot_change", "DIFFICULTY SET" not in srv.text(at), "игрок без прав OP сложность не меняет")
+    # то же кнопкой на экране настроек (на чужом сервере там только сложность)
+    at = srv.mark()
+    B.do("settings hard")
+    time.sleep(2)
+    friend = "DIFFICULTY SET" in srv.text(at)
+    A.do("settings hard")
+    owner = srv.wait(r"DIFFICULTY SET hard", 5, at)
+    check("settings_button_server", owner and not friend, f"кнопка «Тяжело» на экране настроек: у хозяина сервера сработала {bool(owner)}, у друга без прав {friend}")
+    srv.send("bpla difficulty normal")
+
+
+def camp_build():
+    """Первая облава в мире строит учебку на ходу — игра в это время не должна замирать."""
+    srv.send("bpla perf before")
+    at, t = srv.mark(), time.time()
+    srv.send("bpla camp build")                                    # так же, как в начале облавы: по частям, каждый такт
+    done = srv.wait(r"\[CAMP\] built", 90, at)
+    took = time.time() - t
+    m = srv.ask("bpla perf camp_build", r"PERF camp_build ticks=(\d+) mspt_avg=([\d.]+) p95=([\d.]+) max=([\d.]+)")
+    lag = srv.wait(r"Can't keep up.*Running (\d+)ms", 1, at)
+    check("camp_build_smooth", done and m and float(m.group(3)) < 100, f"учебка построена за {took:.0f} с; такт в среднем {m and m.group(2)}, p95 {m and m.group(3)}, пик {m and m.group(4)} мс; "
+          f"отставание сервера {lag.group(1) + ' мс' if lag else 'нет'}")
+
+
+def molotov():
+    """Ревью, находка 9: Молотов не поджигает защищённую точку появления, а в остальном мире горит."""
+    srv.send("forceload add -32 -32 112 32")
+    time.sleep(6)
+    srv.send("execute positioned 8 64 8 positioned over motion_blocking_no_leaves run setworldspawn ~ ~ ~")
+    burnt = []
+    for x in (6, 40):                                              # в 2 блоках от точки появления и за пределами её защиты (16 блоков)
+        srv.send("gamemode survival RobotB")
+        srv.send("clear RobotB")
+        srv.send("give RobotB bpla_threat:molotov 4")
+        put(srv, "RobotB", x, 6, 0, 35)
+        time.sleep(3)
+        B.do("use")
+        time.sleep(1.5)
+        if x == 40:
+            B.do("clear")
+            B.do("shot 07_molotov")
+        s = B.state()
+        m = srv.ask(f"execute positioned {s['x']:.0f} {s['y']:.0f} {s['z']:.0f} run fill ~-10 ~-8 ~-4 ~10 ~6 ~16 minecraft:air replace minecraft:fire", r"filled (\d+) block|No blocks were filled")
+        burnt.append((int(m.group(1) or 0) if m else -1, s["items"].get("bpla_threat:molotov", 0)))
+    srv.send("gamemode creative RobotB")
+    check("molotov_spawn", burnt[0][0] == 0 and burnt[1][0] > 0 and burnt[0][1] == burnt[1][1] == 3, f"огня у защищённой точки появления {burnt[0][0]}, за её пределами {burnt[1][0]} (бутылок после броска {burnt[0][1]} и {burnt[1][1]})")
+    srv.send("forceload remove -32 -32 112 32")
 
 
 def concert():
@@ -273,7 +320,7 @@ def concert():
     want = int(n1.group(2)) + 5.5 - (hint[0] - began if hint else 0)
     check("late_hint", hint and abs(left - want) <= 3 and not B.events(tb, "SOUND", "concert"),
           f"опоздавший видит «{hint and hint[2]}» (по часам осталось {want:.0f} с), обрывка музыки нет: {not B.events(tb, 'SOUND', 'concert')}")
-    film(srv, A, "06_concert", (stage[0] - 13, stage[1] + 5, stage[2] + 4), (stage[0], stage[1] + 1, stage[2]))
+    film(srv, A, "06_concert", (stage[0] - 9, stage[1] + 4.5, stage[2] + 5), (stage[0], stage[1] + 1, stage[2]))
     B.do("clear")
     B.do("look %f %f %f" % (stage[0], stage[1] + 1.4, stage[2]))
     B.do("shot 06_concert_late")
@@ -286,7 +333,7 @@ def concert():
           f"второй номер: музыка для {n2 and n2.group(2)} игроков; опоздавший получил {b2 and b2[2]}, хозяин {a2 and a2[2]}")
     world["stage"] = stage
     time.sleep(8)
-    film(srv, A, "06_concert_second", (stage[0] - 5, stage[1] + 2.2, stage[2] + 2.5), (stage[0], stage[1] + 1.2, stage[2]))
+    film(srv, A, "06_concert_second", (stage[0] - 5, stage[1] + 2.6, stage[2] + 2.5), (stage[0], stage[1] + 1.2, stage[2]))
 
 
 def concert_shelter():
@@ -315,7 +362,9 @@ def concert_shelter():
     b = B.state()
     check("friend_in_shelter", crowd[0] >= 4 and abs(b["y"] - down[1]) < 3, f"друг внизу (y={b['y']:.0f}), рядом с дивой жителей {crowd[0]:.0f}")
     if crowd[0]:
-        film(srv, B, "06_concert_shelter", (crowd[1], down[1] + 1.4, crowd[3]), (down[0], down[1] + 0.8, down[2]))
+        away = max(1.0, ((crowd[1] - down[0]) ** 2 + (crowd[3] - down[2]) ** 2) ** 0.5)
+        k = max(4.0, away) / away                                  # из-за спин публики
+        film(srv, B, "06_concert_shelter", (down[0] + (crowd[1] - down[0]) * k, down[1] + 2.0, down[2] + (crowd[3] - down[2]) * k), (down[0], down[1] + 0.9, down[2]))
     lost = srv.mark()
     srv.send("bpla concert next")
     end = srv.wait(r"\[CONCERT\] finished: (\w+)", 120, lost)
@@ -368,12 +417,39 @@ def home_with_items(s):
 
 
 def offline_strike():
-    """Ревью, находка 2: игрок вышел из игры в учебке, друзья играют дальше, по учебке бьют — вещи обязаны вернуться."""
+    """Учебка и вещи друга: вышел из игры в бусе (находка 7), погиб с keepInventory (8), не был в сети во время удара (2)."""
     pack("survival")
-    s = to_camp()
+    put(srv, "RobotB", SX + 2, SZ + 4)
+    time.sleep(1)
+    t0, at = time.time(), srv.mark()
+    srv.send("execute as RobotB at @s run bpla camp go")
+    srv.wait(r"player RobotB brought to camp", 40, at)
+    time.sleep(1.5)
+    ride, early = B.state(), B.events(t0, "CHAT", "камеру схову")
+    B.do("disconnect")                                             # вышел прямо в бусе
+    time.sleep(1)
+    t0 = time.time()
+    B.do("connect " + ADDR)
+    came = B.hear(t0, "CHAT", "камеру схову", 45)
+    time.sleep(1)
+    s = B.state()
+    check("left_in_bus", ride["dim"] == "bpla_threat:training_camp" and not early and came and s["dim"] == "bpla_threat:training_camp"
+          and not s["wall"] and s["health"] >= 19, f"вышел из игры в бусе (ещё не доехал {not early}), вернулся: у КПП через {came[0] - t0 if came else -1:.0f} с, измерение {s['dim']}, в стене {s['wall']}, здоровье {s['health']}")
     check("camp_locker", s["dim"] == "bpla_threat:training_camp" and mine(s) == (0, 0) and s["items"].get("minecraft:leather_chestplate") == 1,
           f"в учебке: измерение {s['dim']}, при себе {s['items']}")
     B.do("shot 07_camp_friend")
+    srv.send("item replace entity RobotB armor.chest with minecraft:diamond_chestplate")      # достал из шкафчика свою кирасу и надел
+    srv.send("gamerule keep_inventory true")
+    time.sleep(1)
+    srv.send("kill RobotB")
+    B.until(lambda s: s.get("health", 1) <= 0, 10)
+    B.do("respawn")
+    time.sleep(3)
+    s = B.state()
+    own = srv.ask("execute if items entity RobotB armor.chest minecraft:diamond_chestplate", r"Test passed", 3)
+    helmet = srv.ask("execute if items entity RobotB armor.head minecraft:leather_helmet", r"Test passed", 3)
+    check("keep_armor", own and helmet and s["dim"] == "bpla_threat:training_camp", f"погиб в учебке с keepInventory: очнулся в {s['dim']}, своя кираса на месте {bool(own)}, форма на остальном {bool(helmet)}")
+    srv.send("gamerule keep_inventory false")
     B.do("disconnect")
     at = srv.mark()
     srv.send("bpla camp strike")
@@ -446,6 +522,18 @@ def crash():
     s2 = B.until(home_with_items, 15)
     check("crash_locker", home_with_items(s2), f"после падения: измерение {s.get('dim')}, мод помнит пленников {session and session.group(1)}; "
           f"в итоге измерение {s2.get('dim')}, режим {s2.get('mode')}, алмазы и кираса {mine(s2)} (надо ({DIAMONDS}, 1))")
+    # и обратный случай: вещи только что вернулись, друг вышел, сервер снова упал — второй раз их не выдадут
+    B.do("disconnect")
+    time.sleep(2)
+    srv.kill()
+    A.until(lambda s: not s["online"], 40)
+    A.do("disconnect")
+    srv = Server()
+    A.do("connect " + ADDR)
+    B.do("connect " + ADDR)
+    time.sleep(6)
+    s = B.state()
+    check("crash_no_copies", home_with_items(s), f"после второго падения: измерение {s.get('dim')}, режим {s.get('mode')}, алмазы и кираса {mine(s)} (надо ({DIAMONDS}, 1), не больше)")
 
 
 def java(*a):
@@ -473,7 +561,7 @@ def load():
     put(srv, "RobotB", VX + 20, -15)
     time.sleep(5)
     base = heap()
-    rows, t0 = [], time.time()
+    rows, t0, log0 = [], time.time(), srv.mark()
     g0 = A.state()["time"]
     big = 0
     nxt = {"big": 0, "ballistic": 45, "raid": 150, "concert": 20, "perf": 30}
@@ -518,11 +606,16 @@ def load():
     (OUT / "load.json").write_text(json.dumps({"rows": rows, "tps": tps, "heap_mb": [base, after]}))
     check("load_tps", tps >= 19 and mspt < 40 and alive, f"{dt / 60:.0f} мин, больших налётов {big}: TPS {tps:.1f} из 20, такт в среднем {mspt:.1f} мс (предел 50), худшие p95 {p95:.0f} и пик {worst:.0f} мс; "
           f"дронов разом до {int(max(r[6] for r in rows))}, оба игрока на месте {alive}")
+    log = srv.text(log0)
+    under = len(re.findall(r"number \d/\d starts in shelter", log))
+    check("load_concert", under >= 1 and "tick failed" not in log, f"концертов под настоящим налётом спустилось в укрытие {under}, сбоев в тактах мода нет")
     check("load_memory", 0 < after < base + 200, f"занято после сборки мусора: {base} → {after} МБ; процесс {rows[0][7]} → {rows[-1][7]} МБ")
 
 
 try:
     part("two_players", two_players)
+    part("camp_build", camp_build)
+    part("molotov", molotov)
     part("concert", concert)
     part("concert_shelter", concert_shelter)
     part("alarm_two", alarm_two)
