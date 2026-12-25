@@ -6,6 +6,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -33,7 +36,7 @@ import java.util.UUID;
 
 /**
  * Укрытия: табличка со словом «Укрытие» (или «Укриття», «Shelter»...).
- * Во время тревоги над хотбаром — стрелка и расстояние до ближайшего укрытия.
+ * Во время тревоги — стрелка и расстояние до ближайшего укрытия: сначала крупно посреди экрана, потом над хотбаром.
  * Жители по сирене прячутся по домам (как при звоне колокола), а если рядом деревенское укрытие — бегут туда
  * (см. пакет shelter: убежища и погреба, которые мод ставит в деревнях).
  */
@@ -48,9 +51,36 @@ public final class ShelterManager {
 
     private static final String[] ARROWS = {"⬆", "⬈", "➡", "⬊", "⬇", "⬋", "⬅", "⬉"};
 
+    /**
+     * Первые 10 секунд тревоги строчку над панелью закрывает чат — сообщения о самой тревоге. А стрелка к укрытию нужнее всего
+     * именно тогда: до дронов 15 секунд, до ракет и того меньше. Поэтому сначала она идёт крупно, подзаголовком под «УГРОЗА БПЛА»
+     * (сама надпись через 4 секунды гаснет), и только потом спускается на обычное место.
+     */
+    private static final int BIG_HINT = 200, BIG_TITLE = 80;
+    private static int announcedAt = -BIG_HINT;
+    /** Кому после объявления тревоги показали другую большую надпись («Задержан»…): её подсказкой не затираем. */
+    private static final Set<UUID> OTHER_TITLE = new HashSet<>();
+
     public static void reset() {
         SHELTERS.clear();
         COUNTED.clear();
+        announcedAt = -BIG_HINT;
+        OTHER_TITLE.clear();
+    }
+
+    /** Тревога объявлена: большая надпись и сообщения в чат только что ушли игрокам. */
+    static void announced(MinecraftServer server) {
+        announcedAt = server.getTickCount();
+        OTHER_TITLE.clear();
+        BplaConfig cfg = BplaConfig.get();
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            scanSigns((ServerLevel) p.level(), p.blockPosition(), cfg);
+            hint(p, cfg, 0);
+        }
+    }
+
+    static void otherTitle(ServerPlayer p) {
+        OTHER_TITLE.add(p.getUUID());
     }
 
     public static boolean anyAlert() {
@@ -72,30 +102,44 @@ public final class ShelterManager {
             for (ServerPlayer p : server.getPlayerList().getPlayers()) scanSigns((ServerLevel) p.level(), p.blockPosition(), cfg);
         }
         if (cfg.villagersHide && now % 100 == 50) hideVillagers(server);
-        if (now % 10 != 0) return;
+        int since = now - announcedAt;
+        if (now % (since < BIG_HINT ? 5 : 10) != 0) return;
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) hint(p, cfg, since);
+    }
 
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (p.isSpectator()) continue;
-            ServerLevel level = (ServerLevel) p.level();
-            BlockPos nearest = nearestShelter(level, p.position(), cfg.shelterSearchRadius);
-            boolean covered = roofed(level, p);
-            if (VillageShelters.inside(p) || nearest != null && covered && Vec3.atCenterOf(nearest).distanceTo(p.position()) <= cfg.shelterRadius) {
-                actionBar(p, Component.translatable("bpla.shelter.inside").withStyle(ChatFormatting.GREEN));
-                if (COUNTED.add(p.getUUID())) {
-                    BplaStats.player(p).shelter++;
-                    Achievements.award(p, "shelter");
-                }
-            } else if (nearest != null) {
-                Vec3 d = Vec3.atCenterOf(nearest).subtract(p.position());
-                float target = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f;
-                float diff = Mth.wrapDegrees(target - p.getYRot());
-                int idx = Math.floorMod(Math.round(diff / 45f), 8);
-                int dist = (int) Math.round(Math.sqrt(d.x * d.x + d.z * d.z));
-                actionBar(p, Component.translatable("bpla.shelter.arrow", ARROWS[idx], dist).withStyle(ChatFormatting.YELLOW));
-            } else if (!covered) {
-                actionBar(p, Component.translatable("bpla.shelter.none").withStyle(ChatFormatting.RED));
+    /** Подсказка игроку: «вы в укрытии», стрелка к ближайшему или «укрытий рядом нет». */
+    private static void hint(ServerPlayer p, BplaConfig cfg, int since) {
+        if (p.isSpectator()) return;
+        ServerLevel level = (ServerLevel) p.level();
+        BlockPos nearest = nearestShelter(level, p.position(), cfg.shelterSearchRadius);
+        boolean covered = roofed(level, p);
+        if (VillageShelters.inside(p) || nearest != null && covered && Vec3.atCenterOf(nearest).distanceTo(p.position()) <= cfg.shelterRadius) {
+            show(p, Component.translatable("bpla.shelter.inside").withStyle(ChatFormatting.GREEN), since);
+            if (COUNTED.add(p.getUUID())) {
+                BplaStats.player(p).shelter++;
+                Achievements.award(p, "shelter");
             }
+        } else if (nearest != null) {
+            Vec3 d = Vec3.atCenterOf(nearest).subtract(p.position());
+            float target = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f;
+            float diff = Mth.wrapDegrees(target - p.getYRot());
+            int idx = Math.floorMod(Math.round(diff / 45f), 8);
+            int dist = (int) Math.round(Math.sqrt(d.x * d.x + d.z * d.z));
+            show(p, Component.translatable("bpla.shelter.arrow", ARROWS[idx], dist).withStyle(ChatFormatting.YELLOW), since);
+        } else if (!covered) {
+            actionBar(p, Component.translatable("bpla.shelter.none").withStyle(ChatFormatting.RED));
         }
+    }
+
+    private static void show(ServerPlayer p, Component c, int since) {
+        if (since >= BIG_HINT || OTHER_TITLE.contains(p.getUUID())) {
+            actionBar(p, c);
+            return;
+        }
+        boolean alone = since >= BIG_TITLE;                              // большая надпись отвисела — остаётся одна подсказка
+        if (alone) p.connection.send(new ClientboundSetTitlesAnimationPacket(0, 20, 10));
+        p.connection.send(new ClientboundSetSubtitleTextPacket(c));
+        if (alone) p.connection.send(new ClientboundSetTitleTextPacket(Component.empty()));
     }
 
     private static boolean roofed(ServerLevel level, ServerPlayer p) {

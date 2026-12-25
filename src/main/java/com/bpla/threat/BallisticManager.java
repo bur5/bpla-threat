@@ -89,6 +89,7 @@ public final class BallisticManager {
         }
         ThreatManager.monitor(server, Component.translatable("bpla.monitor.ballistic", ThreatManager.direction(bearing), cfg.ballisticWarningSeconds)
                 .withStyle(ChatFormatting.RED));
+        ShelterManager.announced(server);
         BplaStats.global().missiles += count;
         BplaThreat.LOG.info("[BAL] тревога баллистики: {} ракет, сирена отправлена {} игрокам", count, server.getPlayerList().getPlayerCount());
         return true;

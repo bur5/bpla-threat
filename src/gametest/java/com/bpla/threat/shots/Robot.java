@@ -10,6 +10,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -40,7 +41,7 @@ final class Robot {
         void run() throws Exception;
     }
 
-    /** Что услышал и увидел клиент: SOUND id источник x y z громкость | ESOUND id | STOP id | TITLE | BAR | CHAT. */
+    /** Что услышал и увидел клиент: SOUND id источник x y z громкость | ESOUND id | STOP id | TITLE (большая надпись) | SUB (под ней) | BAR (над панелью) | CHAT. */
     record Heard(long at, String kind, String text) {
     }
 
@@ -134,12 +135,17 @@ final class Robot {
 
     /** Наблюдатель в точку eye, взгляд на to; ждём, пока дорисуются чанки. */
     static void camera(ClientGameTestContext ctx, TestSingleplayerContext sp, Vec3 eye, Vec3 to) {
+        aim(ctx, sp, eye, to);
+        render(ctx, sp);
+        clearChat(ctx);                                                      // ответы на команды съёмки в кадре не нужны
+    }
+
+    /** То же, но не ждать чанки: место уже на экране, а сцена движется. */
+    static void aim(ClientGameTestContext ctx, TestSingleplayerContext sp, Vec3 eye, Vec3 to) {
         Vec3 d = to.subtract(eye);
         double yaw = Math.toDegrees(Math.atan2(-d.x, d.z)), pitch = -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
         sp.getServer().runCommand(String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", eye.x, eye.y - 1.62, eye.z, yaw, pitch));
         ctx.waitTicks(10);
-        render(ctx, sp);
-        clearChat(ctx);                                                      // ответы на команды съёмки в кадре не нужны
     }
 
     static void render(ClientGameTestContext ctx, TestSingleplayerContext sp) {
@@ -187,6 +193,8 @@ final class Robot {
             note("STOP", s.getName() + " " + s.getSource());
         } else if (msg instanceof ClientboundSetTitleTextPacket t) {
             note("TITLE", t.text().getString());
+        } else if (msg instanceof ClientboundSetSubtitleTextPacket t) {
+            note("SUB", t.text().getString());
         } else if (msg instanceof ClientboundSetActionBarTextPacket t) {
             note("BAR", t.text().getString());
         } else if (msg instanceof ClientboundSystemChatPacket t) {
@@ -205,11 +213,27 @@ final class Robot {
         return false;
     }
 
+    /** Последнее такое сообщение с момента since; null — не было. */
+    static String last(long since, String kind, String part) {
+        String s = null;
+        for (Heard h : HEARD) if (h.at >= since && h.kind.equals(kind) && h.text.contains(part)) s = h.text;
+        return s;
+    }
+
+    /** Сколько строк чата видит игрок в самом мелком окне (сообщения с момента since). */
+    static int chatLines(ClientGameTestContext ctx, long since) {
+        return ctx.computeOnClient(c -> {
+            int n = 0;
+            for (Heard h : HEARD) if (h.at >= since && h.kind.equals("CHAT")) n += c.font.split(net.minecraft.network.chat.Component.literal(h.text), 320).size();
+            return n;
+        });
+    }
+
     /** Непереведённые надписи: вместо текста игрок увидел бы ключ «bpla.что-то». */
     static List<String> rawKeys() {
         List<String> out = new ArrayList<>();
         for (Heard h : HEARD)
-            if ((h.kind.equals("CHAT") || h.kind.equals("TITLE") || h.kind.equals("BAR")) && h.text.matches(".*\\bbpla\\.[a-z_]+\\.[a-z0-9_.]+.*") && !out.contains(h.text)) out.add(h.text);
+            if (List.of("CHAT", "TITLE", "SUB", "BAR").contains(h.kind) && h.text.matches(".*\\bbpla\\.[a-z_]+\\.[a-z0-9_.]+.*") && !out.contains(h.text)) out.add(h.text);
         return out;
     }
 }

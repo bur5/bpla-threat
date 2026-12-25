@@ -1,8 +1,10 @@
 package com.bpla.threat;
 
+import com.bpla.threat.entity.BusEntity;
 import com.bpla.threat.entity.DroneEntity;
 import com.bpla.threat.entity.MissileEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -36,6 +38,7 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -218,11 +221,46 @@ public final class Restore {
         return be != null && s.be().equals(be.saveWithFullMetadata(level.registryAccess()));
     }
 
-    /** Здесь стоит игрок: блок вернём, когда он отойдёт, — иначе его замуровало бы в воронке. */
-    private static boolean playerIn(ServerLevel level, BlockPos p) {
-        AABB box = new AABB(p);
-        for (Player pl : level.players()) if (!pl.isSpectator() && pl.getBoundingBox().intersects(box)) return true;
-        return false;
+    /**
+     * Блок возвращается туда, где кто-то стоит. Раньше жителей, собак и коров, забредших в воронку, замуровывало, и они задыхались,
+     * а вокруг игрока смыкалась земля. Теперь тот, кому есть куда шагнуть, отходит (игрок — сам, блок его подождёт),
+     * а стоящего на дне воронки поднимает вместе с землёй.
+     *
+     * @return false — здесь игрок, блок вернём позже
+     */
+    private static boolean makeRoom(ServerLevel level, BlockPos p, BlockState state, Map<Long, Saved> pending) {
+        VoxelShape shape = state.getCollisionShape(level, p);
+        AABB solid = shape.isEmpty() ? null : shape.bounds().move(p);
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(p), x -> !x.isSpectator() && !(x instanceof BusEntity))) {
+            boolean player = e instanceof Player;
+            if (!player && (solid == null || e.isPassenger() || !e.getBoundingBox().intersects(solid))) continue;     // трава и цветы никому не мешают
+            Vec3 aside = stepAside(level, e, pending);
+            if (player && (solid == null || e.isPassenger() || aside != null)) return false;
+            if (aside != null) e.teleportTo(aside.x, aside.y, aside.z);
+            else lift(level, e, solid.maxY);
+        }
+        return true;
+    }
+
+    /** Свободная клетка рядом, на той же высоте, куда ничего не вернётся. На дне воронки таких нет. */
+    private static Vec3 stepAside(ServerLevel level, LivingEntity e, Map<Long, Saved> pending) {
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            BlockPos c = e.blockPosition().relative(d);
+            if (pending.containsKey(c.asLong()) || pending.containsKey(c.above().asLong())) continue;
+            Vec3 to = new Vec3(c.getX() + 0.5, e.getY(), c.getZ() + 0.5);
+            if (level.noCollision(e, e.getBoundingBox().move(to.subtract(e.position())))) return to;
+        }
+        return null;
+    }
+
+    /** Поставить на вернувшийся блок (или на первое свободное место над ним). */
+    private static void lift(ServerLevel level, LivingEntity e, double top) {
+        AABB box = e.getBoundingBox();
+        for (int k = 0; k < 24; k++, top = Math.floor(top) + 1) {
+            if (!level.noCollision(e, box.move(0, top - box.minY, 0))) continue;
+            e.teleportTo(e.getX(), top, e.getZ());
+            return;
+        }
     }
 
     // ================= Восстановление =================
@@ -264,14 +302,16 @@ public final class Restore {
             for (Long k : keys) {
                 if (budget <= 0) break;
                 BlockPos p = BlockPos.of(k);
-                if (!level.isLoaded(p) || playerIn(level, p)) continue; // чанк не загружен или тут стоит игрок — вернём позже
-                Saved s = map.remove(k);
-                budget--;
-                markDirty();
+                if (!level.isLoaded(p)) continue;                      // чанк не загружен — вернём позже
+                Saved s = map.get(k);
                 BlockState cur = level.getBlockState(p);
                 // вода и лава — свободное место, а затопленная ступенька или сундук — уже чья-то постройка
                 boolean fluid = !cur.getFluidState().isEmpty() && !cur.hasProperty(BlockStateProperties.WATERLOGGED);
                 boolean free = cur.isAir() || cur.getBlock() instanceof BaseFireBlock || cur.canBeReplaced() || fluid;
+                if (free && !makeRoom(level, p, s.state(), map)) continue;
+                map.remove(k);
+                budget--;
+                markDirty();
                 if (!free) { // игрок уже что-то поставил сюда (или осыпался песок) — блок не трогаем, а вещи из сундука отдаём
                     if (s.be() != null && !sameContents(level, p, s)) spill(level, p, s);
                     continue;

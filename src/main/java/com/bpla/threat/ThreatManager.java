@@ -146,6 +146,7 @@ public class ThreatManager {
         broadcast(server, Component.translatable("bpla.alert.chat", cfg.warningSeconds).withStyle(ChatFormatting.RED));
         monitor(server, Component.translatable(kind == Kind.BIG ? "bpla.monitor.group_big" : "bpla.monitor.group",
                 direction(bearing), randomTargetName(server)));
+        ShelterManager.announced(server);
         BplaStats.onAlertStarted(server);
         return true;
     }
@@ -478,6 +479,7 @@ public class ThreatManager {
     }
 
     public static void title(ServerPlayer p, Component title, Component subtitle) {
+        ShelterManager.otherTitle(p);
         p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
         p.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
         p.connection.send(new ClientboundSetTitleTextPacket(title));

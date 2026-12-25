@@ -578,7 +578,7 @@ public final class TccRaids {
                 continue;
             }
             double dist = p.distanceTo(t);
-            if (en.getValue().raidId == PATROL_RAID && ++en.getValue().ticks > 200) {   // патруль: не вырвался — увозят
+            if (en.getValue().raidId == PATROL_RAID && ++en.getValue().ticks > (CampWorld.isBuilding() ? 1400 : 200)) {   // патруль: не вырвался — увозят
                 taken.add(p);
                 continue;
             }
@@ -770,8 +770,14 @@ public final class TccRaids {
             level.playSound(null, bus.getX(), bus.getY(), bus.getZ(), SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.NEUTRAL, 3f, 0.6f);
             BplaThreat.LOG.info("[TCC] bus parked at {}", bus.blockPosition().toShortString());
         } else if (r.phase == Phase.LEAVING) {
-            finish(r, bus);
+            if (waitsForCamp(r)) BplaThreat.LOG.info("[TCC] bus waits for the camp to be built");
+            else finish(r, bus);
         }
+    }
+
+    /** Игрока уже привезли, а учебка ещё строится: бус ждёт на дороге. Иначе остаток достраивался бы за один такт и сервер замирал бы на секунды. */
+    private static boolean waitsForCamp(Raid r) {
+        return !r.playersInBus.isEmpty() && CampWorld.isBuilding();
     }
 
     private static void setPhase(Raid r, Phase p) {
@@ -870,7 +876,7 @@ public final class TccRaids {
                 }
             }
             case LEAVING -> {
-                if (now - r.phaseStart > 20 * 60) finish(r, bus);
+                if (now - r.phaseStart > 20 * 60 || bus.arrived() && !waitsForCamp(r)) finish(r, bus);
             }
         }
     }

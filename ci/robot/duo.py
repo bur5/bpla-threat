@@ -221,7 +221,7 @@ os.chdir(ROOT)
 (ROOT / "run/config/bpla_threat.json").write_text(json.dumps({
     "debug": True, "randomEnabled": False, "ballisticRandom": False, "tccEnabled": False, "concertRandomChancePerDay": 0,
     "concertSongsMin": 2, "concertSongsMax": 2, "concertEncore": False, "villageSheltersEnabled": False, "villageShelterBigChance": 1,
-    "ballisticWarningSeconds": 8}))
+    "ballisticWarningSeconds": 8, "wantedDays": 0.01}))
 
 srv = Server()
 A, B = Bot("a", 4101, 101), Bot("b", 4102, 102)
@@ -281,21 +281,64 @@ def perf(label):
     return (t, int(m.group(1)), *map(float, m.groups()[1:]))
 
 
-def camp_build():
-    """Первая облава в мире строит учебку прямо во время игры. Игроки не должны этого замечать: 20 тактов в секунду и без рывков."""
+def first_raid():
+    """Самая первая облава в мире, и игрока хватают сразу — короче дороги в учебку не бывает. Учебка строится прямо во время облавы.
+
+    Игроки не должны заметить ни стройку, ни приезд: 20 тактов в секунду и без рывков. А чтобы проверить и медленный компьютер, где стройка
+    не успевает, всю дорогу начинаем её заново: бус обязан подождать, а не достраивать учебку за один такт."""
+    srv.send("bpla difficulty easy")                               # самая маленькая облава
+    srv.send("clear RobotB")
+    srv.send("gamemode survival RobotB")
     perf("calm")
     time.sleep(6)
     calm = perf("calm")
-    at, rows, done = srv.mark(), [], None
-    srv.send("bpla camp build")                                    # так же, как в начале облавы
-    while not done and len(rows) < 50:
-        done = srv.wait(r"\[CAMP\] built", 3, at)                  # замер помнит 200 тактов (10 с) — спрашиваем чаще, чтобы не потерять ни одного
-        rows.append(perf("build"))
-    ticks, took = sum(r[1] for r in rows), rows[-1][0] - calm[0]
-    mean, worst = sum(r[1] * r[2] for r in rows) / ticks, max(r[4] for r in rows)
+    marks = {"built": r"\[CAMP\] built", "parked": "bus parked at", "check": "document check of RobotB", "passed": "RobotB passed the document check",
+             "caught": "player RobotB detained", "in_bus": "RobotB put into the bus", "leaving": "bus leaving", "waits": "bus waits for the camp",
+             "arrived": "player RobotB brought to camp"}
+    at, t0, seen, rows = srv.mark(), time.time(), {}, []
+    srv.send(f"execute positioned {VX} 64 {VZ} run bpla tcc raid")
+    while time.time() - t0 < 240 and time.time() < seen.get("arrived", time.time()) + 8:
+        text = srv.text(at)
+        for k, rx in marks.items():
+            if k not in seen and re.search(rx, text):
+                seen[k] = time.time()
+        srv.send("kill @e[type=minecraft:iron_golem]")             # голем отбил бы облаву
+        if "parked" in seen and "check" not in seen:               # игрок стоит прямо там, где они выходят, и не сопротивляется
+            srv.send("execute as RobotB at @e[type=bpla_threat:tcc,limit=1] run tp @s ~ ~ ~")
+        if "passed" in seen and "caught" not in seen:              # документы иногда оказываются в порядке — тогда игрок задирается сам
+            srv.send("execute as @e[type=bpla_threat:tcc,limit=1] run damage @s 1 minecraft:player_attack by RobotB")
+        if "leaving" in seen and "arrived" not in seen and time.time() - seen["leaving"] < 10:
+            srv.send("bpla camp build")
+            time.sleep(0.2)
+        if not rows or time.time() - rows[-1][0] > 2:              # замер помнит 200 тактов (10 с) — спрашиваем чаще, чтобы не потерять ни одного
+            rows.append(perf("raid"))
+    log = srv.text(at)
+    say("облава по секундам: " + ", ".join(f"{k} {v - t0:.0f}" for k, v in sorted(seen.items(), key=lambda e: e[1])))
+    if "built" not in seen or "arrived" not in seen:
+        raise RuntimeError(f"облава не дошла до конца: {seen}")
+
+    def smooth(part):
+        """Замеры → тактов в секунду, такт в среднем, самый долгий такт. Время считаем от предыдущего замера."""
+        k = rows.index(part[0])
+        ticks = sum(r[1] for r in part)
+        return ticks / (part[-1][0] - (rows[k - 1][0] if k else calm[0])), sum(r[1] * r[2] for r in part) / ticks, max(r[4] for r in part)
+
     # пороги — из самой игры, а не из прошлых прогонов: полная скорость — 20 тактов в секунду, рывок в полсекунды уже виден
-    check("camp_build_smooth", done and ticks / took >= 19 and worst < 500, f"учебка построена за {took:.0f} с, сервер держал {ticks / took:.1f} такта в секунду из 20; "
-          f"такт в среднем {mean:.0f} мс (до стройки {calm[2]:.0f}), самый долгий {worst:.0f} мс (до стройки {calm[4]:.0f})")
+    end = next(i for i, r in enumerate(rows) if r[0] >= seen["built"])
+    tps, mean, worst = smooth(rows[:end + 1])
+    took, road = seen["built"] - t0, seen.get("waits", seen["arrived"]) - t0
+    check("camp_build_smooth", tps >= 19 and worst < 500 and took < road - 10, f"учебка построена за {took:.0f} с от начала облавы, а самый быстрый игрок доезжает за {road:.0f} с; "
+          f"сервер держал {tps:.1f} такта в секунду из 20, такт в среднем {mean:.0f} мс (до облавы {calm[2]:.0f}), самый долгий {worst:.0f} мс (до облавы {calm[4]:.0f})")
+    tps, mean, worst = smooth([r for r in rows if r[0] > seen["leaving"]])
+    late = "Can't keep up" in log
+    check("first_raid", "waits" in seen and tps >= 19 and worst < 500 and not late,
+          f"учебка к приезду не готова: бус подождал {'waits' in seen} ({seen['arrived'] - seen.get('waits', seen['arrived']):.0f} с); от отъезда до учебки и ещё 8 с — {tps:.1f} такта в секунду, "
+          f"самый долгий такт {worst:.0f} мс; «Can't keep up» за всю облаву: {'есть' if late else 'нет'}")
+    B.hear(seen["arrived"] - 5, "CHAT", "камеру схову", 40)
+    srv.send("execute as RobotB at @s run bpla camp escape")
+    B.until(lambda s: s.get("dim") == "minecraft:overworld", 20)
+    srv.send("gamemode creative RobotB")
+    srv.send("bpla difficulty normal")
 
 
 def molotov():
@@ -401,30 +444,37 @@ def concert_shelter():
 
 
 def alarm_two():
-    """Боевая тревога: оба получают сирену, надпись и подсказку про укрытие."""
+    """Боевая тревога: оба получают сирену, надпись и подсказку про укрытие — сначала крупно, а когда погаснет чат, над панелью."""
     t0 = time.time()
     A.do("cmd bpla start small")
-    got = {b.name: [bool(b.hear(t0, "ESOUND", "alert.siren", 5)), bool(b.hear(t0, "TITLE", "УГРОЗА БПЛА", 3)), bool(b.hear(t0, "BAR", "крыт", 5))] for b in (A, B)}
-    time.sleep(1)
+    got = {b.name: [bool(b.hear(t0, "ESOUND", "alert.siren", 5)), bool(b.hear(t0, "TITLE", "УГРОЗА БПЛА", 3)), bool(b.hear(t0, "SUB", "крыт", 2))] for b in (A, B)}
+    time.sleep(max(0, t0 + 2.5 - time.time()))
     A.do("shot 08_alarm_two")
+    time.sleep(max(0, t0 + 6 - time.time()))                       # надпись уже погасла, чат ещё висит
+    A.do("shot 08_alarm_two_later")
+    time.sleep(max(0, t0 + 10.5 - time.time()))
+    for b in (A, B):
+        got[b.name].append(not b.events(t0, "BAR", "крыт")[:1] or b.events(t0, "BAR", "крыт")[0][0] > t0 + 9)
+        got[b.name].append(bool(b.hear(t0 + 10, "BAR", "крыт", 3)))
     t1 = time.time()
     srv.send("bpla stop")
     clear = [bool(b.hear(t1, "ESOUND", "alert.clear", 5)) for b in (A, B)]
-    check("alarm_two", all(all(v) for v in got.values()) and all(clear), f"сирена, надпись, подсказка: {got}; отбой {clear}")
+    check("alarm_two", all(all(v) for v in got.values()) and all(clear), f"сирена, надпись, подсказка сразу и крупно, под чатом её нет, через 10 с она над панелью: {got}; отбой {clear}")
 
 
 def ballistic_two():
-    """Баллистика: своя сирена и надпись у обоих, названия ракет — на языке игрока, прилёты сосчитаны, отбой."""
+    """Баллистика: своя сирена, надпись и подсказка про укрытие у обоих, названия ракет — на языке игрока, прилёты сосчитаны, отбой."""
+    A.do("clear")                                                  # в игре между тревогами проходят минуты, а не секунды: старый чат давно погас
     t0 = time.time()
     A.do("cmd bpla ballistic 2 kinzhal")
-    time.sleep(1.5)
+    time.sleep(max(0, t0 + 2.5 - time.time()))
     A.do("shot 08_ballistic")
-    got = {b.name: [bool(b.hear(t0, "ESOUND", "ballistic.siren", 5)), bool(b.hear(t0, "TITLE", "БАЛЛИСТИКА", 3)), bool(b.hear(t0, "CHAT", "Отбой баллистической", 40)),
-                    bool(b.hear(t0, "CHAT", "прилётов — 2", 1))] for b in (A, B)}
+    got = {b.name: [bool(b.hear(t0, "ESOUND", "ballistic.siren", 5)), bool(b.hear(t0, "TITLE", "БАЛЛИСТИКА", 3)), bool(b.hear(t0, "SUB", "крыт", 1)),
+                    bool(b.hear(t0, "CHAT", "Отбой баллистической", 40)), bool(b.hear(t0, "CHAT", "прилётов — 2", 1))] for b in (A, B)}
     named = [b.events(t0, "CHAT", "Пуски:") for b in (A, B)]
     names = [n[0][2] if n else None for n in named]
     check("ballistic_two", all(all(v) for v in got.values()) and all(n and n.endswith("Пуски: Кинжал ×2") for n in names),
-          f"сирена, надпись, отбой, два прилёта: {got}; что написано игрокам: {names}")
+          f"сирена, надпись, подсказка, отбой, два прилёта: {got}; что написано игрокам: {names}")
     srv.send("bpla restore")                                       # дальше сценарии идут на целой площадке
     time.sleep(5)
 
@@ -664,7 +714,7 @@ def load():
 
 try:
     part("two_players", two_players)
-    part("camp_build", camp_build)
+    part("first_raid", first_raid)
     part("molotov", molotov)
     part("concert", concert)
     part("concert_shelter", concert_shelter)

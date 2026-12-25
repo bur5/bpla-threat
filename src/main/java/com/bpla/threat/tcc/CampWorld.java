@@ -14,9 +14,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -188,7 +191,7 @@ public final class CampWorld {
         queue = new ArrayList<>();
         for (int cx = OX >> 4; cx <= (OX + m.w - 1) >> 4; cx++)
             for (int cz = OZ >> 4; cz <= (OZ + m.d - 1) >> 4; cz++) queue.add(new long[]{cx, cz});
-        done = 0;
+        done = waited = 0;
         credit = 0;
         building = true;
         built = false;
@@ -208,7 +211,7 @@ public final class CampWorld {
         after = null;
     }
 
-    /** Достроить всё сразу (если игрока уже везут, а лагерь не готов). */
+    /** Достроить всё сразу, одним тактом. Сервер при этом замирает, поэтому только на крайний случай: облава ждёт готовой учебки (TccRaids.waitsForCamp). */
     public static void finishNow(MinecraftServer server) {
         while (building) step(server, 64);
     }
@@ -220,15 +223,39 @@ public final class CampWorld {
      */
     private static final long TICK_GOAL = 40_000_000L, SHARE_MIN = 3_000_000L, SHARE_MAX = 20_000_000L;
     private static long credit;
+    /**
+     * Землю и лес под ближайшие AHEAD чанков просим у игры заранее: она готовит их в фоновых потоках, а стройке остаётся поставить блоки.
+     * Просьба заодно держит чанки в памяти и сама гаснет через 15 секунд. Без неё между порциями выгружались и чанк, и сотни
+     * заготовок вокруг него, на каждую следующую порцию игра собирала их заново — и плавная стройка тянулась почти две минуты.
+     */
+    private static final int AHEAD = 32, WAIT_MAX = 200;
+    private static int waited;
 
     public static void tick(MinecraftServer server) {
         if (!building) return;
-        credit += Math.clamp(TICK_GOAL - com.bpla.threat.Perf.spent(), SHARE_MIN, SHARE_MAX);
-        while (building && credit > 0) {
+        credit = Math.min(SHARE_MAX, credit + Math.clamp(TICK_GOAL - com.bpla.threat.Perf.spent(), SHARE_MIN, SHARE_MAX));
+        while (building && credit > 0 && ready(level(server))) {
             long t = System.nanoTime();
             step(server, 1);
             credit -= System.nanoTime() - t;
         }
+    }
+
+    /** Готовы ли следующий чанк и соседи вокруг него: блоки у края цепляются за соседние, и недостающих соседей игра собирала бы прямо в такте. */
+    private static boolean ready(ServerLevel level) {
+        if (level == null || ++waited > WAIT_MAX) {                    // фоновые потоки не справились за 10 с — этот чанк достаём сами
+            waited = 0;
+            return true;
+        }
+        ServerChunkCache chunks = level.getChunkSource();
+        for (int k = done; k < Math.min(done + AHEAD, queue.size()); k++) {
+            chunks.addTicketWithRadius(TicketType.PORTAL, new ChunkPos((int) queue.get(k)[0], (int) queue.get(k)[1]), 1);
+        }
+        int cx = (int) queue.get(done)[0], cz = (int) queue.get(done)[1];
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++) if (chunks.getChunkNow(cx + dx, cz + dz) == null) return false;
+        waited = 0;
+        return true;
     }
 
     private static void step(MinecraftServer server, int chunks) {
