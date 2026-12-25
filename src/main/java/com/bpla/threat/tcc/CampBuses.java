@@ -53,6 +53,11 @@ public final class CampBuses {
     public static void reset(ServerLevel level) {
         for (BusEntity b : level.getEntitiesOfClass(BusEntity.class, CampWorld.bounds().inflate(64), e -> true)) b.discard();
         BUSES.clear();
+        // сервер остановили, пока ворота были открыты: список снятых прутьев не сохраняется — ставим их по чертежу
+        if (GATE_SAVE.isEmpty()) {
+            for (String g : new String[]{"inner", "outer"})
+                for (JsonElement e : CampWorld.layout().getAsJsonObject("gates").getAsJsonArray(g)) TccCamp.restoreCell(level, e.getAsJsonArray());
+        }
         JsonArray bays = CampWorld.layout().getAsJsonObject("bus").getAsJsonArray("bays");
         for (int i = 0; i < bays.size(); i++) {
             Bus b = new Bus();
@@ -322,6 +327,21 @@ public final class CampBuses {
         openGates(level, 20);
         p.startRiding(bus, true, true);
         p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 600, 0, false, false));
+    }
+
+    /** Поездка в учебку сорвалась: высадить игрока и забыть бус, который его вёз. */
+    static void dropArrival(ServerLevel level, ServerPlayer p) {
+        p.stopRiding();
+        p.removeEffect(MobEffects.INVISIBILITY);
+        for (Bus b : new ArrayList<>(BUSES)) {
+            if (b.state != State.ARRIVING || !p.getUUID().equals(b.arriving)) continue;
+            BusEntity e = entity(level, b);
+            if (e != null) {
+                e.ejectPassengers();
+                e.discard();
+            }
+            BUSES.remove(b);
+        }
     }
 
     /** Приехавший бус уехал — убрать его из списка (бусы-«гости» не возвращаются в бокс). */

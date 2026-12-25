@@ -111,7 +111,7 @@ public class BplaThreat implements ModInitializer {
             BplaStats.save();
             // Restore и TccStore больше не пишут свои файлы здесь: их данные (BplaSavedData) запишет
             // штатное сохранение мира сразу после этого события — и при каждом автосохранении.
-            com.bpla.threat.maidan.MaidanFar.save(server);
+            com.bpla.threat.maidan.MaidanFar.beforeStop();
             com.bpla.threat.tcc.TccRaids.reset();
             com.bpla.threat.concert.Concert.reset();          // стоп концерта + сброс счётчиков дней
             ThreatManager.reset();
@@ -123,6 +123,7 @@ public class BplaThreat implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             // мир уже сохранён — очищаем память, чтобы в одиночной игре данные не перетекли в другой мир
             Restore.clear();
+            com.bpla.threat.maidan.MaidanFar.clear();
             com.bpla.threat.tcc.TccStore.clear();
             AirDefense.clearIndex();
         });
@@ -154,6 +155,8 @@ public class BplaThreat implements ModInitializer {
                 (player, world, hand, entity, hit) -> com.bpla.threat.tcc.TccReturn.onUseEntity(player, world, hand, entity));
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) -> BplaCommands.register(dispatcher));
 
+        if (java.nio.file.Files.exists(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("bpla_selftest.flag")))
+            com.bpla.threat.tcc.SelfTest.register();                                              // только CI
         LOG.info("BPLA Threat loaded");
     }
 }

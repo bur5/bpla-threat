@@ -150,6 +150,17 @@ public final class TccRaids {
     // Запросы от сущностей
     // ======================================================================
 
+    /** Жители в бусе текущей облавы (в мире их уже нет) — для сохранения на случай падения сервера. */
+    static List<TccStore.Taken> heldVillagers() {
+        return raid == null ? List.of() : raid.villagersTaken;
+    }
+
+    /** Для автотеста: облава с одним жителем в бусе (null — убрать). */
+    static void testHold(ServerLevel level, TccStore.Taken t) {
+        raid = level == null ? null : new Raid(1, level, Vec3.atCenterOf(t.home()), List.of());
+        if (raid != null) raid.villagersTaken.add(t);
+    }
+
     public static boolean isActive(long id) {
         return raid != null && raid.id == id;
     }
@@ -427,8 +438,10 @@ public final class TccRaids {
             t.nextCapture = level.getGameTime() + 500 + ThreadLocalRandom.current().nextInt(600);
             if (v instanceof Leashable l) l.removeLeash();
             CompoundTag tag = saveEntity(level, v);
-            if (tag != null) r.villagersTaken.add(new TccStore.Taken(level.dimension().identifier().toString(), tag, v.blockPosition(), 0));
+            if (tag == null) return;                           // не записался (существо из мода) — отпускаем, а не стираем
+            r.villagersTaken.add(new TccStore.Taken(level.dimension().identifier().toString(), tag, v.blockPosition(), 0));
             v.discard();
+            TccStore.markDirty();
             r.taken++;
             r.claims.remove(v.getUUID());
             broadcast(r, Component.translatable("bpla.tcc.taken", r.taken, r.quota).withStyle(ChatFormatting.GOLD), 96);
@@ -539,7 +552,7 @@ public final class TccRaids {
     private static void putInBus(Raid r, BusEntity bus, ServerPlayer p) {
         p.stopRiding();
         p.startRiding(bus, true, true);
-        p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 20 * 60 * 10, 0, false, false));
+        p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 100, 0, false, false));   // продлевает keepPlayersInBus
         if (!r.playersInBus.contains(p.getUUID())) r.playersInBus.add(p.getUUID());
     }
 
@@ -938,7 +951,7 @@ public final class TccRaids {
             }
             if (p.getVehicle() != bus) p.startRiding(bus, true, true);
             if (p.tickCount % 40 == 0) {
-                p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 20 * 60, 0, false, false));
+                p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 100, 0, false, false));   // вышел из игры — не останется невидимкой
                 p.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable("bpla.tcc.in_bus").withStyle(ChatFormatting.GRAY)));
             }
         }
@@ -1005,7 +1018,9 @@ public final class TccRaids {
     private static void finish(Raid r, BusEntity bus) {
         ServerLevel level = r.level;
         Vec3 end = bus.position();
+        int taken = r.villagersTaken.size();
         for (TccStore.Taken tk : r.villagersTaken) TccStore.addTaken(level.getServer(), tk);
+        r.villagersTaken.clear();                              // уже в TccStore: сбой ниже не должен вернуть их второй раз
         for (UUID u : new ArrayList<>(r.playersInBus)) {
             ServerPlayer p = level.getServer().getPlayerList().getPlayer(u);
             if (p != null) TccCamp.receive(p, end, BlockPos.containing(r.center));
@@ -1014,7 +1029,7 @@ public final class TccRaids {
         bus.ejectPassengers();
         bus.discard();
         end(r);
-        BplaThreat.LOG.info("[TCC] raid finished, villagers taken={}", r.villagersTaken.size());
+        BplaThreat.LOG.info("[TCC] raid finished, villagers taken={}", taken);
     }
 
     private static void end(Raid r) {
@@ -1033,8 +1048,10 @@ public final class TccRaids {
             t.discard();
         }
         BusEntity bus = bus(r);
-        Vec3 out = bus != null ? bus.door() : r.center;
-        for (TccStore.Taken tk : r.villagersTaken) spawnFromTag(level, tk.tag(), out);
+        // буса нет — выпускаем там, где жителя сажали: r.center — среднее по высоте, это может быть внутри холма
+        for (TccStore.Taken tk : r.villagersTaken)
+            spawnFromTag(level, tk.tag(), bus != null ? bus.door() : Vec3.atBottomCenterOf(tk.home()));
+        r.villagersTaken.clear();
         for (UUID u : new ArrayList<>(r.playersInBus)) {
             ServerPlayer p = level.getServer().getPlayerList().getPlayer(u);
             if (p == null) continue;

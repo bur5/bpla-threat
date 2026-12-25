@@ -38,6 +38,8 @@ public final class TccStore {
 
     private static final List<Taken> TAKEN = new ArrayList<>();
     private static final Map<String, Long> COOLDOWN = new HashMap<>();
+    /** returnAt жителя, которого облава не довезла из-за падения сервера: вернуть сразу и без перемен. */
+    private static final long RESCUED = -1;
     /** Команда /bpla tcc return: вернуть без ожидания игрока рядом. */
     private static boolean forceNow;
 
@@ -104,6 +106,14 @@ public final class TccStore {
                 continue;
             }
             if (!level.isLoaded(t.home())) continue;
+            if (t.returnAt() == RESCUED) {
+                BlockPos h = t.home();
+                TccRaids.spawnFromTag(level, t.tag(), new net.minecraft.world.phys.Vec3(h.getX() + 0.5, h.getY(), h.getZ() + 0.5));
+                it.remove();
+                markDirty();
+                BplaThreat.LOG.info("[TCC] житель из прерванной облавы вернулся в {}", h.toShortString());
+                continue;
+            }
             if (!forceNow && level.getNearestPlayer(t.home().getX(), t.home().getY(), t.home().getZ(), 96, false) == null) continue;
             if (TccReturn.bringBack(level, t)) {
                 it.remove();
@@ -153,6 +163,15 @@ public final class TccStore {
             c.putLong("at", t.returnAt());
             list.add(c);
         }
+        // жители, которые прямо сейчас сидят в бусе облавы: из мира их уже убрали. Если сервер упадёт, они вернутся как были
+        for (Taken t : TccRaids.heldVillagers()) {
+            CompoundTag c = new CompoundTag();
+            c.putString("dim", t.dim());
+            c.put("e", t.tag());
+            c.putLong("home", t.home().asLong());
+            c.putLong("at", RESCUED);
+            list.add(c);
+        }
         root.put("taken", list);
         CompoundTag cd = new CompoundTag();
         for (Map.Entry<String, Long> e : COOLDOWN.entrySet()) cd.putLong(e.getKey(), e.getValue());
@@ -179,17 +198,21 @@ public final class TccStore {
                     BplaThreat.LOG.info("[TCC] старый bpla_tcc.dat перенесён в данные мира");
                 }
             }
-            for (var tag : root.getListOrEmpty("taken")) {
-                if (!(tag instanceof CompoundTag c)) continue;
-                TAKEN.add(new Taken(c.getStringOr("dim", "minecraft:overworld"), c.getCompoundOrEmpty("e"),
-                        BlockPos.of(c.getLongOr("home", 0L)), c.getLongOr("at", 0L)));
-            }
-            CompoundTag cd = root.getCompoundOrEmpty("cooldown");
-            for (String k : cd.keySet()) COOLDOWN.put(k, cd.getLongOr(k, 0L));
+            read(root);
         } catch (Exception e) {
             BplaThreat.LOG.warn("Не удалось прочитать данные ТЦК: {}", e.toString());
         }
         TccCamp.load(server, root);
+    }
+
+    static void read(CompoundTag root) {
+        for (var tag : root.getListOrEmpty("taken")) {
+            if (!(tag instanceof CompoundTag c)) continue;
+            TAKEN.add(new Taken(c.getStringOr("dim", "minecraft:overworld"), c.getCompoundOrEmpty("e"),
+                    BlockPos.of(c.getLongOr("home", 0L)), c.getLongOr("at", 0L)));
+        }
+        CompoundTag cd = root.getCompoundOrEmpty("cooldown");
+        for (String k : cd.keySet()) COOLDOWN.put(k, cd.getLongOr(k, 0L));
     }
 
     /** Остановка сервера: данные уже записаны вместе с миром — очищаем память. */

@@ -67,6 +67,13 @@ public final class MaidanLife {
     public static void reset() {
         PENDING.clear();
         FOUND_MAIDAN.clear();
+        // одиночная игра: иначе гимн из прошлого мира «звучит» в новом (выкрики и музыка молчат до 40 минут),
+        // а список хора держит в памяти весь закрытый мир
+        choir = new ArrayList<>();
+        anthemCenter = null;
+        anthemEnd = -1;
+        lastAnthemTick = -1_000_000;
+        chantTimer = 0;
     }
 
     public static void tick(MinecraftServer server) {
