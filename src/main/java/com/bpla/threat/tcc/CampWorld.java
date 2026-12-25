@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.HangingEntity;
@@ -33,6 +34,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Учебный центр: своё измерение (плоская земля, лес), шаблон training_camp.bin и метки training_camp.json.
@@ -49,7 +51,9 @@ public final class CampWorld {
     private static MaidanData data;
     public static int ground, oy;
 
-    /** Ход постройки: список чанков (cx, cz), сколько уже готово. */
+    /** Чертёж читается с полсекунды, поэтому в фоне: иначе начало первой облавы дёргало бы сервер. */
+    private static CompletableFuture<MaidanData> blueprint;
+    /** Ход постройки: список чанков (cx, cz), сколько уже готово; null — чертёж ещё читается. */
     private static List<long[]> queue;
     private static int done;
     private static boolean building, built;
@@ -189,17 +193,22 @@ public final class CampWorld {
             BplaThreat.LOG.error("[CAMP] dimension bpla_threat:training_camp is missing");
             return;
         }
-        MaidanData m = data();
         com.bpla.threat.Restore.forgetEntities(KEY);                  // погибшее в обстреле появится вместе с новой постройкой
-        queue = new ArrayList<>();
-        for (int cx = OX >> 4; cx <= (OX + m.w - 1) >> 4; cx++)
-            for (int cz = OZ >> 4; cz <= (OZ + m.d - 1) >> 4; cz++) queue.add(new long[]{cx, cz});
+        blueprint = CompletableFuture.supplyAsync(CampWorld::data, Util.backgroundExecutor());
+        queue = null;
         done = waited = 0;
         credit = 0;
         building = true;
         built = false;
         generation++;
         after = then;
+    }
+
+    private static void plan() {
+        MaidanData m = data();
+        queue = new ArrayList<>();
+        for (int cx = OX >> 4; cx <= (OX + m.w - 1) >> 4; cx++)
+            for (int cz = OZ >> 4; cz <= (OZ + m.d - 1) >> 4; cz++) queue.add(new long[]{cx, cz});
         BplaThreat.LOG.info("[CAMP] building {} chunks", queue.size());
     }
 
@@ -236,6 +245,10 @@ public final class CampWorld {
 
     public static void tick(MinecraftServer server) {
         if (!building) return;
+        if (queue == null) {
+            if (blueprint.isDone()) plan();
+            return;
+        }
         credit = Math.min(SHARE_MAX, credit + Math.clamp(TICK_GOAL - com.bpla.threat.Perf.spent(), SHARE_MIN, SHARE_MAX));
         while (building && credit > 0 && ready(level(server))) {
             long t = System.nanoTime();
@@ -264,10 +277,11 @@ public final class CampWorld {
 
     private static void step(MinecraftServer server, int chunks) {
         ServerLevel level = level(server);
-        if (level == null || queue == null) {
+        if (level == null) {
             building = false;
             return;
         }
+        if (queue == null) plan();
         MaidanData m = data();
         RandomSource rnd = RandomSource.create(1991L + done);         // у каждой порции своё начало, иначе в сундуках повторялась бы добыча
         for (int k = 0; k < chunks && done < queue.size(); k++, done++) {

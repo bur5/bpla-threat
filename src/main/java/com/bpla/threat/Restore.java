@@ -386,7 +386,13 @@ public final class Restore {
     public static void restoreNow() {
         lastExplosionTick = -1_000_000;
         nextPass = 0;
-        restoring = true;
+        restoring = pendingBlocks() + pendingEntities() > 0;           // нечего возвращать — иначе следующая воронка заросла бы в тот же миг
+    }
+
+    /** Здесь был блок, и он ещё вернётся. */
+    public static boolean pending(ServerLevel level, BlockPos p) {
+        Map<Long, Saved> map = BLOCKS.get(level.dimension());
+        return map != null && map.containsKey(p.asLong());
     }
 
     // ================= Сохранение между перезапусками =================

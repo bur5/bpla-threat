@@ -6,6 +6,7 @@
 - Escaping from the training camp no longer puts you inside bedrock when your home chunk is unloaded.
 - Players who were offline during the camp strike keep their belongings and game mode.
 - Logging out in the van on the way to the camp no longer breaks the session.
+- Passengers of the van no longer lose health when it drives through trees.
 - Items from a destroyed chest are dropped nearby if something else now stands in its place; a second hit no longer deletes them.
 - Blocks are no longer restored on top of a player or over your waterlogged blocks.
 - After a server crash the outer part of the Maidan is not placed again over player builds.
@@ -14,6 +15,8 @@
 - Molotov cocktails respect spawn protection and adventure mode.
 - Camp gates close again after a server restart.
 - Belongings stored in the training camp survive a server crash right after the player logs out.
+- `/bpla restore` with nothing to restore no longer makes the next crater heal instantly.
+- Villagers no longer crowd in a corner of the shelter when there is a crater in front of the exit; they wait in their seats until it is restored.
 - Players who come back after the camp strike always share the same fate; it used to depend on how fast their computer loaded the world.
 - Raid drones no longer hang motionless at the edge of the simulated area and keep the alert running.
 - Building the training camp during the first draft raid no longer slows the server down; if it is not ready when the van arrives, the van waits.

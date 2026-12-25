@@ -474,7 +474,7 @@ final class RobotSolo {
         int stayed = n[0], seconds = n[2] / 20;
         String why = stayed == 0 ? "" : " (" + server.computeOnServer(s -> trapped(s, big)) + ")";
         if (stayed > 0) {
-            Robot.camera(ctx, sp, plan(big, 4.6, -7.1, 9), plan(big, 2.5, -8.5, 11));
+            Robot.camera(ctx, sp, plan(big, 4.6, -7.1, 6.4), plan(big, 12, -8.6, 10.6));
             Robot.shot(ctx, "04_waiting_below");
         }
         // --- воронка зарастает, а на дне стоят люди: четверо жителей и сам игрок
@@ -570,7 +570,7 @@ final class RobotSolo {
             int want = 4 - i / 20;                                           // четверо, а не дождались — трое, потом двое
             server.runOnServer(s -> {
                 for (Shelter x : VillageShelters.all())
-                    if (s.overworld().getEntitiesOfClass(Villager.class, new AABB(x.entrance).inflate(7, 3, 7), v -> !VillageShelters.inside(v)).size() >= want) at[0] = x;
+                    if (s.overworld().getEntitiesOfClass(Villager.class, new AABB(x.entrance).inflate(7, 3, 7), v -> v.getY() > x.entrance.getY() - 1.5).size() >= want) at[0] = x;
             });
         }
         if (at[0] == null) at[0] = big(server);

@@ -128,6 +128,9 @@ public class BplaThreat implements ModInitializer {
             AirDefense.clearIndex();
         });
         AirDefense.registerIndex();
+        // бус едет напрямик через лес: пассажир «задыхался» в каждом дереве на пути и терял здоровье
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+                !(entity.getVehicle() instanceof com.bpla.threat.entity.BusEntity && source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity instanceof ServerPlayer p) {
                 ThreatManager.onPlayerDeath(p);

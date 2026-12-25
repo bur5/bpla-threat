@@ -2,6 +2,7 @@ package com.bpla.threat.shelter;
 
 import com.bpla.threat.BplaConfig;
 import com.bpla.threat.BplaThreat;
+import com.bpla.threat.Restore;
 import com.bpla.threat.ShelterManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -148,7 +149,9 @@ public final class ShelterEvacuation {
                 continue;
             }
             g.lost = 0;
-            if (alert || drill || g.shelter == concertAt) {
+            // перед входом воронка — выйти некуда: сидят на местах, пока она не зарастёт. Раньше толпились в углу зала лицом к стене:
+            // ближе всего к «входу» на дне воронки именно там
+            if (alert || drill || g.shelter == concertAt || Restore.pending(g.level, g.shelter.entrance.below())) {
                 g.leaveAt = -1;
                 if (stuck(g, v, now)) {
                     AT_HOME.add(en.getKey());

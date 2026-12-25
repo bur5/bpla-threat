@@ -391,6 +391,7 @@ def molotov():
         m = srv.ask(f"execute positioned {s['x']:.0f} {s['y']:.0f} {s['z']:.0f} run fill ~-10 ~-8 ~-4 ~10 ~6 ~16 minecraft:air replace minecraft:fire", r"filled (\d+) block|No blocks were filled")
         burnt.append((int(m.group(1) or 0) if m else -1, s["items"].get("bpla_threat:molotov", 0)))
     srv.send("gamemode creative RobotB")
+    time.sleep(2)                                                  # дальше друг выходит из игры: команда должна успеть дойти
     check("molotov_spawn", burnt[0][0] == 0 and burnt[1][0] > 0 and burnt[0][1] == burnt[1][1] == 3, f"огня у защищённой точки появления {burnt[0][0]}, за её пределами {burnt[1][0]} (бутылок после броска {burnt[0][1]} и {burnt[1][1]})")
     srv.send("forceload remove -32 -32 112 32")
 
@@ -557,7 +558,7 @@ def offline_strike():
     time.sleep(1)
     s = B.state()
     check("left_in_bus", ride["dim"] == "bpla_threat:training_camp" and not early and came and s["dim"] == "bpla_threat:training_camp"
-          and not s["wall"] and s["health"] >= ride["health"] - 1, f"вышел из игры в бусе (ещё не доехал {not early}), вернулся: у КПП через {came[0] - t0 if came else -1:.0f} с, измерение {s['dim']}, в стене {s['wall']}, здоровье {ride['health']:.0f} → {s['health']:.0f}")
+          and not s["wall"] and s["health"] >= ride["health"] >= 20, f"вышел из игры в бусе (ещё не доехал {not early}), вернулся: у КПП через {came[0] - t0 if came else -1:.0f} с, измерение {s['dim']}, в стене {s['wall']}, здоровье {ride['health']:.0f} → {s['health']:.0f}")
     check("camp_locker", s["dim"] == "bpla_threat:training_camp" and mine(s) == (0, 0) and s["items"].get("minecraft:leather_chestplate") == 1,
           f"в учебке: измерение {s['dim']}, при себе {s['items']}")
     B.do("shot 07_camp_friend")
