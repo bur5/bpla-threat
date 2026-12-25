@@ -18,6 +18,7 @@
 - Raid drones no longer hang motionless at the edge of the simulated area and keep the alert running.
 - Building the training camp during the first draft raid no longer slows the server down; if it is not ready when the van arrives, the van waits.
 - Villagers and animals standing in a crater are no longer buried alive when it is restored; the ground lifts them (and players) up.
+- Rebuilding the training camp after a strike no longer leaves a second set of paintings, item frames and mannequins.
 - The arrow to the nearest shelter is no longer hidden behind the chat: for the first 10 seconds of an alert it is shown in large text.
 - An attack or a half-built training camp from a closed single-player world no longer continues in the next one.
 - Missile names in the launch message follow each player's language.

@@ -46,6 +46,8 @@ MUTANTS = {
          "        credit = Math.min(SHARE_MAX, credit + ", "        if (building) {\n            step(server, 6);\n            return;\n        }\n        credit = Math.min(SHARE_MAX, credit + ", ["camp_build_smooth"]),
         ("игрока привезли раньше, чем достроена учебка, — остаток строится за один такт", M + "tcc/TccRaids.java",
          "return !r.playersInBus.isEmpty() && CampWorld.isBuilding();", "return false;", ["first_raid"]),
+        ("новая учебка ставит картины и манекены поверх старых (ошибка, найденная роботом)", M + "tcc/CampWorld.java",
+         "            clearDecor(level, cx, cz);\n", "", ["camp_decor"]),
         ("названия ракет переводит сервер (ошибка, найденная роботом)", M + "BallisticManager.java",
          "MissileEntity.NAMES[t])).append(\" ×\"", "MissileEntity.NAMES[t]).getString()).append(\" ×\"", ["ballistic_two"]),
         ("Молотов жжёт и защищённый спавн (ошибка до ревью)", M + "item/MolotovEntity.java",

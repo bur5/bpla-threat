@@ -432,6 +432,7 @@ final class RobotSolo {
         Robot.check("alarm_arrow", ahead != null && ahead.contains("⬆") && behind != null && behind.contains("⬇") && 40 + 9 * lines <= 92,
                 "через 2 с после сирены крупно под надписью: «" + ahead + "», игрок повернулся спиной — «" + behind + "»; строк в чате " + lines + " (до подсказки не достают 5)");
         server.runCommand("gamemode spectator @a");
+        server.runCommand("title @a clear");
         filmRush(ctx, sp, "04_villagers_run");
         int[] n = waitInside(ctx, server, true, 1300);
         Robot.check("villagers_run", calm[0] == 0 && n[0] >= 6 && n[0] >= n[1] * 0.5, "до тревоги внизу " + calm[0] + ", по тревоге " + n[0] + " из " + n[1] + " жителей");
@@ -467,10 +468,15 @@ final class RobotSolo {
                 "пробито блоков укрытия " + broken + ", а грунта вокруг выбито ракетами " + crater + " (значит, взрывы были); " + blast);
         Robot.check("blast_people", hp[0] >= 6 && hp2[0] == hp[0] && hp2[1] >= hp[1], "внизу жителей " + hp[0] + " → " + hp2[0] + ", их здоровье " + hp[1] + " → " + hp2[1]);
 
-        // --- отбой: жители выходят, воронки зарастают
+        // --- отбой: жители выходят. Если вход завалило или залило (рядом река и грядки), ждут внизу, пока воронка не зарастёт
         server.runCommand("bpla stop");
-        n = waitInside(ctx, server, false, 1600);
-        Robot.check("villagers_return", n[0] == 0, "через " + n[2] / 20 + " с после отбоя внизу осталось " + n[0]);
+        n = waitInside(ctx, server, false, 600);
+        int stayed = n[0], seconds = n[2] / 20;
+        String why = stayed == 0 ? "" : " (" + server.computeOnServer(s -> trapped(s, big)) + ")";
+        if (stayed > 0) {
+            Robot.camera(ctx, sp, plan(big, 4.6, -7.1, 9), plan(big, 2.5, -8.5, 11));
+            Robot.shot(ctx, "04_waiting_below");
+        }
         // --- воронка зарастает, а на дне стоят люди: четверо жителей и сам игрок
         List<BlockPos> pits = server.computeOnServer(s -> pits(s.overworld(), was, 5));
         server.runCommand("gamemode survival @a");
@@ -493,7 +499,26 @@ final class RobotSolo {
         int left = server.computeOnServer(s -> Restore.pendingBlocks());
         Robot.shot(ctx, "04_restored");
         String diff = server.computeOnServer(s -> differences(s.overworld(), was));
-        Robot.check("craters_restored", left == 0 && diff.startsWith("0 "), "ждут восстановления " + left + "; не вернулось блоков " + diff + " из " + was.size() + " вокруг укрытия");
+        broken = server.computeOnServer(s -> VillageShelters.all().stream().mapToInt(x -> RobotShelter.missing(s.overworld(), x)).sum());
+        Robot.check("craters_restored", left == 0 && diff.startsWith("0 ") && broken == 0, "ждут восстановления " + left + "; не вернулось блоков " + diff + " из " + was.size()
+                + " вокруг укрытия; в самих укрытиях блоков не на месте " + broken);
+        n = waitInside(ctx, server, false, 1200);
+        Robot.check("villagers_return", n[0] == 0, "через " + seconds + " с после отбоя внизу осталось " + stayed + why + "; когда воронка заросла — " + n[0]);
+    }
+
+    /** Почему жители не выходят: где стоят, есть ли вода на лестнице, видят ли дорогу к выходу. */
+    private static String trapped(MinecraftServer s, Shelter big) {
+        ServerLevel l = s.overworld();
+        int wet = 0;
+        for (BlockPos p : BlockPos.betweenClosed(big.landing.offset(-3, -1, -3), big.entrance.offset(3, 2, 3))) if (!l.getFluidState(p).isEmpty()) wet++;
+        StringBuilder out = new StringBuilder("воды на пути от лестницы до входа: клеток " + wet + "; у входа " + name(l.getBlockState(big.entrance)) + ", под ним " + name(l.getBlockState(big.entrance.below())));
+        for (Villager v : villagers(s)) {
+            if (!VillageShelters.inside(v)) continue;
+            var path = v.getNavigation().createPath(big.entrance, 0);
+            out.append(String.format(Locale.ROOT, "; житель %.1f %.1f %.1f в воде %b, дорога %s", v.getX(), v.getY(), v.getZ(), v.isInWater(),
+                    path == null ? "нет" : path.canReach() ? "есть" : "обрывается у " + path.getTarget().toShortString() + " после " + path.getNodeCount() + " шагов"));
+        }
+        return out.append("; лестница внизу ").append(big.landing.toShortString()).append(", вход ").append(big.entrance.toShortString()).toString();
     }
 
     /**
@@ -536,30 +561,33 @@ final class RobotSolo {
         return out.toString();
     }
 
-    /** Снимок «жители бегут вниз»: ждём, пока у какого-нибудь входа соберутся хотя бы трое, и на миг останавливаем время. */
+    /** Снимок «жители бегут вниз»: ждём, пока у какого-нибудь входа соберутся несколько жителей, и на миг останавливаем время. */
     private static void filmRush(ClientGameTestContext ctx, TestSingleplayerContext sp, String name) {
         TestServerContext server = sp.getServer();
-        Shelter[] at = {big(server)};
-        for (int i = 0, most = 0; i < 60 && most < 3; i++) {
+        Shelter[] at = {null};
+        for (int i = 0; i < 60 && at[0] == null; i++) {
             ctx.waitTicks(4);
-            int seen = most;
-            most = server.computeOnServer(s -> {
-                int m = seen;
-                for (Shelter x : VillageShelters.all()) {
-                    int k = s.overworld().getEntitiesOfClass(Villager.class, new AABB(x.entrance).inflate(8, 3, 8), v -> !VillageShelters.inside(v)).size();
-                    if (k > m) {
-                        m = k;
-                        at[0] = x;
-                    }
-                }
-                return m;
+            int want = 4 - i / 20;                                           // четверо, а не дождались — трое, потом двое
+            server.runOnServer(s -> {
+                for (Shelter x : VillageShelters.all())
+                    if (s.overworld().getEntitiesOfClass(Villager.class, new AABB(x.entrance).inflate(7, 3, 7), v -> !VillageShelters.inside(v)).size() >= want) at[0] = x;
             });
         }
+        if (at[0] == null) at[0] = big(server);
         Vec3 door = Vec3.atBottomCenterOf(at[0].entrance), out = door.subtract(Vec3.atBottomCenterOf(at[0].landing)).multiply(1, 0, 1).normalize();
-        Vec3 eye = door.add(out.scale(8)).add(-out.z * 4, 0, out.x * 4);
-        double y = server.computeOnServer(s -> (double) Math.max(at[0].entrance.getY() + 4, top(s.overworld(), eye.x, eye.z) + 3));
+        // откуда снимать: перед входом, не с крыши соседнего дома и чтобы вход было видно
+        Vec3 eye = server.computeOnServer(s -> {
+            for (double far : new double[]{9, 7, 5})
+                for (double side : new double[]{4, -4, 0}) {
+                    Vec3 e = door.add(out.scale(far)).add(-out.z * side, 3.5, out.x * side);
+                    if (top(s.overworld(), e.x, e.z) > e.y - 1) continue;
+                    if (s.overworld().clip(new net.minecraft.world.level.ClipContext(e, door.add(0, 1.2, 0), net.minecraft.world.level.ClipContext.Block.VISUAL,
+                            net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty())).getType() == net.minecraft.world.phys.HitResult.Type.MISS) return e;
+                }
+            return door.add(out.scale(6)).add(0, 5, 0);
+        });
         server.runCommand("tick freeze");
-        Robot.aim(ctx, sp, new Vec3(eye.x, y, eye.z), door.add(0, 1, 0));
+        Robot.aim(ctx, sp, eye, door.add(0, 1, 0));
         Robot.clearChat(ctx);
         Robot.shot(ctx, name);
         server.runCommand("tick unfreeze");

@@ -339,6 +339,27 @@ def first_raid():
     B.until(lambda s: s.get("dim") == "minecraft:overworld", 20)
     srv.send("gamemode creative RobotB")
     srv.send("bpla difficulty normal")
+    world["decor"], world["rebuilt"] = decor(), len(re.findall(r"\[CAMP\] building", log))
+
+
+def decor():
+    """Картины, рамки и манекены в учебке, а ещё картины и рамки, упавшие на пол. Лагерь держим загруженным целиком, пока счёт не перестанет меняться."""
+    halves = ("-150 -124 -1 123", "0 -124 149 123")
+    for h in halves:
+        srv.send(f"execute in bpla_threat:training_camp run forceload add {h}")
+    time.sleep(6)                                                  # лишняя картина осыпается за 5
+    was, now = None, []
+    for _ in range(12):
+        was, now = now, []
+        for e in ("painting", "item_frame", "armor_stand", 'item,nbt={Item:{id:"minecraft:painting"}}', 'item,nbt={Item:{id:"minecraft:item_frame"}}'):
+            m = srv.ask(f"execute in bpla_threat:training_camp if entity @e[distance=0..,type=minecraft:{e}]", r"Test passed[,.] [Cc]ount: (\d+)|Test failed", 5)
+            now.append(int(m.group(1) or 0) if m else -1)
+        if was == now and sum(now[:3]) > 0:
+            break
+        time.sleep(1.5)
+    for h in halves:
+        srv.send(f"execute in bpla_threat:training_camp run forceload remove {h}")
+    return now[:3] + [now[3] + now[4]]
 
 
 def molotov():
@@ -566,6 +587,10 @@ def offline_strike():
     B.do("clear")
     B.do("shot 07_items_back")
     check("offline_items", hit and home_with_items(s), f"вещи из шкафчика: измерение {s.get('dim')}, режим {s.get('mode')}, алмазы и кираса {mine(s)} (надо ({DIAMONDS}, 1))")
+    srv.send("bpla restore")
+    a, b = world["decor"], decor()
+    check("camp_decor", a[:3] == b[:3] and a[3] == 0 and sum(a[:3]) > 100, f"картин, рамок и манекенов в учебке {a[:3]}, на пол упало {a[3]} — а стройку начинали {world['rebuilt']} раз; "
+          f"после удара и новой постройки {b[:3]} (на полу после взрывов {b[3]})")
 
 
 def crash():

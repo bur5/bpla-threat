@@ -377,6 +377,11 @@ public final class Restore {
         return false;
     }
 
+    /** В этом измерении погибших возвращать не нужно: место отстраивают заново вместе со всем, что там было (учебка после удара). */
+    public static void forgetEntities(ResourceKey<Level> dim) {
+        if (ENTITIES.remove(dim) != null) markDirty();
+    }
+
     /** Вернуть всё сразу (команда /bpla restore). */
     public static void restoreNow() {
         lastExplosionTick = -1_000_000;

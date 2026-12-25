@@ -19,6 +19,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
@@ -188,6 +190,7 @@ public final class CampWorld {
             return;
         }
         MaidanData m = data();
+        com.bpla.threat.Restore.forgetEntities(KEY);                  // погибшее в обстреле появится вместе с новой постройкой
         queue = new ArrayList<>();
         for (int cx = OX >> 4; cx <= (OX + m.w - 1) >> 4; cx++)
             for (int cz = OZ >> 4; cz <= (OZ + m.d - 1) >> 4; cz++) queue.add(new long[]{cx, cz});
@@ -252,6 +255,7 @@ public final class CampWorld {
             chunks.addTicketWithRadius(TicketType.PORTAL, new ChunkPos((int) queue.get(k)[0], (int) queue.get(k)[1]), 1);
         }
         int cx = (int) queue.get(done)[0], cz = (int) queue.get(done)[1];
+        if (!level.areEntitiesLoaded(ChunkPos.pack(cx, cz))) return false;      // картины прошлой постройки ещё читаются с диска
         for (int dx = -1; dx <= 1; dx++)
             for (int dz = -1; dz <= 1; dz++) if (chunks.getChunkNow(cx + dx, cz + dz) == null) return false;
         waited = 0;
@@ -270,6 +274,7 @@ public final class CampWorld {
             long[] c = queue.get(done);
             int cx = (int) c[0], cz = (int) c[1];
             level.getChunk(cx, cz);                                    // догенерировать плоскую землю и лес
+            clearDecor(level, cx, cz);
             BoundingBox clip = new BoundingBox(cx << 4, level.getMinY(), cz << 4, (cx << 4) + 15, level.getMaxY() - 1, (cz << 4) + 15);
             MaidanPlacer.place(level, clip, origin(), Rotation.NONE, rnd, false, m);
         }
@@ -285,6 +290,18 @@ public final class CampWorld {
                 after = null;
                 r.run();
             }
+        }
+    }
+
+    /**
+     * Убрать картины, рамки и манекены прошлой постройки. Блоки новая постройка заменяет, а эти вещи добавляла поверх старых:
+     * после каждого удара по учебке картины с рамками осыпались на пол, а манекены копились.
+     */
+    private static void clearDecor(ServerLevel level, int cx, int cz) {
+        AABB box = new AABB(cx << 4, level.getMinY(), cz << 4, (cx << 4) + 16, level.getMaxY(), (cz << 4) + 16);
+        for (Entity e : level.getEntities((Entity) null, box, e -> e instanceof HangingEntity || e instanceof ArmorStand)) {
+            BlockPos at = e instanceof HangingEntity h ? h.getPos() : e.blockPosition();      // широкая картина заходит в соседний чанк
+            if (at.getX() >> 4 == cx && at.getZ() >> 4 == cz) e.discard();
         }
     }
 
