@@ -1,0 +1,2553 @@
+1798171568985	SOUND	minecraft:entity.cow.step NEUTRAL -0.5 72.0 8.6 0.15
+1798171569194	SOUND	minecraft:entity.cow.ambient NEUTRAL -16.4 75.0 -3.1 0.40
+1798171569937	SOUND	minecraft:entity.cow.step NEUTRAL -0.5 72.0 6.9 0.15
+1798171579552	CHAT	Неверный аргумент для команды
+1798171579556	CHAT	bpla difficulty hard<--[ЗДЕСЬ]
+1798171582802	CHAT	Неверный аргумент для команды
+1798171582803	CHAT	bpla difficulty hard<--[ЗДЕСЬ]
+1798171609288	SOUND	minecraft:entity.item.pickup PLAYERS -497.5 64.0 -30.5 0.20
+1798171612323	BAR	6, 73, 7 под защитой точки возрождения мира
+1798171612324	SOUND	minecraft:entity.splash_potion.throw PLAYERS 6.5 72.0 6.5 0.60
+1798171612483	SOUND	minecraft:block.glass.break NEUTRAL 6.5 72.0 9.0 1.20
+1798171612483	SOUND	minecraft:item.firecharge.use NEUTRAL 6.5 72.0 9.0 1.50
+1798171613128	SOUND	minecraft:entity.cow_moody.step NEUTRAL -6.0 74.0 -2.9 0.15
+1798171614131	SOUND	minecraft:entity.cow.ambient NEUTRAL -0.1 72.0 6.3 0.40
+1798171614186	SOUND	minecraft:entity.cow_moody.step NEUTRAL -4.8 73.0 -4.1 0.15
+1798171614339	SOUND	minecraft:entity.item.pickup PLAYERS 6.5 72.0 6.5 0.20
+1798171617370	SOUND	minecraft:entity.splash_potion.throw PLAYERS 40.5 69.0 6.5 0.60
+1798171617538	SOUND	minecraft:block.glass.break NEUTRAL 40.5 69.0 9.0 1.20
+1798171617538	SOUND	minecraft:item.firecharge.use NEUTRAL 40.5 69.0 9.0 1.50
+1798171633067	CHAT	RobotB достиг цели «[Свято на селі]»
+1798171633475	SOUND	minecraft:block.grass.step NEUTRAL -495.9 65.0 -13.9 0.15
+1798171633529	BAR	♪ Наступний номер — приблизно за 68 с
+1798171633976	SOUND	minecraft:block.grass.step NEUTRAL -496.9 65.0 -14.8 0.15
+1798171634125	SOUND	minecraft:block.grass.step NEUTRAL -486.1 65.0 -24.1 0.15
+1798171634226	SOUND	minecraft:entity.villager.ambient NEUTRAL -499.6 64.0 -30.6 1.00
+1798171634378	SOUND	minecraft:block.grass.step NEUTRAL -497.5 65.0 -16.4 0.15
+1798171634472	SOUND	minecraft:block.grass.step NEUTRAL -487.3 65.0 -25.3 0.15
+1798171634722	SOUND	minecraft:block.grass.step NEUTRAL -497.9 65.0 -17.9 0.15
+1798171634824	SOUND	minecraft:block.grass.step NEUTRAL -488.4 65.0 -26.4 0.15
+1798171635077	SOUND	minecraft:block.grass.step NEUTRAL -498.4 65.0 -19.4 0.15
+1798171635176	SOUND	minecraft:block.grass.step NEUTRAL -489.6 65.0 -27.4 0.15
+1798171635424	SOUND	minecraft:block.grass.step NEUTRAL -498.9 65.0 -20.9 0.15
+1798171635524	BAR	♪ Наступний номер — приблизно за 66 с
+1798171635676	SOUND	minecraft:block.grass.step NEUTRAL -505.3 65.0 -11.6 0.15
+1798171635828	SOUND	minecraft:entity.villager.ambient NEUTRAL -504.9 65.0 -12.0 1.00
+1798171636030	SOUND	minecraft:block.grass.step NEUTRAL -499.5 64.0 -23.0 0.15
+1798171636030	SOUND	minecraft:block.grass.step NEUTRAL -491.0 65.0 -27.6 0.15
+1798171636030	SOUND	minecraft:block.grass.step NEUTRAL -504.5 65.0 -13.0 0.15
+1798171636278	SOUND	minecraft:block.grass.step NEUTRAL -499.5 64.0 -24.1 0.15
+1798171636329	SOUND	minecraft:block.grass.step NEUTRAL -488.5 66.0 -17.5 0.15
+1798171636378	SOUND	minecraft:block.grass.step NEUTRAL -504.3 65.0 -14.6 0.15
+1798171636680	SOUND	minecraft:block.grass.step NEUTRAL -491.0 65.0 -28.1 0.15
+1798171636724	SOUND	minecraft:block.grass.step NEUTRAL -500.3 64.0 -25.5 0.15
+1798171636724	SOUND	minecraft:block.grass.step NEUTRAL -490.4 66.0 -17.5 0.15
+1798171636775	SOUND	minecraft:block.grass.step NEUTRAL -503.0 65.0 -15.9 0.15
+1798171637076	SOUND	minecraft:block.grass.step NEUTRAL -491.6 66.0 -18.3 0.15
+1798171637130	SOUND	minecraft:block.grass.step NEUTRAL -492.3 64.0 -29.3 0.15
+1798171637130	SOUND	minecraft:block.grass.step NEUTRAL -501.8 65.0 -17.1 0.15
+1798171637175	SOUND	minecraft:entity.villager.ambient NEUTRAL -499.8 64.0 -25.0 1.00
+1798171637429	SOUND	minecraft:block.grass.step NEUTRAL -493.0 66.0 -19.0 0.15
+1798171637476	SOUND	minecraft:block.grass.step NEUTRAL -493.5 64.0 -30.3 0.15
+1798171637476	SOUND	minecraft:block.grass.step NEUTRAL -501.4 65.0 -18.6 0.15
+1798171637526	BAR	♪ Наступний номер — приблизно за 64 с
+1798171637578	SOUND	minecraft:block.grass.step NEUTRAL -499.1 64.0 -24.3 0.15
+1798171637774	SOUND	minecraft:block.grass.step NEUTRAL -494.3 66.0 -20.3 0.15
+1798171637828	SOUND	minecraft:entity.villager.ambient NEUTRAL -494.8 64.0 -30.8 1.00
+1798171637828	SOUND	minecraft:block.grass.step NEUTRAL -494.9 64.0 -30.9 0.15
+1798171637829	SOUND	minecraft:block.grass.step NEUTRAL -501.4 65.0 -20.3 0.15
+1798171638175	SOUND	minecraft:block.grass.step NEUTRAL -499.5 64.0 -24.4 0.15
+1798171638175	SOUND	minecraft:block.grass.step NEUTRAL -495.5 66.0 -21.5 0.15
+1798171638231	SOUND	minecraft:block.grass.step NEUTRAL -496.5 64.0 -31.5 0.15
+1798171638323	SOUND	minecraft:entity.villager.celebrate NEUTRAL -497.0 64.0 -31.5 1.00
+1798171638478	SOUND	minecraft:block.grass.step NEUTRAL -500.3 65.0 -21.9 0.15
+1798171638573	SOUND	minecraft:block.grass.step NEUTRAL -498.1 64.0 -31.5 0.15
+1798171638674	SOUND	minecraft:block.grass.step NEUTRAL -496.9 65.0 -22.9 0.15
+1798171638725	SOUND	minecraft:block.grass.step NEUTRAL -499.6 64.0 -24.8 0.15
+1798171638824	SOUND	minecraft:entity.villager.ambient NEUTRAL -499.6 64.0 -30.6 1.00
+1798171638930	SOUND	minecraft:entity.villager.celebrate NEUTRAL -499.4 64.0 -24.5 1.00
+1798171639077	SOUND	minecraft:block.grass.step NEUTRAL -497.9 64.0 -23.9 0.15
+1798171639183	SOUND	minecraft:block.grass.step NEUTRAL -501.0 65.0 -21.0 0.15
+1798171639423	SOUND	minecraft:block.grass.step NEUTRAL -498.9 64.0 -25.0 0.15
+1798171639473	SOUND	minecraft:block.grass.step NEUTRAL -498.8 64.0 -23.9 0.15
+1798171639524	SOUND	minecraft:entity.villager.celebrate NEUTRAL -499.6 64.0 -30.6 1.00
+1798171639729	SOUND	minecraft:block.grass.step NEUTRAL -500.5 65.0 -21.5 0.15
+1798171639824	SOUND	minecraft:block.grass.step NEUTRAL -499.6 64.0 -26.5 0.15
+1798171639874	SOUND	minecraft:block.grass.step NEUTRAL -500.0 64.0 -25.0 0.15
+1798171640127	SOUND	minecraft:entity.villager.celebrate NEUTRAL -500.3 64.0 -27.3 1.00
+1798171640374	SOUND	minecraft:block.grass.step NEUTRAL -500.6 65.0 -21.5 0.15
+1798171640524	SOUND	minecraft:block.grass.step NEUTRAL -499.9 64.0 -27.0 0.15
+1798171640723	SOUND	minecraft:block.grass.step NEUTRAL -499.0 64.0 -23.9 0.15
+1798171641076	SOUND	minecraft:block.grass.step NEUTRAL -500.9 65.0 -20.9 0.15
+1798171641126	SOUND	minecraft:block.grass.step NEUTRAL -500.0 64.0 -26.9 0.15
+1798171641225	SOUND	minecraft:block.grass.step NEUTRAL -499.5 64.0 -24.6 0.15
+1798171641329	SOUND	minecraft:entity.villager.ambient NEUTRAL -500.3 64.0 -27.3 1.00
+1798171641577	SOUND	minecraft:block.grass.step NEUTRAL -500.4 65.0 -22.0 0.15
+1798171641775	SOUND	minecraft:block.grass.step NEUTRAL -499.8 64.0 -26.9 0.15
+1798171641874	SOUND	minecraft:block.grass.step NEUTRAL -499.5 64.0 -24.5 0.15
+1798171642025	SOUND	minecraft:block.grass.step NEUTRAL -499.1 64.0 -32.1 0.15
+1798171642329	SOUND	minecraft:block.grass.step NEUTRAL -501.3 65.0 -20.6 0.15
+1798171642524	SOUND	minecraft:block.grass.step NEUTRAL -499.3 64.0 -26.0 0.15
+1798171642573	SOUND	minecraft:entity.villager.ambient NEUTRAL -498.9 64.0 -24.1 1.00
+1798171642573	SOUND	minecraft:block.grass.step NEUTRAL -499.0 64.0 -24.3 0.15
+1798171642573	SOUND	minecraft:entity.villager.ambient NEUTRAL -500.9 65.0 -20.8 1.00
+1798171642724	SOUND	minecraft:block.grass.step NEUTRAL -498.0 64.0 -31.0 0.15
+1798171642775	SOUND	minecraft:block.grass.step NEUTRAL -500.5 65.0 -21.8 0.15
+1798171642974	SOUND	minecraft:block.grass.step NEUTRAL -500.3 64.0 -27.3 0.15
+1798171643124	SOUND	minecraft:block.grass.step NEUTRAL -500.0 64.0 -24.9 0.15
+1798171643226	SOUND	minecraft:block.grass.step NEUTRAL -498.6 64.0 -31.6 0.15
+1798171643574	SOUND	minecraft:block.grass.step NEUTRAL -500.8 65.0 -21.1 0.15
+1798171643575	SOUND	bpla_threat:concert.track_1 RECORDS -495.5 66.0 -30.5 4.50
+1798171643774	SOUND	minecraft:block.grass.step NEUTRAL -499.5 64.0 -26.3 0.15
+1798171643825	SOUND	minecraft:block.grass.step NEUTRAL -499.3 64.0 -24.5 0.15
+1798171644024	SOUND	minecraft:entity.villager.ambient NEUTRAL -498.5 64.0 -31.9 1.00
+1798171644123	SOUND	minecraft:block.grass.step NEUTRAL -498.4 64.0 -31.6 0.15
+1798171644274	SOUND	minecraft:block.grass.step NEUTRAL -500.3 64.0 -27.5 0.15
+1798171644324	SOUND	minecraft:entity.villager.ambient NEUTRAL -499.6 64.0 -30.6 1.00
+1798171644378	SOUND	minecraft:block.grass.step NEUTRAL -500.3 64.0 -25.1 0.15
+1798171644424	SOUND	minecraft:block.grass.step NEUTRAL -501.9 65.0 -20.0 0.15
+1798171644675	SOUND	minecraft:block.grass.step NEUTRAL -498.6 64.0 -31.5 0.15
+1798171644876	SOUND	minecraft:block.grass.step NEUTRAL -500.6 65.0 -21.3 0.15
+1798171645073	SOUND	minecraft:block.grass.step NEUTRAL -499.8 64.0 -26.6 0.15
+1798171645125	SOUND	minecraft:block.grass.step NEUTRAL -499.6 64.0 -24.9 0.15
+1798171645273	SOUND	minecraft:block.grass.step NEUTRAL -499.1 64.0 -31.9 0.15
+1798171645673	SOUND	minecraft:block.grass.step NEUTRAL -500.0 64.0 -27.3 0.15
+1798171645774	SOUND	minecraft:block.grass.step NEUTRAL -499.8 64.0 -25.0 0.15
+1798171645980	SOUND	minecraft:block.grass.step NEUTRAL -498.0 64.0 -31.1 0.15
+1798171646025	SOUND	minecraft:block.grass.step NEUTRAL -501.8 65.0 -20.1 0.15
+1798171646381	SOUND	minecraft:block.grass.step NEUTRAL -499.3 64.0 -32.3 0.15
+1798171646381	SOUND	minecraft:block.grass.step NEUTRAL -499.0 64.0 -26.0 0.15
+1798171646473	SOUND	minecraft:block.grass.step NEUTRAL -499.0 64.0 -23.9 0.15
+1798171646575	SOUND	minecraft:block.grass.step NEUTRAL -501.9 65.0 -19.8 0.15
+1798171646823	SOUND	minecraft:block.grass.step NEUTRAL -500.0 64.0 -27.0 0.15
+1798171646874	SOUND	minecraft:block.grass.step NEUTRAL -500.1 64.0 -25.1 0.15
+1798171646874	SOUND	minecraft:entity.villager.ambient NEUTRAL -500.0 64.0 -27.0 1.00
+1798171646926	SOUND	minecraft:block.grass.step NEUTRAL -500.9 65.0 -20.9 0.15
+1798171647224	SOUND	minecraft:block.grass.step NEUTRAL -498.3 64.0 -31.3 0.15
+1798171647527	SOUND	minecraft:block.grass.step NEUTRAL -500.4 64.0 -22.8 0.15
+1798171647624	SOUND	minecraft:block.grass.step NEUTRAL -499.5 64.0 -26.5 0.15
+1798171647723	SOUND	minecraft:block.grass.step NEUTRAL -499.3 64.0 -24.3 0.15
+1798171647723	SOUND	minecraft:block.grass.step NEUTRAL -498.6 64.0 -31.8 0.15
+1798171648174	SOUND	minecraft:block.grass.step NEUTRAL -499.6 64.0 -26.5 0.15
+1798171648276	SOUND	minecraft:block.grass.step NEUTRAL -499.9 64.0 -24.8 0.15
+1798171648372	SOUND	minecraft:block.grass.step NEUTRAL -498.9 64.0 -31.8 0.15
+1798171648677	SOUND	minecraft:block.grass.step NEUTRAL -500.5 65.0 -21.6 0.15
+1798171648778	SOUND	minecraft:block.grass.step NEUTRAL -499.9 64.0 -27.0 0.15
+1798171648874	SOUND	minecraft:block.grass.step NEUTRAL -499.8 64.0 -24.8 0.15
+1798171649027	SOUND	minecraft:entity.villager.ambient NEUTRAL -499.6 64.0 -24.8 1.00
+1798171649074	SOUND	minecraft:block.grass.step NEUTRAL -498.1 64.0 -31.4 0.15
+1798171649375	SOUND	minecraft:block.grass.step NEUTRAL -501.6 65.0 -20.3 0.15
+1798171649528	SOUND	minecraft:entity.villager.ambient NEUTRAL -499.4 64.0 -32.3 1.00
+1798171649528	SOUND	minecraft:block.grass.step NEUTRAL -499.5 64.0 -32.3 0.15
+1798171649528	SOUND	minecraft:block.grass.step NEUTRAL -499.3 64.0 -26.0 0.15
+1798171649577	SOUND	minecraft:block.grass.step NEUTRAL -499.3 64.0 -24.1 0.15
+1798171649772	SOUND	minecraft:block.grass.step NEUTRAL -499.9 64.0 -31.1 0.15
+1798171649927	SOUND	minecraft:block.grass.step NEUTRAL -500.3 64.0 -27.3 0.15
+1798171650078	SOUND	minecraft:block.grass.step NEUTRAL -500.3 64.0 -25.4 0.15
+1798171650078	SOUND	minecraft:block.grass.step NEUTRAL -500.5 65.0 -21.4 0.15
+1798171650774	SOUND	minecraft:block.grass.step NEUTRAL -500.5 64.0 -22.4 0.15
+1798171650824	SOUND	minecraft:block.grass.step NEUTRAL -499.1 64.0 -24.1 0.15
+1798171651024	SOUND	minecraft:block.grass.step NEUTRAL -499.1 64.0 -26.1 0.15
+1798171651073	SOUND	minecraft:entity.firework_rocket.twinkle RECORDS -489.5 73.1 -34.0 2.50
+1798171651075	SOUND	minecraft:entity.firework_rocket.twinkle RECORDS -493.9 72.5 -30.3 2.50
+1798171651182	SOUND	minecraft:entity.villager.ambient NEUTRAL -500.5 65.1 -21.9 1.00
+1798171651323	SOUND	minecraft:block.grass.step NEUTRAL -500.0 64.0 -25.0 0.15
+1798171651324	SOUND	minecraft:entity.villager.ambient NEUTRAL -499.8 64.0 -31.1 1.00
+1798171651624	SOUND	minecraft:block.grass.step NEUTRAL -499.0 64.0 -25.9 0.15
+1798171651726	SOUND	minecraft:block.grass.step NEUTRAL -501.0 65.0 -20.9 0.15
+1798171651978	SOUND	minecraft:block.grass.step NEUTRAL -500.1 64.0 -27.0 0.15
+1798171652074	SOUND	minecraft:block.grass.step NEUTRAL -499.5 64.0 -24.6 0.15
+1798171652225	SOUND	minecraft:block.grass.step NEUTRAL -500.6 65.0 -21.3 0.15
+1798171652375	SOUND	minecraft:block.grass.step NEUTRAL -491.0 64.0 -37.4 0.15
+1798171652674	SOUND	minecraft:block.grass.step NEUTRAL -499.6 64.0 -24.5 0.15
+1798171652732	SOUND	minecraft:block.grass.step NEUTRAL -492.6 64.0 -37.4 0.15
+1798171652782	SOUND	minecraft:block.grass.step NEUTRAL -499.3 64.0 -26.9 0.15
+1798171652878	SOUND	minecraft:block.grass.step NEUTRAL -500.6 65.0 -21.5 0.15
+1798171653081	SOUND	minecraft:block.grass.step NEUTRAL -494.3 64.0 -37.4 0.15
+1798171653222	SOUND	minecraft:block.grass.step NEUTRAL -500.0 64.0 -25.1 0.15
+1798171653273	SOUND	minecraft:block.grass.step NEUTRAL -500.1 64.0 -27.3 0.15
+1798171653425	SOUND	minecraft:block.grass.step NEUTRAL -495.9 64.0 -37.4 0.15
+1798171653577	SOUND	minecraft:block.grass.step NEUTRAL -501.0 65.0 -20.8 0.15
+1798171653973	SOUND	minecraft:block.grass.step NEUTRAL -499.1 64.0 -23.9 0.15
+1798171654022	SOUND	minecraft:block.grass.step NEUTRAL -497.8 64.0 -37.4 0.15
+1798171654071	SOUND	minecraft:block.grass.step NEUTRAL -500.4 65.0 -22.1 0.15
+1798171654129	SOUND	minecraft:block.grass.step NEUTRAL -499.4 64.0 -26.4 0.15
+1798171654375	SOUND	minecraft:block.grass.step NEUTRAL -500.1 64.0 -25.1 0.15
+1798171654375	SOUND	minecraft:block.grass.step NEUTRAL -499.0 64.0 -36.9 0.15
+1798171654724	SOUND	minecraft:block.grass.step NEUTRAL -499.5 64.0 -26.6 0.15
+1798171655179	SOUND	minecraft:block.grass.step NEUTRAL -501.3 65.0 -20.6 0.15
+1798171655223	SOUND	minecraft:entity.villager.ambient NEUTRAL -499.3 64.0 -36.6 1.00
+1798171655275	SOUND	minecraft:entity.villager.ambient NEUTRAL -499.5 64.0 -24.9 1.00
+1798171655325	STOP	bpla_threat:concert.track_1 RECORDS
+1798171655328	CHAT	Тривога! Срібна Зірка веде глядачів в укриття — концерт продовжиться там.
+1798171655434	SOUND	minecraft:block.grass.step NEUTRAL -499.0 64.0 -24.6 0.15
+1798171655527	SOUND	minecraft:block.grass.step NEUTRAL -499.9 64.0 -31.4 0.15
+1798171655527	SOUND	minecraft:entity.villager.ambient NEUTRAL -500.0 64.1 -26.8 1.00
+1798171655527	SOUND	minecraft:block.grass.step NEUTRAL -500.0 64.0 -26.8 0.15
+1798171655581	SOUND	minecraft:block.grass.step NEUTRAL -498.8 64.0 -35.6 0.15
+1798171655628	SOUND	minecraft:block.grass.step NEUTRAL -500.9 65.0 -20.1 0.15
+1798171655628	SOUND	minecraft:block.grass.step NEUTRAL -498.5 64.0 -30.5 0.15
+1798171655726	SOUND	minecraft:block.grass.step NEUTRAL -498.0 64.0 -23.4 0.15
+1798171655777	SOUND	minecraft:block.grass.step NEUTRAL -499.0 64.0 -30.1 0.15
+1798171655829	SOUND	minecraft:block.grass.step NEUTRAL -497.5 64.0 -34.5 0.15
+1798171655874	SOUND	minecraft:block.grass.step NEUTRAL -499.4 64.0 -25.3 0.15
+1798171655874	SOUND	minecraft:block.grass.step NEUTRAL -499.3 65.0 -20.5 0.15
+1798171655874	SOUND	minecraft:block.grass.step NEUTRAL -497.3 64.0 -29.3 0.15
+1798171655924	SOUND	minecraft:block.grass.step NEUTRAL -495.4 64.0 -28.5 0.15
+1798171655924	SOUND	minecraft:block.grass.step NEUTRAL -494.5 64.0 -30.5 0.15
+1798171655924	SOUND	minecraft:block.grass.step NEUTRAL -494.5 64.0 -32.5 0.15
+1798171655974	SOUND	minecraft:block.grass.step NEUTRAL -496.4 64.0 -23.4 0.15
+1798171655975	SOUND	minecraft:block.grass.step NEUTRAL -493.5 64.0 -26.5 0.15
+1798171655975	SOUND	minecraft:block.grass.step NEUTRAL -493.5 64.0 -24.5 0.15
+1798171656027	SOUND	minecraft:block.grass.step NEUTRAL -497.9 64.0 -28.9 0.15
+1798171656078	SOUND	minecraft:block.grass.step NEUTRAL -496.3 64.0 -33.3 0.15
+1798171656125	SOUND	minecraft:entity.villager.ambient NEUTRAL -497.6 64.0 -28.6 1.00
+1798171656126	SOUND	minecraft:block.grass.step NEUTRAL -498.1 64.0 -24.1 0.15
+1798171656127	SOUND	minecraft:block.grass.step NEUTRAL -497.5 65.0 -20.5 0.15
+1798171656127	SOUND	minecraft:block.grass.step NEUTRAL -496.0 64.0 -28.0 0.15
+1798171656174	SOUND	minecraft:block.grass.step NEUTRAL -494.5 64.0 -27.1 0.15
+1798171656174	SOUND	minecraft:block.grass.step NEUTRAL -494.5 64.0 -28.9 0.15
+1798171656174	SOUND	minecraft:block.grass.step NEUTRAL -494.5 64.0 -30.9 0.15
+1798171656232	SOUND	minecraft:block.grass.step NEUTRAL -494.6 64.0 -23.5 0.15
+1798171656232	SOUND	minecraft:entity.villager.ambient NEUTRAL -497.3 65.0 -20.4 1.00
+1798171656232	SOUND	minecraft:block.grass.step NEUTRAL -493.5 64.0 -24.9 0.15
+1798171656274	SOUND	minecraft:block.grass.step NEUTRAL -496.6 64.0 -27.6 0.15
+1798171656328	SOUND	minecraft:block.grass.step NEUTRAL -495.0 64.0 -32.0 0.15
+1798171656383	SOUND	minecraft:block.grass.step NEUTRAL -496.6 64.0 -23.4 0.15
+1798171656383	SOUND	minecraft:block.grass.step NEUTRAL -494.8 64.0 -26.8 0.15
+1798171656428	SOUND	minecraft:block.grass.step NEUTRAL -494.4 64.0 -25.5 0.15
+1798171656428	SOUND	minecraft:block.grass.step NEUTRAL -494.5 64.0 -27.1 0.15
+1798171656428	SOUND	minecraft:block.grass.step NEUTRAL -494.0 64.0 -29.4 0.15
+1798171656476	SOUND	minecraft:block.grass.step NEUTRAL -492.9 64.0 -23.5 0.15
+1798171656476	SOUND	minecraft:block.grass.step NEUTRAL -493.5 64.0 -23.3 0.15
+1798171656535	SOUND	minecraft:block.grass.step NEUTRAL -495.4 64.0 -26.4 0.15
+1798171656583	SOUND	minecraft:block.grass.step NEUTRAL -493.8 64.0 -25.8 0.15
+1798171656583	SOUND	minecraft:block.grass.step NEUTRAL -493.8 64.0 -30.8 0.15
+1798171656631	SOUND	minecraft:block.grass.step NEUTRAL -494.9 64.0 -23.4 0.15
+1798171656632	SOUND	minecraft:block.grass.step NEUTRAL -493.5 65.0 -23.0 0.15
+1798171656675	SOUND	minecraft:block.grass.step NEUTRAL -494.0 64.0 -24.0 0.15
+1798171656676	SOUND	minecraft:block.grass.step NEUTRAL -494.5 64.0 -25.5 0.15
+1798171656676	SOUND	minecraft:block.grass.step NEUTRAL -494.4 64.0 -27.9 0.15
+1798171656772	SOUND	minecraft:block.grass.step NEUTRAL -494.1 64.0 -25.1 0.15
+1798171656773	SOUND	minecraft:block.grass.step NEUTRAL -492.8 64.0 -29.8 0.15
+1798171656824	SOUND	minecraft:block.grass.step NEUTRAL -495.9 66.0 -20.4 0.15
+1798171656824	SOUND	minecraft:block.grass.step NEUTRAL -492.4 64.0 -24.5 0.15
+1798171656876	SOUND	minecraft:block.grass.step NEUTRAL -493.3 64.0 -23.4 0.15
+1798171656924	SOUND	minecraft:block.grass.step NEUTRAL -494.0 64.0 -24.0 0.15
+1798171656924	SOUND	minecraft:block.grass.step NEUTRAL -494.5 64.0 -26.1 0.15
+1798171656974	SOUND	minecraft:block.grass.step NEUTRAL -493.0 64.0 -24.4 0.15
+1798171657025	SOUND	minecraft:block.grass.step NEUTRAL -491.5 64.0 -28.5 0.15
+1798171657078	SOUND	minecraft:block.grass.step NEUTRAL -494.3 66.0 -20.4 0.15
+1798171657079	SOUND	minecraft:entity.villager.ambient NEUTRAL -492.1 65.1 -24.3 1.00
+1798171657125	SOUND	minecraft:block.grass.step NEUTRAL -491.1 65.0 -23.5 0.15
+1798171657173	SOUND	minecraft:block.grass.step NEUTRAL -494.4 64.0 -24.5 0.15
+1798171657327	SOUND	minecraft:block.grass.step NEUTRAL -489.8 65.0 -23.4 0.15
+1798171657327	SOUND	minecraft:block.grass.step NEUTRAL -492.5 66.0 -20.4 0.15
+1798171657327	SOUND	minecraft:block.grass.step NEUTRAL -493.1 65.0 -22.9 0.15
+1798171657375	SOUND	minecraft:block.grass.step NEUTRAL -491.1 65.0 -24.3 0.15
+1798171657375	SOUND	minecraft:block.grass.step NEUTRAL -493.3 66.0 -21.4 0.15
+1798171657480	SOUND	minecraft:block.grass.step NEUTRAL -491.6 65.0 -22.3 0.15
+1798171657580	SOUND	minecraft:block.grass.step NEUTRAL -488.0 65.0 -23.4 0.15
+1798171657580	SOUND	minecraft:block.grass.step NEUTRAL -489.9 65.0 -28.1 0.15
+1798171657580	SOUND	minecraft:block.grass.step NEUTRAL -493.1 65.0 -22.9 0.15
+1798171657624	SOUND	minecraft:block.grass.step NEUTRAL -491.3 65.0 -22.6 0.15
+1798171657624	SOUND	minecraft:block.grass.step NEUTRAL -489.8 65.0 -23.5 0.15
+1798171657624	SOUND	minecraft:block.grass.step NEUTRAL -493.4 66.0 -21.6 0.15
+1798171657624	SOUND	minecraft:block.grass.step NEUTRAL -492.5 66.0 -20.0 0.15
+1798171657726	SOUND	minecraft:block.grass.step NEUTRAL -491.9 65.0 -23.9 0.15
+1798171657826	SOUND	minecraft:block.grass.step NEUTRAL -486.3 65.0 -23.4 0.15
+1798171657874	SOUND	minecraft:block.grass.step NEUTRAL -488.0 65.0 -23.4 0.15
+1798171657874	SOUND	minecraft:block.grass.step NEUTRAL -489.8 65.0 -26.8 0.15
+1798171657874	SOUND	minecraft:block.grass.step NEUTRAL -492.6 66.0 -20.3 0.15
+1798171657874	SOUND	minecraft:block.grass.step NEUTRAL -493.1 65.0 -23.0 0.15
+1798171657927	SOUND	minecraft:block.grass.step NEUTRAL -490.1 65.0 -23.3 0.15
+1798171657928	SOUND	minecraft:block.grass.step NEUTRAL -492.0 66.0 -18.4 0.15
+1798171658024	SOUND	minecraft:block.grass.step NEUTRAL -493.4 66.0 -21.4 0.15
+1798171658074	SOUND	minecraft:block.grass.step NEUTRAL -490.1 65.0 -23.6 0.15
+1798171658123	SOUND	minecraft:block.grass.step NEUTRAL -488.6 65.0 -23.4 0.15
+1798171658124	SOUND	minecraft:block.grass.step NEUTRAL -486.3 65.0 -23.5 0.15
+1798171658124	SOUND	minecraft:block.grass.step NEUTRAL -488.6 65.0 -25.5 0.15
+1798171658124	SOUND	minecraft:block.grass.step NEUTRAL -492.4 66.0 -18.6 0.15
+1798171658173	SOUND	minecraft:block.grass.step NEUTRAL -490.5 66.0 -18.4 0.15
+1798171658276	SOUND	minecraft:block.grass.step NEUTRAL -493.4 66.0 -21.4 0.15
+1798171658324	SOUND	minecraft:block.grass.step NEUTRAL -488.5 65.0 -23.4 0.15
+1798171658324	SOUND	minecraft:block.grass.step NEUTRAL -492.4 66.0 -19.9 0.15
+1798171658375	SOUND	minecraft:block.grass.step NEUTRAL -486.9 65.0 -23.5 0.15
+1798171658375	SOUND	minecraft:block.grass.step NEUTRAL -490.9 68.0 -20.5 0.15
+1798171658375	SOUND	minecraft:block.grass.step NEUTRAL -487.4 65.0 -24.4 0.15
+1798171658422	SOUND	minecraft:block.grass.step NEUTRAL -490.8 66.0 -18.4 0.15
+1798171658523	SOUND	minecraft:block.grass.step NEUTRAL -492.5 66.0 -20.1 0.15
+1798171658523	SOUND	minecraft:block.grass.step NEUTRAL -493.6 66.0 -21.9 0.15
+1798171658572	SOUND	minecraft:block.grass.step NEUTRAL -486.8 65.0 -23.4 0.15
+1798171658573	SOUND	minecraft:block.grass.step NEUTRAL -492.0 66.0 -18.5 0.15
+1798171658623	SOUND	minecraft:block.grass.step NEUTRAL -485.8 65.0 -23.6 0.15
+1798171658825	SOUND	minecraft:block.grass.step NEUTRAL -490.5 66.0 -18.4 0.15
+1798171658825	SOUND	minecraft:block.grass.step NEUTRAL -492.0 66.0 -18.5 0.15
+1798171658825	SOUND	minecraft:block.grass.step NEUTRAL -492.6 66.0 -20.5 0.15
+1798171658921	SOUND	minecraft:block.grass.step NEUTRAL -488.6 67.0 -18.5 0.15
+1798171658971	SOUND	minecraft:block.grass.step NEUTRAL -493.4 66.0 -13.3 0.15
+1798171659073	SOUND	minecraft:block.grass.step NEUTRAL -489.3 69.0 -20.4 0.15
+1798171659073	SOUND	minecraft:block.grass.step NEUTRAL -490.5 66.0 -18.4 0.15
+1798171659073	SOUND	minecraft:block.grass.step NEUTRAL -492.4 66.0 -18.9 0.15
+1798171659172	SOUND	minecraft:block.grass.step NEUTRAL -489.0 67.0 -18.5 0.15
+1798171659222	SOUND	minecraft:block.grass.step NEUTRAL -492.4 66.0 -14.6 0.15
+1798171659322	SOUND	minecraft:block.grass.step NEUTRAL -487.8 69.0 -20.0 0.15
+1798171659372	SOUND	minecraft:block.grass.step NEUTRAL -490.8 66.0 -18.4 0.15
+1798171659472	SOUND	minecraft:block.grass.step NEUTRAL -491.1 66.0 -15.8 0.15
+1798171659573	SOUND	minecraft:block.grass.step NEUTRAL -488.6 67.0 -18.5 0.15
+1798171659679	SOUND	minecraft:block.grass.step NEUTRAL -490.1 66.0 -16.8 0.15
+1798171659823	SOUND	minecraft:block.grass.step NEUTRAL -488.6 67.0 -18.5 0.15
+1798171659923	SOUND	minecraft:block.grass.step NEUTRAL -488.6 66.0 -17.5 0.15
+1798171660073	SOUND	minecraft:block.grass.step NEUTRAL -489.4 67.0 -18.5 0.15
+1798171661631	SOUND	minecraft:entity.villager.ambient NEUTRAL -477.1 66.0 -16.3 1.00
+1798171661632	SOUND	minecraft:block.stone.step NEUTRAL -476.4 66.0 -16.3 0.15
+1798171661632	SOUND	minecraft:block.stone.step NEUTRAL -483.6 61.0 -16.5 0.15
+1798171661632	SOUND	minecraft:block.grass.step NEUTRAL -480.6 65.0 -18.4 0.15
+1798171661632	SOUND	minecraft:block.stone.step NEUTRAL -482.5 66.0 -18.4 0.15
+1798171661678	SOUND	minecraft:block.grass.step NEUTRAL -476.4 66.0 -18.4 0.15
+1798171661678	SOUND	minecraft:block.grass.step NEUTRAL -475.6 66.0 -16.5 0.15
+1798171661678	SOUND	minecraft:block.grass.step NEUTRAL -478.8 65.0 -18.5 0.15
+1798171661741	SOUND	minecraft:entity.villager.ambient NEUTRAL -476.8 66.0 -16.4 1.00
+1798171661741	SOUND	minecraft:entity.villager.ambient NEUTRAL -484.5 65.0 -18.4 1.00
+1798171661778	SOUND	minecraft:block.stone.step NEUTRAL -478.5 66.0 -16.4 0.15
+1798171661778	SOUND	minecraft:block.grass.step NEUTRAL -484.4 65.0 -18.5 0.15
+1798171661778	SOUND	minecraft:block.grass.step NEUTRAL -477.6 66.0 -18.5 0.15
+1798171661872	SOUND	minecraft:block.stone.step NEUTRAL -481.9 63.0 -16.5 0.15
+1798171661872	SOUND	minecraft:block.stone.step NEUTRAL -478.1 66.0 -16.4 0.15
+1798171661872	SOUND	minecraft:block.grass.step NEUTRAL -478.0 66.0 -18.5 0.15
+1798171661922	SOUND	minecraft:block.grass.step NEUTRAL -475.1 66.0 -17.9 0.15
+1798171661922	SOUND	minecraft:block.grass.step NEUTRAL -478.8 65.0 -18.5 0.15
+1798171661978	SOUND	minecraft:block.stone.step NEUTRAL -477.4 66.0 -16.4 0.15
+1798171661978	SOUND	minecraft:block.grass.step NEUTRAL -481.4 65.0 -19.1 0.15
+1798171662074	SOUND	minecraft:block.grass.step NEUTRAL -475.8 66.0 -18.5 0.15
+1798171662125	SOUND	minecraft:block.stone.step NEUTRAL -480.0 65.0 -16.5 0.15
+1798171662174	SOUND	minecraft:block.grass.step NEUTRAL -475.6 66.0 -16.5 0.15
+1798171662174	SOUND	minecraft:block.grass.step NEUTRAL -478.9 65.0 -19.8 0.15
+1798171662174	SOUND	minecraft:block.grass.step NEUTRAL -476.4 66.0 -18.5 0.15
+1798171662224	SOUND	minecraft:block.stone.step NEUTRAL -485.6 59.0 -16.4 0.15
+1798171662224	SOUND	minecraft:block.stone.step NEUTRAL -479.1 66.0 -16.5 0.15
+1798171662276	SOUND	minecraft:block.stone.step NEUTRAL -479.9 65.0 -16.5 0.15
+1798171662276	SOUND	minecraft:block.grass.step NEUTRAL -479.6 65.0 -18.4 0.15
+1798171662326	SOUND	minecraft:block.grass.step NEUTRAL -484.4 65.0 -18.4 0.15
+1798171662326	SOUND	minecraft:block.grass.step NEUTRAL -475.3 66.0 -17.1 0.15
+1798171662375	SOUND	minecraft:block.grass.step NEUTRAL -477.0 66.0 -18.5 0.15
+1798171662428	SOUND	minecraft:block.stone.step NEUTRAL -483.5 61.0 -16.5 0.15
+1798171662474	SOUND	minecraft:block.stone.step NEUTRAL -477.4 66.0 -16.4 0.15
+1798171662474	SOUND	minecraft:block.grass.step NEUTRAL -478.3 65.0 -19.1 0.15
+1798171662474	SOUND	minecraft:block.grass.step NEUTRAL -475.3 66.0 -17.6 0.15
+1798171662524	SOUND	minecraft:block.stone.step NEUTRAL -486.5 58.0 -15.6 0.15
+1798171662629	SOUND	minecraft:block.grass.step NEUTRAL -475.5 66.0 -18.3 0.15
+1798171662629	SOUND	minecraft:block.grass.step NEUTRAL -477.0 66.0 -18.5 0.15
+1798171662629	SOUND	minecraft:block.stone.step NEUTRAL -476.6 66.0 -16.4 0.15
+1798171662674	SOUND	minecraft:block.stone.step NEUTRAL -481.6 63.0 -16.5 0.15
+1798171662726	SOUND	minecraft:block.stone.step NEUTRAL -479.1 66.0 -16.5 0.15
+1798171662726	SOUND	minecraft:block.stone.step NEUTRAL -475.8 66.0 -16.4 0.15
+1798171662776	SOUND	minecraft:block.stone.step NEUTRAL -480.6 64.0 -16.5 0.15
+1798171662824	SOUND	minecraft:block.stone.step NEUTRAL -481.5 63.0 -16.5 0.15
+1798171662889	SOUND	minecraft:block.grass.step NEUTRAL -475.5 66.0 -18.3 0.15
+1798171662889	SOUND	minecraft:block.stone.step NEUTRAL -478.3 66.0 -16.5 0.15
+1798171662932	SOUND	minecraft:block.grass.step NEUTRAL -484.4 65.0 -18.4 0.15
+1798171662932	SOUND	minecraft:block.stone.step NEUTRAL -487.9 57.0 -15.0 0.15
+1798171662932	SOUND	minecraft:block.grass.step NEUTRAL -475.5 66.0 -16.6 0.15
+1798171662932	SOUND	minecraft:block.grass.step NEUTRAL -478.0 66.0 -18.5 0.15
+1798171663046	SOUND	minecraft:block.stone.step NEUTRAL -477.8 66.0 -16.4 0.15
+1798171663136	SOUND	minecraft:block.stone.step NEUTRAL -485.6 59.0 -16.4 0.15
+1798171663136	SOUND	minecraft:block.grass.step NEUTRAL -475.4 66.0 -16.9 0.15
+1798171663198	SOUND	minecraft:block.grass.step NEUTRAL -477.4 66.0 -18.4 0.15
+1798171663198	SOUND	minecraft:block.stone.step NEUTRAL -487.5 57.0 -13.4 0.15
+1798171663198	SOUND	minecraft:block.stone.step NEUTRAL -477.0 66.0 -16.4 0.15
+1798171663226	SOUND	minecraft:block.grass.step NEUTRAL -476.4 66.0 -18.5 0.15
+1798171663291	SOUND	minecraft:block.stone.step NEUTRAL -480.8 64.0 -16.5 0.15
+1798171663291	SOUND	minecraft:block.stone.step NEUTRAL -483.6 61.0 -16.5 0.15
+1798171663291	SOUND	minecraft:block.stone.step NEUTRAL -479.8 65.0 -16.5 0.15
+1798171663334	SOUND	minecraft:block.stone.step NEUTRAL -482.6 62.0 -16.5 0.15
+1798171663424	SOUND	minecraft:block.stone.step NEUTRAL -486.4 58.5 -15.5 0.15
+1798171663425	SOUND	minecraft:block.grass.step NEUTRAL -475.8 66.0 -18.5 0.15
+1798171663425	SOUND	minecraft:block.stone.step NEUTRAL -483.6 61.0 -16.5 0.15
+1798171663425	SOUND	minecraft:block.stone.step NEUTRAL -487.4 57.0 -11.6 0.15
+1798171663425	SOUND	minecraft:block.stone.step NEUTRAL -478.6 66.0 -16.5 0.15
+1798171663425	SOUND	minecraft:block.stone.step NEUTRAL -477.0 66.0 -16.4 0.15
+1798171663480	SOUND	minecraft:block.stone.step NEUTRAL -479.6 65.0 -16.5 0.15
+1798171663480	SOUND	minecraft:block.grass.step NEUTRAL -475.3 66.0 -17.8 0.15
+1798171663528	SOUND	minecraft:block.grass.step NEUTRAL -484.4 65.0 -18.4 0.15
+1798171663624	SOUND	minecraft:block.stone.step NEUTRAL -484.9 60.0 -16.5 0.15
+1798171663673	SOUND	minecraft:block.stone.step NEUTRAL -484.0 61.0 -16.5 0.15
+1798171663673	SOUND	minecraft:block.stone.step NEUTRAL -478.6 66.0 -16.5 0.15
+1798171663725	SOUND	minecraft:block.grass.step NEUTRAL -475.4 66.0 -17.0 0.15
+1798171663773	SOUND	minecraft:block.stone.step NEUTRAL -484.9 60.0 -16.5 0.15
+1798171663773	SOUND	minecraft:block.stone.step NEUTRAL -476.0 66.0 -16.4 0.15
+1798171663824	SOUND	minecraft:block.stone.step NEUTRAL -480.8 64.0 -16.5 0.15
+1798171663824	SOUND	minecraft:block.stone.step NEUTRAL -481.8 63.0 -16.5 0.15
+1798171663873	SOUND	minecraft:block.stone.step NEUTRAL -482.6 62.0 -16.5 0.15
+1798171664025	SOUND	minecraft:block.stone.step NEUTRAL -476.8 66.0 -16.4 0.15
+1798171664025	SOUND	minecraft:block.stone.step NEUTRAL -480.5 64.0 -16.5 0.15
+1798171664025	SOUND	minecraft:block.stone.step NEUTRAL -477.6 66.0 -16.4 0.15
+1798171664076	SOUND	minecraft:block.stone.step NEUTRAL -487.5 57.0 -15.1 0.15
+1798171664125	SOUND	minecraft:block.grass.step NEUTRAL -484.4 65.0 -18.4 0.15
+1798171664175	SOUND	minecraft:block.stone.step NEUTRAL -486.8 58.0 -15.5 0.15
+1798171664224	SOUND	minecraft:block.stone.step NEUTRAL -485.4 59.5 -16.1 0.15
+1798171664274	SOUND	minecraft:block.stone.step NEUTRAL -478.5 66.0 -16.4 0.15
+1798171664274	SOUND	minecraft:block.stone.step NEUTRAL -480.5 64.0 -16.5 0.15
+1798171664323	SOUND	minecraft:block.stone.step NEUTRAL -487.4 57.0 -13.5 0.15
+1798171664323	SOUND	minecraft:block.stone.step NEUTRAL -482.6 62.0 -16.5 0.15
+1798171664376	SOUND	minecraft:block.stone.step NEUTRAL -486.5 58.0 -16.0 0.15
+1798171664376	SOUND	minecraft:block.stone.step NEUTRAL -483.6 61.0 -16.5 0.15
+1798171664476	SOUND	minecraft:block.stone.step NEUTRAL -484.6 60.0 -16.5 0.15
+1798171664476	SOUND	minecraft:block.stone.step NEUTRAL -487.9 57.0 -15.3 0.15
+1798171664476	SOUND	minecraft:block.stone.step NEUTRAL -479.6 65.0 -16.5 0.15
+1798171664573	SOUND	minecraft:block.stone.step NEUTRAL -486.3 57.0 -12.3 0.15
+1798171664574	SOUND	minecraft:block.stone.step NEUTRAL -482.6 62.0 -16.5 0.15
+1798171664727	SOUND	minecraft:block.stone.step NEUTRAL -487.3 57.0 -15.3 0.15
+1798171664727	SOUND	minecraft:block.grass.step NEUTRAL -484.4 65.0 -18.4 0.15
+1798171664727	SOUND	minecraft:block.stone.step NEUTRAL -486.6 58.0 -15.3 0.15
+1798171664727	SOUND	minecraft:block.stone.step NEUTRAL -484.8 60.0 -16.5 0.15
+1798171664776	SOUND	minecraft:block.stone.step NEUTRAL -485.6 59.0 -16.4 0.15
+1798171664826	SOUND	minecraft:block.stone.step NEUTRAL -482.6 62.0 -16.5 0.15
+1798171664879	SOUND	minecraft:block.deepslate_tiles.step NEUTRAL -487.6 57.0 -14.0 0.15
+1798171664880	SOUND	minecraft:block.stone.step NEUTRAL -480.4 64.0 -16.5 0.15
+1798171664880	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.3 57.9 -15.4 1.00
+1798171664880	SOUND	minecraft:block.stone.step NEUTRAL -483.6 61.0 -16.5 0.15
+1798171664926	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.4 57.0 -10.9 1.00
+1798171664926	SOUND	minecraft:block.stone.step NEUTRAL -484.5 60.0 -16.5 0.15
+1798171665027	SOUND	minecraft:block.wood.step NEUTRAL -485.3 58.0 -11.3 0.15
+1798171665074	SOUND	minecraft:block.stone.step NEUTRAL -488.3 57.0 -16.0 0.15
+1798171665074	SOUND	minecraft:block.stone.step NEUTRAL -481.8 63.0 -16.5 0.15
+1798171665125	SOUND	minecraft:block.stone.step NEUTRAL -487.0 58.0 -15.4 0.15
+1798171665125	SOUND	minecraft:block.stone.step NEUTRAL -486.8 57.0 -12.5 0.15
+1798171665125	SOUND	minecraft:block.stone.step NEUTRAL -483.6 61.0 -16.5 0.15
+1798171665273	SOUND	minecraft:block.stone.step NEUTRAL -481.8 63.0 -16.5 0.15
+1798171665273	SOUND	minecraft:block.stone.step NEUTRAL -486.0 59.0 -16.3 0.15
+1798171665273	SOUND	minecraft:block.stone.step NEUTRAL -486.6 58.0 -15.6 0.15
+1798171665323	SOUND	minecraft:block.wood.step NEUTRAL -484.8 58.0 -9.6 0.15
+1798171665323	SOUND	minecraft:block.stone.step NEUTRAL -485.6 57.0 -11.6 0.15
+1798171665323	SOUND	minecraft:block.grass.step NEUTRAL -484.4 65.0 -18.4 0.15
+1798171665323	SOUND	minecraft:block.stone.step NEUTRAL -482.6 62.0 -16.5 0.15
+1798171665375	SOUND	minecraft:block.deepslate_tiles.step NEUTRAL -488.0 57.0 -14.8 0.15
+1798171665476	SOUND	minecraft:block.stone.step NEUTRAL -487.4 57.0 -13.6 0.15
+1798171665476	SOUND	minecraft:block.stone.step NEUTRAL -485.8 59.0 -16.4 0.15
+1798171665531	SOUND	minecraft:block.stone.step NEUTRAL -487.6 57.0 -15.8 0.15
+1798171665576	SOUND	minecraft:block.wood.step NEUTRAL -483.5 58.0 -8.5 0.15
+1798171665577	SOUND	minecraft:block.stone.step NEUTRAL -484.0 57.0 -11.4 0.15
+1798171665626	SOUND	minecraft:block.stone.step NEUTRAL -487.3 57.0 -13.4 0.15
+1798171665725	SOUND	minecraft:block.stone.step NEUTRAL -487.4 57.0 -11.9 0.15
+1798171665725	SOUND	minecraft:block.stone.step NEUTRAL -485.8 59.0 -16.4 0.15
+1798171665776	SOUND	minecraft:block.stone.step NEUTRAL -486.6 58.0 -15.6 0.15
+1798171665776	SOUND	minecraft:block.stone.step NEUTRAL -487.1 57.5 -15.4 0.15
+1798171665776	SOUND	minecraft:block.stone.step NEUTRAL -487.3 57.5 -15.4 0.15
+1798171665827	SOUND	minecraft:block.stone.step NEUTRAL -483.6 61.0 -16.5 0.15
+1798171665875	SOUND	minecraft:block.stone.step NEUTRAL -486.1 57.0 -12.0 0.15
+1798171665926	SOUND	minecraft:block.stone.step NEUTRAL -484.5 60.0 -16.5 0.15
+1798171665974	SOUND	minecraft:block.stone.step NEUTRAL -487.5 57.0 -10.4 0.15
+1798171666026	SOUND	minecraft:block.stone.step NEUTRAL -486.6 58.0 -15.6 0.15
+1798171666126	SOUND	minecraft:entity.villager.ambient NEUTRAL -486.8 57.9 -16.1 1.00
+1798171666126	SOUND	minecraft:block.stone.step NEUTRAL -484.6 57.0 -11.4 0.15
+1798171666174	SOUND	minecraft:block.stone.step NEUTRAL -487.4 57.0 -10.3 0.15
+1798171666224	SOUND	minecraft:block.stone.step NEUTRAL -486.8 58.0 -16.0 0.15
+1798171666225	SOUND	minecraft:block.stone.step NEUTRAL -487.5 57.0 -13.9 0.15
+1798171666273	SOUND	minecraft:block.stone.step NEUTRAL -487.5 57.0 -8.9 0.15
+1798171666273	SOUND	minecraft:block.grass.step NEUTRAL -485.1 65.0 -18.9 0.15
+1798171666273	SOUND	minecraft:block.stone.step NEUTRAL -486.0 59.0 -16.3 0.15
+1798171666378	SOUND	minecraft:block.stone.step NEUTRAL -483.5 57.0 -10.6 0.15
+1798171666378	SOUND	minecraft:block.deepslate_tiles.step NEUTRAL -487.5 57.0 -14.5 0.15
+1798171666424	SOUND	minecraft:block.stone.step NEUTRAL -485.8 59.0 -16.4 0.15
+1798171666525	SOUND	minecraft:block.grass.step NEUTRAL -485.6 64.9 -20.4 0.15
+1798171666525	SOUND	minecraft:block.stone.step NEUTRAL -487.5 57.0 -15.1 0.15
+1798171666525	SOUND	minecraft:block.stone.step NEUTRAL -486.1 57.0 -13.3 0.15
+1798171666576	SOUND	minecraft:entity.villager.ambient NEUTRAL -485.6 64.9 -20.4 1.00
+1798171666577	SOUND	minecraft:block.wooden_door.open BLOCKS -486.5 65.5 -20.5 1.00
+1798171666677	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.5 57.0 -8.8 1.00
+1798171666677	SOUND	minecraft:block.stone.step NEUTRAL -486.8 57.0 -13.3 0.15
+1798171666727	SOUND	minecraft:block.stone.step NEUTRAL -483.1 57.0 -11.0 0.15
+1798171666728	SOUND	minecraft:block.stone.step NEUTRAL -486.4 58.0 -15.8 0.15
+1798171666728	SOUND	minecraft:block.stone.step NEUTRAL -487.5 57.0 -15.3 0.15
+1798171666775	SOUND	minecraft:block.stone.step NEUTRAL -484.5 57.0 -13.4 0.15
+1798171666831	SOUND	minecraft:block.stone.step NEUTRAL -487.4 57.0 -16.6 0.15
+1798171666831	SOUND	minecraft:block.stone.step NEUTRAL -487.3 57.0 -13.4 0.15
+1798171666831	SOUND	minecraft:block.stone.step NEUTRAL -487.3 57.5 -15.3 0.15
+1798171666878	SOUND	minecraft:block.stone.step NEUTRAL -487.4 65.0 -20.5 0.15
+1798171666928	SOUND	minecraft:block.stone.step NEUTRAL -485.1 57.0 -13.4 0.15
+1798171667025	SOUND	minecraft:block.stone.step NEUTRAL -487.5 57.0 -13.6 0.15
+1798171667125	SOUND	minecraft:block.stone.step NEUTRAL -489.1 65.0 -20.4 0.15
+1798171667126	SOUND	minecraft:block.stone.step NEUTRAL -485.6 57.0 -12.6 0.15
+1798171667176	SOUND	minecraft:block.stone.step NEUTRAL -486.8 58.0 -15.9 0.15
+1798171667177	SOUND	minecraft:block.stone.step NEUTRAL -488.0 57.0 -15.5 0.15
+1798171667326	SOUND	minecraft:entity.villager.ambient NEUTRAL -482.4 57.0 -7.9 1.00
+1798171667425	SOUND	minecraft:block.deepslate_tiles.step NEUTRAL -487.5 57.0 -14.3 0.15
+1798171667475	SOUND	minecraft:block.stone.step NEUTRAL -487.6 57.0 -13.9 0.15
+1798171667526	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.1 57.0 -11.0 1.00
+1798171667526	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.6 57.0 -13.9 1.00
+1798171667675	SOUND	minecraft:block.stone.step NEUTRAL -490.6 63.0 -20.4 0.15
+1798171667675	SOUND	minecraft:block.stone.step NEUTRAL -487.0 57.0 -12.8 0.15
+1798171667729	SOUND	minecraft:block.stone.step NEUTRAL -487.5 57.0 -12.1 0.15
+1798171667783	SOUND	minecraft:block.stone.step NEUTRAL -487.4 57.0 -15.3 0.15
+1798171667827	SOUND	bpla_threat:concert.track_1 RECORDS -484.5 59.0 -12.5 2.00
+1798171667993	SOUND	minecraft:block.stone.step NEUTRAL -487.4 57.0 -10.3 0.15
+1798171668030	SOUND	minecraft:block.stone.step NEUTRAL -489.4 64.0 -20.5 0.15
+1798171668226	SOUND	minecraft:block.stone.step NEUTRAL -487.5 57.0 -13.5 0.15
+1798171668285	SOUND	minecraft:block.stone.step NEUTRAL -487.6 65.0 -20.4 0.15
+1798171668474	SOUND	minecraft:block.stone.step NEUTRAL -487.5 57.0 -11.8 0.15
+1798171668523	SOUND	minecraft:block.stone.step NEUTRAL -485.9 65.0 -20.4 0.15
+1798171668723	SOUND	minecraft:block.stone.step NEUTRAL -487.4 57.0 -10.1 0.15
+1798171668773	SOUND	minecraft:block.grass.step NEUTRAL -485.3 65.0 -19.1 0.15
+1798171668824	SOUND	minecraft:block.stone.step NEUTRAL -487.6 57.0 -9.3 0.15
+1798171668873	SOUND	minecraft:block.wood.step NEUTRAL -487.9 57.5 -10.1 0.15
+1798171668974	SOUND	minecraft:block.stone.step NEUTRAL -487.3 57.0 -8.8 0.15
+1798171669474	SOUND	minecraft:block.grass.step NEUTRAL -485.1 66.0 -17.8 0.15
+1798171669526	SOUND	minecraft:entity.polar_bear.step NEUTRAL -479.9 64.0 3.6 0.15
+1798171669626	SOUND	minecraft:block.wood.step NEUTRAL -487.8 57.5 -9.5 0.15
+1798171669875	SOUND	minecraft:block.grass.step NEUTRAL -484.0 65.0 -19.1 0.15
+1798171670273	SOUND	minecraft:block.grass.step NEUTRAL -484.5 65.0 -18.5 0.15
+1798171670622	SOUND	minecraft:block.grass.step NEUTRAL -473.5 66.0 -16.4 0.15
+1798171670773	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.3 57.0 -9.6 1.00
+1798171670825	SOUND	minecraft:block.grass.step NEUTRAL -484.4 65.0 -18.5 0.15
+1798171670873	SOUND	minecraft:block.grass.step NEUTRAL -475.3 65.9 -16.5 0.15
+1798171671024	SOUND	minecraft:entity.villager.ambient NEUTRAL -475.9 66.0 -16.5 1.00
+1798171671074	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.4 57.0 -9.8 1.00
+1798171671124	SOUND	minecraft:block.stone.step NEUTRAL -477.0 66.0 -16.5 0.15
+1798171671324	SOUND	minecraft:block.stone.step NEUTRAL -478.4 66.0 -16.5 0.15
+1798171671425	SOUND	minecraft:block.grass.step NEUTRAL -484.4 65.0 -18.5 0.15
+1798171671874	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.3 57.0 -7.5 1.00
+1798171671975	SOUND	minecraft:block.stone.step NEUTRAL -480.6 64.0 -16.5 0.15
+1798171672025	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.1 57.0 -11.0 1.00
+1798171672025	SOUND	minecraft:block.grass.step NEUTRAL -484.4 65.0 -18.5 0.15
+1798171672074	SOUND	minecraft:entity.villager.ambient NEUTRAL -488.0 57.5 -8.4 1.00
+1798171672325	SOUND	minecraft:block.stone.step NEUTRAL -481.9 63.0 -16.5 0.15
+1798171672625	SOUND	minecraft:block.grass.step NEUTRAL -484.4 65.0 -18.5 0.15
+1798171672876	SOUND	minecraft:block.stone.step NEUTRAL -483.6 61.0 -16.4 0.15
+1798171672926	SOUND	minecraft:entity.villager.ambient NEUTRAL -488.0 57.5 -9.4 1.00
+1798171673224	SOUND	minecraft:block.grass.step NEUTRAL -484.4 65.0 -18.5 0.15
+1798171673325	SOUND	minecraft:entity.villager.ambient NEUTRAL -482.4 57.0 -7.9 1.00
+1798171673373	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -479.9 64.0 2.6 1.00
+1798171673473	SOUND	minecraft:block.stone.step NEUTRAL -485.6 59.0 -16.4 0.15
+1798171673576	SOUND	minecraft:entity.villager.ambient NEUTRAL -484.5 65.0 -18.4 1.00
+1798171673775	SOUND	minecraft:block.stone.step NEUTRAL -486.4 58.5 -15.5 0.15
+1798171673830	SOUND	minecraft:block.grass.step NEUTRAL -484.4 65.0 -18.5 0.15
+1798171674376	SOUND	minecraft:block.stone.step NEUTRAL -487.8 57.0 -15.4 0.15
+1798171674424	SOUND	minecraft:block.grass.step NEUTRAL -484.4 65.0 -18.5 0.15
+1798171674677	SOUND	minecraft:block.stone.step NEUTRAL -487.4 57.0 -13.5 0.15
+1798171674925	SOUND	minecraft:block.stone.step NEUTRAL -486.4 57.0 -12.4 0.15
+1798171675374	SOUND	minecraft:block.wood.step NEUTRAL -485.3 58.0 -11.3 0.15
+1798171675623	SOUND	minecraft:entity.villager.ambient NEUTRAL -485.1 58.0 -10.3 1.00
+1798171675675	SOUND	minecraft:block.wood.step NEUTRAL -484.8 58.0 -9.6 0.15
+1798171675924	SOUND	minecraft:block.wood.step NEUTRAL -483.5 58.0 -8.5 0.15
+1798171676177	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.3 57.0 -9.6 1.00
+1798171676375	STOP	bpla_threat:concert.track_1 RECORDS
+1798171676438	CHAT	Срібна Зірка дарує вам подарунок!
+1798171676624	SOUND	minecraft:block.stone.step NEUTRAL -482.6 57.0 -7.6 0.15
+1798171676726	SOUND	minecraft:entity.polar_bear.step NEUTRAL -479.3 64.0 2.6 0.15
+1798171676824	SOUND	minecraft:block.grass.step NEUTRAL -485.1 65.0 -19.0 0.15
+1798171677075	SOUND	minecraft:entity.villager.ambient NEUTRAL -488.0 57.5 -8.4 1.00
+1798171677126	SOUND	minecraft:block.grass.step NEUTRAL -485.6 64.9 -20.5 0.15
+1798171677325	SOUND	minecraft:entity.polar_bear.step NEUTRAL -477.8 64.0 1.8 0.15
+1798171677426	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.3 57.0 -7.5 1.00
+1798171677426	SOUND	minecraft:block.stone.step NEUTRAL -487.4 65.0 -20.5 0.15
+1798171677526	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.4 57.0 -9.8 1.00
+1798171677677	SOUND	minecraft:block.stone.step NEUTRAL -489.1 65.0 -20.4 0.15
+1798171678228	SOUND	minecraft:block.stone.step NEUTRAL -490.6 63.0 -20.4 0.15
+1798171678286	SOUND	minecraft:entity.polar_bear.step NEUTRAL -476.9 63.0 0.6 0.15
+1798171678286	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.1 57.0 -11.0 1.00
+1798171678826	SOUND	minecraft:block.stone.step NEUTRAL -492.6 61.0 -20.4 0.15
+1798171678929	SOUND	minecraft:entity.villager.ambient NEUTRAL -492.9 61.0 -20.4 1.00
+1798171679182	SOUND	minecraft:block.packed_mud.step NEUTRAL -493.9 60.0 -20.4 0.15
+1798171679273	SOUND	minecraft:entity.villager.ambient NEUTRAL -482.6 57.0 -7.3 1.00
+1798171680778	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -476.9 63.0 0.6 1.00
+1798171681182	SOUND	minecraft:entity.villager.ambient NEUTRAL -488.0 57.5 -9.4 1.00
+1798171681579	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.3 57.0 -9.6 1.00
+1798171682127	SOUND	minecraft:entity.villager.ambient NEUTRAL -488.0 57.5 -8.4 1.00
+1798171683228	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.3 57.0 -7.5 1.00
+1798171683326	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.4 57.0 -9.8 1.00
+1798171683425	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.4 57.0 -8.3 1.00
+1798171685427	SOUND	minecraft:entity.villager.ambient NEUTRAL -482.6 57.0 -7.3 1.00
+1798171685625	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.1 57.0 -11.0 1.00
+1798171686331	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.3 57.0 -9.6 1.00
+1798171686773	SOUND	minecraft:entity.villager.ambient NEUTRAL -488.0 57.5 -9.4 1.00
+1798171687625	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -477.0 63.0 1.1 1.00
+1798171687725	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.4 57.0 -9.8 1.00
+1798171687973	SOUND	minecraft:entity.polar_bear.step NEUTRAL -477.0 63.0 2.3 0.15
+1798171688126	SOUND	minecraft:entity.villager.ambient NEUTRAL -488.0 57.5 -8.4 1.00
+1798171688926	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.4 57.0 -8.3 1.00
+1798171690227	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.3 57.0 -7.5 1.00
+1798171691077	SOUND	minecraft:entity.villager.ambient NEUTRAL -482.6 57.0 -7.3 1.00
+1798171692226	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.1 57.0 -11.0 1.00
+1798171692226	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.3 57.0 -9.6 1.00
+1798171694323	SOUND	minecraft:entity.villager.ambient NEUTRAL -488.0 57.5 -8.4 1.00
+1798171695076	SOUND	minecraft:entity.villager.ambient NEUTRAL -488.0 57.5 -9.4 1.00
+1798171695625	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.4 57.0 -9.8 1.00
+1798171696172	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.3 57.0 -7.5 1.00
+1798171696172	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.4 57.0 -8.3 1.00
+1798171697622	SOUND	minecraft:entity.villager.ambient NEUTRAL -482.6 57.0 -7.3 1.00
+1798171697622	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.1 57.0 -11.0 1.00
+1798171698126	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.3 57.0 -9.6 1.00
+1798171700124	SOUND	minecraft:entity.villager.ambient NEUTRAL -488.0 57.5 -9.4 1.00
+1798171700724	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.4 57.0 -8.3 1.00
+1798171701328	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.3 57.0 -7.5 1.00
+1798171701674	SOUND	minecraft:entity.villager.ambient NEUTRAL -488.0 57.5 -8.4 1.00
+1798171702425	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.4 57.0 -9.8 1.00
+1798171702826	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.1 57.0 -11.0 1.00
+1798171703872	SOUND	minecraft:entity.villager.ambient NEUTRAL -482.6 57.0 -7.3 1.00
+1798171705379	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.3 57.0 -9.6 1.00
+1798171705775	SOUND	minecraft:entity.villager.ambient NEUTRAL -488.0 57.5 -9.4 1.00
+1798171706125	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.3 57.0 -7.5 1.00
+1798171707025	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.4 57.0 -9.8 1.00
+1798171708527	SOUND	minecraft:entity.villager.ambient NEUTRAL -488.0 57.5 -8.4 1.00
+1798171708527	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.4 57.0 -8.3 1.00
+1798171708573	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.1 57.0 -11.0 1.00
+1798171708927	SOUND	minecraft:entity.villager.ambient NEUTRAL -482.6 57.0 -7.3 1.00
+1798171710276	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.3 57.0 -9.6 1.00
+1798171711828	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.3 57.0 -7.5 1.00
+1798171712075	SOUND	minecraft:entity.villager.ambient NEUTRAL -488.0 57.5 -9.4 1.00
+1798171714025	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.4 57.0 -9.8 1.00
+1798171714476	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.1 57.0 -11.0 1.00
+1798171714624	SOUND	minecraft:entity.villager.ambient NEUTRAL -482.6 57.0 -7.3 1.00
+1798171715724	SOUND	minecraft:entity.villager.ambient NEUTRAL -488.0 57.5 -8.4 1.00
+1798171716577	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.4 57.0 -8.3 1.00
+1798171716624	SOUND	minecraft:block.stone.step NEUTRAL -483.6 57.0 -10.5 0.15
+1798171716973	SOUND	minecraft:block.stone.step NEUTRAL -493.0 60.5 -20.5 0.15
+1798171717073	SOUND	minecraft:block.stone.step NEUTRAL -484.1 57.0 -12.1 0.15
+1798171717224	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.3 57.0 -9.6 1.00
+1798171717427	SOUND	minecraft:block.stone.step NEUTRAL -491.6 62.0 -20.4 0.15
+1798171717473	SOUND	minecraft:block.stone.step NEUTRAL -485.3 57.0 -13.1 0.15
+1798171717622	SOUND	minecraft:block.wood.step NEUTRAL -488.6 58.0 -8.6 0.15
+1798171717824	SOUND	minecraft:block.stone.step NEUTRAL -483.5 57.0 -8.4 0.15
+1798171717925	SOUND	minecraft:block.stone.step NEUTRAL -489.9 63.5 -20.4 0.15
+1798171717925	SOUND	minecraft:block.stone.step NEUTRAL -487.0 57.0 -13.5 0.15
+1798171717980	SOUND	minecraft:block.wood.step NEUTRAL -471.8 64.0 -2.8 0.15
+1798171718077	SOUND	minecraft:block.stone.step NEUTRAL -483.1 57.0 -8.3 0.15
+1798171718077	SOUND	minecraft:block.wood.step NEUTRAL -488.5 58.0 -10.4 0.15
+1798171718425	SOUND	minecraft:block.stone.step NEUTRAL -488.1 65.0 -20.4 0.15
+1798171718476	SOUND	minecraft:block.wood.step NEUTRAL -488.5 58.0 -11.9 0.15
+1798171718477	SOUND	minecraft:block.deepslate_tiles.step NEUTRAL -487.5 57.0 -14.8 0.15
+1798171718624	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.3 57.0 -7.5 1.00
+1798171718725	SOUND	minecraft:block.wood.step NEUTRAL -488.5 58.0 -10.3 0.15
+1798171718725	SOUND	minecraft:block.grass.step NEUTRAL -472.5 62.9 -4.0 0.15
+1798171718774	SOUND	minecraft:block.stone.step NEUTRAL -483.6 57.0 -9.4 0.15
+1798171718829	SOUND	minecraft:block.stone.step NEUTRAL -486.6 65.0 -20.4 0.15
+1798171718873	SOUND	minecraft:entity.cat.stray_ambient NEUTRAL -472.5 62.9 -4.3 1.00
+1798171718925	SOUND	minecraft:block.stone.step NEUTRAL -483.0 57.0 -9.8 0.15
+1798171718975	SOUND	minecraft:block.stone.step NEUTRAL -486.4 58.0 -15.5 0.15
+1798171719024	SOUND	minecraft:block.stone.step NEUTRAL -487.6 57.0 -13.4 0.15
+1798171719124	SOUND	minecraft:block.wood.step NEUTRAL -488.5 58.0 -11.9 0.15
+1798171719173	SOUND	minecraft:block.stone.step NEUTRAL -483.4 57.0 -12.3 0.15
+1798171719227	SOUND	minecraft:block.grass.step NEUTRAL -485.1 65.0 -20.8 0.15
+1798171719374	SOUND	minecraft:block.stone.step NEUTRAL -483.5 57.0 -11.4 0.15
+1798171719425	SOUND	minecraft:block.grass.step NEUTRAL -472.9 63.0 -5.6 0.15
+1798171719474	SOUND	minecraft:block.stone.step NEUTRAL -487.4 57.0 -15.0 0.15
+1798171719524	SOUND	minecraft:entity.villager.ambient NEUTRAL -484.6 60.0 -15.5 1.00
+1798171719524	SOUND	minecraft:block.stone.step NEUTRAL -484.5 60.0 -15.5 0.15
+1798171719578	SOUND	minecraft:block.stone.step NEUTRAL -487.5 57.0 -8.0 0.15
+1798171719600	TITLE	⚠ УГРОЗА БПЛА ⚠
+1798171719600	ESOUND	bpla_threat:alert.siren MASTER
+1798171719603	CHAT	[ТРЕВОГА] Угроза атаки БПЛА! Через 15 сек. дроны будут в воздухе. Уйдите под крышу или в укрытие.
+1798171719603	CHAT	[Мониторинг] Группа ударных БПЛА с северо-востока, курс на RobotA.
+1798171719627	SOUND	minecraft:block.stone.step NEUTRAL -484.8 57.0 -13.4 0.15
+1798171719627	SOUND	minecraft:block.grass.step NEUTRAL -483.9 65.0 -22.0 0.15
+1798171719674	SOUND	minecraft:block.stone.step NEUTRAL -487.6 57.0 -13.3 0.15
+1798171719775	SOUND	minecraft:block.stone.step NEUTRAL -484.6 57.0 -12.1 0.15
+1798171719929	BAR	✔ Вы в укрытии
+1798171719933	CHAT	RobotB получил достижение «[В укрытии]»
+1798171719974	SOUND	minecraft:block.stone.step NEUTRAL -484.4 57.0 -12.9 0.15
+1798171720031	SOUND	minecraft:block.grass.step NEUTRAL -482.4 65.0 -22.5 0.15
+1798171720081	SOUND	minecraft:block.stone.step NEUTRAL -487.4 57.0 -12.3 0.15
+1798171720127	SOUND	minecraft:block.stone.step NEUTRAL -484.5 60.0 -15.4 0.15
+1798171720175	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.4 57.0 -11.9 1.00
+1798171720225	SOUND	minecraft:block.stone.step NEUTRAL -486.8 58.0 -15.5 0.15
+1798171720276	SOUND	minecraft:block.stone.step NEUTRAL -483.5 57.0 -11.3 0.15
+1798171720326	SOUND	minecraft:block.wood.step NEUTRAL -484.4 58.0 -10.4 0.15
+1798171720326	SOUND	minecraft:block.stone.step NEUTRAL -487.5 57.0 -10.5 0.15
+1798171720375	SOUND	minecraft:block.stone.step NEUTRAL -487.3 57.0 -9.5 0.15
+1798171720424	SOUND	minecraft:block.grass.step NEUTRAL -481.9 65.0 -21.8 0.15
+1798171720424	SOUND	minecraft:block.stone.step NEUTRAL -485.8 59.0 -15.5 0.15
+1798171720425	BAR	✔ Вы в укрытии
+1798171720478	SOUND	minecraft:block.grass.step NEUTRAL -473.5 64.0 -7.1 0.15
+1798171720577	SOUND	minecraft:block.wood.step NEUTRAL -484.0 58.0 -8.9 0.15
+1798171720625	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.4 57.0 -11.3 1.00
+1798171720675	SOUND	minecraft:block.deepslate_tiles.step NEUTRAL -487.6 57.0 -14.6 0.15
+1798171720675	SOUND	minecraft:block.grass.step NEUTRAL -483.3 65.0 -21.1 0.15
+1798171720924	SOUND	minecraft:block.stone.step NEUTRAL -487.4 57.0 -13.0 0.15
+1798171720924	SOUND	minecraft:block.grass.step NEUTRAL -484.8 65.0 -21.1 0.15
+1798171720925	BAR	✔ Вы в укрытии
+1798171720974	SOUND	minecraft:block.stone.step NEUTRAL -487.9 57.0 -15.4 0.15
+1798171721075	SOUND	minecraft:block.stone.step NEUTRAL -483.1 57.0 -8.3 0.15
+1798171721131	SOUND	minecraft:entity.polar_bear.step NEUTRAL -477.6 63.0 3.5 0.15
+1798171721182	SOUND	minecraft:block.stone.step NEUTRAL -487.4 57.0 -11.3 0.15
+1798171721182	SOUND	minecraft:block.stone.step NEUTRAL -486.3 65.0 -20.4 0.15
+1798171721426	SOUND	minecraft:block.stone.step NEUTRAL -487.3 57.0 -9.6 0.15
+1798171721427	SOUND	minecraft:block.stone.step NEUTRAL -488.0 65.0 -20.4 0.15
+1798171721427	SOUND	minecraft:block.stone.step NEUTRAL -487.5 57.0 -15.4 0.15
+1798171721427	BAR	✔ Вы в укрытии
+1798171721581	STOP	bpla_threat:alert.siren MASTER
+1798171721581	STOP	bpla_threat:ballistic.siren MASTER
+1798171721581	TITLE	Отбой угрозы
+1798171721581	ESOUND	bpla_threat:alert.clear MASTER
+1798171721581	CHAT	[ОТБОЙ] Угроза миновала.
+1798171721627	SOUND	minecraft:entity.villager.ambient NEUTRAL -487.1 57.0 -8.9 1.00
+1798171721758	SOUND	minecraft:entity.polar_bear.step NEUTRAL -476.9 63.0 2.1 0.15
+1798171721760	SOUND	minecraft:block.stone.step NEUTRAL -487.4 57.0 -13.5 0.15
+1798171721834	SOUND	minecraft:block.stone.step NEUTRAL -489.6 64.0 -20.4 0.15
+1798171721946	SOUND	minecraft:entity.item.pickup PLAYERS -482.3 57.0 -9.4 0.20
+1798171721947	CHAT	RobotB получил достижение «[Алмазы!]»
+1798171721948	SOUND	minecraft:item.armor.equip_diamond PLAYERS -482.3 57.0 -9.4 1.00
+1798171721948	CHAT	RobotB получил достижение «[Осыпь меня алмазами]»
+1798171721985	SOUND	minecraft:entity.villager.ambient NEUTRAL -483.3 57.0 -8.0 1.00
+1798171721985	SOUND	minecraft:block.stone.step NEUTRAL -486.3 57.0 -12.1 0.15
+1798171722224	SOUND	minecraft:block.stone.step NEUTRAL -484.8 57.0 -11.4 0.15
+1798171722274	SOUND	minecraft:block.grass.step NEUTRAL -474.3 64.0 -8.5 0.15
+1798171722425	SOUND	minecraft:block.stone.step NEUTRAL -491.6 62.0 -20.4 0.15
+1798171722477	SOUND	minecraft:block.stone.step NEUTRAL -483.5 57.0 -11.0 0.15
+1798171722773	SOUND	minecraft:block.stone.step NEUTRAL -492.9 61.0 -20.4 0.15
+1798171722824	SOUND	minecraft:block.stone.step NEUTRAL -483.4 57.0 -10.1 0.15
+1798171723225	SOUND	minecraft:block.packed_mud.step NEUTRAL -494.4 60.0 -21.1 0.15
+1798171723677	SOUND	minecraft:entity.villager.ambient NEUTRAL -494.9 60.0 -21.5 1.00
+1798171724587	SOUND	minecraft:item.armor.equip_leather PLAYERS -500.5 64.0 -26.5 1.00
+1798171724587	SOUND	minecraft:item.armor.equip_leather PLAYERS -500.5 64.0 -26.5 1.00
+1798171724587	SOUND	minecraft:item.armor.equip_leather PLAYERS -500.5 64.0 -26.5 1.00
+1798171724587	SOUND	minecraft:item.armor.equip_leather PLAYERS -500.5 64.0 -26.5 1.00
+1798171753981	TITLE	НАВЧАЛЬНИЙ ЦЕНТР
+1798171753981	CHAT	Твої речі здали в камеру схову (штаб, 1 поверх). Видали форму та повістку.
+1798171753981	CHAT	Пройди ВЛК через КПП. Звідси треба вибиратися — за пару днів буде пізно.
+1798171755691	SOUND	minecraft:item.armor.equip_diamond PLAYERS 14.5 45.0 98.5 1.00
+1798171756689	CHAT	RobotB был убит
+1798171758005	TITLE	Санчастина
+1798171758345	SOUND	minecraft:entity.item_frame.add_item NEUTRAL 21.5 47.5 89.0 1.00
+1798171777590	CHAT	Тобі передали речі з учебки.
+1798171818478	SOUND	minecraft:entity.generic.big_fall NEUTRAL -496.6 64.9 -29.5 1.00
+1798171818478	SOUND	minecraft:block.wood.fall NEUTRAL -496.6 64.9 -29.5 0.50
+1798171818478	SOUND	minecraft:block.wood.step NEUTRAL -496.6 64.9 -29.5 0.15
+1798171818479	SOUND	bpla_threat:ballistic.10 HOSTILE -496.6 64.9 -29.5 2.95
+1798171821342	CHAT	RobotA завершил испытание «[Пережил баллистику]»
+1798171821342	CHAT	RobotB завершил испытание «[Пережил баллистику]»
+1798171823891	SOUND	minecraft:entity.item.pickup PLAYERS -500.9 63.0 -26.1 0.20
+1798171823891	SOUND	minecraft:item.armor.equip_diamond PLAYERS -500.9 63.0 -26.1 1.00
+1798171825998	SOUND	minecraft:item.armor.equip_leather PLAYERS -500.5 63.0 -26.5 1.00
+1798171825998	SOUND	minecraft:item.armor.equip_leather PLAYERS -500.5 63.0 -26.5 1.00
+1798171825998	SOUND	minecraft:item.armor.equip_leather PLAYERS -500.5 63.0 -26.5 1.00
+1798171825998	SOUND	minecraft:item.armor.equip_leather PLAYERS -500.5 63.0 -26.5 1.00
+1798171829598	SOUND	bpla_threat:ballistic.10 HOSTILE 23.5 44.8 90.3 1.44
+1798171833898	TITLE	НАВЧАЛЬНИЙ ЦЕНТР
+1798171833898	CHAT	Твої речі здали в камеру схову (штаб, 1 поверх). Видали форму та повістку.
+1798171833898	CHAT	Пройди ВЛК через КПП. Звідси треба вибиратися — за пару днів буде пізно.
+1798171870866	SOUND	bpla_threat:alert.siren HOSTILE 1.4 53.0 98.0 1.50
+1798171870867	TITLE	ПОВІТРЯНА ТРИВОГА
+1798171896779	SOUND	bpla_threat:drone.buzz HOSTILE -98.5 74.0 72.5 3.00
+1798171897317	SOUND	bpla_threat:drone.buzz HOSTILE 35.5 65.0 10.5 3.00
+1798171897422	SOUND	bpla_threat:ballistic.7 HOSTILE 16.6 48.3 61.3 1.69
+1798171898243	SOUND	bpla_threat:drone.buzz HOSTILE 87.5 70.0 -6.5 3.00
+1798171898842	SOUND	bpla_threat:drone.buzz HOSTILE -60.5 65.0 -0.5 3.00
+1798171899859	SOUND	bpla_threat:drone.buzz HOSTILE 16.5 70.0 90.5 3.00
+1798171900399	SOUND	bpla_threat:drone.buzz HOSTILE 32.5 70.0 63.5 3.00
+1798171901758	CHAT	RobotB загинув під час обстрілу навчального центру
+1798171902432	SOUND	bpla_threat:ballistic.10 HOSTILE 7.3 45.0 58.5 1.80
+1798171902958	CHAT	Тобі передали речі з учебки.
+1798171932593	SOUND	minecraft:entity.cow.step NEUTRAL -2.0 72.0 13.0 0.15
+1798171933396	SOUND	minecraft:entity.cow.ambient NEUTRAL -1.0 72.0 12.0 0.40
+1798171933584	SOUND	minecraft:entity.cow.step NEUTRAL -0.8 72.0 11.8 0.15
+1798171934512	SOUND	minecraft:entity.cow.step NEUTRAL 0.3 72.0 10.6 0.15
+1798171935481	SOUND	minecraft:entity.cow.step NEUTRAL 1.5 72.0 9.4 0.15
+1798171936389	SOUND	minecraft:entity.cow.step NEUTRAL 2.3 72.0 8.0 0.15
+1798171937923	SOUND	minecraft:entity.cow.step NEUTRAL 3.3 72.0 6.8 0.15
+1798171938939	SOUND	minecraft:entity.cow.step NEUTRAL 4.9 72.0 6.5 0.15
+1798171939873	SOUND	minecraft:entity.cow.step NEUTRAL 6.6 72.0 6.5 0.15
+1798171948225	TITLE	⚠ УГРОЗА БПЛА ⚠
+1798171948226	ESOUND	bpla_threat:alert.siren MASTER
+1798171948226	CHAT	[ТРЕВОГА] Угроза атаки БПЛА! Через 15 сек. дроны будут в воздухе. Уйдите под крышу или в укрытие.
+1798171948226	CHAT	[Мониторинг] МАССИРОВАННАЯ АТАКА! Рой ударных БПЛА с запада, курс на RobotB. Будет несколько волн.
+1798171948471	BAR	Укрытие: ➡ 20 м
+1798171948973	BAR	Укрытие: ➡ 20 м
+1798171949471	BAR	Укрытие: ➡ 20 м
+1798171949968	BAR	Укрытие: ➡ 20 м
+1798171950268	SOUND	minecraft:block.grass.step NEUTRAL -429.8 63.0 -0.1 0.15
+1798171950472	BAR	Укрытие: ➡ 20 м
+1798171950520	SOUND	minecraft:block.grass.step NEUTRAL -428.5 63.0 -1.4 0.15
+1798171950768	SOUND	minecraft:block.grass.step NEUTRAL -427.3 63.0 -2.6 0.15
+1798171950968	SOUND	minecraft:block.grass.step NEUTRAL -426.3 63.0 -3.6 0.15
+1798171950968	BAR	Укрытие: ➡ 20 м
+1798171951218	SOUND	minecraft:block.grass.step NEUTRAL -425.0 62.9 -4.9 0.15
+1798171951470	SOUND	minecraft:block.grass.step NEUTRAL -423.8 63.0 -6.1 0.15
+1798171951472	BAR	Укрытие: ➡ 20 м
+1798171951719	SOUND	minecraft:block.grass.step NEUTRAL -422.5 62.9 -7.4 0.15
+1798171951766	SOUND	minecraft:entity.villager.ambient NEUTRAL -422.5 62.9 -7.4 1.00
+1798171951972	BAR	Укрытие: ➡ 20 м
+1798171952473	BAR	Укрытие: ➡ 20 м
+1798171952971	BAR	Укрытие: ➡ 20 м
+1798171953470	BAR	Укрытие: ➡ 20 м
+1798171953977	BAR	Укрытие: ➡ 20 м
+1798171954468	BAR	Укрытие: ➡ 20 м
+1798171954974	BAR	Укрытие: ➡ 20 м
+1798171955472	BAR	Укрытие: ➡ 20 м
+1798171955968	BAR	Укрытие: ➡ 20 м
+1798171956477	BAR	Укрытие: ➡ 20 м
+1798171956971	BAR	Укрытие: ➡ 20 м
+1798171957470	BAR	Укрытие: ➡ 20 м
+1798171957972	BAR	Укрытие: ➡ 20 м
+1798171958469	BAR	Укрытие: ➡ 20 м
+1798171958977	BAR	Укрытие: ➡ 20 м
+1798171959469	BAR	Укрытие: ➡ 20 м
+1798171959971	BAR	Укрытие: ➡ 20 м
+1798171960469	BAR	Укрытие: ➡ 20 м
+1798171960973	BAR	Укрытие: ➡ 20 м
+1798171961470	BAR	Укрытие: ➡ 20 м
+1798171961969	BAR	Укрытие: ➡ 20 м
+1798171962469	BAR	Укрытие: ➡ 20 м
+1798171962971	BAR	Укрытие: ➡ 20 м
+1798171963470	BAR	Укрытие: ➡ 20 м
+1798171963723	ESOUND	bpla_threat:drone.song HOSTILE
+1798171963969	BAR	Укрытие: ➡ 20 м
+1798171964472	BAR	Укрытие: ➡ 20 м
+1798171964967	BAR	Укрытие: ➡ 20 м
+1798171965219	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171965470	BAR	Укрытие: ➡ 20 м
+1798171965973	BAR	Укрытие: ➡ 20 м
+1798171966221	SOUND	minecraft:block.grass.step NEUTRAL -450.4 59.0 -10.3 0.15
+1798171966477	BAR	Укрытие: ➡ 20 м
+1798171966727	ESOUND	bpla_threat:drone.song HOSTILE
+1798171966769	SOUND	minecraft:entity.generic.splash NEUTRAL -449.1 59.0 -10.0 0.02
+1798171966967	BAR	Укрытие: ➡ 20 м
+1798171967168	SOUND	minecraft:entity.generic.splash NEUTRAL -449.0 59.0 -10.0 0.03
+1798171967218	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171967468	BAR	Укрытие: ➡ 20 м
+1798171967567	SOUND	minecraft:entity.generic.splash NEUTRAL -449.1 59.0 -10.1 0.03
+1798171967568	SOUND	minecraft:block.grass.step NEUTRAL -449.1 59.0 -10.1 0.15
+1798171967868	SOUND	minecraft:entity.generic.splash NEUTRAL -449.1 59.0 -10.1 0.01
+1798171967969	BAR	Укрытие: ➡ 20 м
+1798171968019	ESOUND	bpla_threat:drone.song HOSTILE
+1798171968218	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171968223	CHAT	Срібна Зірка виходить на сцену! Збирайтеся всі!
+1798171968226	CHAT	Тривога! Срібна Зірка веде глядачів в укриття — концерт продовжиться там.
+1798171968270	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.02
+1798171968470	BAR	Укрытие: ➡ 20 м
+1798171968668	SOUND	minecraft:entity.generic.splash NEUTRAL -449.1 59.0 -10.1 0.03
+1798171968819	ESOUND	bpla_threat:drone.song HOSTILE
+1798171968968	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.01
+1798171968971	BAR	Укрытие: ➡ 20 м
+1798171969067	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.00
+1798171969219	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171969469	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.02
+1798171969469	BAR	Укрытие: ➡ 20 м
+1798171969518	SOUND	minecraft:entity.cat_royal.stray_ambient NEUTRAL -449.3 59.0 -10.3 1.00
+1798171969519	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171969867	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.03
+1798171969970	BAR	Укрытие: ➡ 20 м
+1798171970219	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.02
+1798171970219	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171970318	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171970467	BAR	Укрытие: ➡ 20 м
+1798171970616	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.03
+1798171970772	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.00
+1798171970976	BAR	Укрытие: ➡ 20 м
+1798171971219	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.02
+1798171971219	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171971471	BAR	Укрытие: ➡ 20 м
+1798171971522	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171971618	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.03
+1798171971618	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171971968	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.02
+1798171971968	BAR	Укрытие: ➡ 20 м
+1798171972220	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171972318	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171972374	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.03
+1798171972471	BAR	Укрытие: ➡ 20 м
+1798171972521	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.00
+1798171972870	SOUND	minecraft:block.grass.step NEUTRAL -449.3 59.0 -10.3 0.15
+1798171972920	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.02
+1798171972970	BAR	Укрытие: ➡ 20 м
+1798171973225	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171973318	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.03
+1798171973466	BAR	Укрытие: ➡ 20 м
+1798171973518	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171973642	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171973675	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.02
+1798171973967	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.01
+1798171973968	BAR	Укрытие: ➡ 20 м
+1798171974072	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.00
+1798171974223	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171974317	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171974467	BAR	Укрытие: ➡ 20 м
+1798171974524	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.02
+1798171974869	SOUND	minecraft:entity.generic.splash NEUTRAL -449.3 59.0 -10.3 0.03
+1798171974970	BAR	Укрытие: ➡ 20 м
+1798171975469	BAR	Укрытие: ➡ 20 м
+1798171975520	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171975621	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171975972	BAR	Укрытие: ➡ 20 м
+1798171976316	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171976474	BAR	Укрытие: ➡ 20 м
+1798171976568	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171976970	BAR	Укрытие: ➡ 20 м
+1798171977320	SOUND	minecraft:entity.cat_royal.stray_ambient NEUTRAL -449.3 59.0 -10.3 1.00
+1798171977484	BAR	Укрытие: ➡ 20 м
+1798171977522	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171977618	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171977966	BAR	Укрытие: ➡ 20 м
+1798171978325	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171978474	BAR	Укрытие: ➡ 20 м
+1798171978576	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171978622	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171978969	BAR	Укрытие: ➡ 20 м
+1798171979466	BAR	Укрытие: ➡ 20 м
+1798171979519	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171979617	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171979967	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171979968	BAR	Укрытие: ➡ 20 м
+1798171980317	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171980466	BAR	Укрытие: ➡ 20 м
+1798171980571	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171980621	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171980967	BAR	Укрытие: ➡ 20 м
+1798171981469	BAR	Укрытие: ➡ 20 м
+1798171981519	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171981968	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171981968	BAR	Укрытие: ➡ 20 м
+1798171982318	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171982467	BAR	Укрытие: ➡ 20 м
+1798171982568	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171982617	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171982978	BAR	Укрытие: ➡ 20 м
+1798171983470	ESOUND	bpla_threat:drone.song HOSTILE
+1798171983471	BAR	Укрытие: ➡ 20 м
+1798171983520	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171983974	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171983977	BAR	Укрытие: ➡ 20 м
+1798171984319	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171984468	BAR	Укрытие: ➡ 20 м
+1798171984621	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171984979	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171984979	BAR	Укрытие: ➡ 20 м
+1798171985470	BAR	Укрытие: ➡ 20 м
+1798171985972	BAR	Укрытие: ➡ 20 м
+1798171986320	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171986473	BAR	Укрытие: ➡ 20 м
+1798171986622	SOUND	minecraft:entity.cat_royal.stray_ambient NEUTRAL -449.3 59.0 -10.3 1.00
+1798171986972	BAR	Укрытие: ➡ 20 м
+1798171987468	BAR	Укрытие: ➡ 20 м
+1798171987969	BAR	Укрытие: ➡ 20 м
+1798171988471	BAR	Укрытие: ➡ 20 м
+1798171988968	BAR	Укрытие: ➡ 20 м
+1798171989470	BAR	Укрытие: ➡ 20 м
+1798171989973	BAR	Укрытие: ➡ 20 м
+1798171990471	BAR	Укрытие: ➡ 20 м
+1798171990617	SOUND	minecraft:block.grass.step NEUTRAL -450.4 59.0 -10.4 0.15
+1798171990770	ESOUND	bpla_threat:drone.song HOSTILE
+1798171990969	BAR	Укрытие: ➡ 20 м
+1798171991468	BAR	Укрытие: ➡ 20 м
+1798171991964	ESOUND	bpla_threat:drone.song HOSTILE
+1798171991965	BAR	Укрытие: ➡ 20 м
+1798171992273	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171992468	BAR	Укрытие: ➡ 20 м
+1798171992966	BAR	Укрытие: ➡ 20 м
+1798171993471	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171993472	BAR	Укрытие: ➡ 20 м
+1798171993526	TITLE	⚠ БАЛЛИСТИКА ⚠
+1798171993526	STOP	bpla_threat:alert.siren MASTER
+1798171993526	ESOUND	bpla_threat:ballistic.siren MASTER
+1798171993526	CHAT	[Мониторинг] Скоростная цель! Угроза баллистики с юго-запада! В укрытие — 20 секунд!
+1798171993971	BAR	Укрытие: ➡ 20 м
+1798171994478	BAR	Укрытие: ➡ 20 м
+1798171994969	BAR	Укрытие: ➡ 20 м
+1798171995416	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171995467	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171995468	BAR	Укрытие: ➡ 20 м
+1798171995970	BAR	Укрытие: ➡ 20 м
+1798171996471	BAR	Укрытие: ➡ 20 м
+1798171996966	BAR	Укрытие: ➡ 20 м
+1798171997418	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171997469	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171997469	BAR	Укрытие: ➡ 20 м
+1798171997969	BAR	Укрытие: ➡ 20 м
+1798171998470	BAR	Укрытие: ➡ 20 м
+1798171998968	BAR	Укрытие: ➡ 20 м
+1798171999418	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171999468	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798171999468	BAR	Укрытие: ➡ 20 м
+1798171999970	BAR	Укрытие: ➡ 20 м
+1798172000468	BAR	Укрытие: ➡ 20 м
+1798172000966	BAR	Укрытие: ➡ 20 м
+1798172001420	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172001468	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172001469	BAR	Укрытие: ➡ 20 м
+1798172001967	BAR	Укрытие: ➡ 20 м
+1798172002472	BAR	Укрытие: ➡ 20 м
+1798172002717	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172002968	BAR	Укрытие: ➡ 20 м
+1798172003267	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172003418	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172003468	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172003469	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172003470	BAR	Укрытие: ➡ 20 м
+1798172003969	BAR	Укрытие: ➡ 20 м
+1798172004470	BAR	Укрытие: ➡ 20 м
+1798172004718	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172004966	BAR	Укрытие: ➡ 20 м
+1798172005288	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172005466	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172005466	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172005466	BAR	Укрытие: ➡ 20 м
+1798172005968	BAR	Укрытие: ➡ 20 м
+1798172006471	BAR	Укрытие: ➡ 20 м
+1798172006717	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172006969	BAR	Укрытие: ➡ 20 м
+1798172007266	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172007468	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172007469	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172007469	BAR	Укрытие: ➡ 20 м
+1798172007967	BAR	Укрытие: ➡ 20 м
+1798172008177	CHAT	[Мониторинг] В воздухе 4 БПЛА, идут с запада, курс на RobotA.
+1798172008472	BAR	Укрытие: ➡ 20 м
+1798172008973	BAR	Укрытие: ➡ 20 м
+1798172009268	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172009468	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172009469	BAR	Укрытие: ➡ 20 м
+1798172009967	BAR	Укрытие: ➡ 20 м
+1798172010466	BAR	Укрытие: ➡ 20 м
+1798172010967	BAR	Укрытие: ➡ 20 м
+1798172011268	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172011467	BAR	Укрытие: ➡ 20 м
+1798172011968	BAR	Укрытие: ➡ 20 м
+1798172012472	BAR	Укрытие: ➡ 20 м
+1798172012967	BAR	Укрытие: ➡ 20 м
+1798172013475	CHAT	[Мониторинг] Пуски: Iskander ×5, Kinzhal ×2
+1798172013475	BAR	Укрытие: ➡ 20 м
+1798172013969	BAR	Укрытие: ➡ 20 м
+1798172014468	BAR	Укрытие: ➡ 20 м
+1798172014969	BAR	Укрытие: ➡ 20 м
+1798172015117	ESOUND	bpla_threat:drone.song HOSTILE
+1798172015467	BAR	Укрытие: ➡ 20 м
+1798172015968	BAR	Укрытие: ➡ 20 м
+1798172016482	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172016485	BAR	Укрытие: ➡ 20 м
+1798172016625	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172016674	SOUND	bpla_threat:ballistic.7 HOSTILE -476.1 64.4 -9.8 2.20
+1798172017000	BAR	Укрытие: ➡ 20 м
+1798172017022	SOUND	bpla_threat:ballistic.7 HOSTILE -420.0 64.0 -50.9 2.61
+1798172017069	ESOUND	bpla_threat:drone.song HOSTILE
+1798172017282	SOUND	bpla_threat:ballistic.4 HOSTILE -425.3 64.0 -52.9 2.56
+1798172017468	BAR	Укрытие: ➡ 20 м
+1798172017930	SOUND	bpla_threat:ballistic.3 HOSTILE -407.3 66.5 -16.5 2.73
+1798172017973	BAR	Укрытие: ➡ 20 м
+1798172018023	SOUND	bpla_threat:ballistic.4 HOSTILE -475.4 72.5 -11.4 2.38
+1798172018471	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172018471	SOUND	bpla_threat:ballistic.3 HOSTILE -466.3 65.0 0.4 2.69
+1798172018471	BAR	Укрытие: ➡ 20 м
+1798172018566	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172018620	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172018977	BAR	Укрытие: ➡ 20 м
+1798172019194	CHAT	[Мониторинг] Баллистика: прилётов — 7. Проверьте близких.
+1798172019194	ESOUND	bpla_threat:alert.clear MASTER
+1798172019197	CHAT	[ОТБОЙ] Отбой баллистической угрозы.
+1798172019323	SOUND	bpla_threat:ballistic.10 HOSTILE -468.0 63.1 10.0 2.53
+1798172019481	BAR	Укрытие: ➡ 20 м
+1798172019979	BAR	Укрытие: ➡ 20 м
+1798172020467	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172020467	BAR	Укрытие: ➡ 20 м
+1798172020568	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172020967	BAR	Укрытие: ➡ 20 м
+1798172021468	BAR	Укрытие: ➡ 20 м
+1798172021969	BAR	Укрытие: ➡ 20 м
+1798172022470	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172022470	BAR	Укрытие: ➡ 20 м
+1798172022568	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172022966	BAR	Укрытие: ➡ 20 м
+1798172023470	BAR	Укрытие: ➡ 20 м
+1798172023969	BAR	Укрытие: ➡ 20 м
+1798172024473	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172024473	BAR	Укрытие: ➡ 20 м
+1798172024970	BAR	Укрытие: ➡ 20 м
+1798172025468	BAR	Укрытие: ➡ 20 м
+1798172025967	BAR	Укрытие: ➡ 20 м
+1798172026466	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172026467	BAR	Укрытие: ➡ 20 м
+1798172026970	BAR	Укрытие: ➡ 20 м
+1798172027468	BAR	Укрытие: ➡ 20 м
+1798172027972	BAR	Укрытие: ➡ 20 м
+1798172028485	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172028486	BAR	Укрытие: ➡ 20 м
+1798172028919	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172028970	BAR	Укрытие: ➡ 20 м
+1798172029420	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172029467	BAR	Укрытие: ➡ 20 м
+1798172029966	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172029967	BAR	Укрытие: ➡ 20 м
+1798172030168	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172030469	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172030470	BAR	Укрытие: ➡ 20 м
+1798172030919	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172030968	BAR	Укрытие: ➡ 20 м
+1798172031419	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172031470	BAR	Укрытие: ➡ 20 м
+1798172031968	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172031969	BAR	Укрытие: ➡ 20 м
+1798172032170	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172032466	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172032467	BAR	Укрытие: ➡ 20 м
+1798172032919	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172032967	BAR	Укрытие: ➡ 20 м
+1798172033416	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172033466	BAR	Укрытие: ➡ 20 м
+1798172033969	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172033970	BAR	Укрытие: ➡ 20 м
+1798172034170	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172034467	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172034468	BAR	Укрытие: ➡ 20 м
+1798172034919	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172034969	BAR	Укрытие: ➡ 20 м
+1798172035429	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172035473	BAR	Укрытие: ➡ 20 м
+1798172035968	BAR	Укрытие: ➡ 20 м
+1798172036469	BAR	Укрытие: ➡ 20 м
+1798172036916	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172036968	BAR	Укрытие: ➡ 20 м
+1798172037468	BAR	Укрытие: ➡ 20 м
+1798172037967	BAR	Укрытие: ➡ 20 м
+1798172038467	BAR	Укрытие: ➡ 20 м
+1798172038968	STOP	bpla_threat:alert.siren MASTER
+1798172038969	STOP	bpla_threat:ballistic.siren MASTER
+1798172038973	CHAT	RobotA получил достижение «[Пережил тревогу]»
+1798172038974	TITLE	Отбой угрозы
+1798172038974	ESOUND	bpla_threat:alert.clear MASTER
+1798172038975	CHAT	RobotB получил достижение «[Пережил тревогу]»
+1798172038975	CHAT	[Мониторинг] Итог атаки: сбито 0 из 22 (из них подавлено РЭБ: 0).
+1798172038975	CHAT	[ОТБОЙ] Угроза миновала.
+1798172051916	SOUND	minecraft:block.grass.step NEUTRAL -421.6 62.9 -10.4 0.15
+1798172052219	SOUND	minecraft:block.grass.step NEUTRAL -422.6 62.9 -11.3 0.15
+1798172055122	SOUND	minecraft:entity.villager.ambient NEUTRAL -422.5 62.9 -11.3 1.00
+1798172055617	SOUND	minecraft:block.grass.step NEUTRAL -421.9 62.9 -10.0 0.15
+1798172055969	SOUND	minecraft:block.grass.step NEUTRAL -423.0 63.0 -10.9 0.15
+1798172056267	SOUND	minecraft:block.grass.step NEUTRAL -424.1 63.0 -12.1 0.15
+1798172056718	SOUND	minecraft:block.grass.step NEUTRAL -423.4 62.9 -13.4 0.15
+1798172057075	SOUND	minecraft:block.grass.step NEUTRAL -424.3 62.9 -14.5 0.15
+1798172058170	SOUND	minecraft:block.snow.step NEUTRAL -425.9 65.0 -14.4 0.15
+1798172058765	SOUND	minecraft:entity.zombie.step HOSTILE -421.1 63.0 -12.6 0.15
+1798172058816	SOUND	minecraft:block.wood.step NEUTRAL -426.3 66.0 -13.4 0.15
+1798172059114	SOUND	minecraft:block.wood.step NEUTRAL -424.5 66.0 -13.5 0.15
+1798172059370	SOUND	minecraft:entity.villager.hurt NEUTRAL -423.6 64.8 -13.5 1.00
+1798172059473	SOUND	minecraft:block.snow.step NEUTRAL -424.3 64.0 -13.5 0.15
+1798172059525	SOUND	minecraft:entity.zombie.step HOSTILE -422.6 62.9 -13.4 0.15
+1798172059818	SOUND	minecraft:block.snow.step NEUTRAL -425.1 64.0 -14.5 0.15
+1798172060368	SOUND	minecraft:entity.zombie.step HOSTILE -423.8 62.9 -14.3 0.15
+1798172060568	SOUND	minecraft:block.snow.step NEUTRAL -426.8 65.0 -14.4 0.15
+1798172061019	SOUND	minecraft:block.grass.step NEUTRAL -428.6 63.0 -14.5 0.15
+1798172061266	SOUND	minecraft:block.grass.step NEUTRAL -430.1 63.0 -14.5 0.15
+1798172061417	SOUND	minecraft:entity.zombie.step HOSTILE -425.4 64.0 -14.4 0.15
+1798172061517	SOUND	minecraft:block.grass.step NEUTRAL -431.6 63.0 -14.4 0.15
+1798172061818	SOUND	minecraft:block.grass.step NEUTRAL -433.5 63.0 -14.4 0.15
+1798172062068	SOUND	minecraft:block.grass.step NEUTRAL -435.0 63.0 -14.4 0.15
+1798172062519	SOUND	minecraft:entity.zombie.step HOSTILE -427.0 65.0 -14.4 0.15
+1798172062819	SOUND	minecraft:block.grass.step NEUTRAL -436.5 64.0 -14.4 0.15
+1798172063365	SOUND	minecraft:block.grass.step NEUTRAL -438.3 65.0 -14.6 0.15
+1798172063365	SOUND	minecraft:entity.zombie.step HOSTILE -428.8 63.0 -14.4 0.15
+1798172063518	SOUND	minecraft:entity.zombie.ambient HOSTILE -429.0 63.0 -14.4 1.00
+1798172063869	SOUND	minecraft:block.grass.step NEUTRAL -436.8 64.0 -15.8 0.15
+1798172064119	SOUND	minecraft:entity.zombie.step HOSTILE -430.5 63.0 -14.4 0.15
+1798172064317	SOUND	minecraft:block.grass.step NEUTRAL -437.9 63.0 -16.8 0.15
+1798172064617	SOUND	minecraft:block.grass.step NEUTRAL -436.6 63.0 -17.4 0.15
+1798172064815	SOUND	minecraft:entity.zombie.step HOSTILE -432.1 63.0 -14.4 0.15
+1798172064966	SOUND	minecraft:block.grass.step NEUTRAL -437.4 63.0 -16.3 0.15
+1798172065266	SOUND	minecraft:entity.villager.ambient NEUTRAL -437.6 64.1 -16.3 1.00
+1798172065520	SOUND	minecraft:entity.zombie.step HOSTILE -433.8 63.0 -14.4 0.15
+1798172065917	SOUND	minecraft:block.grass.step NEUTRAL -437.8 65.0 -15.1 0.15
+1798172066270	SOUND	minecraft:block.grass.step NEUTRAL -439.1 65.0 -16.0 0.15
+1798172066270	SOUND	minecraft:entity.zombie.step HOSTILE -435.5 63.0 -14.4 0.15
+1798172066664	SOUND	minecraft:block.grass.step NEUTRAL -440.4 65.0 -15.6 0.15
+1798172066915	SOUND	minecraft:block.grass.step NEUTRAL -441.4 65.0 -14.6 0.15
+1798172067322	SOUND	minecraft:block.grass.step NEUTRAL -442.4 65.0 -13.9 0.15
+1798172067668	SOUND	minecraft:block.grass.step NEUTRAL -441.4 65.0 -12.6 0.15
+1798172068067	SOUND	minecraft:block.grass.step NEUTRAL -441.5 65.0 -10.8 0.15
+1798172068317	SOUND	minecraft:block.grass.step NEUTRAL -441.5 65.0 -9.3 0.15
+1798172068568	SOUND	minecraft:block.grass.step NEUTRAL -441.5 65.0 -7.6 0.15
+1798172068865	SOUND	minecraft:block.grass.step NEUTRAL -441.5 65.0 -5.8 0.15
+1798172068865	SOUND	minecraft:entity.zombie.step HOSTILE -435.8 65.0 -14.1 0.15
+1798172069116	SOUND	minecraft:block.grass.step NEUTRAL -441.6 65.0 -4.4 0.15
+1798172069365	SOUND	minecraft:entity.zombie.ambient HOSTILE -436.4 65.0 -13.5 1.00
+1798172069418	SOUND	minecraft:block.grass.step NEUTRAL -442.4 65.0 -2.8 0.15
+1798172069618	SOUND	minecraft:entity.zombie.step HOSTILE -436.9 65.0 -13.0 0.15
+1798172069672	SOUND	minecraft:block.grass.step NEUTRAL -442.5 65.0 -1.1 0.15
+1798172070324	SOUND	minecraft:entity.zombie.step HOSTILE -438.0 65.0 -11.9 0.15
+1798172071064	SOUND	minecraft:entity.zombie.step HOSTILE -439.1 65.0 -10.5 0.15
+1798172071764	SOUND	minecraft:entity.zombie.step HOSTILE -439.4 65.0 -9.0 0.15
+1798172072467	SOUND	minecraft:entity.zombie.step HOSTILE -439.6 65.0 -7.4 0.15
+1798172073218	SOUND	minecraft:entity.zombie.step HOSTILE -440.8 65.0 -6.1 0.15
+1798172073815	SOUND	minecraft:entity.zombie.ambient HOSTILE -441.4 65.0 -5.0 1.00
+1798172073916	SOUND	minecraft:entity.zombie.step HOSTILE -441.4 65.0 -4.6 0.15
+1798172074615	SOUND	minecraft:entity.zombie.step HOSTILE -441.4 65.0 -3.0 0.15
+1798172075366	SOUND	minecraft:entity.zombie.step HOSTILE -442.3 65.0 -1.5 0.15
+1798172076066	SOUND	minecraft:entity.zombie.step HOSTILE -442.4 65.0 0.0 0.15
+1798172083921	TITLE	⚠ БАЛЛИСТИКА ⚠
+1798172083921	STOP	bpla_threat:alert.siren MASTER
+1798172083921	ESOUND	bpla_threat:ballistic.siren MASTER
+1798172083921	CHAT	[Мониторинг] Скоростная цель! Угроза баллистики с северо-запада! В укрытие — 20 секунд!
+1798172083967	BAR	Укрытие: ➡ 20 м
+1798172084467	BAR	Укрытие: ➡ 20 м
+1798172084964	BAR	Укрытие: ➡ 20 м
+1798172085464	BAR	Укрытие: ➡ 20 м
+1798172085967	BAR	Укрытие: ➡ 20 м
+1798172086469	BAR	Укрытие: ➡ 20 м
+1798172086968	BAR	Укрытие: ➡ 20 м
+1798172087466	BAR	Укрытие: ➡ 20 м
+1798172087967	BAR	Укрытие: ➡ 20 м
+1798172088472	BAR	Укрытие: ➡ 20 м
+1798172088920	CHAT	Срібна Зірка виходить на сцену! Збирайтеся всі!
+1798172088921	CHAT	Тривога! Срібна Зірка веде глядачів в укриття — концерт продовжиться там.
+1798172088971	BAR	Укрытие: ➡ 20 м
+1798172089465	BAR	Укрытие: ➡ 20 м
+1798172089966	BAR	Укрытие: ➡ 20 м
+1798172090468	BAR	Укрытие: ➡ 20 м
+1798172090967	BAR	Укрытие: ➡ 20 м
+1798172091464	BAR	Укрытие: ➡ 20 м
+1798172091969	BAR	Укрытие: ➡ 20 м
+1798172092465	BAR	Укрытие: ➡ 20 м
+1798172092968	BAR	Укрытие: ➡ 20 м
+1798172093468	BAR	Укрытие: ➡ 20 м
+1798172093969	BAR	Укрытие: ➡ 20 м
+1798172094466	BAR	Укрытие: ➡ 20 м
+1798172094968	BAR	Укрытие: ➡ 20 м
+1798172095469	BAR	Укрытие: ➡ 20 м
+1798172095966	BAR	Укрытие: ➡ 20 м
+1798172096468	BAR	Укрытие: ➡ 20 м
+1798172096969	BAR	Укрытие: ➡ 20 м
+1798172097467	BAR	Укрытие: ➡ 20 м
+1798172097966	BAR	Укрытие: ➡ 20 м
+1798172098469	BAR	Укрытие: ➡ 20 м
+1798172098993	TITLE	⚠ УГРОЗА БПЛА ⚠
+1798172098993	ESOUND	bpla_threat:alert.siren MASTER
+1798172098993	CHAT	[ТРЕВОГА] Угроза атаки БПЛА! Через 15 сек. дроны будут в воздухе. Уйдите под крышу или в укрытие.
+1798172098994	CHAT	[Мониторинг] МАССИРОВАННАЯ АТАКА! Рой ударных БПЛА с запада, курс на RobotB. Будет несколько волн.
+1798172098994	SOUND	minecraft:event.raid.horn NEUTRAL -448.3 66.0 -17.6 2.50
+1798172098994	CHAT	До поселення під'їжджає бус ТЦК! Облава!
+1798172099076	BAR	Укрытие: ➡ 20 м
+1798172099496	BAR	Укрытие: ➡ 20 м
+1798172099974	BAR	Укрытие: ➡ 20 м
+1798172100470	BAR	Укрытие: ➡ 20 м
+1798172100978	BAR	Укрытие: ➡ 20 м
+1798172101476	BAR	Укрытие: ➡ 20 м
+1798172101989	BAR	Укрытие: ➡ 20 м
+1798172102475	BAR	Укрытие: ➡ 20 м
+1798172102969	BAR	Укрытие: ➡ 20 м
+1798172103471	BAR	Укрытие: ➡ 20 м
+1798172103894	CHAT	[Мониторинг] Пуски: Iskander ×5, Kinzhal ×2
+1798172103972	BAR	Укрытие: ➡ 20 м
+1798172104466	BAR	Укрытие: ➡ 20 м
+1798172104969	BAR	Укрытие: ➡ 20 м
+1798172105469	BAR	Укрытие: ➡ 20 м
+1798172106006	BAR	Укрытие: ➡ 20 м
+1798172106173	SOUND	bpla_threat:ballistic.1 HOSTILE -467.4 63.4 11.0 2.30
+1798172106466	BAR	Укрытие: ➡ 20 м
+1798172106936	SOUND	bpla_threat:ballistic.10 HOSTILE -458.4 66.0 16.5 2.64
+1798172106971	BAR	Укрытие: ➡ 20 м
+1798172107031	SOUND	bpla_threat:ballistic.10 HOSTILE -460.3 60.0 17.4 2.62
+1798172107169	SOUND	bpla_threat:ballistic.1 HOSTILE -465.4 68.9 12.8 2.55
+1798172107469	BAR	Укрытие: ➡ 20 м
+1798172107994	BAR	Укрытие: ➡ 20 м
+1798172108078	SOUND	bpla_threat:ballistic.7 HOSTILE -474.4 65.0 -25.4 2.63
+1798172108469	BAR	Укрытие: ➡ 20 м
+1798172108616	SOUND	bpla_threat:ballistic.10 HOSTILE -467.1 60.8 11.1 2.29
+1798172108683	CHAT	[Мониторинг] Баллистика: прилётов — 7. Проверьте близких.
+1798172108683	ESOUND	bpla_threat:alert.clear MASTER
+1798172108684	CHAT	[ОТБОЙ] Отбой баллистической угрозы.
+1798172108818	SOUND	bpla_threat:ballistic.7 HOSTILE -473.5 64.8 -30.0 2.55
+1798172108973	BAR	Укрытие: ➡ 20 м
+1798172109470	BAR	Укрытие: ➡ 20 м
+1798172109968	BAR	Укрытие: ➡ 20 м
+1798172110470	BAR	Укрытие: ➡ 20 м
+1798172110969	BAR	Укрытие: ➡ 20 м
+1798172111469	BAR	Укрытие: ➡ 20 м
+1798172111973	BAR	Укрытие: ➡ 20 м
+1798172112470	BAR	Укрытие: ➡ 20 м
+1798172112969	BAR	Укрытие: ➡ 20 м
+1798172113467	BAR	Укрытие: ➡ 20 м
+1798172113969	BAR	Укрытие: ➡ 20 м
+1798172114468	BAR	Укрытие: ➡ 20 м
+1798172114971	BAR	Укрытие: ➡ 20 м
+1798172115117	ESOUND	bpla_threat:drone.song HOSTILE
+1798172115467	BAR	Укрытие: ➡ 20 м
+1798172115982	BAR	Укрытие: ➡ 20 м
+1798172116470	BAR	Укрытие: ➡ 20 м
+1798172116618	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172116970	BAR	Укрытие: ➡ 20 м
+1798172117468	BAR	Укрытие: ➡ 20 м
+1798172117969	BAR	Укрытие: ➡ 20 м
+1798172118269	ESOUND	bpla_threat:drone.song HOSTILE
+1798172118469	BAR	Укрытие: ➡ 20 м
+1798172118615	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172118766	ESOUND	bpla_threat:drone.song HOSTILE
+1798172118967	BAR	Укрытие: ➡ 20 м
+1798172119470	BAR	Укрытие: ➡ 20 м
+1798172119771	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172119878	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172119969	BAR	Укрытие: ➡ 20 м
+1798172120268	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172120468	BAR	Укрытие: ➡ 20 м
+1798172120617	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172120966	BAR	Укрытие: ➡ 20 м
+1798172121468	BAR	Укрытие: ➡ 20 м
+1798172121773	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172121967	BAR	Укрытие: ➡ 20 м
+1798172122267	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172122317	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172122465	BAR	Укрытие: ➡ 20 м
+1798172122619	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172122968	BAR	Укрытие: ➡ 20 м
+1798172123465	BAR	Укрытие: ➡ 20 м
+1798172123764	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172123815	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172123966	BAR	Укрытие: ➡ 20 м
+1798172124268	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172124328	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172124466	BAR	Укрытие: ➡ 20 м
+1798172124624	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172124967	BAR	Укрытие: ➡ 20 м
+1798172125468	BAR	Укрытие: ➡ 20 м
+1798172125766	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172125817	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172125969	BAR	Укрытие: ➡ 20 м
+1798172126265	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172126316	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172126467	BAR	Укрытие: ➡ 20 м
+1798172126618	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172126966	BAR	Укрытие: ➡ 20 м
+1798172127467	BAR	Укрытие: ➡ 20 м
+1798172127767	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172127818	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172127918	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172127968	BAR	Укрытие: ➡ 20 м
+1798172128267	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172128466	BAR	Укрытие: ➡ 20 м
+1798172128617	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172128769	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172128966	BAR	Укрытие: ➡ 20 м
+1798172129468	BAR	Укрытие: ➡ 20 м
+1798172129766	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172129767	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172129820	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172129919	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172129969	BAR	Укрытие: ➡ 20 м
+1798172130265	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172130466	BAR	Укрытие: ➡ 20 м
+1798172130618	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172130769	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172130972	BAR	Укрытие: ➡ 20 м
+1798172131465	BAR	Укрытие: ➡ 20 м
+1798172131764	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172131764	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172131966	BAR	Укрытие: ➡ 20 м
+1798172132265	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172132468	BAR	Укрытие: ➡ 20 м
+1798172132619	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172132769	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172132968	BAR	Укрытие: ➡ 20 м
+1798172133468	BAR	Укрытие: ➡ 20 м
+1798172133765	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172133765	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172133970	BAR	Укрытие: ➡ 20 м
+1798172134267	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172134469	BAR	Укрытие: ➡ 20 м
+1798172134767	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172134968	BAR	Укрытие: ➡ 20 м
+1798172135465	BAR	Укрытие: ➡ 20 м
+1798172135974	BAR	Укрытие: ➡ 20 м
+1798172136467	ESOUND	bpla_threat:drone.song HOSTILE
+1798172136468	BAR	Укрытие: ➡ 20 м
+1798172136768	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172136976	BAR	Укрытие: ➡ 20 м
+1798172137466	BAR	Укрытие: ➡ 20 м
+1798172137968	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172137968	BAR	Укрытие: ➡ 20 м
+1798172138469	BAR	Укрытие: ➡ 20 м
+1798172138766	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172138967	BAR	Укрытие: ➡ 20 м
+1798172139468	BAR	Укрытие: ➡ 20 м
+1798172139973	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172139973	BAR	Укрытие: ➡ 20 м
+1798172140470	BAR	Укрытие: ➡ 20 м
+1798172140969	BAR	Укрытие: ➡ 20 м
+1798172141472	BAR	Укрытие: ➡ 20 м
+1798172141968	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172141968	BAR	Укрытие: ➡ 20 м
+1798172142467	BAR	Укрытие: ➡ 20 м
+1798172142973	BAR	Укрытие: ➡ 20 м
+1798172143171	ESOUND	bpla_threat:drone.song HOSTILE
+1798172143467	BAR	Укрытие: ➡ 20 м
+1798172143724	CHAT	ТЦК забрали жителя (1/6)
+1798172143968	BAR	Укрытие: ➡ 20 м
+1798172144068	ESOUND	bpla_threat:drone.song HOSTILE
+1798172144468	BAR	Укрытие: ➡ 20 м
+1798172144666	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172144968	BAR	Укрытие: ➡ 20 м
+1798172145466	BAR	Укрытие: ➡ 20 м
+1798172145565	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172145967	BAR	Укрытие: ➡ 20 м
+1798172146466	BAR	Укрытие: ➡ 20 м
+1798172146565	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172146665	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172146965	BAR	Укрытие: ➡ 20 м
+1798172147469	BAR	Укрытие: ➡ 20 м
+1798172147568	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172147966	BAR	Укрытие: ➡ 20 м
+1798172148468	BAR	Укрытие: ➡ 20 м
+1798172148567	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172148665	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172148965	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172148966	BAR	Укрытие: ➡ 20 м
+1798172149467	BAR	Укрытие: ➡ 20 м
+1798172149573	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172149965	BAR	Укрытие: ➡ 20 м
+1798172150465	BAR	Укрытие: ➡ 20 м
+1798172150566	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172150666	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172150966	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172150966	BAR	Укрытие: ➡ 20 м
+1798172151317	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172151466	BAR	Укрытие: ➡ 20 м
+1798172151565	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172151969	BAR	Укрытие: ➡ 20 м
+1798172152465	BAR	Укрытие: ➡ 20 м
+1798172152565	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172152665	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172152967	BAR	Укрытие: ➡ 20 м
+1798172153317	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172153466	BAR	Укрытие: ➡ 20 м
+1798172153567	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172153968	BAR	Укрытие: ➡ 20 м
+1798172154464	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172154465	BAR	Укрытие: ➡ 20 м
+1798172154565	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172154665	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172154965	BAR	Укрытие: ➡ 20 м
+1798172155315	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172155465	BAR	Укрытие: ➡ 20 м
+1798172155564	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172155968	BAR	Укрытие: ➡ 20 м
+1798172156464	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172156464	BAR	Укрытие: ➡ 20 м
+1798172156568	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172156671	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172156971	BAR	Укрытие: ➡ 20 м
+1798172157317	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172157465	BAR	Укрытие: ➡ 20 м
+1798172157569	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172157967	BAR	Укрытие: ➡ 20 м
+1798172158464	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172158465	BAR	Укрытие: ➡ 20 м
+1798172158565	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172158866	CHAT	[Мониторинг] В воздухе 3 БПЛА, идут с запада, курс на RobotA.
+1798172158969	BAR	Укрытие: ➡ 20 м
+1798172159464	BAR	Укрытие: ➡ 20 м
+1798172159564	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172159965	BAR	Укрытие: ➡ 20 м
+1798172160465	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172160465	BAR	Укрытие: ➡ 20 м
+1798172160566	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172160968	BAR	Укрытие: ➡ 20 м
+1798172161465	BAR	Укрытие: ➡ 20 м
+1798172161565	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172161968	BAR	Укрытие: ➡ 20 м
+1798172162465	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172162465	BAR	Укрытие: ➡ 20 м
+1798172162967	BAR	Укрытие: ➡ 20 м
+1798172163468	BAR	Укрытие: ➡ 20 м
+1798172163965	BAR	Укрытие: ➡ 20 м
+1798172164468	BAR	Укрытие: ➡ 20 м
+1798172164966	BAR	Укрытие: ➡ 20 м
+1798172165468	BAR	Укрытие: ➡ 20 м
+1798172165967	BAR	Укрытие: ➡ 20 м
+1798172166067	ESOUND	bpla_threat:drone.song HOSTILE
+1798172166467	BAR	Укрытие: ➡ 20 м
+1798172166968	BAR	Укрытие: ➡ 20 м
+1798172167468	BAR	Укрытие: ➡ 20 м
+1798172167567	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172167972	BAR	Укрытие: ➡ 20 м
+1798172168467	BAR	Укрытие: ➡ 20 м
+1798172168967	BAR	Укрытие: ➡ 20 м
+1798172169470	BAR	Укрытие: ➡ 20 м
+1798172169567	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172169966	BAR	Укрытие: ➡ 20 м
+1798172170467	BAR	Укрытие: ➡ 20 м
+1798172170566	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172170967	BAR	Укрытие: ➡ 20 м
+1798172171467	BAR	Укрытие: ➡ 20 м
+1798172171570	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172171918	CHAT	ТЦК забрали жителя (2/6)
+1798172171918	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172171969	BAR	Укрытие: ➡ 20 м
+1798172172475	BAR	Укрытие: ➡ 20 м
+1798172172568	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172172967	BAR	Укрытие: ➡ 20 м
+1798172173469	BAR	Укрытие: ➡ 20 м
+1798172173570	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172173920	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172173968	BAR	Укрытие: ➡ 20 м
+1798172174470	BAR	Укрытие: ➡ 20 м
+1798172174568	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172174619	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172174829	TITLE	⚠ БАЛЛИСТИКА ⚠
+1798172174829	STOP	bpla_threat:alert.siren MASTER
+1798172174829	ESOUND	bpla_threat:ballistic.siren MASTER
+1798172174829	CHAT	[Мониторинг] Скоростная цель! Угроза баллистики с северо-востока! В укрытие — 20 секунд!
+1798172174966	BAR	Укрытие: ➡ 20 м
+1798172175466	BAR	Укрытие: ➡ 20 м
+1798172175568	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172175922	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172175972	BAR	Укрытие: ➡ 20 м
+1798172176466	BAR	Укрытие: ➡ 20 м
+1798172176567	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172176616	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172176977	BAR	Укрытие: ➡ 20 м
+1798172177471	BAR	Укрытие: ➡ 20 м
+1798172177572	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172177921	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172177968	BAR	Укрытие: ➡ 20 м
+1798172178468	BAR	Укрытие: ➡ 20 м
+1798172178566	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172178566	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172178969	BAR	Укрытие: ➡ 20 м
+1798172179166	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172179467	BAR	Укрытие: ➡ 20 м
+1798172179569	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172179918	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172179968	BAR	Укрытие: ➡ 20 м
+1798172180466	BAR	Укрытие: ➡ 20 м
+1798172180571	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172180571	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172180971	BAR	Укрытие: ➡ 20 м
+1798172181169	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172181468	BAR	Укрытие: ➡ 20 м
+1798172181565	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172181927	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172181972	BAR	Укрытие: ➡ 20 м
+1798172182466	BAR	Укрытие: ➡ 20 м
+1798172182567	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172182975	BAR	Укрытие: ➡ 20 м
+1798172183166	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172183466	BAR	Укрытие: ➡ 20 м
+1798172183918	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172183970	BAR	Укрытие: ➡ 20 м
+1798172184470	BAR	Укрытие: ➡ 20 м
+1798172184567	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172184970	BAR	Укрытие: ➡ 20 м
+1798172185172	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172185467	BAR	Укрытие: ➡ 20 м
+1798172185918	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172185967	BAR	Укрытие: ➡ 20 м
+1798172186474	BAR	Укрытие: ➡ 20 м
+1798172186567	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172186971	BAR	Укрытие: ➡ 20 м
+1798172187468	BAR	Укрытие: ➡ 20 м
+1798172187923	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172187972	BAR	Укрытие: ➡ 20 м
+1798172188468	BAR	Укрытие: ➡ 20 м
+1798172188968	BAR	Укрытие: ➡ 20 м
+1798172189467	BAR	Укрытие: ➡ 20 м
+1798172189968	TITLE	Отбой угрозы
+1798172189968	ESOUND	bpla_threat:alert.clear MASTER
+1798172189968	CHAT	[Мониторинг] Итог атаки: сбито 0 из 35 (из них подавлено РЭБ: 0).
+1798172189968	CHAT	[ОТБОЙ] Угроза миновала.
+1798172189968	BAR	Укрытие: ➡ 20 м
+1798172190472	BAR	Укрытие: ➡ 20 м
+1798172190971	BAR	Укрытие: ➡ 20 м
+1798172191469	BAR	Укрытие: ➡ 20 м
+1798172191966	BAR	Укрытие: ➡ 20 м
+1798172192466	BAR	Укрытие: ➡ 20 м
+1798172192966	BAR	Укрытие: ➡ 20 м
+1798172193471	BAR	Укрытие: ➡ 20 м
+1798172193969	BAR	Укрытие: ➡ 20 м
+1798172194467	BAR	Укрытие: ➡ 20 м
+1798172194767	CHAT	[Мониторинг] Пуски: Iskander ×4, Kinzhal ×3
+1798172194967	BAR	Укрытие: ➡ 20 м
+1798172195471	BAR	Укрытие: ➡ 20 м
+1798172195968	BAR	Укрытие: ➡ 20 м
+1798172196468	BAR	Укрытие: ➡ 20 м
+1798172196968	BAR	Укрытие: ➡ 20 м
+1798172197470	BAR	Укрытие: ➡ 20 м
+1798172197696	SOUND	minecraft:entity.generic.big_fall NEUTRAL -428.1 67.0 -17.6 1.00
+1798172197696	SOUND	minecraft:block.wood.step NEUTRAL -428.1 67.0 -17.6 0.15
+1798172197724	SOUND	bpla_threat:ballistic.10 HOSTILE -428.1 67.0 -17.6 2.91
+1798172197829	SOUND	bpla_threat:ballistic.4 HOSTILE -397.9 66.8 -5.3 2.59
+1798172197977	SOUND	bpla_threat:ballistic.4 HOSTILE -406.5 69.0 -20.4 2.71
+1798172197977	BAR	Укрытие: ➡ 20 м
+1798172198469	SOUND	bpla_threat:ballistic.1 HOSTILE -476.1 65.3 -9.3 2.56
+1798172198469	BAR	Укрытие: ➡ 20 м
+1798172198669	SOUND	bpla_threat:ballistic.10 HOSTILE -469.4 64.8 -36.9 2.60
+1798172198976	BAR	Укрытие: ➡ 20 м
+1798172199479	BAR	Укрытие: ➡ 20 м
+1798172199523	SOUND	bpla_threat:ballistic.10 HOSTILE -454.5 66.5 2.5 2.76
+1798172199971	BAR	Укрытие: ➡ 20 м
+1798172200126	CHAT	[Мониторинг] Баллистика: прилётов — 7. Проверьте близких.
+1798172200126	STOP	bpla_threat:alert.siren MASTER
+1798172200126	STOP	bpla_threat:ballistic.siren MASTER
+1798172200126	ESOUND	bpla_threat:alert.clear MASTER
+1798172200126	CHAT	[ОТБОЙ] Отбой баллистической угрозы.
+1798172200222	SOUND	bpla_threat:ballistic.10 HOSTILE -471.6 67.6 -32.4 2.60
+1798172214614	SOUND	minecraft:block.gravel.step NEUTRAL -420.9 62.0 -12.0 0.15
+1798172215217	SOUND	minecraft:block.grass.step NEUTRAL -421.9 62.9 -11.3 0.15
+1798172215515	SOUND	minecraft:block.grass.step NEUTRAL -423.4 62.9 -11.4 0.15
+1798172215818	SOUND	minecraft:block.wood.step NEUTRAL -425.1 63.5 -11.5 0.15
+1798172216115	SOUND	minecraft:block.wood.step NEUTRAL -426.9 64.0 -11.5 0.15
+1798172216366	SOUND	minecraft:block.wood.step NEUTRAL -428.5 64.0 -11.5 0.15
+1798172216868	CHAT	ТЦК забрали жителя (3/6)
+1798172217069	SOUND	minecraft:block.wood.step NEUTRAL -430.1 65.0 -11.5 0.15
+1798172217169	CHAT	ТЦК забрали жителя (4/6)
+1798172217618	SOUND	minecraft:block.grass.step NEUTRAL -431.6 63.0 -11.3 0.15
+1798172218615	SOUND	minecraft:block.grass.step NEUTRAL -431.4 64.0 -9.6 0.15
+1798172218968	SOUND	minecraft:entity.villager.ambient NEUTRAL -431.4 64.0 -8.9 1.00
+1798172219214	SOUND	minecraft:block.grass.step NEUTRAL -431.4 64.0 -8.0 0.15
+1798172219867	SOUND	minecraft:block.grass.step NEUTRAL -430.5 64.0 -6.6 0.15
+1798172220614	SOUND	minecraft:block.grass.step NEUTRAL -429.3 62.9 -5.3 0.15
+1798172220814	SOUND	minecraft:block.grass.step NEUTRAL -450.8 58.0 -11.8 0.15
+1798172221166	SOUND	minecraft:block.grass.step NEUTRAL -427.9 63.0 -5.4 0.15
+1798172221470	SOUND	minecraft:block.grass.step NEUTRAL -449.3 58.0 -11.5 0.15
+1798172221765	SOUND	minecraft:block.grass.step NEUTRAL -426.1 62.9 -5.4 0.15
+1798172222373	SOUND	minecraft:block.grass.step NEUTRAL -424.5 62.9 -5.4 0.15
+1798172223414	SOUND	minecraft:entity.cat_royal.stray_ambient NEUTRAL -448.6 58.0 -11.5 1.00
+1798172226571	SOUND	minecraft:entity.generic.splash NEUTRAL -448.1 59.0 -10.6 0.02
+1798172226572	SOUND	minecraft:block.grass.step NEUTRAL -448.1 59.0 -10.6 0.15
+1798172226969	SOUND	minecraft:entity.generic.splash NEUTRAL -447.8 59.0 -10.8 0.03
+1798172227313	SOUND	minecraft:entity.generic.splash NEUTRAL -447.5 59.0 -10.9 0.03
+1798172227714	SOUND	minecraft:entity.generic.splash NEUTRAL -447.4 59.0 -11.1 0.03
+1798172228568	SOUND	minecraft:block.grass.step NEUTRAL -446.9 58.0 -11.3 0.15
+1798172231670	SOUND	minecraft:entity.cat_royal.stray_ambient NEUTRAL -446.5 58.0 -11.3 1.00
+1798172242469	SOUND	minecraft:entity.cat_royal.stray_ambient NEUTRAL -446.5 58.0 -11.3 1.00
+1798172245470	SOUND	minecraft:block.grass.step NEUTRAL -447.6 58.0 -11.4 0.15
+1798172246415	SOUND	minecraft:block.grass.step NEUTRAL -448.3 59.0 -10.3 0.15
+1798172246469	SOUND	minecraft:entity.generic.splash NEUTRAL -448.1 59.0 -10.3 0.02
+1798172246972	SOUND	minecraft:entity.generic.splash NEUTRAL -448.0 59.1 -10.3 0.03
+1798172247369	SOUND	minecraft:entity.generic.splash NEUTRAL -448.0 59.0 -10.4 0.03
+1798172247768	SOUND	minecraft:entity.generic.splash NEUTRAL -448.0 59.0 -10.6 0.03
+1798172248114	SOUND	minecraft:entity.generic.splash NEUTRAL -448.0 59.0 -10.8 0.01
+1798172248469	SOUND	minecraft:entity.generic.splash NEUTRAL -448.0 59.0 -11.1 0.01
+1798172249169	SOUND	minecraft:block.grass.step NEUTRAL -447.9 58.0 -11.3 0.15
+1798172250417	TITLE	⚠ УГРОЗА БПЛА ⚠
+1798172250417	ESOUND	bpla_threat:alert.siren MASTER
+1798172250417	CHAT	[ТРЕВОГА] Угроза атаки БПЛА! Через 15 сек. дроны будут в воздухе. Уйдите под крышу или в укрытие.
+1798172250417	CHAT	[Мониторинг] МАССИРОВАННАЯ АТАКА! Рой ударных БПЛА с севера, курс на RobotA. Будет несколько волн.
+1798172250468	BAR	Укрытие: ➡ 20 м
+1798172250972	BAR	Укрытие: ➡ 20 м
+1798172251216	SOUND	minecraft:entity.cat_royal.stray_ambient NEUTRAL -447.6 58.0 -11.3 1.00
+1798172251470	BAR	Укрытие: ➡ 20 м
+1798172251968	BAR	Укрытие: ➡ 20 м
+1798172252472	BAR	Укрытие: ➡ 20 м
+1798172252972	BAR	Укрытие: ➡ 20 м
+1798172253471	BAR	Укрытие: ➡ 20 м
+1798172253972	BAR	Укрытие: ➡ 20 м
+1798172254471	BAR	Укрытие: ➡ 20 м
+1798172254971	BAR	Укрытие: ➡ 20 м
+1798172255470	BAR	Укрытие: ➡ 20 м
+1798172255972	BAR	Укрытие: ➡ 20 м
+1798172256469	BAR	Укрытие: ➡ 20 м
+1798172256972	BAR	Укрытие: ➡ 20 м
+1798172257472	BAR	Укрытие: ➡ 20 м
+1798172257970	BAR	Укрытие: ➡ 20 м
+1798172258469	BAR	Укрытие: ➡ 20 м
+1798172258617	SOUND	minecraft:entity.cat_royal.stray_ambient NEUTRAL -447.6 58.0 -11.3 1.00
+1798172258969	BAR	Укрытие: ➡ 20 м
+1798172259470	BAR	Укрытие: ➡ 20 м
+1798172259970	BAR	Укрытие: ➡ 20 м
+1798172260469	BAR	Укрытие: ➡ 20 м
+1798172260977	BAR	Укрытие: ➡ 20 м
+1798172261471	BAR	Укрытие: ➡ 20 м
+1798172261971	BAR	Укрытие: ➡ 20 м
+1798172262471	BAR	Укрытие: ➡ 20 м
+1798172262968	BAR	Укрытие: ➡ 20 м
+1798172263472	BAR	Укрытие: ➡ 20 м
+1798172263969	BAR	Укрытие: ➡ 20 м
+1798172264470	BAR	Укрытие: ➡ 20 м
+1798172264969	BAR	Укрытие: ➡ 20 м
+1798172265470	BAR	Укрытие: ➡ 20 м
+1798172265717	TITLE	⚠ БАЛЛИСТИКА ⚠
+1798172265717	STOP	bpla_threat:alert.siren MASTER
+1798172265717	ESOUND	bpla_threat:ballistic.siren MASTER
+1798172265717	CHAT	[Мониторинг] Скоростная цель! Угроза баллистики с северо-востока! В укрытие — 20 секунд!
+1798172265868	ESOUND	bpla_threat:drone.song HOSTILE
+1798172265973	BAR	Укрытие: ➡ 20 м
+1798172266473	BAR	Укрытие: ➡ 20 м
+1798172266971	BAR	Укрытие: ➡ 20 м
+1798172267371	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172267470	BAR	Укрытие: ➡ 20 м
+1798172267971	BAR	Укрытие: ➡ 20 м
+1798172268018	SOUND	minecraft:entity.cat_royal.stray_ambient NEUTRAL -447.6 58.0 -11.3 1.00
+1798172268470	BAR	Укрытие: ➡ 20 м
+1798172268973	BAR	Укрытие: ➡ 20 м
+1798172269373	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172269373	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172269470	BAR	Укрытие: ➡ 20 м
+1798172269971	BAR	Укрытие: ➡ 20 м
+1798172270117	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172270368	ESOUND	bpla_threat:drone.song HOSTILE
+1798172270470	BAR	Укрытие: ➡ 20 м
+1798172270971	ESOUND	bpla_threat:drone.song HOSTILE
+1798172270971	BAR	Укрытие: ➡ 20 м
+1798172271374	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172271468	BAR	Укрытие: ➡ 20 м
+1798172271871	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172271977	BAR	Укрытие: ➡ 20 м
+1798172272116	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172272417	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172272471	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172272472	BAR	Укрытие: ➡ 20 м
+1798172272972	BAR	Укрытие: ➡ 20 м
+1798172273314	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172273473	BAR	Укрытие: ➡ 20 м
+1798172273870	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172273971	BAR	Укрытие: ➡ 20 м
+1798172274115	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172274415	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172274471	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172274471	BAR	Укрытие: ➡ 20 м
+1798172274971	BAR	Укрытие: ➡ 20 м
+1798172275315	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172275469	BAR	Укрытие: ➡ 20 м
+1798172275867	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172275915	SOUND	minecraft:entity.cat_royal.stray_ambient NEUTRAL -447.6 58.0 -11.3 1.00
+1798172275969	BAR	Укрытие: ➡ 20 м
+1798172276115	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172276415	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172276470	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172276471	BAR	Укрытие: ➡ 20 м
+1798172276971	BAR	Укрытие: ➡ 20 м
+1798172277315	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172277470	BAR	Укрытие: ➡ 20 м
+1798172277870	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172277973	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172277974	BAR	Укрытие: ➡ 20 м
+1798172278116	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172278415	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172278470	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172278472	BAR	Укрытие: ➡ 20 м
+1798172278974	BAR	Укрытие: ➡ 20 м
+1798172279315	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172279471	BAR	Укрытие: ➡ 20 м
+1798172279872	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172279971	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172279972	BAR	Укрытие: ➡ 20 м
+1798172280115	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172280416	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172280471	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172280472	BAR	Укрытие: ➡ 20 м
+1798172280915	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172280968	BAR	Укрытие: ➡ 20 м
+1798172281315	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172281468	BAR	Укрытие: ➡ 20 м
+1798172281969	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172281971	BAR	Укрытие: ➡ 20 м
+1798172282415	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172282470	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172282471	BAR	Укрытие: ➡ 20 м
+1798172282916	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172282973	BAR	Укрытие: ➡ 20 м
+1798172283315	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172283472	BAR	Укрытие: ➡ 20 м
+1798172283975	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172283977	BAR	Укрытие: ➡ 20 м
+1798172284472	BAR	Укрытие: ➡ 20 м
+1798172284918	SOUND	minecraft:block.grass.step NEUTRAL -448.4 59.0 -10.8 0.15
+1798172284918	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172284969	BAR	Укрытие: ➡ 20 м
+1798172285015	SOUND	minecraft:entity.cat_royal.stray_ambient NEUTRAL -448.4 59.0 -10.6 1.00
+1798172285015	SOUND	minecraft:entity.generic.splash NEUTRAL -448.3 59.0 -10.6 0.02
+1798172285472	BAR	Укрытие: ➡ 20 м
+1798172285515	SOUND	minecraft:entity.generic.splash NEUTRAL -447.8 59.0 -10.9 0.03
+1798172285673	CHAT	[Мониторинг] Пуски: Iskander ×7
+1798172285915	SOUND	minecraft:entity.generic.splash NEUTRAL -447.5 59.0 -11.1 0.03
+1798172285970	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172285970	BAR	Укрытие: ➡ 20 м
+1798172286468	SOUND	minecraft:block.grass.step NEUTRAL -447.1 58.0 -11.3 0.15
+1798172286469	BAR	Укрытие: ➡ 20 м
+1798172286715	SOUND	minecraft:entity.generic.splash NEUTRAL -446.8 59.0 -11.3 0.05
+1798172286970	BAR	Укрытие: ➡ 20 м
+1798172287416	SOUND	minecraft:entity.generic.splash NEUTRAL -446.5 59.0 -11.3 0.05
+1798172287472	BAR	Укрытие: ➡ 20 м
+1798172287971	BAR	Укрытие: ➡ 20 м
+1798172288115	SOUND	minecraft:entity.generic.splash NEUTRAL -446.4 59.0 -11.3 0.05
+1798172288470	BAR	Укрытие: ➡ 20 м
+1798172288775	SOUND	bpla_threat:ballistic.7 HOSTILE -475.6 69.3 -11.5 2.37
+1798172288818	SOUND	minecraft:entity.generic.splash NEUTRAL -446.4 59.0 -11.3 0.05
+1798172288869	SOUND	bpla_threat:ballistic.3 HOSTILE -451.5 69.5 5.5 2.75
+1798172288972	BAR	Укрытие: ➡ 20 м
+1798172289368	SOUND	bpla_threat:ballistic.3 HOSTILE -463.4 68.0 14.5 2.52
+1798172289469	BAR	Укрытие: ➡ 20 м
+1798172289971	BAR	Укрытие: ➡ 20 м
+1798172290072	SOUND	minecraft:block.grass.step NEUTRAL -447.1 58.0 -11.4 0.15
+1798172290471	BAR	Укрытие: ➡ 20 м
+1798172290867	SOUND	bpla_threat:ballistic.10 HOSTILE -405.5 64.0 -24.4 2.69
+1798172290921	SOUND	bpla_threat:ballistic.7 HOSTILE -476.0 67.9 -12.8 2.52
+1798172290969	SOUND	minecraft:block.grass.step NEUTRAL -448.5 59.0 -10.8 0.15
+1798172290969	BAR	Укрытие: ➡ 20 м
+1798172291182	ESOUND	bpla_threat:drone.song HOSTILE
+1798172291216	SOUND	minecraft:entity.generic.splash NEUTRAL -448.3 59.0 -10.3 0.02
+1798172291268	SOUND	bpla_threat:ballistic.3 HOSTILE -452.5 63.0 10.5 2.72
+1798172291424	CHAT	[Мониторинг] Баллистика: прилётов — 7. Проверьте близких.
+1798172291424	ESOUND	bpla_threat:alert.clear MASTER
+1798172291424	CHAT	[ОТБОЙ] Отбой баллистической угрозы.
+1798172291479	BAR	Укрытие: ➡ 20 м
+1798172291569	SOUND	bpla_threat:ballistic.7 HOSTILE -475.5 64.1 -23.0 2.53
+1798172291615	SOUND	minecraft:entity.generic.splash NEUTRAL -448.0 59.0 -10.3 0.03
+1798172291970	BAR	Укрытие: ➡ 20 м
+1798172292015	SOUND	minecraft:entity.generic.splash NEUTRAL -447.8 59.0 -10.4 0.03
+1798172292415	SOUND	minecraft:entity.generic.splash NEUTRAL -447.6 59.0 -10.5 0.03
+1798172292475	BAR	Укрытие: ➡ 20 м
+1798172292615	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172292668	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172292815	SOUND	minecraft:entity.generic.splash NEUTRAL -447.6 59.0 -10.8 0.03
+1798172292978	BAR	Укрытие: ➡ 20 м
+1798172293015	SOUND	minecraft:entity.generic.swim NEUTRAL -447.6 59.1 -10.9 0.03
+1798172293215	SOUND	minecraft:entity.generic.splash NEUTRAL -447.6 59.0 -10.9 0.03
+1798172293470	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172293470	BAR	Укрытие: ➡ 20 м
+1798172293568	SOUND	minecraft:entity.generic.splash NEUTRAL -447.5 59.0 -11.1 0.03
+1798172293974	BAR	Укрытие: ➡ 20 м
+1798172294273	SOUND	minecraft:entity.cat_royal.stray_ambient NEUTRAL -447.5 58.0 -11.3 1.00
+1798172294471	BAR	Укрытие: ➡ 20 м
+1798172294615	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172294672	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172294916	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172294971	BAR	Укрытие: ➡ 20 м
+1798172295469	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172295470	BAR	Укрытие: ➡ 20 м
+1798172295970	BAR	Укрытие: ➡ 20 м
+1798172296074	SOUND	minecraft:block.grass.step NEUTRAL -448.5 59.0 -11.0 0.15
+1798172296419	SOUND	minecraft:entity.generic.splash NEUTRAL -448.1 59.0 -10.3 0.02
+1798172296472	BAR	Укрытие: ➡ 20 м
+1798172296616	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172296670	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172296872	SOUND	minecraft:entity.generic.splash NEUTRAL -448.0 59.1 -10.3 0.03
+1798172296915	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172296973	BAR	Укрытие: ➡ 20 м
+1798172297315	SOUND	minecraft:entity.generic.splash NEUTRAL -448.0 59.0 -10.4 0.03
+1798172297469	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172297470	BAR	Укрытие: ➡ 20 м
+1798172297672	SOUND	minecraft:entity.generic.splash NEUTRAL -448.0 59.0 -10.6 0.03
+1798172297972	SOUND	minecraft:entity.generic.splash NEUTRAL -447.9 59.0 -10.8 0.01
+1798172297974	BAR	Укрытие: ➡ 20 м
+1798172298017	SOUND	minecraft:block.grass.step NEUTRAL -447.9 59.0 -10.9 0.15
+1798172298369	SOUND	minecraft:entity.generic.splash NEUTRAL -447.9 59.0 -11.0 0.03
+1798172298470	BAR	Укрытие: ➡ 20 м
+1798172298615	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172298672	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172298916	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172298973	BAR	Укрытие: ➡ 20 м
+1798172299470	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172299470	BAR	Укрытие: ➡ 20 м
+1798172299972	BAR	Укрытие: ➡ 20 м
+1798172300415	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172300471	BAR	Укрытие: ➡ 20 м
+1798172300616	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172300672	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172300915	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172300972	BAR	Укрытие: ➡ 20 м
+1798172301416	SOUND	minecraft:entity.cat_royal.stray_ambient NEUTRAL -447.5 58.0 -11.3 1.00
+1798172301469	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172301470	BAR	Укрытие: ➡ 20 м
+1798172301971	BAR	Укрытие: ➡ 20 м
+1798172302418	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172302472	BAR	Укрытие: ➡ 20 м
+1798172302615	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172302917	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172302973	BAR	Укрытие: ➡ 20 м
+1798172303472	ESOUND	bpla_threat:drone.song HOSTILE
+1798172303472	ESOUND	bpla_threat:drone.song HOSTILE
+1798172303473	BAR	Укрытие: ➡ 20 м
+1798172303815	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172303969	BAR	Укрытие: ➡ 20 м
+1798172304417	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172304468	BAR	Укрытие: ➡ 20 м
+1798172304969	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172304969	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172304969	BAR	Укрытие: ➡ 20 м
+1798172305115	SOUND	minecraft:block.grass.step NEUTRAL -448.4 58.0 -11.4 0.15
+1798172305469	BAR	Укрытие: ➡ 20 м
+1798172305773	SOUND	minecraft:block.grass.step NEUTRAL -450.0 58.0 -11.4 0.15
+1798172305814	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172305972	BAR	Укрытие: ➡ 20 м
+1798172306415	SOUND	minecraft:block.grass.step NEUTRAL -451.4 58.0 -12.3 0.15
+1798172306415	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172306472	BAR	Укрытие: ➡ 20 м
+1798172306972	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172306972	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172306972	BAR	Укрытие: ➡ 20 м
+1798172307470	BAR	Укрытие: ➡ 20 м
+1798172307816	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172307970	BAR	Укрытие: ➡ 20 м
+1798172308469	ESOUND	bpla_threat:drone.song HOSTILE
+1798172308469	BAR	Укрытие: ➡ 20 м
+1798172308969	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172308969	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172308969	BAR	Укрытие: ➡ 20 м
+1798172309471	ESOUND	bpla_threat:drone.song HOSTILE
+1798172309471	BAR	Укрытие: ➡ 20 м
+1798172309815	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172309969	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172309970	BAR	Укрытие: ➡ 20 м
+1798172310218	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172310373	CHAT	[Мониторинг] В воздухе 5 БПЛА, идут с севера, курс на RobotB.
+1798172310470	ESOUND	bpla_threat:drone.song HOSTILE
+1798172310470	BAR	Укрытие: ➡ 20 м
+1798172310969	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172310970	BAR	Укрытие: ➡ 20 м
+1798172311479	BAR	Укрытие: ➡ 20 м
+1798172311969	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172311970	BAR	Укрытие: ➡ 20 м
+1798172312468	BAR	Укрытие: ➡ 20 м
+1798172312970	BAR	Укрытие: ➡ 20 м
+1798172313471	BAR	Укрытие: ➡ 20 м
+1798172313972	BAR	Укрытие: ➡ 20 м
+1798172314469	BAR	Укрытие: ➡ 20 м
+1798172314970	BAR	Укрытие: ➡ 20 м
+1798172315470	BAR	Укрытие: ➡ 20 м
+1798172315969	BAR	Укрытие: ➡ 20 м
+1798172316470	BAR	Укрытие: ➡ 20 м
+1798172316972	BAR	Укрытие: ➡ 20 м
+1798172317120	ESOUND	bpla_threat:drone.song HOSTILE
+1798172317470	BAR	Укрытие: ➡ 20 м
+1798172317969	BAR	Укрытие: ➡ 20 м
+1798172318468	BAR	Укрытие: ➡ 20 м
+1798172318620	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172318969	BAR	Укрытие: ➡ 20 м
+1798172319469	BAR	Укрытие: ➡ 20 м
+1798172319969	BAR	Укрытие: ➡ 20 м
+1798172320468	BAR	Укрытие: ➡ 20 м
+1798172320615	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172320815	ESOUND	bpla_threat:drone.song HOSTILE
+1798172320815	ESOUND	bpla_threat:drone.song HOSTILE
+1798172320971	BAR	Укрытие: ➡ 20 м
+1798172321469	BAR	Укрытие: ➡ 20 м
+1798172321969	BAR	Укрытие: ➡ 20 м
+1798172322316	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172322316	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172322471	BAR	Укрытие: ➡ 20 м
+1798172322615	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172322970	BAR	Укрытие: ➡ 20 м
+1798172323471	BAR	Укрытие: ➡ 20 м
+1798172323969	BAR	Укрытие: ➡ 20 м
+1798172324316	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172324316	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172324316	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172324474	BAR	Укрытие: ➡ 20 м
+1798172324616	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172324616	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172324972	BAR	Укрытие: ➡ 20 м
+1798172325470	BAR	Укрытие: ➡ 20 м
+1798172325975	BAR	Укрытие: ➡ 20 м
+1798172326317	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172326317	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172326317	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172326472	BAR	Укрытие: ➡ 20 м
+1798172326615	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172326615	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172326970	BAR	Укрытие: ➡ 20 м
+1798172327472	BAR	Укрытие: ➡ 20 м
+1798172327970	BAR	Укрытие: ➡ 20 м
+1798172328330	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172328331	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172328331	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172328471	BAR	Укрытие: ➡ 20 м
+1798172328621	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172328621	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172328971	BAR	Укрытие: ➡ 20 м
+1798172329115	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172329470	BAR	Укрытие: ➡ 20 м
+1798172329616	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172329971	BAR	Укрытие: ➡ 20 м
+1798172330316	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172330316	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172330470	BAR	Укрытие: ➡ 20 м
+1798172330616	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172330971	BAR	Укрытие: ➡ 20 м
+1798172331116	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172331470	BAR	Укрытие: ➡ 20 м
+1798172331616	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172331971	BAR	Укрытие: ➡ 20 м
+1798172332316	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172332316	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172332470	BAR	Укрытие: ➡ 20 м
+1798172332616	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172332971	BAR	Укрытие: ➡ 20 м
+1798172333119	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172333469	BAR	Укрытие: ➡ 20 м
+1798172333969	BAR	Укрытие: ➡ 20 м
+1798172334316	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172334316	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172334469	BAR	Укрытие: ➡ 20 м
+1798172334616	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172334969	BAR	Укрытие: ➡ 20 м
+1798172335116	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172335470	BAR	Укрытие: ➡ 20 м
+1798172335970	BAR	Укрытие: ➡ 20 м
+1798172336316	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172336470	BAR	Укрытие: ➡ 20 м
+1798172336617	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172336972	BAR	Укрытие: ➡ 20 м
+1798172337116	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172337471	BAR	Укрытие: ➡ 20 м
+1798172337978	BAR	Укрытие: ➡ 20 м
+1798172338469	BAR	Укрытие: ➡ 20 м
+1798172338615	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172338970	BAR	Укрытие: ➡ 20 м
+1798172339470	BAR	Укрытие: ➡ 20 м
+1798172339969	BAR	Укрытие: ➡ 20 м
+1798172340472	BAR	Укрытие: ➡ 20 м
+1798172340970	STOP	bpla_threat:alert.siren MASTER
+1798172340971	STOP	bpla_threat:ballistic.siren MASTER
+1798172340971	TITLE	Отбой угрозы
+1798172340971	ESOUND	bpla_threat:alert.clear MASTER
+1798172340971	CHAT	[Мониторинг] Итог атаки: сбито 0 из 38 (из них подавлено РЭБ: 0).
+1798172340971	CHAT	[ОТБОЙ] Угроза миновала.
+1798172356619	TITLE	⚠ БАЛЛИСТИКА ⚠
+1798172356619	STOP	bpla_threat:alert.siren MASTER
+1798172356619	ESOUND	bpla_threat:ballistic.siren MASTER
+1798172356619	CHAT	[Мониторинг] Скоростная цель! Угроза баллистики с северо-востока! В укрытие — 20 секунд!
+1798172356968	BAR	Укрытие: ➡ 20 м
+1798172357467	BAR	Укрытие: ➡ 20 м
+1798172357967	BAR	Укрытие: ➡ 20 м
+1798172358467	BAR	Укрытие: ➡ 20 м
+1798172358968	BAR	Укрытие: ➡ 20 м
+1798172359470	BAR	Укрытие: ➡ 20 м
+1798172359968	BAR	Укрытие: ➡ 20 м
+1798172360467	BAR	Укрытие: ➡ 20 м
+1798172360970	BAR	Укрытие: ➡ 20 м
+1798172361468	BAR	Укрытие: ➡ 20 м
+1798172361966	BAR	Укрытие: ➡ 20 м
+1798172362467	BAR	Укрытие: ➡ 20 м
+1798172362967	BAR	Укрытие: ➡ 20 м
+1798172363467	BAR	Укрытие: ➡ 20 м
+1798172363968	BAR	Укрытие: ➡ 20 м
+1798172364468	BAR	Укрытие: ➡ 20 м
+1798172364967	BAR	Укрытие: ➡ 20 м
+1798172365465	BAR	Укрытие: ➡ 20 м
+1798172365967	BAR	Укрытие: ➡ 20 м
+1798172366468	BAR	Укрытие: ➡ 20 м
+1798172366967	BAR	Укрытие: ➡ 20 м
+1798172367467	BAR	Укрытие: ➡ 20 м
+1798172367968	BAR	Укрытие: ➡ 20 м
+1798172368468	BAR	Укрытие: ➡ 20 м
+1798172368971	BAR	Укрытие: ➡ 20 м
+1798172369467	BAR	Укрытие: ➡ 20 м
+1798172369968	BAR	Укрытие: ➡ 20 м
+1798172370467	BAR	Укрытие: ➡ 20 м
+1798172370967	BAR	Укрытие: ➡ 20 м
+1798172371471	BAR	Укрытие: ➡ 20 м
+1798172371968	BAR	Укрытие: ➡ 20 м
+1798172372467	BAR	Укрытие: ➡ 20 м
+1798172372967	BAR	Укрытие: ➡ 20 м
+1798172373467	BAR	Укрытие: ➡ 20 м
+1798172373968	BAR	Укрытие: ➡ 20 м
+1798172374467	BAR	Укрытие: ➡ 20 м
+1798172374967	BAR	Укрытие: ➡ 20 м
+1798172375466	BAR	Укрытие: ➡ 20 м
+1798172375966	BAR	Укрытие: ➡ 20 м
+1798172376468	BAR	Укрытие: ➡ 20 м
+1798172376580	CHAT	[Мониторинг] Пуски: Iskander ×5, Kinzhal ×1, Oreshnik ×1
+1798172376967	BAR	Укрытие: ➡ 20 м
+1798172377468	BAR	Укрытие: ➡ 20 м
+1798172377967	BAR	Укрытие: ➡ 20 м
+1798172378469	BAR	Укрытие: ➡ 20 м
+1798172378968	BAR	Укрытие: ➡ 20 м
+1798172379467	BAR	Укрытие: ➡ 20 м
+1798172379714	SOUND	bpla_threat:ballistic.10 HOSTILE -476.1 67.3 -13.6 2.40
+1798172379714	SOUND	bpla_threat:ballistic.1 HOSTILE -476.4 64.5 -11.8 2.37
+1798172379967	BAR	Укрытие: ➡ 20 м
+1798172380267	CHAT	[Мониторинг] «Орешник» разделился на боевые блоки!
+1798172380468	BAR	Укрытие: ➡ 20 м
+1798172380968	BAR	Укрытие: ➡ 20 м
+1798172381057	SOUND	minecraft:entity.generic.big_fall NEUTRAL -426.3 63.0 -2.9 1.00
+1798172381057	SOUND	minecraft:block.grass.fall NEUTRAL -426.3 63.0 -2.9 0.50
+1798172381057	SOUND	minecraft:block.grass.step NEUTRAL -426.3 63.0 -2.9 0.15
+1798172381117	SOUND	bpla_threat:ballistic.1 HOSTILE -404.9 62.0 -1.3 2.68
+1798172381117	SOUND	bpla_threat:ballistic.7 HOSTILE -416.4 61.3 7.5 2.72
+1798172381215	SOUND	bpla_threat:ballistic.10 HOSTILE -409.0 61.0 -14.1 2.74
+1798172381321	SOUND	bpla_threat:ballistic.3 HOSTILE -417.6 63.0 -11.0 2.82
+1798172381366	SOUND	bpla_threat:ballistic.7 HOSTILE -409.0 61.1 9.8 2.66
+1798172381416	SOUND	bpla_threat:ballistic.3 HOSTILE -426.3 63.0 -2.9 2.85
+1798172381468	BAR	Укрытие: ➡ 20 м
+1798172381798	TITLE	Облаву відбито!
+1798172381816	SOUND	bpla_threat:ballistic.3 HOSTILE -412.5 63.0 -2.4 2.75
+1798172381867	SOUND	bpla_threat:ballistic.3 HOSTILE -475.9 63.9 -7.0 2.61
+1798172381914	SOUND	bpla_threat:ballistic.10 HOSTILE -474.4 68.0 -3.1 2.49
+1798172381968	BAR	Укрытие: ➡ 20 м
+1798172382422	CHAT	[Мониторинг] Баллистика: прилётов — 12. Проверьте близких.
+1798172382422	STOP	bpla_threat:alert.siren MASTER
+1798172382423	STOP	bpla_threat:ballistic.siren MASTER
+1798172382423	ESOUND	bpla_threat:alert.clear MASTER
+1798172382423	CHAT	[ОТБОЙ] Отбой баллистической угрозы.
+1798172382518	SOUND	bpla_threat:ballistic.3 HOSTILE -417.5 69.5 -40.4 2.69
+1798172388672	SOUND	minecraft:block.grass.step NEUTRAL -451.6 58.0 -11.5 0.15
+1798172388970	SOUND	minecraft:entity.villager.ambient NEUTRAL -450.8 58.0 -12.1 1.00
+1798172389214	SOUND	minecraft:block.grass.step NEUTRAL -450.1 57.0 -12.6 0.15
+1798172389615	SOUND	minecraft:block.grass.step NEUTRAL -448.8 57.0 -13.3 0.15
+1798172389914	SOUND	minecraft:entity.generic.splash NEUTRAL -448.0 55.8 -13.8 0.08
+1798172390468	SOUND	minecraft:entity.generic.swim NEUTRAL -447.4 54.8 -13.9 0.04
+1798172391115	SOUND	minecraft:entity.generic.splash NEUTRAL -447.0 55.8 -13.9 0.02
+1798172391969	CHAT	Срібна Зірка виходить на сцену! Збирайтеся всі!
+1798172393116	SOUND	minecraft:entity.generic.swim NEUTRAL -445.8 55.5 -13.5 0.01
+1798172393471	SOUND	minecraft:entity.villager.ambient NEUTRAL -445.6 55.5 -13.5 1.00
+1798172394016	SOUND	bpla_threat:concert.track_2 RECORDS -456.5 61.0 12.5 4.50
+1798172395968	SOUND	minecraft:entity.generic.swim NEUTRAL -446.0 55.5 -14.1 0.01
+1798172398014	SOUND	minecraft:entity.villager.ambient NEUTRAL -446.8 55.5 -14.9 1.00
+1798172398767	SOUND	minecraft:entity.generic.swim NEUTRAL -447.1 55.5 -15.3 0.01
+1798172401370	SOUND	minecraft:entity.generic.swim NEUTRAL -448.4 55.5 -16.4 0.01
+1798172401514	SOUND	minecraft:entity.firework_rocket.blast RECORDS -456.9 68.9 18.1 2.50
+1798172401514	SOUND	minecraft:entity.firework_rocket.blast RECORDS -459.1 69.1 8.8 2.50
+1798172401972	TITLE	⚠ УГРОЗА БПЛА ⚠
+1798172401972	ESOUND	bpla_threat:alert.siren MASTER
+1798172401972	CHAT	[ТРЕВОГА] Угроза атаки БПЛА! Через 15 сек. дроны будут в воздухе. Уйдите под крышу или в укрытие.
+1798172401972	CHAT	[Мониторинг] МАССИРОВАННАЯ АТАКА! Рой ударных БПЛА с северо-востока, курс на RobotB. Будет несколько волн.
+1798172401972	BAR	Укрытие: ➡ 20 м
+1798172401972	STOP	bpla_threat:concert.track_2 RECORDS
+1798172401972	CHAT	Тривога! Срібна Зірка веде глядачів в укриття — концерт продовжиться там.
+1798172402468	BAR	Укрытие: ➡ 20 м
+1798172402968	BAR	Укрытие: ➡ 20 м
+1798172403468	BAR	Укрытие: ➡ 20 м
+1798172403714	SOUND	minecraft:entity.generic.swim NEUTRAL -449.6 55.5 -17.6 0.01
+1798172403967	BAR	Укрытие: ➡ 20 м
+1798172404467	BAR	Укрытие: ➡ 20 м
+1798172404773	SOUND	minecraft:block.glass.step NEUTRAL -450.6 56.0 -18.9 0.15
+1798172404967	BAR	Укрытие: ➡ 20 м
+1798172405467	BAR	Укрытие: ➡ 20 м
+1798172405967	BAR	Укрытие: ➡ 20 м
+1798172406467	BAR	Укрытие: ➡ 20 м
+1798172406970	BAR	Укрытие: ➡ 20 м
+1798172407468	BAR	Укрытие: ➡ 20 м
+1798172407967	BAR	Укрытие: ➡ 20 м
+1798172408466	BAR	Укрытие: ➡ 20 м
+1798172408970	BAR	Укрытие: ➡ 20 м
+1798172409466	BAR	Укрытие: ➡ 20 м
+1798172409966	BAR	Укрытие: ➡ 20 м
+1798172410471	BAR	Укрытие: ➡ 20 м
+1798172410968	BAR	Укрытие: ➡ 20 м
+1798172411467	BAR	Укрытие: ➡ 20 м
+1798172411968	BAR	Укрытие: ➡ 20 м
+1798172412467	BAR	Укрытие: ➡ 20 м
+1798172412967	BAR	Укрытие: ➡ 20 м
+1798172413468	BAR	Укрытие: ➡ 20 м
+1798172413970	BAR	Укрытие: ➡ 20 м
+1798172414467	BAR	Укрытие: ➡ 20 м
+1798172414967	BAR	Укрытие: ➡ 20 м
+1798172415471	BAR	Укрытие: ➡ 20 м
+1798172415971	BAR	Укрытие: ➡ 20 м
+1798172416469	BAR	Укрытие: ➡ 20 м
+1798172416978	BAR	Укрытие: ➡ 20 м
+1798172417414	ESOUND	bpla_threat:drone.song HOSTILE
+1798172417468	BAR	Укрытие: ➡ 20 м
+1798172417968	BAR	Укрытие: ➡ 20 м
+1798172418471	BAR	Укрытие: ➡ 20 м
+1798172418914	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172418969	BAR	Укрытие: ➡ 20 м
+1798172419272	ESOUND	bpla_threat:drone.song HOSTILE
+1798172419315	ESOUND	bpla_threat:drone.song HOSTILE
+1798172419470	BAR	Укрытие: ➡ 20 м
+1798172419968	BAR	Укрытие: ➡ 20 м
+1798172420016	ESOUND	bpla_threat:drone.song HOSTILE
+1798172420470	BAR	Укрытие: ➡ 20 м
+1798172420768	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172420815	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172420915	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172420970	BAR	Укрытие: ➡ 20 м
+1798172421473	BAR	Укрытие: ➡ 20 м
+1798172421516	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172421970	BAR	Укрытие: ➡ 20 м
+1798172422469	BAR	Укрытие: ➡ 20 м
+1798172422672	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172422672	ESOUND	bpla_threat:drone.song HOSTILE
+1798172422672	ESOUND	bpla_threat:drone.song HOSTILE
+1798172422769	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172422816	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172422816	ESOUND	bpla_threat:drone.song HOSTILE
+1798172422916	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172422968	BAR	Укрытие: ➡ 20 м
+1798172423471	BAR	Укрытие: ➡ 20 м
+1798172423517	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172423975	BAR	Укрытие: ➡ 20 м
+1798172424169	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172424169	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172424315	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172424468	BAR	Укрытие: ➡ 20 м
+1798172424668	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172424768	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172424816	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172424972	BAR	Укрытие: ➡ 20 м
+1798172425472	BAR	Укрытие: ➡ 20 м
+1798172425517	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172425769	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172425971	BAR	Укрытие: ➡ 20 м
+1798172426168	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172426168	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172426315	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172426470	BAR	Укрытие: ➡ 20 м
+1798172426518	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172426672	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172426769	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172426815	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172426969	BAR	Укрытие: ➡ 20 м
+1798172427472	BAR	Укрытие: ➡ 20 м
+1798172427514	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172427770	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172427970	BAR	Укрытие: ➡ 20 м
+1798172428169	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172428169	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172428317	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172428469	BAR	Укрытие: ➡ 20 м
+1798172428515	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172428672	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172428768	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172428816	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172428968	BAR	Укрытие: ➡ 20 м
+1798172429468	BAR	Укрытие: ➡ 20 м
+1798172429514	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172429769	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172429970	BAR	Укрытие: ➡ 20 м
+1798172430168	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172430169	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172430314	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172430468	BAR	Укрытие: ➡ 20 м
+1798172430514	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172430665	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172430773	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172430814	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172430969	BAR	Укрытие: ➡ 20 м
+1798172431470	BAR	Укрытие: ➡ 20 м
+1798172431514	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172431776	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172431971	BAR	Укрытие: ➡ 20 м
+1798172432167	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172432168	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172432314	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172432467	BAR	Укрытие: ➡ 20 м
+1798172432514	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172432667	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172432769	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172432815	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172432971	BAR	Укрытие: ➡ 20 м
+1798172433471	BAR	Укрытие: ➡ 20 м
+1798172433519	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172433767	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172433968	BAR	Укрытие: ➡ 20 м
+1798172434167	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172434167	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172434314	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172434467	BAR	Укрытие: ➡ 20 м
+1798172434514	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172434775	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172434815	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172434968	BAR	Укрытие: ➡ 20 м
+1798172435469	ESOUND	bpla_threat:drone.song HOSTILE
+1798172435469	BAR	Укрытие: ➡ 20 м
+1798172435767	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172435968	BAR	Укрытие: ➡ 20 м
+1798172436170	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172436171	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172436315	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172436470	BAR	Укрытие: ➡ 20 м
+1798172436515	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172436769	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172436828	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172436968	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172436969	BAR	Укрытие: ➡ 20 м
+1798172437468	BAR	Укрытие: ➡ 20 м
+1798172437774	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172437968	BAR	Укрытие: ➡ 20 м
+1798172438170	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172438315	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172438468	BAR	Укрытие: ➡ 20 м
+1798172438815	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172438970	BAR	Укрытие: ➡ 20 м
+1798172439467	BAR	Укрытие: ➡ 20 м
+1798172439971	BAR	Укрытие: ➡ 20 м
+1798172440167	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172440467	BAR	Укрытие: ➡ 20 м
+1798172440969	BAR	Укрытие: ➡ 20 м
+1798172441468	BAR	Укрытие: ➡ 20 м
+1798172441968	BAR	Укрытие: ➡ 20 м
+1798172442167	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172442470	BAR	Укрытие: ➡ 20 м
+1798172442868	ESOUND	bpla_threat:drone.song HOSTILE
+1798172442970	BAR	Укрытие: ➡ 20 м
+1798172443115	ESOUND	bpla_threat:drone.song HOSTILE
+1798172443465	BAR	Укрытие: ➡ 20 м
+1798172443970	BAR	Укрытие: ➡ 20 м
+1798172444367	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172444467	BAR	Укрытие: ➡ 20 м
+1798172444614	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172444968	BAR	Укрытие: ➡ 20 м
+1798172445468	BAR	Укрытие: ➡ 20 м
+1798172445968	BAR	Укрытие: ➡ 20 м
+1798172446366	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172446468	BAR	Укрытие: ➡ 20 м
+1798172446614	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172446667	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172446867	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172446968	BAR	Укрытие: ➡ 20 м
+1798172447468	BAR	Укрытие: ➡ 20 м
+1798172447570	TITLE	⚠ БАЛЛИСТИКА ⚠
+1798172447570	STOP	bpla_threat:alert.siren MASTER
+1798172447570	ESOUND	bpla_threat:ballistic.siren MASTER
+1798172447571	CHAT	[Мониторинг] Скоростная цель! Угроза баллистики с севера! В укрытие — 20 секунд!
+1798172447968	BAR	Укрытие: ➡ 20 м
+1798172448266	ESOUND	bpla_threat:drone.song HOSTILE
+1798172448314	ESOUND	bpla_threat:drone.song HOSTILE
+1798172448367	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172448467	BAR	Укрытие: ➡ 20 м
+1798172448615	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172448666	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172448868	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172448968	BAR	Укрытие: ➡ 20 м
+1798172449467	BAR	Укрытие: ➡ 20 м
+1798172449768	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172449814	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172449868	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172449968	BAR	Укрытие: ➡ 20 м
+1798172450377	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172450471	BAR	Укрытие: ➡ 20 м
+1798172450615	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172450671	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172450869	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172450978	BAR	Укрытие: ➡ 20 м
+1798172451470	BAR	Укрытие: ➡ 20 м
+1798172451766	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172451814	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172451867	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172451966	BAR	Укрытие: ➡ 20 м
+1798172452365	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172452473	BAR	Укрытие: ➡ 20 м
+1798172452614	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172452668	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172452868	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172452968	BAR	Укрытие: ➡ 20 м
+1798172453469	BAR	Укрытие: ➡ 20 м
+1798172453767	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172453814	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172453866	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172453968	BAR	Укрытие: ➡ 20 м
+1798172454368	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172454469	BAR	Укрытие: ➡ 20 м
+1798172454613	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172454667	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172454867	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172454972	BAR	Укрытие: ➡ 20 м
+1798172455467	BAR	Укрытие: ➡ 20 м
+1798172455768	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172455814	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172455870	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172455967	BAR	Укрытие: ➡ 20 м
+1798172456367	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172456467	BAR	Укрытие: ➡ 20 м
+1798172456614	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172456667	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172456867	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172456968	BAR	Укрытие: ➡ 20 м
+1798172457468	BAR	Укрытие: ➡ 20 м
+1798172457767	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172457814	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172457868	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172457966	BAR	Укрытие: ➡ 20 м
+1798172458369	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172458468	BAR	Укрытие: ➡ 20 м
+1798172458968	BAR	Укрытие: ➡ 20 м
+1798172459467	BAR	Укрытие: ➡ 20 м
+1798172459769	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172459867	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172459968	BAR	Укрытие: ➡ 20 м
+1798172460365	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172460471	BAR	Укрытие: ➡ 20 м
+1798172460969	BAR	Укрытие: ➡ 20 м
+1798172461467	BAR	Укрытие: ➡ 20 м
+1798172461867	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172461917	CHAT	[Мониторинг] В воздухе 1 БПЛА, идут с северо-востока, курс на RobotA.
+1798172461971	BAR	Укрытие: ➡ 20 м
+1798172462469	BAR	Укрытие: ➡ 20 м
+1798172462966	BAR	Укрытие: ➡ 20 м
+1798172463466	BAR	Укрытие: ➡ 20 м
+1798172463867	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172463970	BAR	Укрытие: ➡ 20 м
+1798172464469	BAR	Укрытие: ➡ 20 м
+1798172464968	BAR	Укрытие: ➡ 20 м
+1798172465468	BAR	Укрытие: ➡ 20 м
+1798172465969	BAR	Укрытие: ➡ 20 м
+1798172466469	BAR	Укрытие: ➡ 20 м
+1798172466969	BAR	Укрытие: ➡ 20 м
+1798172467466	BAR	Укрытие: ➡ 20 м
+1798172467516	CHAT	[Мониторинг] Пуски: Iskander ×5, Kinzhal ×1, Oreshnik ×1
+1798172467970	BAR	Укрытие: ➡ 20 м
+1798172468469	BAR	Укрытие: ➡ 20 м
+1798172468968	BAR	Укрытие: ➡ 20 м
+1798172469467	BAR	Укрытие: ➡ 20 м
+1798172469969	BAR	Укрытие: ➡ 20 м
+1798172470382	SOUND	minecraft:entity.generic.big_fall NEUTRAL -428.3 69.0 -22.3 1.00
+1798172470383	SOUND	minecraft:block.wood.step NEUTRAL -428.3 69.0 -22.3 0.15
+1798172470422	SOUND	bpla_threat:ballistic.10 HOSTILE -428.3 69.0 -22.3 2.87
+1798172470482	BAR	Укрытие: ➡ 20 м
+1798172470614	SOUND	bpla_threat:ballistic.3 HOSTILE -475.8 64.8 -6.8 2.50
+1798172470972	BAR	Укрытие: ➡ 20 м
+1798172471267	CHAT	[Мониторинг] «Орешник» разделился на боевые блоки!
+1798172471414	ESOUND	bpla_threat:drone.song HOSTILE
+1798172471472	BAR	Укрытие: ➡ 20 м
+1798172471716	SOUND	bpla_threat:ballistic.4 HOSTILE -464.1 62.9 14.6 2.51
+1798172471769	ESOUND	bpla_threat:drone.song HOSTILE
+1798172471968	BAR	Укрытие: ➡ 20 м
+1798172472214	SOUND	bpla_threat:ballistic.10 HOSTILE -464.5 64.0 -9.3 2.73
+1798172472214	SOUND	bpla_threat:ballistic.10 HOSTILE -476.6 63.4 -14.6 2.53
+1798172472267	SOUND	bpla_threat:ballistic.4 HOSTILE -474.9 64.0 -21.3 2.63
+1798172472375	SOUND	bpla_threat:ballistic.1 HOSTILE -473.4 62.9 1.3 2.62
+1798172472473	SOUND	bpla_threat:ballistic.1 HOSTILE -476.0 62.6 -21.4 2.55
+1798172472473	BAR	Укрытие: ➡ 20 м
+1798172472514	ESOUND	bpla_threat:drone.song HOSTILE
+1798172472515	SOUND	bpla_threat:ballistic.4 HOSTILE -475.3 61.8 -4.0 2.52
+1798172472515	SOUND	bpla_threat:ballistic.7 HOSTILE -464.9 61.3 14.0 2.54
+1798172472869	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172472869	ESOUND	bpla_threat:drone.song HOSTILE
+1798172472919	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172472968	BAR	Укрытие: ➡ 20 м
+1798172473031	CHAT	[Мониторинг] Баллистика: прилётов — 12. Проверьте близких.
+1798172473032	ESOUND	bpla_threat:alert.clear MASTER
+1798172473032	CHAT	[ОТБОЙ] Отбой баллистической угрозы.
+1798172473079	SOUND	bpla_threat:ballistic.7 HOSTILE -469.8 64.4 7.8 2.46
+1798172473268	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172473268	SOUND	bpla_threat:ballistic.3 HOSTILE -476.1 62.3 -7.8 2.14
+1798172473464	ESOUND	bpla_threat:drone.song HOSTILE
+1798172473465	BAR	Укрытие: ➡ 20 м
+1798172473967	BAR	Укрытие: ➡ 20 м
+1798172474015	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172474363	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172474429	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172474466	BAR	Укрытие: ➡ 20 м
+1798172474866	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172474915	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172474966	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172474967	BAR	Укрытие: ➡ 20 м
+1798172475267	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172475467	BAR	Укрытие: ➡ 20 м
+1798172475965	BAR	Укрытие: ➡ 20 м
+1798172476016	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172476365	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172476416	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172476465	BAR	Укрытие: ➡ 20 м
+1798172476864	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172476915	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172476965	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172476966	BAR	Укрытие: ➡ 20 м
+1798172477264	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172477468	BAR	Укрытие: ➡ 20 м
+1798172477965	BAR	Укрытие: ➡ 20 м
+1798172478015	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172478364	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172478415	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172478464	BAR	Укрытие: ➡ 20 м
+1798172478664	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172478864	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172478916	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172478966	BAR	Укрытие: ➡ 20 м
+1798172479264	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172479465	BAR	Укрытие: ➡ 20 м
+1798172479967	BAR	Укрытие: ➡ 20 м
+1798172480015	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172480366	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172480415	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172480467	BAR	Укрытие: ➡ 20 м
+1798172480664	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172480864	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172480914	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172480965	BAR	Укрытие: ➡ 20 м
+1798172481263	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172481464	BAR	Укрытие: ➡ 20 м
+1798172481969	BAR	Укрытие: ➡ 20 м
+1798172482017	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172482367	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172482464	BAR	Укрытие: ➡ 20 м
+1798172482667	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172482915	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172482969	BAR	Укрытие: ➡ 20 м
+1798172483264	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172483464	BAR	Укрытие: ➡ 20 м
+1798172483967	BAR	Укрытие: ➡ 20 м
+1798172484015	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172484368	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172484467	BAR	Укрытие: ➡ 20 м
+1798172484665	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172484966	BAR	Укрытие: ➡ 20 м
+1798172485265	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172485467	BAR	Укрытие: ➡ 20 м
+1798172485965	BAR	Укрытие: ➡ 20 м
+1798172486014	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172486364	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172486466	BAR	Укрытие: ➡ 20 м
+1798172486664	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172486967	BAR	Укрытие: ➡ 20 м
+1798172487266	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172487464	BAR	Укрытие: ➡ 20 м
+1798172487965	BAR	Укрытие: ➡ 20 м
+1798172488014	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172488364	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172488464	BAR	Укрытие: ➡ 20 м
+1798172488666	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172488965	BAR	Укрытие: ➡ 20 м
+1798172489465	BAR	Укрытие: ➡ 20 м
+1798172489967	BAR	Укрытие: ➡ 20 м
+1798172490366	ESOUND	bpla_threat:drone.buzz HOSTILE
+1798172490465	BAR	Укрытие: ➡ 20 м
+1798172490969	STOP	bpla_threat:alert.siren MASTER
+1798172490969	STOP	bpla_threat:ballistic.siren MASTER
+1798172490969	TITLE	Отбой угрозы
+1798172490970	ESOUND	bpla_threat:alert.clear MASTER
+1798172490970	CHAT	[Мониторинг] Итог атаки: сбито 0 из 32 (из них подавлено РЭБ: 0).
+1798172490970	CHAT	[ОТБОЙ] Угроза миновала.
+1798172499173	SOUND	minecraft:event.raid.horn NEUTRAL -448.5 63.0 -15.5 2.50
+1798172499173	CHAT	До поселення під'їжджає бус ТЦК! Облава!
+1798172513166	CHAT	Срібна Зірка виходить на сцену! Збирайтеся всі!
+1798172515215	SOUND	bpla_threat:concert.track_2 RECORDS -456.5 61.0 12.5 4.50
+1798172522714	SOUND	minecraft:entity.firework_rocket.twinkle RECORDS -461.4 67.3 15.1 2.50
+1798172522714	SOUND	minecraft:entity.firework_rocket.blast RECORDS -458.8 68.1 7.3 2.50
+1798172530715	SOUND	minecraft:entity.firework_rocket.blast RECORDS -454.4 68.6 15.6 2.50
+1798172530715	SOUND	minecraft:entity.firework_rocket.twinkle RECORDS -460.5 68.3 10.8 2.50
+1798172538471	TITLE	⚠ БАЛЛИСТИКА ⚠
+1798172538471	STOP	bpla_threat:alert.siren MASTER
+1798172538471	ESOUND	bpla_threat:ballistic.siren MASTER
+1798172538472	CHAT	[Мониторинг] Скоростная цель! Угроза баллистики с востока! В укрытие — 20 секунд!
+1798172538472	BAR	Укрытие: ➡ 20 м
+1798172538472	STOP	bpla_threat:concert.track_2 RECORDS
+1798172538472	CHAT	Тривога! Срібна Зірка веде глядачів в укриття — концерт продовжиться там.
+1798172538965	BAR	Укрытие: ➡ 20 м
+1798172539464	BAR	Укрытие: ➡ 20 м
+1798172539967	BAR	Укрытие: ➡ 20 м
+1798172540464	BAR	Укрытие: ➡ 20 м
+1798172540964	BAR	Укрытие: ➡ 20 м
+1798172541465	BAR	Укрытие: ➡ 20 м
+1798172541967	BAR	Укрытие: ➡ 20 м
+1798172542466	BAR	Укрытие: ➡ 20 м
+1798172542965	BAR	Укрытие: ➡ 20 м
+1798172543464	BAR	Укрытие: ➡ 20 м
+1798172543966	BAR	Укрытие: ➡ 20 м
+1798172544466	BAR	Укрытие: ➡ 20 м
+1798172544965	BAR	Укрытие: ➡ 20 м
+1798172545464	BAR	Укрытие: ➡ 20 м
+1798172545970	BAR	Укрытие: ➡ 20 м
+1798172546467	BAR	Укрытие: ➡ 20 м
+1798172546969	BAR	Укрытие: ➡ 20 м
+1798172547467	BAR	Укрытие: ➡ 20 м
+1798172547967	BAR	Укрытие: ➡ 20 м
+1798172548469	BAR	Укрытие: ➡ 20 м
+1798172548966	BAR	Укрытие: ➡ 20 м
+1798172549465	BAR	Укрытие: ➡ 20 м
+1798172549965	BAR	Укрытие: ➡ 20 м
+1798172550464	BAR	Укрытие: ➡ 20 м
+1798172550966	BAR	Укрытие: ➡ 20 м
+1798172551463	BAR	Укрытие: ➡ 20 м
+1798172551965	BAR	Укрытие: ➡ 20 м
+1798172552466	BAR	Укрытие: ➡ 20 м
+1798172552964	BAR	Укрытие: ➡ 20 м
+1798172553465	BAR	Укрытие: ➡ 20 м
+1798172553970	BAR	Укрытие: ➡ 20 м
+1798172554463	BAR	Укрытие: ➡ 20 м
+1798172554964	BAR	Укрытие: ➡ 20 м
+1798172555464	BAR	Укрытие: ➡ 20 м
+1798172555965	BAR	Укрытие: ➡ 20 м
+1798172556464	BAR	Укрытие: ➡ 20 м
+1798172556964	BAR	Укрытие: ➡ 20 м
+1798172557463	BAR	Укрытие: ➡ 20 м
+1798172557965	BAR	Укрытие: ➡ 20 м
+1798172558417	CHAT	[Мониторинг] Пуски: Iskander ×5, Kinzhal ×2
+1798172558468	BAR	Укрытие: ➡ 20 м
+1798172558966	BAR	Укрытие: ➡ 20 м
+1798172559464	BAR	Укрытие: ➡ 20 м
+1798172559964	BAR	Укрытие: ➡ 20 м
+1798172560466	BAR	Укрытие: ➡ 20 м
+1798172560967	BAR	Укрытие: ➡ 20 м
+1798172561177	CHAT	RobotA покинул игру
+1798172561379	SOUND	bpla_threat:ballistic.4 HOSTILE -452.5 59.0 -6.5 2.83
+1798172561468	BAR	Укрытие: ➡ 20 м
+1798172561517	SOUND	bpla_threat:ballistic.3 HOSTILE -475.8 61.8 -6.0 2.51
+1798172561715	SOUND	bpla_threat:ballistic.1 HOSTILE -397.5 64.0 -11.5 2.63

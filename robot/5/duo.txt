@@ -1,0 +1,69 @@
+[03:21:14] === two_players
+Traceback (most recent call last):
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 47, in part
+    body()
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 209, in two_players
+    A.do("connect " + ADDR)
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 140, in do
+    raise RuntimeError(f"{self.name}: {line} → {r}")
+RuntimeError: RobotA: connect 127.0.0.1:25565 → ERR java.lang.IllegalStateException: сервер не пустил: Вас нет в белом списке этого сервера!
+[03:21:15] CHECK two_players FAIL сценарий оборвался: RuntimeError('RobotA: connect 127.0.0.1:25565 → ERR java.lang.IllegalStateException: сервер не пустил: Вас нет в белом списке этого сервера!')
+[03:21:15] === two_players: 1 с
+[03:21:15] === concert
+Traceback (most recent call last):
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 47, in part
+    body()
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 241, in concert
+    A.do("cmd bpla concert stage")
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 140, in do
+    raise RuntimeError(f"{self.name}: {line} → {r}")
+RuntimeError: RobotA: cmd bpla concert stage → ERR java.lang.NullPointerException: Cannot read field "connection" because "c.player" is null
+[03:21:17] CHECK concert FAIL сценарий оборвался: RuntimeError('RobotA: cmd bpla concert stage → ERR java.lang.NullPointerException: Cannot read field "connection" because "c.player" is null')
+[03:21:17] === concert: 2 с
+[03:21:17] === concert_shelter
+Traceback (most recent call last):
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 47, in part
+    body()
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 276, in concert_shelter
+    A.do("cmd bpla shelter drill 60")
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 140, in do
+    raise RuntimeError(f"{self.name}: {line} → {r}")
+RuntimeError: RobotA: cmd bpla shelter drill 60 → ERR java.lang.NullPointerException: Cannot read field "connection" because "c.player" is null
+[03:21:17] CHECK concert_shelter FAIL сценарий оборвался: RuntimeError('RobotA: cmd bpla shelter drill 60 → ERR java.lang.NullPointerException: Cannot read field "connection" because "c.player" is null')
+[03:21:17] === concert_shelter: 0 с
+[03:21:17] === alarm_two
+Traceback (most recent call last):
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 47, in part
+    body()
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 307, in alarm_two
+    A.do("cmd bpla start small")
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 140, in do
+    raise RuntimeError(f"{self.name}: {line} → {r}")
+RuntimeError: RobotA: cmd bpla start small → ERR java.lang.NullPointerException: Cannot read field "connection" because "c.player" is null
+[03:21:17] CHECK alarm_two FAIL сценарий оборвался: RuntimeError('RobotA: cmd bpla start small → ERR java.lang.NullPointerException: Cannot read field "connection" because "c.player" is null')
+[03:21:17] === alarm_two: 0 с
+[03:21:17] === offline_strike
+Traceback (most recent call last):
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 47, in part
+    body()
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 350, in offline_strike
+    s = to_camp()
+        ^^^^^^^^^
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 335, in to_camp
+    raise RuntimeError("RobotB не доехал до учебки")
+RuntimeError: RobotB не доехал до учебки
+[03:22:59] CHECK offline_strike FAIL сценарий оборвался: RuntimeError('RobotB не доехал до учебки')
+[03:22:59] === offline_strike: 102 с
+[03:22:59] === crash
+Traceback (most recent call last):
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 47, in part
+    body()
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 375, in crash
+    A.do("cmd bpla difficulty hard")
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 140, in do
+    raise RuntimeError(f"{self.name}: {line} → {r}")
+RuntimeError: RobotA: cmd bpla difficulty hard → ERR java.lang.NullPointerException: Cannot read field "connection" because "c.player" is null
+[03:22:59] CHECK crash FAIL сценарий оборвался: RuntimeError('RobotA: cmd bpla difficulty hard → ERR java.lang.NullPointerException: Cannot read field "connection" because "c.player" is null')
+[03:22:59] === crash: 0 с
+[03:22:59] CHECK translated_server OK надписи без перевода: ['[]', '[]']
+[03:23:01] ИТОГ: проверок 7, провалено 6 ['two_players', 'concert', 'concert_shelter', 'alarm_two', 'offline_strike', 'crash']

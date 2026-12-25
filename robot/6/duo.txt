@@ -1,0 +1,34 @@
+[03:25:39] === two_players
+[03:26:13] CHECK two_players OK на сервере 2; A видит игроков 2, B — 2
+[03:26:14] CHECK shelter_village_server OK команда игрока на сервере построила укрытий 4
+[03:26:16] CHECK friend_cannot_change OK игрок без прав OP сложность не меняет
+[03:26:16] === two_players: 37 с
+[03:26:16] === concert
+[03:26:20] CHECK concert_starts OK сцена (0.5, 72.5, 7.5), RobotA получил музыку bpla_threat:concert.track_2 RECORDS 0.0 74.0 7.0 4.50
+[03:26:29] CHECK late_hint OK опоздавший видит «♪ Наступний номер — приблизно за 68 с» (по часам осталось 69 с), обрывка музыки нет: True
+[03:26:36] CHECK late_hears_next OK второй номер: музыка для 2 игроков; опоздавший получил bpla_threat:concert.track_1 RECORDS 0.0 74.0 7.0 4.50, хозяин bpla_threat:concert.track_1 RECORDS 0.0 74.0 7.0 4.50
+[03:26:45] === concert: 29 с
+[03:26:45] === concert_shelter
+[03:26:53] CHECK concert_to_shelter OK музыка оборвалась у обоих [True, True]; номер начат внизу (big) в (-13.5, 63.5, 8.5), друг получил bpla_threat:concert.track_1 RECORDS -13.5 65.0 8.5 2.00
+[03:26:53] CHECK concert_audience FAIL в укрытии зрителей-жителей 0
+[03:27:49] CHECK concert_ends OK конец: bowed, артистов не осталось
+[03:27:49] === concert_shelter: 64 с
+[03:27:49] === alarm_two
+[03:27:51] CHECK alarm_two OK сирена, надпись, подсказка: {'RobotA': [True, True, True], 'RobotB': [True, True, True]}; отбой [True, True]
+[03:27:51] === alarm_two: 2 с
+[03:27:51] === offline_strike
+[03:28:11] CHECK camp_locker OK в учебке: измерение bpla_threat:training_camp, при себе {'minecraft:bread': 3, 'minecraft:leather_boots': 1, 'minecraft:leather_chestplate': 1, 'minecraft:leather_helmet': 1, 'minecraft:leather_leggings': 1, 'minecraft:paper': 1}
+[03:28:26] CHECK offline_items OK удар прошёл без игрока: True; вернулся: измерение minecraft:overworld, режим survival, алмазы и кираса (7, 1) (надо (7, 1))
+[03:28:26] === offline_strike: 35 с
+[03:28:26] === crash
+Traceback (most recent call last):
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 47, in part
+    body()
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 381, in crash
+    cx, cy, cz = (int(float(v) // 1) for v in pos.groups())
+                                              ^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'groups'
+[03:28:38] CHECK crash FAIL сценарий оборвался: AttributeError("'NoneType' object has no attribute 'groups'")
+[03:28:38] === crash: 11 с
+[03:28:38] CHECK translated_server OK надписи без перевода: ['[]', '[]']
+[03:28:41] ИТОГ: проверок 14, провалено 2 ['concert_audience', 'crash']

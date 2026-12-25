@@ -1,0 +1,26 @@
+# duo: пройдено 21, провалено 4
+CHECK two_players OK на сервере 2; A видит игроков 2, B — 2
+CHECK shelter_village_server OK команда игрока на сервере построила укрытий 4
+CHECK friend_cannot_change OK игрок без прав OP сложность не меняет
+CHECK settings_button_server OK кнопка «Тяжело» на экране настроек: у хозяина сервера сработала True, у друга без прав False
+CHECK camp_build_smooth FAIL учебка построена за 9 с; такт в среднем 130.63, p95 230.04, пик 820.80 мс; отставание сервера 2078 мс
+CHECK molotov_spawn OK огня у защищённой точки появления 0, за её пределами 18 (бутылок после броска 3 и 3)
+CHECK concert_starts OK сцена (-495.5, 64.5, -30.5), RobotA получил музыку bpla_threat:concert.track_1 RECORDS -495.5 66.0 -30.5 4.50
+CHECK late_hint OK опоздавший видит «♪ Наступний номер — приблизно за 68 с» (по часам осталось 69 с), обрывка музыки нет: True
+CHECK late_hears_next OK второй номер: музыка для 2 игроков; опоздавший получил bpla_threat:concert.track_2 RECORDS -495.5 66.0 -30.5 4.50, хозяин bpla_threat:concert.track_2 RECORDS -495.5 66.0 -30.5 4.50
+CHECK concert_to_shelter OK музыка оборвалась у обоих [True, True]; номер начат внизу (big) в (-484.5, 57.5, -12.5), друг получил bpla_threat:concert.track_2 RECORDS -484.5 59.0 -12.5 2.00
+CHECK concert_audience OK в укрытии зрителей-жителей 7
+CHECK friend_in_shelter OK друг внизу (y=58), рядом с дивой жителей 7
+CHECK concert_ends OK конец: bowed, артистов не осталось
+CHECK alarm_two OK сирена, надпись, подсказка: {'RobotA': [True, True, True], 'RobotB': [True, True, True]}; отбой [True, True]
+CHECK left_in_bus FAIL вышел из игры в бусе (ещё не доехал True), вернулся: у КПП через 26 с, измерение bpla_threat:training_camp, в стене False, здоровье 12.999998
+CHECK camp_locker OK в учебке: измерение bpla_threat:training_camp, при себе {'minecraft:bread': 3, 'minecraft:leather_boots': 1, 'minecraft:leather_chestplate': 1, 'minecraft:leather_helmet': 1, 'minecraft:leather_leggings': 1, 'minecraft:paper': 1}
+CHECK keep_armor OK погиб в учебке с keepInventory: очнулся в bpla_threat:training_camp, своя кираса на месте True, форма на остальном True
+CHECK offline_items OK удар прошёл без игрока: True; вернулся: измерение minecraft:overworld, режим survival, алмазы и кираса (7, 1) (надо (7, 1))
+CHECK crash_difficulty OK сложность после падения сервера: hard
+CHECK crash_crater OK сундук был True, взорван True, после падения сервера вернулся с вещами True; A увидел обрыв связи: True
+CHECK crash_locker OK после падения: измерение bpla_threat:training_camp, мод помнит пленников 1; в итоге измерение minecraft:overworld, режим survival, алмазы и кираса (7, 1) (надо (7, 1))
+CHECK crash FAIL сценарий оборвался: RuntimeError('RobotA: connect 127.0.0.1:25565 → ERR java.lang.IllegalStateException: сервер не пустил: Отключение')
+CHECK load FAIL сценарий оборвался: KeyError('time')
+CHECK translated_server OK надписи без перевода: ['[]', '[]']
+CHECK log_duo OK неожиданных ошибок в логах 0

@@ -1,0 +1,62 @@
+[09:46:53] === two_players
+[09:47:49] CHECK two_players OK на сервере 2; A видит игроков 2, B — 2
+[09:47:50] CHECK shelter_village_server OK команда игрока на сервере построила укрытий 4
+[09:47:52] CHECK friend_cannot_change OK игрок без прав OP сложность не меняет
+[09:47:57] CHECK settings_button_server OK кнопка «Тяжело» на экране настроек: у хозяина сервера сработала True, у друга без прав False
+[09:47:57] === two_players: 64 с
+[09:47:57] === first_raid
+[09:52:04] облава по секундам: parked 8, built 10
+Traceback (most recent call last):
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 49, in part
+    body()
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 319, in first_raid
+    raise RuntimeError(f"облава не дошла до конца: {seen}")
+RuntimeError: облава не дошла до конца: {'parked': 1798192092.4705544, 'built': 1798192094.473589}
+[09:52:04] CHECK first_raid FAIL сценарий оборвался: RuntimeError("облава не дошла до конца: {'parked': 1798192092.4705544, 'built': 1798192094.473589}")
+[09:52:04] === first_raid: 247 с
+[09:52:04] === molotov
+[09:52:21] CHECK molotov_spawn OK огня у защищённой точки появления 0, за её пределами 16 (бутылок после броска 3 и 3)
+[09:52:21] === molotov: 17 с
+[09:52:21] === concert
+[09:52:25] CHECK concert_starts OK сцена (-495.5, 64.5, -30.5), RobotA получил музыку bpla_threat:concert.track_2 RECORDS -495.5 66.0 -30.5 4.50
+[09:52:34] CHECK late_hint OK опоздавший видит «♪ Наступний номер — приблизно за 68 с» (по часам осталось 69 с), обрывка музыки нет: True
+[09:52:44] CHECK late_hears_next OK второй номер: музыка для 2 игроков; опоздавший получил bpla_threat:concert.track_1 RECORDS -495.5 66.0 -30.5 4.50, хозяин bpla_threat:concert.track_1 RECORDS -495.5 66.0 -30.5 4.50
+[09:52:56] === concert: 35 с
+[09:52:56] === concert_shelter
+[09:53:09] CHECK concert_to_shelter OK музыка оборвалась у обоих [True, True]; номер начат внизу (big) в (-474.5, 55.5, -6.5), друг получил bpla_threat:concert.track_1 RECORDS -474.5 57.0 -6.5 2.00
+[09:53:09] CHECK concert_audience OK в укрытии зрителей-жителей 5 (надо не меньше 4)
+[09:53:14] CHECK friend_in_shelter OK друг внизу (y=55), рядом с дивой жителей 5
+[09:54:00] CHECK concert_ends OK конец: bowed, артистов не осталось
+[09:54:00] === concert_shelter: 64 с
+[09:54:00] === alarm_two
+[09:54:11] CHECK alarm_two OK сирена, надпись, подсказка сразу и крупно, под чатом её нет, через 10 с она над панелью: {'RobotA': [True, True, True, True, True], 'RobotB': [True, True, True, True, True]}; отбой [True, True]
+[09:54:11] === alarm_two: 11 с
+[09:54:11] === ballistic_two
+[09:54:23] CHECK ballistic_two OK сирена, надпись, подсказка, отбой, два прилёта: {'RobotA': [True, True, True, True, True], 'RobotB': [True, True, True, True, True]}; что написано игрокам: ['[Мониторинг] Пуски: Кинжал ×2', '[Мониторинг] Пуски: Кинжал ×2']
+[09:54:28] === ballistic_two: 17 с
+[09:54:28] === offline_strike
+[09:55:01] CHECK left_in_bus OK вышел из игры в бусе (ещё не доехал True), вернулся: у КПП через 26 с, измерение bpla_threat:training_camp, в стене False, здоровье 19 → 20
+[09:55:01] CHECK camp_locker OK в учебке: измерение bpla_threat:training_camp, при себе {'minecraft:bread': 3, 'minecraft:leather_boots': 1, 'minecraft:leather_chestplate': 1, 'minecraft:leather_helmet': 1, 'minecraft:leather_leggings': 1, 'minecraft:paper': 1}
+[09:55:08] CHECK keep_armor OK погиб в учебке с keepInventory: очнулся в bpla_threat:training_camp, своя кираса на месте True, форма на остальном True
+[09:55:30] CHECK too_late OK удар прошёл без игрока: True; вернулся в учебку после удара — погиб, как и задумано
+[09:55:31] CHECK offline_items OK вещи из шкафчика: измерение minecraft:overworld, режим survival, алмазы и кираса (7, 1) (надо (7, 1))
+Traceback (most recent call last):
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 49, in part
+    body()
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 600, in offline_strike
+    a, (b, floor) = world["decor"], decor()
+                    ~~~~~^^^^^^^^^
+KeyError: 'decor'
+[09:55:31] CHECK offline_strike FAIL сценарий оборвался: KeyError('decor')
+[09:55:31] === offline_strike: 63 с
+[09:55:31] === crash
+[09:55:58] сервер убит (kill -9)
+[09:56:13] CHECK crash_difficulty OK сложность после падения сервера: hard
+[09:56:20] CHECK crash_crater FAIL сундук был True, взорван False, после падения сервера вернулся с вещами True; A увидел обрыв связи: True
+[09:56:46] CHECK crash_locker OK после падения: измерение bpla_threat:training_camp, мод помнит пленников 1; в итоге измерение minecraft:overworld, режим survival, алмазы и кираса (7, 1) (надо (7, 1))
+[09:56:49] сервер убит (kill -9)
+[09:57:03] RobotA: connect 127.0.0.1:25565 → ERR java.lang.IllegalStateException: сервер не пустил: Отключение — ещё раз
+[09:57:20] CHECK crash_no_copies OK после второго падения: измерение minecraft:overworld, режим survival, алмазы и кираса (7, 1) (надо (7, 1), не больше)
+[09:57:20] === crash: 108 с
+[09:57:20] CHECK translated_server OK надписи без перевода: ['[]', '[]']
+[09:57:22] ИТОГ: проверок 26, провалено 3 ['first_raid', 'offline_strike', 'crash_crater']

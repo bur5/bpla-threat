@@ -1,0 +1,618 @@
+=== net.minecraft.network.protocol.game.ClientboundSoundPacket
+Compiled from "ClientboundSoundPacket.java"
+public class net.minecraft.network.protocol.game.ClientboundSoundPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundSoundPacket> STREAM_CODEC;
+  public static final float LOCATION_ACCURACY;
+  public net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>, net.minecraft.sounds.SoundSource, double, double, double, float, float, long);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundSoundPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> getSound();
+  public net.minecraft.sounds.SoundSource getSource();
+  public double getX();
+  public double getY();
+  public double getZ();
+  public float getVolume();
+  public float getPitch();
+  public long getSeed();
+  public void handle(net.minecraft.network.PacketListener);
+}
+=== net.minecraft.network.protocol.game.ClientboundSoundEntityPacket
+Compiled from "ClientboundSoundEntityPacket.java"
+public class net.minecraft.network.protocol.game.ClientboundSoundEntityPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundSoundEntityPacket> STREAM_CODEC;
+  public net.minecraft.network.protocol.game.ClientboundSoundEntityPacket(net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>, net.minecraft.sounds.SoundSource, net.minecraft.world.entity.Entity, float, float, long);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundSoundEntityPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> getSound();
+  public net.minecraft.sounds.SoundSource getSource();
+  public int getId();
+  public float getVolume();
+  public float getPitch();
+  public long getSeed();
+  public void handle(net.minecraft.network.PacketListener);
+}
+=== net.minecraft.network.protocol.game.ClientboundStopSoundPacket
+Compiled from "ClientboundStopSoundPacket.java"
+public class net.minecraft.network.protocol.game.ClientboundStopSoundPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundStopSoundPacket> STREAM_CODEC;
+  public net.minecraft.network.protocol.game.ClientboundStopSoundPacket(net.minecraft.resources.Identifier, net.minecraft.sounds.SoundSource);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundStopSoundPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public net.minecraft.resources.Identifier getName();
+  public net.minecraft.sounds.SoundSource getSource();
+  public void handle(net.minecraft.network.PacketListener);
+}
+=== net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket
+Compiled from "ClientboundSetActionBarTextPacket.java"
+public final class net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket extends java.lang.Record implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket> STREAM_CODEC;
+  public net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket(net.minecraft.network.chat.Component);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.network.chat.Component text();
+  public void handle(net.minecraft.network.PacketListener);
+}
+=== net.minecraft.network.protocol.game.ClientboundSystemChatPacket
+Compiled from "ClientboundSystemChatPacket.java"
+public final class net.minecraft.network.protocol.game.ClientboundSystemChatPacket extends java.lang.Record implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundSystemChatPacket> STREAM_CODEC;
+  public net.minecraft.network.protocol.game.ClientboundSystemChatPacket(net.minecraft.network.chat.Component, boolean);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundSystemChatPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public boolean isSkippable();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.network.chat.Component content();
+  public boolean overlay();
+  public void handle(net.minecraft.network.PacketListener);
+}
+=== net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket
+Compiled from "ClientboundSetTitleTextPacket.java"
+public final class net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket extends java.lang.Record implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket> STREAM_CODEC;
+  public net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(net.minecraft.network.chat.Component);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.network.chat.Component text();
+  public void handle(net.minecraft.network.PacketListener);
+}
+=== net.minecraft.network.protocol.game.ClientboundBossEventPacket
+Compiled from "ClientboundBossEventPacket.java"
+public class net.minecraft.network.protocol.game.ClientboundBossEventPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundBossEventPacket> STREAM_CODEC;
+  public static net.minecraft.network.protocol.game.ClientboundBossEventPacket createAddPacket(net.minecraft.world.BossEvent);
+  public static net.minecraft.network.protocol.game.ClientboundBossEventPacket createRemovePacket(java.util.UUID);
+  public static net.minecraft.network.protocol.game.ClientboundBossEventPacket createUpdateProgressPacket(net.minecraft.world.BossEvent);
+  public static net.minecraft.network.protocol.game.ClientboundBossEventPacket createUpdateNamePacket(net.minecraft.world.BossEvent);
+  public static net.minecraft.network.protocol.game.ClientboundBossEventPacket createUpdateStylePacket(net.minecraft.world.BossEvent);
+  public static net.minecraft.network.protocol.game.ClientboundBossEventPacket createUpdatePropertiesPacket(net.minecraft.world.BossEvent);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundBossEventPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public void dispatch(net.minecraft.network.protocol.game.ClientboundBossEventPacket$Handler);
+  public void handle(net.minecraft.network.PacketListener);
+}
+=== net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket
+Compiled from "ClientboundSetSubtitleTextPacket.java"
+public final class net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket extends java.lang.Record implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket> STREAM_CODEC;
+  public net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(net.minecraft.network.chat.Component);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.network.chat.Component text();
+  public void handle(net.minecraft.network.PacketListener);
+}
+=== net.minecraft.network.protocol.BundlePacket
+Compiled from "BundlePacket.java"
+public abstract class net.minecraft.network.protocol.BundlePacket<T extends net.minecraft.network.PacketListener> implements net.minecraft.network.protocol.Packet<T> {
+  public final java.lang.Iterable<net.minecraft.network.protocol.Packet<? super T>> subPackets();
+  public abstract net.minecraft.network.protocol.PacketType<? extends net.minecraft.network.protocol.BundlePacket<T>> type();
+}
+=== net.minecraft.network.Connection
+public class net.minecraft.network.Connection extends io.netty.channel.SimpleChannelInboundHandler<net.minecraft.network.protocol.Packet<?>> {
+  private io.netty.channel.Channel channel;
+  private volatile net.minecraft.network.PacketListener disconnectListener;
+  private net.minecraft.network.DisconnectionDetails disconnectionDetails;
+  private boolean disconnectionHandled;
+  public void channelActive(io.netty.channel.ChannelHandlerContext) throws java.lang.Exception;
+  public void channelInactive(io.netty.channel.ChannelHandlerContext);
+  public void exceptionCaught(io.netty.channel.ChannelHandlerContext, java.lang.Throwable);
+  protected void channelRead0(io.netty.channel.ChannelHandlerContext, net.minecraft.network.protocol.Packet<?>);
+  private static void syncAfterConfigurationChange(io.netty.channel.ChannelFuture);
+  public void send(net.minecraft.network.protocol.Packet<?>, io.netty.channel.ChannelFutureListener);
+  public void send(net.minecraft.network.protocol.Packet<?>, io.netty.channel.ChannelFutureListener, boolean);
+  private void sendPacket(net.minecraft.network.protocol.Packet<?>, io.netty.channel.ChannelFutureListener, boolean);
+  private void doSendPacket(net.minecraft.network.protocol.Packet<?>, io.netty.channel.ChannelFutureListener, boolean);
+  public void disconnect(net.minecraft.network.chat.Component);
+  public void disconnect(net.minecraft.network.DisconnectionDetails);
+  public static io.netty.channel.ChannelFuture connect(java.net.InetSocketAddress, net.minecraft.server.network.EventLoopGroupHolder, net.minecraft.network.Connection);
+  public void configurePacketHandler(io.netty.channel.ChannelPipeline);
+  public static void configureSerialization(io.netty.channel.ChannelPipeline, net.minecraft.network.protocol.PacketFlow, boolean, net.minecraft.network.BandwidthDebugMonitor);
+  private static io.netty.channel.ChannelOutboundHandler createFrameEncoder(boolean);
+  private static io.netty.channel.ChannelInboundHandler createFrameDecoder(net.minecraft.network.BandwidthDebugMonitor, boolean);
+  public static void configureInMemoryPipeline(io.netty.channel.ChannelPipeline, net.minecraft.network.protocol.PacketFlow);
+  public static net.minecraft.network.Connection fromChannel(io.netty.channel.Channel, net.minecraft.network.protocol.PacketFlow, net.minecraft.util.debugchart.LocalSampleLogger);
+  public boolean isConnected();
+  protected void channelRead0(io.netty.channel.ChannelHandlerContext, java.lang.Object) throws java.lang.Exception;
+  private void lambda$sendPacket$0(net.minecraft.network.protocol.Packet, io.netty.channel.ChannelFutureListener, boolean);
+  private static void lambda$send$0(net.minecraft.network.protocol.Packet, io.netty.channel.ChannelFutureListener, boolean, net.minecraft.network.Connection);
+  private void lambda$setupOutboundProtocol$1(boolean, io.netty.channel.ChannelHandlerContext);
+  private static void lambda$setupOutboundProtocol$0(net.minecraft.network.PacketBundleUnpacker, io.netty.channel.ChannelHandlerContext);
+  private static void lambda$setupInboundProtocol$0(net.minecraft.network.PacketBundlePacker, io.netty.channel.ChannelHandlerContext);
+=== net.minecraft.client.multiplayer.ClientPacketListener
+  public net.minecraft.client.multiplayer.ClientPacketListener(net.minecraft.client.Minecraft, net.minecraft.network.Connection, net.minecraft.client.multiplayer.CommonListenerCookie);
+  public void handleForgetLevelChunk(net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket);
+  public net.minecraft.network.Connection getConnection();
+  public net.minecraft.client.multiplayer.ClientLevel getLevel();
+  public void sendChat(java.lang.String);
+  public void sendCommand(java.lang.String);
+=== net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl
+Compiled from "ClientCommonPacketListenerImpl.java"
+public abstract class net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl implements net.minecraft.network.protocol.common.ClientCommonPacketListener {
+  protected final net.minecraft.client.Minecraft minecraft;
+  protected final net.minecraft.network.Connection connection;
+  protected final net.minecraft.client.multiplayer.ServerData serverData;
+  protected java.lang.String serverBrand;
+  protected final net.minecraft.client.telemetry.WorldSessionTelemetryManager telemetryManager;
+  protected final net.minecraft.client.gui.screens.Screen postDisconnectScreen;
+  protected boolean isTransferring;
+  protected final java.util.Map<net.minecraft.resources.Identifier, byte[]> serverCookies;
+  protected java.util.Map<java.lang.String, java.lang.String> customReportDetails;
+  protected final java.util.Map<java.util.UUID, net.minecraft.client.multiplayer.PlayerInfo> seenPlayers;
+  protected boolean seenInsecureChatWarning;
+  protected net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl(net.minecraft.client.Minecraft, net.minecraft.network.Connection, net.minecraft.client.multiplayer.CommonListenerCookie);
+  public net.minecraft.server.ServerLinks serverLinks();
+  public void onPacketError(net.minecraft.network.protocol.Packet, java.lang.Exception);
+  public net.minecraft.network.DisconnectionDetails createDisconnectionInfo(net.minecraft.network.chat.Component, java.lang.Throwable);
+  public boolean shouldHandleMessage(net.minecraft.network.protocol.Packet<?>);
+  public void handleKeepAlive(net.minecraft.network.protocol.common.ClientboundKeepAlivePacket);
+  public void handlePing(net.minecraft.network.protocol.common.ClientboundPingPacket);
+  public void handleCustomPayload(net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket);
+  protected abstract void handleCustomPayload(net.minecraft.network.protocol.common.custom.CustomPacketPayload);
+  public void handleResourcePackPush(net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket);
+  public void handleResourcePackPop(net.minecraft.network.protocol.common.ClientboundResourcePackPopPacket);
+  public void handlePostEffects(net.minecraft.network.protocol.common.ClientboundPostEffectsPacket);
+  public void handleRequestCookie(net.minecraft.network.protocol.cookie.ClientboundCookieRequestPacket);
+  public void handleStoreCookie(net.minecraft.network.protocol.common.ClientboundStoreCookiePacket);
+  public void handleCustomReportDetails(net.minecraft.network.protocol.common.ClientboundCustomReportDetailsPacket);
+  public void handleServerLinks(net.minecraft.network.protocol.common.ClientboundServerLinksPacket);
+  public void handleShowDialog(net.minecraft.network.protocol.common.ClientboundShowDialogPacket);
+  protected abstract net.minecraft.client.gui.screens.dialog.DialogConnectionAccess createDialogAccess();
+  public void showDialog(net.minecraft.core.Holder<net.minecraft.server.dialog.Dialog>, net.minecraft.client.gui.screens.Screen);
+  protected void showDialog(net.minecraft.core.Holder<net.minecraft.server.dialog.Dialog>, net.minecraft.client.gui.screens.dialog.DialogConnectionAccess, net.minecraft.client.gui.screens.Screen);
+  public void handleClearDialog(net.minecraft.network.protocol.common.ClientboundClearDialogPacket);
+  public void clearDialog();
+  public void handleTransfer(net.minecraft.network.protocol.common.ClientboundTransferPacket);
+  public void handleDisconnect(net.minecraft.network.protocol.common.ClientboundDisconnectPacket);
+  protected void sendDeferredPackets();
+  public void send(net.minecraft.network.protocol.Packet<?>);
+  public void onDisconnect(net.minecraft.network.DisconnectionDetails);
+  public void fillListenerSpecificCrashDetails(net.minecraft.CrashReport, net.minecraft.CrashReportCategory);
+  protected net.minecraft.client.gui.screens.Screen createDisconnectScreen(net.minecraft.network.DisconnectionDetails);
+  public java.lang.String serverBrand();
+}
+=== net.minecraft.client.Minecraft
+  public final net.minecraft.client.gui.Font font;
+  public final net.minecraft.client.gui.Font fontFilterFishy;
+  public final net.minecraft.client.gui.Gui gui;
+  public final net.minecraft.client.Options options;
+  public final net.minecraft.client.gui.components.debug.DebugScreenEntryList debugEntries;
+  public net.minecraft.client.multiplayer.ClientLevel level;
+  public net.minecraft.client.player.LocalPlayer player;
+  public void resizeGui();
+  public net.minecraft.client.gui.screens.worldselection.WorldOpenFlows createWorldOpenFlows();
+  public void setLevel(net.minecraft.client.multiplayer.ClientLevel);
+  public void disconnectFromWorld(net.minecraft.network.chat.Component);
+  public void disconnectWithSavingScreen();
+  public void disconnectWithProgressScreen();
+  public void disconnectWithProgressScreen(boolean);
+  public void disconnect(net.minecraft.client.gui.screens.Screen, boolean);
+  public void disconnect(net.minecraft.client.gui.screens.Screen, boolean, boolean);
+  public void clearClientLevel(net.minecraft.client.gui.screens.Screen);
+  public void setScreenAndShow(net.minecraft.client.gui.screens.Screen);
+  public net.minecraft.client.multiplayer.ClientPacketListener getConnection();
+  public net.minecraft.client.server.IntegratedServer getSingleplayerServer();
+  public boolean isLocalPlayer(java.util.UUID);
+  public net.minecraft.client.User getUser();
+  public net.minecraft.client.gui.screens.social.PlayerSocialManager getPlayerSocialManager();
+  public void onTextInputFocusChange(net.minecraft.client.gui.components.events.GuiEventListener, boolean);
+  public net.minecraft.client.gui.components.DebugScreenOverlay getDebugOverlay();
+  public com.mojang.realmsclient.gui.RealmsDataFetcher realmsDataFetcher();
+=== net.minecraft.client.gui.Gui
+Compiled from "Gui.java"
+public class net.minecraft.client.gui.Gui {
+  public static final net.minecraft.network.chat.Component SAVING_LEVEL;
+  public final net.minecraft.client.gui.Hud hud;
+  public net.minecraft.client.gui.Gui(net.minecraft.client.Minecraft, net.minecraft.client.gui.Hud, net.minecraft.client.renderer.state.gui.GuiRenderState);
+  public void registerReloadListeners(net.minecraft.server.packs.resources.ReloadableResourceManager);
+  public void tick();
+  public void update();
+  public void extractRenderState(net.minecraft.client.DeltaTracker, boolean, boolean);
+  public net.minecraft.client.gui.screens.Screen screen();
+  public void setScreen(net.minecraft.client.gui.screens.Screen);
+  public net.minecraft.client.gui.screens.Overlay overlay();
+  public void setOverlay(net.minecraft.client.gui.screens.Overlay);
+  public boolean isPausing();
+  public net.minecraft.client.resources.SplashManager splashManager();
+  public net.minecraft.client.gui.components.toasts.ToastManager toastManager();
+  public net.minecraft.client.multiplayer.chat.ChatListener chatListener();
+  public void addSocialInteractionsToast();
+  public void setPauseScreen(boolean, boolean);
+  public void handleKeybinds();
+  public void openChatScreen(net.minecraft.client.gui.components.ChatComponent$ChatMethod);
+  public void openChatAndAddText(net.minecraft.client.gui.components.ChatComponent$ChatMethod, java.lang.String);
+  public java.lang.Runnable buildInitialScreens(net.minecraft.client.GameLoadCookie);
+  public boolean canInterruptScreen();
+  public void setClientLevelTeardownInProgress(boolean);
+}
+=== net.minecraft.client.gui.Hud
+Compiled from "Hud.java"
+public class net.minecraft.client.gui.Hud {
+  public static final net.minecraft.resources.Identifier NAUSEA_LOCATION;
+  public float vignetteBrightness;
+  public net.minecraft.client.gui.Hud(net.minecraft.client.Minecraft);
+  public void registerReloadListeners(net.minecraft.server.packs.resources.ReloadableResourceManager);
+  public void toggle();
+  public boolean isHidden();
+  public void resetTitleTimes();
+  public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.client.DeltaTracker);
+  public void extractDebugOverlay(net.minecraft.client.gui.GuiGraphicsExtractor);
+  public void extractDeferredSubtitles();
+  public static net.minecraft.resources.Identifier getMobEffectSprite(net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>);
+  public void tick(boolean);
+  public void setNowPlaying(net.minecraft.network.chat.Component);
+  public void setOverlayMessage(net.minecraft.network.chat.Component, boolean);
+  public void setTimes(int, int, int);
+  public void setSubtitle(net.minecraft.network.chat.Component);
+  public void setTitle(net.minecraft.network.chat.Component);
+  public void clearTitles();
+  public net.minecraft.client.gui.components.ChatComponent getChat();
+  public net.minecraft.client.resources.WaypointStyleManager getWaypointStyles();
+  public int getGuiTicks();
+  public net.minecraft.client.gui.Font getFont();
+  public net.minecraft.client.gui.components.spectator.SpectatorGui getSpectatorGui();
+  public net.minecraft.client.gui.components.PlayerTabOverlay getTabList();
+  public void onDisconnected();
+  public net.minecraft.client.gui.components.BossHealthOverlay getBossOverlay();
+  public net.minecraft.client.gui.components.DebugScreenOverlay getDebugOverlay();
+  public void clearCache();
+  public void extractSavingIndicator(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.client.DeltaTracker);
+}
+=== net.minecraft.client.gui.screens.ConnectScreen
+Compiled from "ConnectScreen.java"
+public class net.minecraft.client.gui.screens.ConnectScreen extends net.minecraft.client.gui.screens.Screen {
+  public static final net.minecraft.network.chat.Component ABORT_CONNECTION;
+  public static final net.minecraft.network.chat.Component UNKNOWN_HOST_MESSAGE;
+  public static void startConnecting(net.minecraft.client.gui.screens.Screen, net.minecraft.client.Minecraft, net.minecraft.client.multiplayer.resolver.ServerAddress, net.minecraft.client.multiplayer.ServerData, boolean, net.minecraft.client.multiplayer.TransferState);
+  public void tick();
+  public boolean shouldCloseOnEsc();
+  public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor, int, int, float);
+}
+=== net.minecraft.client.gui.screens.DeathScreen
+Compiled from "DeathScreen.java"
+public class net.minecraft.client.gui.screens.DeathScreen extends net.minecraft.client.gui.screens.Screen {
+  public net.minecraft.client.gui.screens.DeathScreen(net.minecraft.network.chat.Component, boolean, net.minecraft.client.player.LocalPlayer);
+  public boolean shouldCloseOnEsc();
+  public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor, int, int, float);
+  public void extractBackground(net.minecraft.client.gui.GuiGraphicsExtractor, int, int, float);
+  public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent, boolean);
+  public boolean isPauseScreen();
+  public boolean isAllowedInPortal();
+  public void tick();
+}
+=== net.minecraft.client.gui.screens.DisconnectedScreen
+Compiled from "DisconnectedScreen.java"
+public class net.minecraft.client.gui.screens.DisconnectedScreen extends net.minecraft.client.gui.screens.Screen {
+  private static final net.minecraft.network.chat.Component TO_SERVER_LIST;
+  private static final net.minecraft.network.chat.Component TO_TITLE;
+  private static final net.minecraft.network.chat.Component REPORT_TO_SERVER_TITLE;
+  private static final net.minecraft.network.chat.Component OPEN_REPORT_DIR_TITLE;
+  private final net.minecraft.client.gui.screens.Screen parent;
+  private final net.minecraft.network.DisconnectionDetails details;
+  private final net.minecraft.network.chat.Component buttonText;
+  private final net.minecraft.client.gui.layouts.LinearLayout layout;
+  public net.minecraft.client.gui.screens.DisconnectedScreen(net.minecraft.client.gui.screens.Screen, net.minecraft.network.chat.Component, net.minecraft.network.chat.Component);
+  public net.minecraft.client.gui.screens.DisconnectedScreen(net.minecraft.client.gui.screens.Screen, net.minecraft.network.chat.Component, net.minecraft.network.chat.Component, net.minecraft.network.chat.Component);
+  public net.minecraft.client.gui.screens.DisconnectedScreen(net.minecraft.client.gui.screens.Screen, net.minecraft.network.chat.Component, net.minecraft.network.DisconnectionDetails);
+  public net.minecraft.client.gui.screens.DisconnectedScreen(net.minecraft.client.gui.screens.Screen, net.minecraft.network.chat.Component, net.minecraft.network.DisconnectionDetails, net.minecraft.network.chat.Component);
+  protected void init();
+  protected void repositionElements();
+  public net.minecraft.network.chat.Component getNarrationMessage();
+  public boolean shouldCloseOnEsc();
+  private void lambda$init$4(net.minecraft.client.gui.components.Button);
+  private void lambda$init$3(net.minecraft.client.gui.components.Button);
+  private void lambda$init$1(java.nio.file.Path);
+  private static void lambda$init$2(java.nio.file.Path, net.minecraft.client.gui.components.Button);
+  private void lambda$init$0(java.net.URI);
+  static {};
+}
+=== net.minecraft.client.player.LocalPlayer
+  public void respawn();
+  public boolean isUnderWater();
+=== net.minecraft.client.gui.components.BossHealthOverlay
+Compiled from "BossHealthOverlay.java"
+public class net.minecraft.client.gui.components.BossHealthOverlay {
+  private static final int BAR_WIDTH;
+  private static final int BAR_HEIGHT;
+  private static final net.minecraft.resources.Identifier[] BAR_BACKGROUND_SPRITES;
+  private static final net.minecraft.resources.Identifier[] BAR_PROGRESS_SPRITES;
+  private static final net.minecraft.resources.Identifier[] OVERLAY_BACKGROUND_SPRITES;
+  private static final net.minecraft.resources.Identifier[] OVERLAY_PROGRESS_SPRITES;
+  private final net.minecraft.client.Minecraft minecraft;
+  private final java.util.Map<java.util.UUID, net.minecraft.client.gui.components.LerpingBossEvent> events;
+  public net.minecraft.client.gui.components.BossHealthOverlay(net.minecraft.client.Minecraft);
+  public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor);
+  private void extractBar(net.minecraft.client.gui.GuiGraphicsExtractor, int, int, net.minecraft.world.BossEvent);
+  private void extractBar(net.minecraft.client.gui.GuiGraphicsExtractor, int, int, net.minecraft.world.BossEvent, int, net.minecraft.resources.Identifier[], net.minecraft.resources.Identifier[]);
+  public void update(net.minecraft.network.protocol.game.ClientboundBossEventPacket);
+  public void reset();
+  public boolean shouldPlayMusic();
+  public boolean shouldDarkenScreen();
+  public boolean shouldCreateWorldFog();
+  static {};
+}
+=== net.minecraft.client.gui.components.ChatComponent
+Compiled from "ChatComponent.java"
+public class net.minecraft.client.gui.components.ChatComponent {
+  public static final int MESSAGE_BOTTOM_TO_MESSAGE_TOP;
+  public static final net.minecraft.resources.Identifier QUEUE_EXPAND_ID;
+  public static final net.minecraft.resources.Identifier GO_TO_RESTRICTIONS_SCREEN;
+  public net.minecraft.client.gui.components.ChatComponent(net.minecraft.client.Minecraft);
+  public void tick();
+  public void setVisibleMessageFilter(java.util.function.Predicate<net.minecraft.client.multiplayer.chat.GuiMessage>);
+  public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.client.gui.Font, int, int, int, net.minecraft.client.gui.components.ChatComponent$DisplayMode, boolean);
+  public void captureClickableText(net.minecraft.client.gui.ActiveTextCollector, int, int, net.minecraft.client.gui.components.ChatComponent$DisplayMode);
+  public void clearMessages(boolean);
+  public void addClientSystemMessage(net.minecraft.network.chat.Component);
+  public void addServerSystemMessage(net.minecraft.network.chat.Component);
+  public void addPlayerMessage(net.minecraft.network.chat.Component, net.minecraft.network.chat.MessageSignature, net.minecraft.client.multiplayer.chat.GuiMessageTag);
+  public void deleteMessage(net.minecraft.network.chat.MessageSignature);
+  public void rescaleChat();
+  public net.minecraft.util.ArrayListDeque<java.lang.String> getRecentChat();
+  public void addRecentChat(java.lang.String);
+  public void resetChatScroll();
+  public void scrollChat(int);
+  public boolean isChatFocused();
+  public static int getWidth(double);
+  public static int getHeight(double);
+  public static double defaultUnfocusedPct();
+  public int getLinesPerPage();
+  public void saveAsDraft(java.lang.String);
+  public void discardDraft();
+  public <T extends net.minecraft.client.gui.screens.ChatScreen> T createScreen(net.minecraft.client.gui.components.ChatComponent$ChatMethod, net.minecraft.client.gui.screens.ChatScreen$ChatConstructor<T>);
+  public void openScreen(net.minecraft.client.gui.components.ChatComponent$ChatMethod, net.minecraft.client.gui.screens.ChatScreen$ChatConstructor<?>);
+  public void preserveCurrentChatScreen();
+  public net.minecraft.client.gui.screens.ChatScreen restoreChatScreen();
+  public net.minecraft.client.gui.components.ChatComponent$State storeState();
+  public void restoreState(net.minecraft.client.gui.components.ChatComponent$State);
+}
+=== net.minecraft.server.players.PlayerList
+  public net.minecraft.server.level.ServerPlayer respawn(net.minecraft.server.level.ServerPlayer, boolean, net.minecraft.world.entity.Entity$RemovalReason);
+  public java.lang.String[] getPlayerNamesArray();
+  public net.minecraft.server.level.ServerPlayer getPlayerByName(java.lang.String);
+  public void saveAll();
+  public int getPlayerCount();
+  public java.util.List<net.minecraft.server.level.ServerPlayer> getPlayersWithAddress(java.lang.String);
+  public net.minecraft.stats.ServerStatsCounter getPlayerStats(net.minecraft.world.entity.player.Player);
+  public net.minecraft.server.PlayerAdvancements getPlayerAdvancements(net.minecraft.server.level.ServerPlayer);
+  public java.util.List<net.minecraft.server.level.ServerPlayer> getPlayers();
+  public java.util.Map<java.util.UUID, net.minecraft.server.level.ServerPlayer> getPlayersByUUID();
+  public net.minecraft.server.level.ServerPlayer getPlayer(java.util.UUID);
+  public net.minecraft.server.level.ServerPlayer getPlayer(java.lang.String);
+=== net.minecraft.server.level.ServerPlayer
+  public final net.minecraft.server.level.ServerPlayerGameMode gameMode;
+  public void disconnect();
+  public net.minecraft.world.level.GameType gameMode();
+=== net.minecraft.world.entity.LivingEntity
+  public float getHealth();
+  public boolean hurtServer(net.minecraft.server.level.ServerLevel, net.minecraft.world.damagesource.DamageSource, float);
+  public boolean isInWall();
+=== net.minecraft.world.entity.Entity
+  public boolean isInWall();
+  public net.minecraft.world.phys.Vec3 position();
+  public final double getY();
+  public double getY(double);
+  public net.minecraft.world.level.Level level();
+=== net.minecraft.world.entity.player.Player
+  public net.minecraft.world.entity.player.Inventory getInventory();
+  public net.minecraft.world.entity.player.Abilities getAbilities();
+  public void onUpdateAbilities();
+=== net.minecraft.world.TickRateManager
+Compiled from "TickRateManager.java"
+public class net.minecraft.world.TickRateManager {
+  public static final float MIN_TICKRATE;
+  public net.minecraft.world.TickRateManager();
+  public void setTickRate(float);
+  public float tickrate();
+  public float millisecondsPerTick();
+  public long nanosecondsPerTick();
+  public boolean runsNormally();
+  public boolean isSteppingForward();
+  public void setFrozenTicksToRun(int);
+  public int frozenTicksToRun();
+  public void setFrozen(boolean);
+  public boolean isFrozen();
+  public void tick();
+  public boolean isEntityFrozen(net.minecraft.world.entity.Entity);
+}
+=== net.minecraft.server.ServerTickRateManager
+Compiled from "ServerTickRateManager.java"
+public class net.minecraft.server.ServerTickRateManager extends net.minecraft.world.TickRateManager {
+  public net.minecraft.server.ServerTickRateManager(net.minecraft.server.MinecraftServer);
+  public boolean isSprinting();
+  public void setFrozen(boolean);
+  public boolean stepGameIfPaused(int);
+  public boolean stopStepping();
+  public boolean stopSprinting();
+  public boolean requestGameToSprint(int);
+  public boolean checkShouldSprintThisTick();
+  public void endTickWork();
+  public void setTickRate(float);
+  public void updateJoiningPlayer(net.minecraft.server.level.ServerPlayer);
+}
+=== net.minecraft.server.MinecraftServer
+public abstract class net.minecraft.server.MinecraftServer extends net.minecraft.util.thread.ReentrantBlockableEventLoop<net.minecraft.server.TickTask> implements net.minecraft.commands.CommandSource, net.minecraft.server.ServerInfo, net.minecraft.world.level.chunk.storage.ChunkIOErrorReporter {
+  public boolean saveAllChunks(boolean, boolean, boolean);
+  public boolean saveEverything(boolean, boolean, boolean);
+  public net.minecraft.server.TickTask wrapRunnable(java.lang.Runnable);
+  public void onTickRateChanged();
+  public abstract boolean isTickTimeLoggingEnabled();
+  public void addTickable(java.lang.Runnable);
+  public int getTickCount();
+  public long getNextTickTime();
+  public net.minecraft.world.level.saveddata.WeatherData getWeatherData();
+  public float getCurrentSmoothedTickTime();
+  public net.minecraft.server.ServerTickRateManager tickRateManager();
+  public long getAverageTickTimeNanos();
+  public long[] getTickTimesNanos();
+=== net.minecraft.client.multiplayer.ServerData
+Compiled from "ServerData.java"
+public class net.minecraft.client.multiplayer.ServerData {
+  public java.lang.String name;
+  public java.lang.String ip;
+  public net.minecraft.network.chat.Component status;
+  public net.minecraft.network.chat.Component motd;
+  public net.minecraft.network.protocol.status.ServerStatus$Players players;
+  public long ping;
+  public int protocol;
+  public net.minecraft.network.chat.Component version;
+  public java.util.List<net.minecraft.network.chat.Component> playerList;
+  public net.minecraft.client.multiplayer.ServerData(java.lang.String, java.lang.String, net.minecraft.client.multiplayer.ServerData$Type);
+  public net.minecraft.nbt.CompoundTag write();
+  public net.minecraft.client.multiplayer.ServerData$ServerPackStatus getResourcePackStatus();
+  public void setResourcePackStatus(net.minecraft.client.multiplayer.ServerData$ServerPackStatus);
+  public static net.minecraft.client.multiplayer.ServerData read(net.minecraft.nbt.CompoundTag);
+  public byte[] getIconBytes();
+  public void setIconBytes(byte[]);
+  public boolean isLan();
+  public boolean isRealm();
+  public net.minecraft.client.multiplayer.ServerData$Type type();
+  public boolean hasAcceptedCodeOfConduct(java.lang.String);
+  public void acceptCodeOfConduct(java.lang.String);
+  public void clearCodeOfConduct();
+  public void copyNameIconFrom(net.minecraft.client.multiplayer.ServerData);
+  public void copyFrom(net.minecraft.client.multiplayer.ServerData);
+  public net.minecraft.client.multiplayer.ServerData$State state();
+  public void setState(net.minecraft.client.multiplayer.ServerData$State);
+  public static byte[] validateIcon(byte[]);
+}
+=== net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions
+Compiled from "TestScreenshotOptions.java"
+public interface net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions extends net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotCommonOptions<net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions> {
+  public static net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions of(java.lang.String);
+}
+=== net.fabricmc.fabric.api.client.gametest.v1.TestInput
+Compiled from "TestInput.java"
+public interface net.fabricmc.fabric.api.client.gametest.v1.TestInput {
+  public abstract void holdKey(net.minecraft.client.KeyMapping);
+  public abstract void holdKey(java.util.function.Function<net.minecraft.client.Options, net.minecraft.client.KeyMapping>);
+  public abstract void holdKey(com.mojang.blaze3d.platform.InputConstants$Key);
+  public abstract void holdKey(int);
+  public abstract void holdMouse(int);
+  public abstract void holdControl();
+  public abstract void holdShift();
+  public abstract void holdAlt();
+  public abstract void releaseKey(net.minecraft.client.KeyMapping);
+  public abstract void releaseKey(java.util.function.Function<net.minecraft.client.Options, net.minecraft.client.KeyMapping>);
+  public abstract void releaseKey(com.mojang.blaze3d.platform.InputConstants$Key);
+  public abstract void releaseKey(int);
+  public abstract void releaseMouse(int);
+  public abstract void releaseControl();
+  public abstract void releaseShift();
+  public abstract void releaseAlt();
+  public abstract void pressKey(net.minecraft.client.KeyMapping);
+  public abstract void pressKey(java.util.function.Function<net.minecraft.client.Options, net.minecraft.client.KeyMapping>);
+  public abstract void pressKey(com.mojang.blaze3d.platform.InputConstants$Key);
+  public abstract void pressKey(int);
+  public abstract void pressMouse(int);
+  public abstract void holdKeyFor(net.minecraft.client.KeyMapping, int);
+  public abstract void holdKeyFor(java.util.function.Function<net.minecraft.client.Options, net.minecraft.client.KeyMapping>, int);
+  public abstract void holdKeyFor(com.mojang.blaze3d.platform.InputConstants$Key, int);
+  public abstract void holdKeyFor(int, int);
+  public abstract void holdMouseFor(int, int);
+  public abstract void lookAt(float, float);
+  public abstract void lookAt(net.minecraft.core.BlockPos);
+  public abstract void typeChar(int);
+  public abstract void typeChars(java.lang.String);
+  public abstract void scroll(double);
+  public abstract void scroll(double, double);
+  public abstract void setCursorPos(double, double);
+  public abstract void moveCursor(double, double);
+  public abstract void resizeWindow(int, int);
+}
+=== net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldBuilder
+Compiled from "TestWorldBuilder.java"
+public interface net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldBuilder {
+  public abstract net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldBuilder setUseConsistentSettings(boolean);
+  public abstract net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldBuilder adjustSettings(java.util.function.Consumer<net.minecraft.client.gui.screens.worldselection.WorldCreationUiState>);
+  public abstract net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext create();
+  public default net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext createServer();
+  public abstract net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext createServer(java.util.Properties);
+}
+=== net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave
+Compiled from "TestWorldSave.java"
+public interface net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave {
+  public abstract java.nio.file.Path getSaveDirectory();
+  public abstract net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext open();
+}
+=== net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection
+Compiled from "TestServerConnection.java"
+public interface net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection {
+  public static final int DEFAULT_CHUNK_LOAD_TIMEOUT;
+  public default int waitForChunksDownload();
+  public abstract int waitForChunksDownload(int);
+  public default int waitForChunksRender();
+  public default int waitForChunksRender(int);
+  public default int waitForChunksRender(boolean);
+  public abstract int waitForChunksRender(boolean, int);
+  public abstract void waitForClientboundPackets();
+  public abstract void waitForServerboundPackets();
+  public abstract void waitForClientboundEntityUpdates(net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<?>...);
+  public abstract net.minecraft.client.player.LocalPlayer getClientPlayer();
+  public abstract net.minecraft.server.level.ServerPlayer getServerPlayer();
+  public abstract net.minecraft.client.multiplayer.ClientLevel getClientLevel();
+  public abstract net.minecraft.server.level.ServerLevel getServerLevel();
+}
+=== net.minecraft.world.level.ItemLike
+Compiled from "ItemLike.java"
+public interface net.minecraft.world.level.ItemLike {
+  public abstract net.minecraft.world.item.Item asItem();
+}
+=== net.minecraft.core.Holder
+  public abstract T value();
+  public abstract java.util.Optional<net.minecraft.resources.ResourceKey<T>> unwrapKey();
+  public default java.util.Optional<java.lang.String> getRegisteredNameIfPresent();
+  public default java.lang.String getRegisteredName();
+=== net.minecraft.sounds.SoundEvent
+Compiled from "SoundEvent.java"
+public final class net.minecraft.sounds.SoundEvent extends java.lang.Record {
+  public static final com.mojang.serialization.Codec<net.minecraft.sounds.SoundEvent> DIRECT_CODEC;
+  public static final com.mojang.serialization.Codec<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> CODEC;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.sounds.SoundEvent> DIRECT_STREAM_CODEC;
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> STREAM_CODEC;
+  public net.minecraft.sounds.SoundEvent(net.minecraft.resources.Identifier, java.util.Optional<java.lang.Float>);
+  public static net.minecraft.sounds.SoundEvent createVariableRangeEvent(net.minecraft.resources.Identifier);
+  public static net.minecraft.sounds.SoundEvent createFixedRangeEvent(net.minecraft.resources.Identifier, float);
+  public float getRange(float);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.resources.Identifier location();
+  public java.util.Optional<java.lang.Float> fixedRange();
+}
+=== net.minecraft.client.gui.components.AbstractSelectionList
+  public void setScrollAmount(double);
+  public int getRowLeft();
+  public int getRowRight();
+  public int getRowTop(int);
+  public int getRowBottom(int);
+  public int getRowWidth();

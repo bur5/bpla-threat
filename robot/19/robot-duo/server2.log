@@ -1,0 +1,166 @@
+Reusing configuration cache.
+> Task :generateLog4jConfig UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :generateDLIConfig
+> Task :configureLaunch
+> Task :compileJava UP-TO-DATE
+> Task :classes UP-TO-DATE
+
+> Task :runServer
+[11:28:34] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 26.3 with Fabric Loader 0.20.1
+[11:28:34] [main/INFO] (FabricLoader/Mappings) Mappings not present!
+[11:28:34] [main/INFO] (FabricLoader) Loading 44 mods:
+	- bpla_threat 1.0.0
+	- fabric-advancement-api-v1 1.0.1+38c7a2d55d
+	- fabric-api 0.166.2+26.3
+	- fabric-api-base 2.0.6+fcdff87f5d
+	- fabric-api-lookup-api-v1 2.0.24+3434d6d95d
+	- fabric-biome-api-v1 20.2.0+423307765d
+	- fabric-block-api-v1 3.1.0+0ae6f9115d
+	- fabric-block-getter-api-v2 2.0.9+3434d6d95d
+	- fabric-command-api-v2 3.1.2+fcdff87f5d
+	- fabric-content-registries-v0 15.0.7+74ed1ea55d
+	- fabric-convention-tags-v2 4.10.5+187b64905d
+	- fabric-crash-report-info-v1 1.0.7+fcdff87f5d
+	- fabric-creative-tab-api-v1 5.0.22+fcdff87f5d
+	- fabric-data-attachment-api-v1 2.2.35+af2d4d095d
+	- fabric-data-generation-api-v1 27.4.3+187b64905d
+	- fabric-debug-api-v1 1.0.5+5af7744b5d
+	- fabric-dimensions-v1 5.1.20+5af7744b5d
+	- fabric-entity-events-v1 6.0.4+3434d6d95d
+	- fabric-events-interaction-v0 5.3.10+b9b88df45d
+	- fabric-game-rule-api-v1 4.0.10+3434d6d95d
+	- fabric-gametest-api-v1 4.0.36+3434d6d95d
+	- fabric-item-api-v1 14.8.1+8f511c9f5d
+	- fabric-lifecycle-events-v1 4.1.9+ffef5f675d
+	- fabric-loot-api-v3 4.0.9+4068fd645d
+	- fabric-menu-api-v1 2.0.31+ed66f0a35d
+	- fabric-message-api-v1 7.1.0+3e5b46335d
+	- fabric-networking-api-v1 6.4.1+c58129785d
+	- fabric-object-builder-api-v1 24.1.13+e2f63d3e5d
+	- fabric-particles-v1 5.0.28+3434d6d95d
+	- fabric-permission-api-v1 1.0.8+fcdff87f5d
+	- fabric-recipe-api-v1 10.0.12+b9b88df45d
+	- fabric-registry-sync-v0 8.0.5+1ca9f6365d
+	- fabric-rendering-fluids-v1 6.0.6+3434d6d95d
+	- fabric-resource-conditions-api-v1 6.2.1+fd3b1d565d
+	- fabric-resource-loader-v0 3.3.27+4fc5413f5d
+	- fabric-resource-loader-v1 3.1.0+5af7744b5d
+	- fabric-serialization-api-v1 2.0.8+bb0d41e65d
+	- fabric-tag-api-v1 2.1.11+fcdff87f5d
+	- fabric-transfer-api-v1 8.0.27+c8357e785d
+	- fabric-transitive-access-wideners-v1 8.1.17+e2f63d3e5d
+	- fabricloader 0.20.1
+	- java 25
+	- minecraft 26.3
+	- mixinextras 0.5.5
+[11:28:34] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[11:28:35] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[11:28:41] [main/INFO] (bpla_threat) BPLA Threat: пластинок 8
+[11:28:41] [main/INFO] (bpla_threat) BPLA Threat: концертных треков 2
+[11:28:41] [main/INFO] (bpla_threat) BPLA Threat loaded
+[11:28:41] [main/INFO] (Minecraft) Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[11:28:43] [Worker-Main-3/INFO] (Minecraft) Loaded 1890 advancements
+[11:28:43] [main/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 67 new biomes in 1.249 ms
+[11:28:43] [Server thread/INFO] (Minecraft) Starting minecraft server version 26.3
+[11:28:43] [Server thread/INFO] (Minecraft) Loading properties
+[11:28:43] [Server thread/INFO] (Minecraft) Default game type: CREATIVE
+[11:28:43] [Server thread/INFO] (Minecraft) Generating keypair
+[11:28:44] [Server thread/INFO] (Minecraft) Starting Minecraft server on *:25565
+[11:28:44] [Server thread/WARN] (Minecraft) **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[11:28:44] [Server thread/WARN] (Minecraft) The server will make no attempt to authenticate usernames. Beware.
+[11:28:44] [Server thread/WARN] (Minecraft) While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[11:28:44] [Server thread/WARN] (Minecraft) To change this, set "online-mode" to "true" in the server.properties file.
+[11:28:44] [Server thread/INFO] (Minecraft) Preparing level "world_robot"
+[11:28:44] [Server thread/INFO] (Minecraft) Loading 324 persistent chunks...
+[11:28:44] [Server thread/INFO] (Minecraft) Preparing spawn area: 2%
+[11:28:45] [Server thread/INFO] (Minecraft) Preparing spawn area: 2%
+[11:28:45] [Server thread/INFO] (Minecraft) Preparing spawn area: 2%
+[11:28:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 2%
+[11:28:46] [Server thread/INFO] (Minecraft) Time elapsed: 1827 ms
+[11:28:46] [Server thread/INFO] (Minecraft) Done (2.329s)! For help, type "help"
+[11:28:46] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_robot]'/minecraft:overworld
+[11:28:47] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_robot]'/minecraft:the_end
+[11:28:47] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_robot]'/bpla_threat:training_camp
+[11:28:47] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_robot]'/minecraft:the_nether
+[11:28:47] [Server thread/INFO] (bpla_threat) Укрытия в деревнях: 4
+[11:28:47] [Server thread/WARN] (TranslationConventionLogWarnings) 
+	Dev warning - Untranslated Item Tags detected. Please translate your item tags so other mods such as recipe viewers can properly display your tag's name.
+	The format desired is tag.item.<namespace>.<path> for the translation key with slashes in path turned into periods.
+	To disable this message, set this system property in your runs: `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=SILENCED`.
+	To see individual untranslated item tags found, set the system property to `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=VERBOSE`.
+	Default is `SHORT`.
+
+[11:28:47] [Server thread/INFO] (bpla_threat) DIFFICULTY custom small=2.0-5.0 big=10.0-20.0 ballistic=0.15 raid=0.35 quota=3-4 concert=0.5 next_small=0 next_big=0
+[11:28:47] [Server thread/INFO] (Minecraft) System chat: Current difficulty: custom (values edited by hand)
+[11:28:47] [Server thread/INFO] (Minecraft) System chat: Small waves: every 2–5 game days, 2–3 drones
+[11:28:47] [Server thread/INFO] (Minecraft) System chat: Big attacks: every 10–20 game days, 2–4 alerts per night
+[11:28:47] [Server thread/INFO] (Minecraft) System chat: Ballistic: 0.15 attacks per hour on average, 1–5 missiles
+[11:28:47] [Server thread/INFO] (Minecraft) System chat: TCC raids: 35% chance per day, 3–4 people taken
+[11:28:47] [Server thread/INFO] (Minecraft) System chat: Concert after beating a raid: 50% chance
+[11:28:49] [Server thread/INFO] (Minecraft) RobotA[/127.0.0.1:56056] logged in with entity id 244 at (-502.5, 64.0, -30.5)
+[11:28:50] [Server thread/INFO] (Minecraft) System chat: RobotA joined the game
+[11:28:53] [Server thread/INFO] (Minecraft) System chat: Teleported RobotA to -502.500000, 64.000000, -30.500000
+[11:28:53] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:28:54] [Server thread/INFO] (Minecraft) Villager Villager['Nitwit'/101, l='ServerLevel[world_robot]', x=-431.69, y=61.00, z=-37.70] died, message: 'Nitwit was slain by Zombie'
+[11:28:56] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:28:58] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:00] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:02] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:04] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:06] [Server thread/INFO] (Minecraft) Villager Villager['Leatherworker'/54, l='ServerLevel[world_robot]', x=-480.58, y=66.00, z=-6.40] died, message: 'Leatherworker was speared by Zombie'
+[11:29:06] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:08] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:10] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:12] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:15] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:17] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:19] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:21] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:23] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:25] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:27] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:29] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:31] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:33] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:36] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:38] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:40] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:42] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:44] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:46] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:48] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:50] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:52] [Server thread/INFO] (Minecraft) System chat: Source position -497, 64, -30 is not a container
+[11:29:56] [Server thread/INFO] (Minecraft) RobotB[/127.0.0.1:57142] logged in with entity id 486 at (1.4, 45.0, 98.1)
+[11:29:56] [Server thread/INFO] (Minecraft) System chat: RobotB joined the game
+[11:29:56] [Server thread/WARN] (bpla_threat) Майдан: неизвестный блок minecraft:polished_andesite_wall
+[11:29:56] [Server thread/WARN] (bpla_threat) Майдан: неизвестный блок minecraft:black_stained_iron_bars
+[11:29:56] [Server thread/WARN] (bpla_threat) Майдан: неизвестный блок minecraft:polished_andesite_wall
+[11:29:56] [Server thread/INFO] (bpla_threat) Майдан: данных блоков 22, картин и рамок 187, деревьев 0
+[11:29:56] [Server thread/INFO] (bpla_threat) Майдан загружен: 300x56x248, палитра 325, сундуков 21, табличек 151, людей 75
+[11:30:01] [Server thread/INFO] (bpla_threat) CAMP_STATUS Учебка: построена=true строится=false, игроков 0, слабое место 3, обстрел через —, этап 0, розшук 0
+[11:30:01] [Server thread/INFO] (Minecraft) System chat: Учебка: построена=true строится=false, игроков 0, слабое место 3, обстрел через —, этап 0, розшук 0
+[11:30:01] [Server thread/INFO] (Minecraft) System chat: Тревога в учебке через минуту, затем удар.
+[11:30:02] [Server thread/INFO] (Minecraft) System chat: The game is sprinting
+[11:30:33] [Server thread/INFO] (Minecraft) System chat: Sprint completed with 57 ticks per second, or 17.40 ms per tick
+[11:31:08] [Server thread/INFO] (Minecraft) RobotB lost connection: Disconnected
+[11:31:08] [Server thread/INFO] (Minecraft) System chat: RobotB left the game
+
+> Task :runServer FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':runServer' (registered by plugin 'fabric-loom').
+> Process 'command '/opt/hostedtoolcache/Java_Microsoft_jdk/25.0.5-0.2/x64/bin/java'' finished with non-zero exit value 137 (this value may indicate that the process was terminated with the SIGKILL signal, which is often caused by the system running out of memory)
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 2m 38s
+5 actionable tasks: 2 executed, 3 up-to-date
+Configuration cache entry reused.

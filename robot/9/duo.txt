@@ -1,0 +1,60 @@
+[03:55:42] === two_players
+[03:56:37] CHECK two_players OK на сервере 2; A видит игроков 2, B — 2
+[03:56:37] CHECK shelter_village_server OK команда игрока на сервере построила укрытий 4
+[03:56:40] CHECK friend_cannot_change OK игрок без прав OP сложность не меняет
+[03:56:45] CHECK settings_button_server OK кнопка «Тяжело» на экране настроек: у хозяина сервера сработала True, у друга без прав False
+[03:56:45] === two_players: 63 с
+[03:56:45] === camp_build
+[03:56:54] CHECK camp_build_smooth FAIL учебка построена за 9 с; такт в среднем 130.63, p95 230.04, пик 820.80 мс; отставание сервера 2078 мс
+[03:56:54] === camp_build: 9 с
+[03:56:54] === molotov
+[03:57:11] CHECK molotov_spawn OK огня у защищённой точки появления 0, за её пределами 18 (бутылок после броска 3 и 3)
+[03:57:11] === molotov: 17 с
+[03:57:11] === concert
+[03:57:16] CHECK concert_starts OK сцена (-495.5, 64.5, -30.5), RobotA получил музыку bpla_threat:concert.track_1 RECORDS -495.5 66.0 -30.5 4.50
+[03:57:25] CHECK late_hint OK опоздавший видит «♪ Наступний номер — приблизно за 68 с» (по часам осталось 69 с), обрывка музыки нет: True
+[03:57:35] CHECK late_hears_next OK второй номер: музыка для 2 игроков; опоздавший получил bpla_threat:concert.track_2 RECORDS -495.5 66.0 -30.5 4.50, хозяин bpla_threat:concert.track_2 RECORDS -495.5 66.0 -30.5 4.50
+[03:57:46] === concert: 35 с
+[03:57:46] === concert_shelter
+[03:57:59] CHECK concert_to_shelter OK музыка оборвалась у обоих [True, True]; номер начат внизу (big) в (-484.5, 57.5, -12.5), друг получил bpla_threat:concert.track_2 RECORDS -484.5 59.0 -12.5 2.00
+[03:57:59] CHECK concert_audience OK в укрытии зрителей-жителей 7
+[03:58:04] CHECK friend_in_shelter OK друг внизу (y=58), рядом с дивой жителей 7
+[03:58:51] CHECK concert_ends OK конец: bowed, артистов не осталось
+[03:58:51] === concert_shelter: 64 с
+[03:58:51] === alarm_two
+[03:58:53] CHECK alarm_two OK сирена, надпись, подсказка: {'RobotA': [True, True, True], 'RobotB': [True, True, True]}; отбой [True, True]
+[03:58:53] === alarm_two: 2 с
+[03:58:53] === offline_strike
+[03:59:26] CHECK left_in_bus FAIL вышел из игры в бусе (ещё не доехал True), вернулся: у КПП через 26 с, измерение bpla_threat:training_camp, в стене False, здоровье 12.999998
+[03:59:26] CHECK camp_locker OK в учебке: измерение bpla_threat:training_camp, при себе {'minecraft:bread': 3, 'minecraft:leather_boots': 1, 'minecraft:leather_chestplate': 1, 'minecraft:leather_helmet': 1, 'minecraft:leather_leggings': 1, 'minecraft:paper': 1}
+[03:59:33] CHECK keep_armor OK погиб в учебке с keepInventory: очнулся в bpla_threat:training_camp, своя кираса на месте True, форма на остальном True
+[03:59:51] CHECK offline_items OK удар прошёл без игрока: True; вернулся: измерение minecraft:overworld, режим survival, алмазы и кираса (7, 1) (надо (7, 1))
+[03:59:51] === offline_strike: 58 с
+[03:59:51] === crash
+[04:00:13] сервер убит (kill -9)
+[04:00:30] CHECK crash_difficulty OK сложность после падения сервера: hard
+[04:00:36] CHECK crash_crater OK сундук был True, взорван True, после падения сервера вернулся с вещами True; A увидел обрыв связи: True
+[04:01:14] CHECK crash_locker OK после падения: измерение bpla_threat:training_camp, мод помнит пленников 1; в итоге измерение minecraft:overworld, режим survival, алмазы и кираса (7, 1) (надо (7, 1))
+[04:01:17] сервер убит (kill -9)
+Traceback (most recent call last):
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 48, in part
+    body()
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 532, in crash
+    A.do("connect " + ADDR)
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 141, in do
+    raise RuntimeError(f"{self.name}: {line} → {r}")
+RuntimeError: RobotA: connect 127.0.0.1:25565 → ERR java.lang.IllegalStateException: сервер не пустил: Отключение
+[04:01:32] CHECK crash FAIL сценарий оборвался: RuntimeError('RobotA: connect 127.0.0.1:25565 → ERR java.lang.IllegalStateException: сервер не пустил: Отключение')
+[04:01:32] === crash: 102 с
+[04:01:32] === load
+Traceback (most recent call last):
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 48, in part
+    body()
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 565, in load
+    g0 = A.state()["time"]
+         ~~~~~~~~~^^^^^^^^
+KeyError: 'time'
+[04:01:40] CHECK load FAIL сценарий оборвался: KeyError('time')
+[04:01:40] === load: 8 с
+[04:01:40] CHECK translated_server OK надписи без перевода: ['[]', '[]']
+[04:01:42] ИТОГ: проверок 24, провалено 4 ['camp_build_smooth', 'left_in_bus', 'crash', 'load']

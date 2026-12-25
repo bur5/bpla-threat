@@ -1,0 +1,593 @@
+Reusing configuration cache.
+> Task :processResources UP-TO-DATE
+> Task :generateLog4jConfig UP-TO-DATE
+> Task :generateDLIConfig UP-TO-DATE
+> Task :configureLaunch UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :classes UP-TO-DATE
+
+> Task :runServer
+[04:11:48] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 26.3 with Fabric Loader 0.20.1
+[04:11:48] [main/INFO] (FabricLoader/Mappings) Mappings not present!
+[04:11:48] [main/INFO] (FabricLoader) Loading 44 mods:
+	- bpla_threat 1.0.0
+	- fabric-advancement-api-v1 1.0.1+38c7a2d55d
+	- fabric-api 0.166.2+26.3
+	- fabric-api-base 2.0.6+fcdff87f5d
+	- fabric-api-lookup-api-v1 2.0.24+3434d6d95d
+	- fabric-biome-api-v1 20.2.0+423307765d
+	- fabric-block-api-v1 3.1.0+0ae6f9115d
+	- fabric-block-getter-api-v2 2.0.9+3434d6d95d
+	- fabric-command-api-v2 3.1.2+fcdff87f5d
+	- fabric-content-registries-v0 15.0.7+74ed1ea55d
+	- fabric-convention-tags-v2 4.10.5+187b64905d
+	- fabric-crash-report-info-v1 1.0.7+fcdff87f5d
+	- fabric-creative-tab-api-v1 5.0.22+fcdff87f5d
+	- fabric-data-attachment-api-v1 2.2.35+af2d4d095d
+	- fabric-data-generation-api-v1 27.4.3+187b64905d
+	- fabric-debug-api-v1 1.0.5+5af7744b5d
+	- fabric-dimensions-v1 5.1.20+5af7744b5d
+	- fabric-entity-events-v1 6.0.4+3434d6d95d
+	- fabric-events-interaction-v0 5.3.10+b9b88df45d
+	- fabric-game-rule-api-v1 4.0.10+3434d6d95d
+	- fabric-gametest-api-v1 4.0.36+3434d6d95d
+	- fabric-item-api-v1 14.8.1+8f511c9f5d
+	- fabric-lifecycle-events-v1 4.1.9+ffef5f675d
+	- fabric-loot-api-v3 4.0.9+4068fd645d
+	- fabric-menu-api-v1 2.0.31+ed66f0a35d
+	- fabric-message-api-v1 7.1.0+3e5b46335d
+	- fabric-networking-api-v1 6.4.1+c58129785d
+	- fabric-object-builder-api-v1 24.1.13+e2f63d3e5d
+	- fabric-particles-v1 5.0.28+3434d6d95d
+	- fabric-permission-api-v1 1.0.8+fcdff87f5d
+	- fabric-recipe-api-v1 10.0.12+b9b88df45d
+	- fabric-registry-sync-v0 8.0.5+1ca9f6365d
+	- fabric-rendering-fluids-v1 6.0.6+3434d6d95d
+	- fabric-resource-conditions-api-v1 6.2.1+fd3b1d565d
+	- fabric-resource-loader-v0 3.3.27+4fc5413f5d
+	- fabric-resource-loader-v1 3.1.0+5af7744b5d
+	- fabric-serialization-api-v1 2.0.8+bb0d41e65d
+	- fabric-tag-api-v1 2.1.11+fcdff87f5d
+	- fabric-transfer-api-v1 8.0.27+c8357e785d
+	- fabric-transitive-access-wideners-v1 8.1.17+e2f63d3e5d
+	- fabricloader 0.20.1
+	- java 25
+	- minecraft 26.3
+	- mixinextras 0.5.5
+[04:11:48] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[04:11:49] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[04:11:55] [main/INFO] (bpla_threat) BPLA Threat: пластинок 8
+[04:11:55] [main/INFO] (bpla_threat) BPLA Threat: концертных треков 2
+[04:11:55] [main/INFO] (bpla_threat) BPLA Threat loaded
+[04:11:56] [main/INFO] (Minecraft) Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[04:11:58] [Worker-Main-2/INFO] (Minecraft) Loaded 1890 advancements
+[04:11:58] [main/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 67 new biomes in 1.243 ms
+[04:11:58] [Server thread/INFO] (Minecraft) Starting minecraft server version 26.3
+[04:11:58] [Server thread/INFO] (Minecraft) Loading properties
+[04:11:58] [Server thread/INFO] (Minecraft) Default game type: CREATIVE
+[04:11:58] [Server thread/INFO] (Minecraft) Generating keypair
+[04:11:58] [Server thread/INFO] (Minecraft) Starting Minecraft server on *:25565
+[04:11:58] [Server thread/WARN] (Minecraft) **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[04:11:58] [Server thread/WARN] (Minecraft) The server will make no attempt to authenticate usernames. Beware.
+[04:11:58] [Server thread/WARN] (Minecraft) While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[04:11:58] [Server thread/WARN] (Minecraft) To change this, set "online-mode" to "true" in the server.properties file.
+[04:11:58] [Server thread/INFO] (Minecraft) Preparing level "world_robot"
+[04:11:59] [Server thread/INFO] (Minecraft) Loading 324 persistent chunks...
+[04:11:59] [Server thread/INFO] (Minecraft) Preparing spawn area: 2%
+[04:11:59] [Server thread/INFO] (Minecraft) Preparing spawn area: 2%
+[04:12:00] [Server thread/INFO] (Minecraft) Preparing spawn area: 2%
+[04:12:00] [Server thread/INFO] (Minecraft) Preparing spawn area: 2%
+[04:12:01] [Server thread/INFO] (Minecraft) Preparing spawn area: 94%
+[04:12:01] [Server thread/INFO] (Minecraft) Preparing spawn area: 94%
+[04:12:02] [Server thread/INFO] (Minecraft) Preparing spawn area: 94%
+[04:12:02] [Server thread/INFO] (Minecraft) Preparing spawn area: 94%
+[04:12:03] [Server thread/INFO] (Minecraft) Time elapsed: 3979 ms
+[04:12:03] [Server thread/INFO] (Minecraft) Done (4.483s)! For help, type "help"
+[04:12:03] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_robot]'/minecraft:overworld
+[04:12:03] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_robot]'/bpla_threat:training_camp
+[04:12:03] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_robot]'/minecraft:the_nether
+[04:12:03] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_robot]'/minecraft:the_end
+[04:12:04] [Server thread/INFO] (bpla_threat) Восстановление: ждут 161 блоков и 11 сущностей
+[04:12:04] [Server thread/INFO] (bpla_threat) Укрытия в деревнях: 4
+[04:12:04] [Server thread/WARN] (TranslationConventionLogWarnings) 
+	Dev warning - Untranslated Item Tags detected. Please translate your item tags so other mods such as recipe viewers can properly display your tag's name.
+	The format desired is tag.item.<namespace>.<path> for the translation key with slashes in path turned into periods.
+	To disable this message, set this system property in your runs: `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=SILENCED`.
+	To see individual untranslated item tags found, set the system property to `-Dfabric-tag-conventions-v2.missingTagTranslationWarning=VERBOSE`.
+	Default is `SHORT`.
+
+[04:12:04] [Server thread/INFO] (bpla_threat) [RESTORE] начинаю: блоков 161, сущностей 11
+[04:12:07] [Server thread/INFO] (Minecraft) RobotA[/127.0.0.1:56480] logged in with entity id 247 at (-502.5, 64.0, -30.5)
+[04:12:07] [Server thread/INFO] (Minecraft) System chat: RobotA joined the game
+[04:12:11] [Server thread/INFO] (Minecraft) RobotB[/127.0.0.1:42118] logged in with entity id 397 at (7.5, 72.0, 16.5)
+[04:12:11] [Server thread/INFO] (Minecraft) System chat: RobotB joined the game
+[04:12:20] [Server thread/INFO] (Minecraft) System chat: Difficulty: Hard. Attacks already planned were shifted.
+[04:12:20] [Server thread/INFO] (bpla_threat) DIFFICULTY SET hard small=1.0-2.5 big=5.0-10.0 ballistic=0.4 raid=0.6 quota=4-6 concert=0.3 next_small=0 next_big=0
+[04:12:20] [Server thread/INFO] (Minecraft) System chat: Small waves: every 1–2.5 game days, 3–5 drones
+[04:12:20] [Server thread/INFO] (Minecraft) System chat: Big attacks: every 5–10 game days, 3–5 alerts per night
+[04:12:20] [Server thread/INFO] (Minecraft) System chat: Ballistic: 0.4 attacks per hour on average, 2–7 missiles
+[04:12:20] [Server thread/INFO] (Minecraft) System chat: TCC raids: 60% chance per day, 4–6 people taken
+[04:12:20] [Server thread/INFO] (Minecraft) System chat: Concert after beating a raid: 30% chance
+[04:12:20] [Server thread/INFO] (Minecraft) System chat: Set RobotB's game mode to Creative Mode
+[04:12:20] [Server thread/INFO] (Minecraft) System chat: Killed Marker
+[04:12:20] [Server thread/INFO] (Minecraft) System chat: Teleported RobotA to -502.500000, 64.000000, -30.500000
+[04:12:20] [Server thread/INFO] (Minecraft) System chat: Teleported RobotB to -436.500000, 64.000000, -14.500000
+[04:12:28] [Server thread/INFO] (Minecraft) System chat: [ALERT] Drone attack threat! Drones in the air in 15 s. Get under a roof or into a shelter.
+[04:12:28] [Server thread/INFO] (Minecraft) System chat: [Monitoring] MASSIVE ATTACK! A swarm of strike drones from the west, heading for RobotB. Several waves expected.
+[04:12:28] [Server thread/INFO] (Minecraft) System chat: Тревога объявлена.
+[04:12:48] [Server thread/INFO] (bpla_threat) [CONCERT] on stage at -457, 63, 12 (command), look 0
+[04:12:48] [Server thread/INFO] (bpla_threat) [CONCERT] command start: ok
+[04:12:48] [Server thread/INFO] (Minecraft) System chat: Концерт начинается!
+[04:12:48] [Server thread/INFO] (bpla_threat) [CONCERT] alarm, number 1/2 not started: moving to shelter big at -485, 57, -13, 0 spectators follow
+[04:12:53] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 100, сущностей 0 (всего ждут: 261 / 11)
+[04:12:56] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 39, сущностей 0 (всего ждут: 300 / 11)
+[04:12:58] [Server thread/INFO] (bpla_threat) PERF load_30 ticks=200 mspt_avg=11.89 p95=16.29 max=33.38 | mod: threat=0.269 shelters=0.287 maidan=0.053 raids=0.064 camp=0.081 concert=0.083 | entities=312 tcc=0 protesters=0 drones=6
+[04:12:58] [Server thread/INFO] (Minecraft) System chat: PERF load_30 ticks=200 mspt_avg=11.89 p95=16.29 max=33.38 | mod: threat=0.269 shelters=0.287 maidan=0.053 raids=0.064 camp=0.081 concert=0.083 | entities=312 tcc=0 protesters=0 drones=6
+[04:13:00] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 85, сущностей 0 (всего ждут: 385 / 11)
+[04:13:03] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 51, сущностей 0 (всего ждут: 436 / 11)
+[04:13:04] [Server thread/INFO] (bpla_threat) [CONCERT] everyone is in the shelter after 16 s: 3 villagers inside, 0 on the way
+[04:13:04] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 starts in shelter big: track 2 (72 s, 120 bpm), music for 1 players
+[04:13:04] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 5, сущностей 0 (всего ждут: 441 / 11)
+[04:13:04] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 99, сущностей 0 (всего ждут: 540 / 11)
+[04:13:05] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 96, сущностей 0 (всего ждут: 636 / 11)
+[04:13:05] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 35, сущностей 0 (всего ждут: 671 / 11)
+[04:13:07] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 34, сущностей 0 (всего ждут: 705 / 11)
+[04:13:13] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 107, сущностей 0 (всего ждут: 812 / 11)
+[04:13:13] [Server thread/INFO] (Minecraft) System chat: [Monitoring] High-speed target! Ballistic threat from the southwest! Take cover — 20 seconds!
+[04:13:13] [Server thread/INFO] (bpla_threat) [BAL] тревога баллистики: 7 ракет, сирена отправлена 2 игрокам
+[04:13:13] [Server thread/INFO] (Minecraft) System chat: Угроза баллистики объявлена.
+[04:13:25] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 76, сущностей 0 (всего ждут: 888 / 11)
+[04:13:28] [Server thread/INFO] (Minecraft) System chat: [Monitoring] 4 drones in the air, coming from the west, heading for RobotA.
+[04:13:28] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 66, сущностей 0 (всего ждут: 954 / 11)
+[04:13:28] [Server thread/INFO] (bpla_threat) PERF load_60 ticks=200 mspt_avg=10.52 p95=14.69 max=31.00 | mod: threat=0.199 shelters=0.091 maidan=0.015 raids=0.010 camp=0.027 concert=0.135 | entities=307 tcc=0 protesters=0 drones=3
+[04:13:28] [Server thread/INFO] (Minecraft) System chat: PERF load_60 ticks=200 mspt_avg=10.52 p95=14.69 max=31.00 | mod: threat=0.199 shelters=0.091 maidan=0.015 raids=0.010 camp=0.027 concert=0.135 | entities=307 tcc=0 protesters=0 drones=3
+[04:13:28] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 22, сущностей 0 (всего ждут: 976 / 11)
+[04:13:30] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 12, сущностей 0 (всего ждут: 988 / 11)
+[04:13:32] [Server thread/INFO] (Minecraft) Villager Villager['Cleric'/38, l='ServerLevel[world_robot]', x=-453.48, y=64.00, z=5.69] died, message: 'Cleric was blown up by Drone'
+[04:13:32] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 90, сущностей 1 (всего ждут: 1078 / 12)
+[04:13:33] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Launches: Iskander ×5, Kinzhal ×2
+[04:13:33] [Server thread/INFO] (bpla_threat) [BAL] пуск, ракет в полёте: 7
+[04:13:36] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 653, сущностей 0 (всего ждут: 1731 / 12)
+[04:13:36] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -522, 65, -5
+[04:13:36] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 586, сущностей 1 (всего ждут: 2317 / 13)
+[04:13:36] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -420, 64, -53
+[04:13:37] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 573, сущностей 0 (всего ждут: 2860 / 13)
+[04:13:37] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -424, 64, -60
+[04:13:37] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 131, сущностей 0 (всего ждут: 2991 / 13)
+[04:13:37] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -408, 66, -17
+[04:13:37] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 58, сущностей 0 (всего ждут: 3049 / 13)
+[04:13:37] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -501, 78, -10
+[04:13:38] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 509, сущностей 0 (всего ждут: 3558 / 13)
+[04:13:38] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -467, 65, 0
+[04:13:38] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 60, сущностей 0 (всего ждут: 3618 / 13)
+[04:13:39] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 471, сущностей 1 (всего ждут: 4088 / 14)
+[04:13:39] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -477, 63, 16
+[04:13:39] [Server thread/INFO] (bpla_threat) [BAL] завершено, прилётов: 7
+[04:13:39] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Ballistic attack: 7 impacts. Check on your people.
+[04:13:39] [Server thread/INFO] (Minecraft) System chat: [ALL CLEAR] Ballistic threat is over.
+[04:13:43] [Server thread/INFO] (Minecraft) System chat: Тревога уже идёт.
+[04:13:44] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 56, сущностей 0 (всего ждут: 4144 / 14)
+[04:13:48] [Server thread/INFO] (bpla_threat) [CONCERT] command start: already
+[04:13:48] [Server thread/INFO] (Minecraft) System chat: Концерт уже идёт (/bpla concert stop).
+[04:13:55] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 50, сущностей 0 (всего ждут: 4194 / 14)
+[04:13:55] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 70, сущностей 0 (всего ждут: 4255 / 14)
+[04:13:55] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 107, сущностей 0 (всего ждут: 4359 / 14)
+[04:13:56] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 71, сущностей 0 (всего ждут: 4430 / 14)
+[04:13:58] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 39, сущностей 0 (всего ждут: 4468 / 14)
+[04:13:58] [Server thread/INFO] (bpla_threat) PERF load_90 ticks=200 mspt_avg=10.40 p95=13.74 max=23.05 | mod: threat=0.221 shelters=0.071 maidan=0.041 raids=0.011 camp=0.028 concert=0.083 | entities=311 tcc=0 protesters=0 drones=0
+[04:13:58] [Server thread/INFO] (Minecraft) System chat: PERF load_90 ticks=200 mspt_avg=10.40 p95=13.74 max=23.05 | mod: threat=0.221 shelters=0.071 maidan=0.041 raids=0.011 camp=0.028 concert=0.083 | entities=311 tcc=0 protesters=0 drones=0
+[04:13:58] [Server thread/INFO] (Minecraft) System chat: RobotA has made the advancement [Survived]
+[04:13:58] [Server thread/INFO] (Minecraft) System chat: RobotB has made the advancement [Survived]
+[04:13:58] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Attack summary: 0 of 22 drones downed (0 jammed by EW).
+[04:13:58] [Server thread/INFO] (Minecraft) System chat: [ALL CLEAR] The threat has passed.
+[04:14:16] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 finished in shelter, spectators 3
+[04:14:16] [Server thread/INFO] (bpla_threat) [CONCERT] finale, gifts for 1 players
+[04:14:23] [Server thread/INFO] (bpla_threat) [CONCERT] finished: bowed
+[04:14:29] [Server thread/INFO] (bpla_threat) PERF load_121 ticks=200 mspt_avg=9.91 p95=14.29 max=21.51 | mod: threat=0.046 shelters=0.079 maidan=0.015 raids=0.011 camp=0.029 concert=0.077 | entities=302 tcc=0 protesters=0 drones=0
+[04:14:29] [Server thread/INFO] (Minecraft) System chat: PERF load_121 ticks=200 mspt_avg=9.91 p95=14.29 max=21.51 | mod: threat=0.046 shelters=0.079 maidan=0.015 raids=0.011 camp=0.029 concert=0.077 | entities=302 tcc=0 protesters=0 drones=0
+[04:14:43] [Server thread/INFO] (Minecraft) System chat: [Monitoring] High-speed target! Ballistic threat from the northwest! Take cover — 20 seconds!
+[04:14:43] [Server thread/INFO] (bpla_threat) [BAL] тревога баллистики: 7 ракет, сирена отправлена 2 игрокам
+[04:14:43] [Server thread/INFO] (Minecraft) System chat: Угроза баллистики объявлена.
+[04:14:48] [Server thread/INFO] (bpla_threat) [CONCERT] on stage at -457, 63, 12 (command), look 0
+[04:14:48] [Server thread/INFO] (bpla_threat) [CONCERT] command start: ok
+[04:14:48] [Server thread/INFO] (Minecraft) System chat: Концерт начинается!
+[04:14:48] [Server thread/INFO] (bpla_threat) [CONCERT] alarm, number 1/2 not started: moving to shelter big at -485, 57, -13, 1 spectators follow
+[04:14:58] [Server thread/INFO] (Minecraft) System chat: [ALERT] Drone attack threat! Drones in the air in 15 s. Get under a roof or into a shelter.
+[04:14:58] [Server thread/INFO] (Minecraft) System chat: [Monitoring] MASSIVE ATTACK! A swarm of strike drones from the west, heading for RobotB. Several waves expected.
+[04:14:58] [Server thread/INFO] (Minecraft) System chat: Тревога объявлена.
+[04:14:58] [Server thread/WARN] (bpla_threat) Майдан: неизвестный блок minecraft:polished_andesite_wall
+[04:14:58] [Server thread/WARN] (bpla_threat) Майдан: неизвестный блок minecraft:black_stained_iron_bars
+[04:14:58] [Server thread/WARN] (bpla_threat) Майдан: неизвестный блок minecraft:polished_andesite_wall
+[04:14:58] [Server thread/INFO] (bpla_threat) Майдан: данных блоков 22, картин и рамок 190, деревьев 0
+[04:14:58] [Server thread/INFO] (bpla_threat) Майдан загружен: 300x56x248, палитра 325, сундуков 21, табличек 151, людей 75
+[04:14:58] [Server thread/INFO] (bpla_threat) [CAMP] building 320 chunks
+[04:14:58] [Server thread/INFO] (bpla_threat) [TCC] raid started at -477, 61, -11 residents=13 members=10 quota=6 route=45
+[04:14:58] [Server thread/INFO] (bpla_threat) TCC_RAID ok
+[04:14:58] [Server thread/INFO] (Minecraft) System chat: Облава ТЦК началась: бус едет.
+[04:14:59] [Server thread/INFO] (bpla_threat) Майдан: данных блоков 748, картин и рамок 2077, деревьев 0
+[04:14:59] [Server thread/INFO] (bpla_threat) Майдан загружен: 344x120x280, палитра 572, сундуков 4769, табличек 394, людей 831
+[04:14:59] [Server thread/INFO] (bpla_threat) PERF load_151 ticks=200 mspt_avg=13.51 p95=40.37 max=141.96 | mod: threat=0.087 shelters=0.131 maidan=0.016 raids=0.013 camp=2.283 concert=0.035 | entities=309 tcc=0 protesters=0 drones=0
+[04:14:59] [Server thread/INFO] (Minecraft) System chat: PERF load_151 ticks=200 mspt_avg=13.51 p95=40.37 max=141.96 | mod: threat=0.087 shelters=0.131 maidan=0.016 raids=0.013 camp=2.283 concert=0.035 | entities=309 tcc=0 protesters=0 drones=0
+[04:15:03] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Launches: Iskander ×5, Kinzhal ×2
+[04:15:03] [Server thread/INFO] (bpla_threat) [BAL] пуск, ракет в полёте: 7
+[04:15:04] [Server thread/INFO] (bpla_threat) [CAMP] built
+[04:15:04] [Server thread/INFO] (bpla_threat) [CAMP] people spawned: 75
+[04:15:06] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 813, сущностей 0 (всего ждут: 5281 / 14)
+[04:15:06] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -495, 63, 33
+[04:15:06] [Server thread/INFO] (bpla_threat) [CONCERT] everyone is in the shelter after 17 s: 3 villagers inside, 0 on the way
+[04:15:06] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 starts in shelter big: track 2 (72 s, 120 bpm), music for 1 players
+[04:15:06] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 524, сущностей 0 (всего ждут: 5803 / 14)
+[04:15:06] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -459, 66, 16
+[04:15:06] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 190, сущностей 1 (всего ждут: 5989 / 15)
+[04:15:06] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -461, 60, 17
+[04:15:07] [Server thread/INFO] (bpla_threat) [TCC] bus parked at -488, 66, -17
+[04:15:07] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 102, сущностей 0 (всего ждут: 6089 / 15)
+[04:15:07] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -472, 70, 18
+[04:15:07] [Server thread/INFO] (Minecraft) Villager Villager['Villager'/55, l='ServerLevel[world_robot]', x=-485.70, y=63.54, z=35.02] died, message: 'Villager was slain by Zombie'
+[04:15:07] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 450, сущностей 1 (всего ждут: 6535 / 16)
+[04:15:07] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -475, 65, -26
+[04:15:08] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 333, сущностей 0 (всего ждут: 6837 / 16)
+[04:15:08] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -495, 58, 34
+[04:15:08] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 386, сущностей 0 (всего ждут: 7202 / 16)
+[04:15:08] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -482, 65, -34
+[04:15:08] [Server thread/INFO] (bpla_threat) [BAL] завершено, прилётов: 7
+[04:15:08] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Ballistic attack: 7 impacts. Check on your people.
+[04:15:08] [Server thread/INFO] (Minecraft) System chat: [ALL CLEAR] Ballistic threat is over.
+[04:15:14] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 121, сущностей 0 (всего ждут: 7323 / 16)
+[04:15:14] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 136, сущностей 1 (всего ждут: 7459 / 17)
+[04:15:16] [Server thread/INFO] (Minecraft) Villager Villager['Nitwit'/62, l='ServerLevel[world_robot]', x=-488.21, y=63.00, z=21.53] died, message: 'Nitwit was slain by Zombie'
+[04:15:16] [Server thread/INFO] (bpla_threat) [DRONE] упёрся в препятствие в -612, 73, -18 — подрыв
+[04:15:16] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 102, сущностей 0 (всего ждут: 7561 / 17)
+[04:15:16] [Server thread/INFO] (bpla_threat) [DRONE] упёрся в препятствие в -571, 61, -10 — подрыв
+[04:15:16] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 21, сущностей 0 (всего ждут: 7582 / 17)
+[04:15:17] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 73, сущностей 0 (всего ждут: 7655 / 17)
+[04:15:19] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 79, сущностей 3 (всего ждут: 7734 / 20)
+[04:15:20] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 90, сущностей 0 (всего ждут: 7824 / 20)
+[04:15:21] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 113, сущностей 1 (всего ждут: 7937 / 21)
+[04:15:25] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/4520, l='ServerLevel[world_robot]', x=-485.04, y=65.00, z=-26.25] died: Draft Officer was slain by Iron Golem
+[04:15:26] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 40, сущностей 0 (всего ждут: 7977 / 21)
+[04:15:30] [Server thread/INFO] (Minecraft) Villager Villager['Armorer'/11, l='ServerLevel[world_robot]', x=-480.29, y=66.56, z=-9.70] died, message: 'Armorer was blown up by Drone'
+[04:15:30] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 100, сущностей 1 (всего ждут: 8077 / 22)
+[04:15:30] [Server thread/INFO] (bpla_threat) PERF load_182 ticks=200 mspt_avg=10.53 p95=16.92 max=27.76 | mod: threat=0.197 shelters=0.096 maidan=0.017 raids=0.152 camp=8.247 concert=0.104 tcc_ai=0.526 | entities=318 tcc=9 protesters=0 drones=6
+[04:15:30] [Server thread/INFO] (Minecraft) System chat: PERF load_182 ticks=200 mspt_avg=10.53 p95=16.92 max=27.76 | mod: threat=0.197 shelters=0.096 maidan=0.017 raids=0.152 camp=8.247 concert=0.104 tcc_ai=0.526 | entities=318 tcc=9 protesters=0 drones=6
+[04:15:30] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 27, сущностей 0 (всего ждут: 8104 / 22)
+[04:15:31] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/4521, l='ServerLevel[world_robot]', x=-487.59, y=67.00, z=-17.54] died: Draft Officer was slain by Iron Golem
+[04:15:32] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 52, сущностей 0 (всего ждут: 8156 / 22)
+[04:15:34] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 91, сущностей 0 (всего ждут: 8247 / 22)
+[04:15:34] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 11, сущностей 0 (всего ждут: 8258 / 22)
+[04:15:35] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 54, сущностей 0 (всего ждут: 8312 / 22)
+[04:15:39] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 80, сущностей 0 (всего ждут: 8385 / 22)
+[04:15:42] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 82, сущностей 0 (всего ждут: 8452 / 22)
+[04:15:43] [Server thread/INFO] (bpla_threat) [TCC] villager taken 1/6
+[04:15:49] [Server thread/INFO] (bpla_threat) [CONCERT] command start: already
+[04:15:49] [Server thread/INFO] (Minecraft) System chat: Концерт уже идёт (/bpla concert stop).
+[04:15:52] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 68, сущностей 0 (всего ждут: 8513 / 22)
+[04:15:52] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 30, сущностей 0 (всего ждут: 8543 / 22)
+[04:15:53] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 87, сущностей 1 (всего ждут: 8630 / 23)
+[04:15:56] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 84, сущностей 1 (всего ждут: 8714 / 24)
+[04:15:57] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 24, сущностей 0 (всего ждут: 8738 / 24)
+[04:15:58] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 72, сущностей 0 (всего ждут: 8810 / 24)
+[04:15:58] [Server thread/INFO] (Minecraft) System chat: [Monitoring] 3 drones in the air, coming from the west, heading for RobotA.
+[04:16:00] [Server thread/INFO] (bpla_threat) PERF load_212 ticks=200 mspt_avg=9.38 p95=13.90 max=16.60 | mod: threat=0.099 shelters=0.077 maidan=0.017 raids=0.069 camp=0.037 concert=0.074 tcc_ai=0.725 | entities=308 tcc=8 protesters=0 drones=4
+[04:16:00] [Server thread/INFO] (Minecraft) System chat: PERF load_212 ticks=200 mspt_avg=9.38 p95=13.90 max=16.60 | mod: threat=0.099 shelters=0.077 maidan=0.017 raids=0.069 camp=0.037 concert=0.074 tcc_ai=0.725 | entities=308 tcc=8 protesters=0 drones=4
+[04:16:01] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 96, сущностей 0 (всего ждут: 8906 / 24)
+[04:16:02] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 21, сущностей 0 (всего ждут: 8926 / 24)
+[04:16:03] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 55, сущностей 0 (всего ждут: 8981 / 24)
+[04:16:07] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 79, сущностей 0 (всего ждут: 9060 / 24)
+[04:16:11] [Server thread/INFO] (bpla_threat) [TCC] villager taken 2/6
+[04:16:14] [Server thread/INFO] (Minecraft) System chat: Тревога уже идёт.
+[04:16:14] [Server thread/INFO] (Minecraft) System chat: [Monitoring] High-speed target! Ballistic threat from the northeast! Take cover — 20 seconds!
+[04:16:14] [Server thread/INFO] (bpla_threat) [BAL] тревога баллистики: 7 ракет, сирена отправлена 2 игрокам
+[04:16:14] [Server thread/INFO] (Minecraft) System chat: Угроза баллистики объявлена.
+[04:16:17] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 121, сущностей 1 (всего ждут: 9181 / 25)
+[04:16:18] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 22, сущностей 0 (всего ждут: 9202 / 25)
+[04:16:18] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 finished in shelter, spectators 3, alarm
+[04:16:21] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/4533, l='ServerLevel[world_robot]', x=-496.24, y=65.00, z=-6.29] died: Draft Officer was blown up by Drone
+[04:16:21] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 113, сущностей 1 (всего ждут: 9315 / 26)
+[04:16:22] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 112, сущностей 0 (всего ждут: 9425 / 26)
+[04:16:24] [Server thread/INFO] (bpla_threat) [CONCERT] number 2/2 starts in shelter big: track 1 (72 s, 120 bpm), music for 1 players
+[04:16:26] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 17, сущностей 0 (всего ждут: 9442 / 26)
+[04:16:28] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 76, сущностей 0 (всего ждут: 9518 / 26)
+[04:16:29] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 31, сущностей 0 (всего ждут: 9549 / 26)
+[04:16:29] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Attack summary: 0 of 35 drones downed (0 jammed by EW).
+[04:16:29] [Server thread/INFO] (Minecraft) System chat: [ALL CLEAR] The threat has passed.
+[04:16:30] [Server thread/INFO] (bpla_threat) PERF load_242 ticks=200 mspt_avg=11.88 p95=17.81 max=23.45 | mod: threat=0.107 shelters=0.056 maidan=0.016 raids=0.060 camp=0.038 concert=0.051 tcc_ai=5.555 | entities=319 tcc=7 protesters=0 drones=0
+[04:16:30] [Server thread/INFO] (Minecraft) System chat: PERF load_242 ticks=200 mspt_avg=11.88 p95=17.81 max=23.45 | mod: threat=0.107 shelters=0.056 maidan=0.016 raids=0.060 camp=0.038 concert=0.051 tcc_ai=5.555 | entities=319 tcc=7 protesters=0 drones=0
+[04:16:34] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Launches: Iskander ×4, Kinzhal ×3
+[04:16:34] [Server thread/INFO] (bpla_threat) [BAL] пуск, ракет в полёте: 7
+[04:16:37] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 374, сущностей 0 (всего ждут: 9921 / 26)
+[04:16:37] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -429, 67, -18
+[04:16:37] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 496, сущностей 0 (всего ждут: 10415 / 26)
+[04:16:37] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -395, 67, -5
+[04:16:37] [Server thread/INFO] (Minecraft) Player RobotB standing on air - force-sending blocks below
+[04:16:37] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 211, сущностей 0 (всего ждут: 10624 / 26)
+[04:16:37] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -407, 69, -21
+[04:16:38] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/4514, l='ServerLevel[world_robot]', x=-487.09, y=66.00, z=-15.13] died: Draft Officer was blown up by Ballistic missile
+[04:16:38] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/4531, l='ServerLevel[world_robot]', x=-479.55, y=69.00, z=-17.47] died: Draft Officer was blown up by Ballistic missile
+[04:16:38] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 587, сущностей 2 (всего ждут: 11190 / 28)
+[04:16:38] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -483, 66, -9
+[04:16:38] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Squad Commander'/4464, l='ServerLevel[world_robot]', x=-468.22, y=65.00, z=-30.18] died: Draft Squad Commander was blown up by Ballistic missile
+[04:16:38] [Server thread/INFO] (bpla_threat) [DISC] выпала пластинка у BlockPos{x=-469, y=65, z=-31}
+[04:16:38] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 430, сущностей 1 (всего ждут: 11613 / 29)
+[04:16:38] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -472, 65, -39
+[04:16:39] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 100, сущностей 0 (всего ждут: 11707 / 29)
+[04:16:39] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -455, 66, 2
+[04:16:40] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 188, сущностей 0 (всего ждут: 11872 / 29)
+[04:16:40] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -474, 68, -34
+[04:16:40] [Server thread/INFO] (bpla_threat) [BAL] завершено, прилётов: 7
+[04:16:40] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Ballistic attack: 7 impacts. Check on your people.
+[04:16:40] [Server thread/INFO] (Minecraft) System chat: [ALL CLEAR] Ballistic threat is over.
+[04:16:50] [Server thread/INFO] (bpla_threat) [CONCERT] command start: already
+[04:16:50] [Server thread/INFO] (Minecraft) System chat: Концерт уже идёт (/bpla concert stop).
+[04:16:55] [Server thread/INFO] (Minecraft) Villager Villager['Leatherworker'/57, l='ServerLevel[world_robot]', x=-416.51, y=62.50, z=-18.21] died, message: 'Leatherworker was slain by Zombie'
+[04:16:56] [Server thread/INFO] (bpla_threat) [TCC] villager taken 3/6
+[04:16:57] [Server thread/INFO] (bpla_threat) [TCC] villager taken 4/6
+[04:17:01] [Server thread/INFO] (bpla_threat) PERF load_272 ticks=200 mspt_avg=8.85 p95=12.38 max=20.55 | mod: threat=0.077 shelters=0.049 maidan=0.015 raids=0.051 camp=0.031 concert=0.046 tcc_ai=2.588 | entities=301 tcc=4 protesters=0 drones=0
+[04:17:01] [Server thread/INFO] (Minecraft) System chat: PERF load_272 ticks=200 mspt_avg=8.85 p95=12.38 max=20.55 | mod: threat=0.077 shelters=0.049 maidan=0.015 raids=0.051 camp=0.031 concert=0.046 tcc_ai=2.588 | entities=301 tcc=4 protesters=0 drones=0
+[04:17:02] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/4465, l='ServerLevel[world_robot]', x=-486.42, y=66.00, z=-16.46] died: Draft Officer was slain by Iron Golem
+[04:17:02] [Server thread/INFO] (bpla_threat) [DISC] выпала пластинка у BlockPos{x=-487, y=66, z=-17}
+[04:17:11] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/4529, l='ServerLevel[world_robot]', x=-488.03, y=69.00, z=-21.50] died: Draft Officer was slain by Iron Golem
+[04:17:20] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/4522, l='ServerLevel[world_robot]', x=-501.62, y=66.13, z=-14.31] died: Draft Officer was slain by Iron Golem
+[04:17:30] [Server thread/INFO] (Minecraft) System chat: [ALERT] Drone attack threat! Drones in the air in 15 s. Get under a roof or into a shelter.
+[04:17:30] [Server thread/INFO] (Minecraft) System chat: [Monitoring] MASSIVE ATTACK! A swarm of strike drones from the north, heading for RobotA. Several waves expected.
+[04:17:30] [Server thread/INFO] (Minecraft) System chat: Тревога объявлена.
+[04:17:31] [Server thread/INFO] (bpla_threat) PERF load_303 ticks=200 mspt_avg=9.64 p95=14.00 max=20.30 | mod: threat=0.027 shelters=0.043 maidan=0.013 raids=0.046 camp=0.025 concert=0.039 tcc_ai=4.107 | entities=307 tcc=1 protesters=0 drones=0
+[04:17:31] [Server thread/INFO] (Minecraft) System chat: PERF load_303 ticks=200 mspt_avg=9.64 p95=14.00 max=20.30 | mod: threat=0.027 shelters=0.043 maidan=0.013 raids=0.046 camp=0.025 concert=0.039 tcc_ai=4.107 | entities=307 tcc=1 protesters=0 drones=0
+[04:17:36] [Server thread/INFO] (bpla_threat) [CONCERT] number 2/2 finished in shelter, spectators 3, alarm
+[04:17:36] [Server thread/INFO] (bpla_threat) [CONCERT] finale, gifts for 1 players
+[04:17:45] [Server thread/INFO] (Minecraft) System chat: [Monitoring] High-speed target! Ballistic threat from the northeast! Take cover — 20 seconds!
+[04:17:45] [Server thread/INFO] (bpla_threat) [BAL] тревога баллистики: 7 ракет, сирена отправлена 2 игрокам
+[04:17:45] [Server thread/INFO] (Minecraft) System chat: Угроза баллистики объявлена.
+[04:17:47] [Server thread/INFO] (bpla_threat) [DRONE] упёрся в препятствие в -581, 69, -32 — подрыв
+[04:17:47] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 94, сущностей 0 (всего ждут: 11966 / 29)
+[04:17:47] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 115, сущностей 1 (всего ждут: 12081 / 30)
+[04:17:48] [Server thread/INFO] (bpla_threat) [DRONE] упёрся в препятствие в -329, 69, -20 — подрыв
+[04:17:48] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 53, сущностей 0 (всего ждут: 12134 / 30)
+[04:17:48] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 61, сущностей 0 (всего ждут: 12193 / 30)
+[04:17:49] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 125, сущностей 1 (всего ждут: 12318 / 31)
+[04:17:50] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 101, сущностей 1 (всего ждут: 12419 / 32)
+[04:17:50] [Server thread/INFO] (bpla_threat) [CONCERT] command start: already
+[04:17:50] [Server thread/INFO] (Minecraft) System chat: Концерт уже идёт (/bpla concert stop).
+[04:17:51] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 49, сущностей 0 (всего ждут: 12467 / 32)
+[04:17:51] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 122, сущностей 1 (всего ждут: 12588 / 33)
+[04:18:00] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 16, сущностей 0 (всего ждут: 12603 / 33)
+[04:18:01] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 40, сущностей 0 (всего ждут: 12643 / 33)
+[04:18:01] [Server thread/INFO] (bpla_threat) PERF load_333 ticks=200 mspt_avg=10.28 p95=15.40 max=20.81 | mod: threat=0.153 shelters=0.057 maidan=0.012 raids=0.041 camp=0.027 concert=0.021 tcc_ai=5.599 | entities=303 tcc=1 protesters=0 drones=6
+[04:18:01] [Server thread/INFO] (Minecraft) System chat: PERF load_333 ticks=200 mspt_avg=10.28 p95=15.40 max=20.81 | mod: threat=0.153 shelters=0.057 maidan=0.012 raids=0.041 camp=0.027 concert=0.021 tcc_ai=5.599 | entities=303 tcc=1 protesters=0 drones=6
+[04:18:02] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 35, сущностей 0 (всего ждут: 12678 / 33)
+[04:18:02] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 2, сущностей 0 (всего ждут: 12679 / 33)
+[04:18:02] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 54, сущностей 0 (всего ждут: 12723 / 33)
+[04:18:03] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 1, сущностей 0 (всего ждут: 12724 / 33)
+[04:18:05] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Launches: Iskander ×7
+[04:18:05] [Server thread/INFO] (bpla_threat) [BAL] пуск, ракет в полёте: 7
+[04:18:06] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 51, сущностей 0 (всего ждут: 12768 / 33)
+[04:18:06] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 77, сущностей 0 (всего ждут: 12839 / 33)
+[04:18:08] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 215, сущностей 0 (всего ждут: 13054 / 33)
+[04:18:08] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -503, 75, -10
+[04:18:08] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 29, сущностей 0 (всего ждут: 13083 / 33)
+[04:18:08] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -452, 69, 5
+[04:18:09] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 159, сущностей 0 (всего ждут: 13239 / 33)
+[04:18:09] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -472, 70, 22
+[04:18:10] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 153, сущностей 0 (всего ждут: 13378 / 33)
+[04:18:10] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -488, 70, -13
+[04:18:10] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 586, сущностей 0 (всего ждут: 13962 / 33)
+[04:18:10] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -406, 64, -25
+[04:18:11] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 398, сущностей 0 (всего ждут: 14354 / 33)
+[04:18:11] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -453, 63, 10
+[04:18:11] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 221, сущностей 0 (всего ждут: 14559 / 33)
+[04:18:11] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -486, 65, -26
+[04:18:11] [Server thread/INFO] (bpla_threat) [BAL] завершено, прилётов: 7
+[04:18:11] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Ballistic attack: 7 impacts. Check on your people.
+[04:18:11] [Server thread/INFO] (Minecraft) System chat: [ALL CLEAR] Ballistic threat is over.
+[04:18:19] [Server thread/INFO] (bpla_threat) TCC_RAID already
+[04:18:19] [Server thread/INFO] (Minecraft) System chat: Облава уже идёт.
+[04:18:21] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 92, сущностей 0 (всего ждут: 14651 / 33)
+[04:18:22] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 86, сущностей 1 (всего ждут: 14737 / 34)
+[04:18:23] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 80, сущностей 1 (всего ждут: 14802 / 35)
+[04:18:24] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 130, сущностей 0 (всего ждут: 14932 / 35)
+[04:18:27] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 52, сущностей 0 (всего ждут: 14984 / 35)
+[04:18:29] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 78, сущностей 1 (всего ждут: 15062 / 36)
+[04:18:30] [Server thread/INFO] (Minecraft) System chat: [Monitoring] 5 drones in the air, coming from the north, heading for RobotB.
+[04:18:30] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 11, сущностей 0 (всего ждут: 15073 / 36)
+[04:18:31] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 56, сущностей 0 (всего ждут: 15122 / 36)
+[04:18:31] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 72, сущностей 0 (всего ждут: 15186 / 36)
+[04:18:31] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 29, сущностей 0 (всего ждут: 15215 / 36)
+[04:18:32] [Server thread/INFO] (bpla_threat) PERF load_363 ticks=200 mspt_avg=10.55 p95=15.14 max=20.72 | mod: threat=0.156 shelters=0.063 maidan=0.010 raids=0.042 camp=0.028 concert=0.011 tcc_ai=5.724 | entities=298 tcc=1 protesters=0 drones=1
+[04:18:32] [Server thread/INFO] (Minecraft) System chat: PERF load_363 ticks=200 mspt_avg=10.55 p95=15.14 max=20.72 | mod: threat=0.156 shelters=0.063 maidan=0.010 raids=0.042 camp=0.028 concert=0.011 tcc_ai=5.724 | entities=298 tcc=1 protesters=0 drones=1
+[04:18:33] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 9, сущностей 0 (всего ждут: 15223 / 36)
+[04:18:46] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 40, сущностей 0 (всего ждут: 15263 / 36)
+[04:18:46] [Server thread/INFO] (Minecraft) System chat: Тревога уже идёт.
+[04:18:49] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 67, сущностей 1 (всего ждут: 15330 / 37)
+[04:18:50] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 51, сущностей 0 (всего ждут: 15381 / 37)
+[04:18:51] [Server thread/INFO] (bpla_threat) [CONCERT] command start: already
+[04:18:51] [Server thread/INFO] (Minecraft) System chat: Концерт уже идёт (/bpla concert stop).
+[04:18:52] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 92, сущностей 0 (всего ждут: 15473 / 37)
+[04:18:54] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 5, сущностей 0 (всего ждут: 15476 / 37)
+[04:18:56] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 58, сущностей 0 (всего ждут: 15530 / 37)
+[04:18:57] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 73, сущностей 1 (всего ждут: 15603 / 38)
+[04:18:58] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 51, сущностей 0 (всего ждут: 15653 / 38)
+[04:19:00] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 45, сущностей 0 (всего ждут: 15697 / 38)
+[04:19:00] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Attack summary: 0 of 38 drones downed (0 jammed by EW).
+[04:19:00] [Server thread/INFO] (Minecraft) System chat: [ALL CLEAR] The threat has passed.
+[04:19:02] [Server thread/INFO] (bpla_threat) PERF load_394 ticks=200 mspt_avg=10.99 p95=17.17 max=24.07 | mod: threat=0.129 shelters=0.069 maidan=0.010 raids=0.029 camp=0.029 concert=0.011 tcc_ai=5.790 | entities=306 tcc=1 protesters=0 drones=0
+[04:19:02] [Server thread/INFO] (Minecraft) System chat: PERF load_394 ticks=200 mspt_avg=10.99 p95=17.17 max=24.07 | mod: threat=0.129 shelters=0.069 maidan=0.010 raids=0.029 camp=0.029 concert=0.011 tcc_ai=5.790 | entities=306 tcc=1 protesters=0 drones=0
+[04:19:03] [Server thread/INFO] (bpla_threat) [CONCERT] finished: bowed
+[04:19:16] [Server thread/INFO] (Minecraft) System chat: [Monitoring] High-speed target! Ballistic threat from the northeast! Take cover — 20 seconds!
+[04:19:16] [Server thread/INFO] (bpla_threat) [BAL] тревога баллистики: 7 ракет, сирена отправлена 2 игрокам
+[04:19:16] [Server thread/INFO] (Minecraft) System chat: Угроза баллистики объявлена.
+[04:19:32] [Server thread/INFO] (bpla_threat) PERF load_424 ticks=200 mspt_avg=8.21 p95=13.06 max=28.15 | mod: threat=0.065 shelters=0.054 maidan=0.009 raids=0.028 camp=0.025 concert=0.007 tcc_ai=0.550 | entities=293 tcc=1 protesters=0 drones=0
+[04:19:32] [Server thread/INFO] (Minecraft) System chat: PERF load_424 ticks=200 mspt_avg=8.21 p95=13.06 max=28.15 | mod: threat=0.065 shelters=0.054 maidan=0.009 raids=0.028 camp=0.025 concert=0.007 tcc_ai=0.550 | entities=293 tcc=1 protesters=0 drones=0
+[04:19:36] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Launches: Iskander ×5, Kinzhal ×1, Oreshnik ×1
+[04:19:36] [Server thread/INFO] (bpla_threat) [BAL] пуск, ракет в полёте: 7
+[04:19:39] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 152, сущностей 0 (всего ждут: 15841 / 38)
+[04:19:39] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -500, 71, -14
+[04:19:39] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 558, сущностей 0 (всего ждут: 16357 / 38)
+[04:19:39] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -504, 67, -11
+[04:19:40] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Oreshnik has split into warheads!
+[04:19:41] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 360, сущностей 0 (всего ждут: 16715 / 38)
+[04:19:41] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -405, 62, -2
+[04:19:41] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 0, сущностей 3 (всего ждут: 16715 / 41)
+[04:19:41] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -410, 61, 9
+[04:19:41] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -417, 61, 7
+[04:19:41] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 314, сущностей 0 (всего ждут: 17029 / 41)
+[04:19:41] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -427, 63, -3
+[04:19:41] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 274, сущностей 1 (всего ждут: 17300 / 42)
+[04:19:41] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -418, 63, -12
+[04:19:41] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 314, сущностей 0 (всего ждут: 17613 / 42)
+[04:19:41] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -410, 61, -15
+[04:19:41] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 427, сущностей 0 (всего ждут: 18038 / 42)
+[04:19:41] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -413, 63, -3
+[04:19:41] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/4532, l='ServerLevel[world_robot]', x=-485.56, y=64.00, z=-13.50] died: Draft Officer was blown up by Ballistic missile
+[04:19:41] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 83, сущностей 1 (всего ждут: 18117 / 43)
+[04:19:41] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -488, 70, 0
+[04:19:41] [Server thread/INFO] (Minecraft) Villager Villager['Armorer'/37, l='ServerLevel[world_robot]', x=-483.34, y=63.00, z=-13.70] died, message: 'Armorer was blown up by Ballistic missile'
+[04:19:41] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 359, сущностей 1 (всего ждут: 18457 / 44)
+[04:19:41] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -478, 64, -7
+[04:19:41] [Server thread/INFO] (bpla_threat) [TCC] victory freed=4 heroes=2
+[04:19:41] [Server thread/INFO] (bpla_threat) [TCC] bus leaving villagers=0 players=0
+[04:19:42] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 60, сущностей 0 (всего ждут: 18517 / 44)
+[04:19:42] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -418, 69, -41
+[04:19:42] [Server thread/INFO] (bpla_threat) [BAL] завершено, прилётов: 12
+[04:19:42] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Ballistic attack: 12 impacts. Check on your people.
+[04:19:42] [Server thread/INFO] (Minecraft) System chat: [ALL CLEAR] Ballistic threat is over.
+[04:19:48] [Server thread/INFO] (bpla_threat) [TCC] raid finished, villagers taken=0
+[04:19:51] [Server thread/INFO] (bpla_threat) [CONCERT] on stage at -457, 59, 12 (command), look 0
+[04:19:51] [Server thread/INFO] (bpla_threat) [CONCERT] command start: ok
+[04:19:51] [Server thread/INFO] (Minecraft) System chat: Концерт начинается!
+[04:19:54] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 starts: track 2 (72 s, 120 bpm), music for 2 players
+[04:20:01] [Server thread/INFO] (Minecraft) System chat: [ALERT] Drone attack threat! Drones in the air in 15 s. Get under a roof or into a shelter.
+[04:20:01] [Server thread/INFO] (Minecraft) System chat: [Monitoring] MASSIVE ATTACK! A swarm of strike drones from the northeast, heading for RobotB. Several waves expected.
+[04:20:01] [Server thread/INFO] (Minecraft) System chat: Тревога объявлена.
+[04:20:01] [Server thread/INFO] (bpla_threat) [CONCERT] alarm, number 1/2 interrupted: moving to shelter big at -485, 57, -13, 5 spectators follow
+[04:20:02] [Server thread/INFO] (bpla_threat) PERF load_454 ticks=200 mspt_avg=8.38 p95=12.99 max=28.09 | mod: threat=0.091 shelters=0.037 maidan=0.008 raids=0.056 camp=0.013 concert=0.091 tcc_ai=0.040 | entities=299 tcc=0 protesters=0 drones=0
+[04:20:02] [Server thread/INFO] (Minecraft) System chat: PERF load_454 ticks=200 mspt_avg=8.38 p95=12.99 max=28.09 | mod: threat=0.091 shelters=0.037 maidan=0.008 raids=0.056 camp=0.013 concert=0.091 tcc_ai=0.040 | entities=299 tcc=0 protesters=0 drones=0
+[04:20:17] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 104, сущностей 1 (всего ждут: 18621 / 45)
+[04:20:19] [Server thread/INFO] (bpla_threat) [DRONE] упёрся в препятствие в -376, 70, -91 — подрыв
+[04:20:19] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 100, сущностей 0 (всего ждут: 18721 / 45)
+[04:20:21] [Server thread/INFO] (bpla_threat) [CONCERT] everyone is in the shelter after 19 s: 5 villagers inside, 1 on the way
+[04:20:21] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 starts in shelter big: track 2 (72 s, 120 bpm), music for 1 players
+[04:20:22] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 103, сущностей 0 (всего ждут: 18824 / 45)
+[04:20:22] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 83, сущностей 1 (всего ждут: 18907 / 46)
+[04:20:23] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 69, сущностей 0 (всего ждут: 18961 / 46)
+[04:20:33] [Server thread/INFO] (bpla_threat) PERF load_485 ticks=200 mspt_avg=9.41 p95=13.13 max=20.34 | mod: threat=0.094 shelters=0.056 maidan=0.010 raids=0.007 camp=0.014 concert=0.038 | entities=298 tcc=0 protesters=0 drones=9
+[04:20:33] [Server thread/INFO] (Minecraft) System chat: PERF load_485 ticks=200 mspt_avg=9.41 p95=13.13 max=20.34 | mod: threat=0.094 shelters=0.056 maidan=0.010 raids=0.007 camp=0.014 concert=0.038 | entities=298 tcc=0 protesters=0 drones=9
+[04:20:33] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 17, сущностей 0 (всего ждут: 18973 / 46)
+[04:20:34] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 4, сущностей 0 (всего ждут: 18977 / 46)
+[04:20:37] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 0, сущностей 1 (всего ждут: 18977 / 47)
+[04:20:37] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 3, сущностей 0 (всего ждут: 18980 / 47)
+[04:20:38] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 59, сущностей 0 (всего ждут: 19039 / 47)
+[04:20:38] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 37, сущностей 0 (всего ждут: 19076 / 47)
+[04:20:39] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 44, сущностей 0 (всего ждут: 19115 / 47)
+[04:20:39] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 58, сущностей 0 (всего ждут: 19168 / 47)
+[04:20:41] [Server thread/INFO] (bpla_threat) [DRONE] упёрся в препятствие в -564, 38, 9 — подрыв
+[04:20:41] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 27, сущностей 0 (всего ждут: 19195 / 47)
+[04:20:42] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 42, сущностей 0 (всего ждут: 19235 / 47)
+[04:20:47] [Server thread/INFO] (Minecraft) System chat: [Monitoring] High-speed target! Ballistic threat from the north! Take cover — 20 seconds!
+[04:20:47] [Server thread/INFO] (bpla_threat) [BAL] тревога баллистики: 7 ракет, сирена отправлена 2 игрокам
+[04:20:47] [Server thread/INFO] (Minecraft) System chat: Угроза баллистики объявлена.
+[04:20:52] [Server thread/INFO] (bpla_threat) [CONCERT] command start: already
+[04:20:52] [Server thread/INFO] (Minecraft) System chat: Концерт уже идёт (/bpla concert stop).
+[04:20:57] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 34, сущностей 0 (всего ждут: 19263 / 47)
+[04:20:57] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 11, сущностей 0 (всего ждут: 19274 / 47)
+[04:20:58] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 70, сущностей 0 (всего ждут: 19344 / 47)
+[04:20:59] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 32, сущностей 0 (всего ждут: 19375 / 47)
+[04:21:00] [Server thread/INFO] (Minecraft) Villager Villager['Villager'/52, l='ServerLevel[world_robot]', x=-479.41, y=61.00, z=-31.36] died, message: 'Villager was blown up by Drone'
+[04:21:00] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 8, сущностей 1 (всего ждут: 19383 / 48)
+[04:21:01] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 17, сущностей 0 (всего ждут: 19400 / 48)
+[04:21:01] [Server thread/INFO] (Minecraft) System chat: [Monitoring] 1 drones in the air, coming from the northeast, heading for RobotA.
+[04:21:03] [Server thread/INFO] (bpla_threat) PERF load_515 ticks=200 mspt_avg=8.42 p95=12.63 max=18.59 | mod: threat=0.113 shelters=0.040 maidan=0.009 raids=0.007 camp=0.013 concert=0.031 | entities=299 tcc=0 protesters=0 drones=1
+[04:21:03] [Server thread/INFO] (Minecraft) System chat: PERF load_515 ticks=200 mspt_avg=8.42 p95=12.63 max=18.59 | mod: threat=0.113 shelters=0.040 maidan=0.009 raids=0.007 camp=0.013 concert=0.031 | entities=299 tcc=0 protesters=0 drones=1
+[04:21:04] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 36, сущностей 0 (всего ждут: 19432 / 48)
+[04:21:07] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Launches: Iskander ×5, Kinzhal ×1, Oreshnik ×1
+[04:21:07] [Server thread/INFO] (bpla_threat) [BAL] пуск, ракет в полёте: 7
+[04:21:10] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 183, сущностей 0 (всего ждут: 19614 / 48)
+[04:21:10] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -429, 69, -23
+[04:21:10] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 350, сущностей 0 (всего ждут: 19954 / 48)
+[04:21:10] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -489, 66, -5
+[04:21:11] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Oreshnik has split into warheads!
+[04:21:11] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 286, сущностей 1 (всего ждут: 20225 / 49)
+[04:21:11] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -473, 63, 23
+[04:21:12] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 262, сущностей 0 (всего ждут: 20478 / 49)
+[04:21:12] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -465, 64, -10
+[04:21:12] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 29, сущностей 0 (всего ждут: 20505 / 49)
+[04:21:12] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -487, 64, -15
+[04:21:12] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 37, сущностей 0 (всего ждут: 20542 / 49)
+[04:21:12] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -485, 63, -23
+[04:21:12] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 65, сущностей 0 (всего ждут: 20600 / 49)
+[04:21:12] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -475, 64, -22
+[04:21:12] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 267, сущностей 1 (всего ждут: 20845 / 50)
+[04:21:12] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -474, 63, 1
+[04:21:12] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 68, сущностей 0 (всего ждут: 20913 / 50)
+[04:21:12] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -486, 62, -2
+[04:21:12] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -472, 61, 20
+[04:21:12] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 1, сущностей 0 (всего ждут: 20913 / 50)
+[04:21:12] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -485, 66, 17
+[04:21:13] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 323, сущностей 0 (всего ждут: 21227 / 50)
+[04:21:13] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -528, 64, 0
+[04:21:13] [Server thread/INFO] (bpla_threat) [BAL] завершено, прилётов: 12
+[04:21:13] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Ballistic attack: 12 impacts. Check on your people.
+[04:21:13] [Server thread/INFO] (Minecraft) System chat: [ALL CLEAR] Ballistic threat is over.
+[04:21:17] [Server thread/INFO] (Minecraft) System chat: Тревога уже идёт.
+[04:21:18] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 7, сущностей 0 (всего ждут: 21234 / 50)
+[04:21:21] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 75, сущностей 0 (всего ждут: 21309 / 50)
+[04:21:22] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 30, сущностей 0 (всего ждут: 21339 / 50)
+[04:21:23] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 43, сущностей 0 (всего ждут: 21382 / 50)
+[04:21:29] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 69, сущностей 0 (всего ждут: 21449 / 50)
+[04:21:29] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 8, сущностей 0 (всего ждут: 21457 / 50)
+[04:21:30] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 2, сущностей 0 (всего ждут: 21459 / 50)
+[04:21:30] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Attack summary: 0 of 32 drones downed (0 jammed by EW).
+[04:21:30] [Server thread/INFO] (Minecraft) System chat: [ALL CLEAR] The threat has passed.
+[04:21:33] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 finished in shelter, spectators 6
+[04:21:33] [Server thread/INFO] (bpla_threat) [CONCERT] finale, gifts for 1 players
+[04:21:33] [Server thread/INFO] (bpla_threat) PERF load_545 ticks=200 mspt_avg=7.65 p95=10.57 max=14.40 | mod: threat=0.095 shelters=0.040 maidan=0.008 raids=0.006 camp=0.012 concert=0.034 | entities=303 tcc=0 protesters=0 drones=0
+[04:21:33] [Server thread/INFO] (Minecraft) System chat: PERF load_545 ticks=200 mspt_avg=7.65 p95=10.57 max=14.40 | mod: threat=0.095 shelters=0.040 maidan=0.008 raids=0.006 camp=0.012 concert=0.034 | entities=303 tcc=0 protesters=0 drones=0
+[04:21:39] [Server thread/INFO] (bpla_threat) [TCC] raid started at -476, 57, -11 residents=7 members=9 quota=4 route=45
+[04:21:39] [Server thread/INFO] (bpla_threat) TCC_RAID ok
+[04:21:39] [Server thread/INFO] (Minecraft) System chat: Облава ТЦК началась: бус едет.
+[04:21:40] [Server thread/INFO] (bpla_threat) [CONCERT] finished: bowed
+[04:21:47] [Server thread/INFO] (bpla_threat) [TCC] bus parked at -488, 63, -14
+[04:21:53] [Server thread/INFO] (bpla_threat) [CONCERT] on stage at -457, 59, 12 (command), look 0
+[04:21:53] [Server thread/INFO] (bpla_threat) [CONCERT] command start: ok
+[04:21:53] [Server thread/INFO] (Minecraft) System chat: Концерт начинается!
+[04:21:55] [Server thread/INFO] (bpla_threat) [CONCERT] number 1/2 starts: track 2 (72 s, 120 bpm), music for 2 players
+[04:22:04] [Server thread/INFO] (bpla_threat) PERF load_575 ticks=200 mspt_avg=8.08 p95=11.51 max=96.58 | mod: threat=0.016 shelters=0.025 maidan=0.009 raids=0.034 camp=0.012 concert=0.022 tcc_ai=0.229 | entities=309 tcc=9 protesters=0 drones=0
+[04:22:04] [Server thread/INFO] (Minecraft) System chat: PERF load_575 ticks=200 mspt_avg=8.08 p95=11.51 max=96.58 | mod: threat=0.016 shelters=0.025 maidan=0.009 raids=0.034 camp=0.012 concert=0.022 tcc_ai=0.229 | entities=309 tcc=9 protesters=0 drones=0
+[04:22:18] [Server thread/INFO] (Minecraft) Named entity TccEntity['Draft Officer'/7276, l='ServerLevel[world_robot]', x=-457.63, y=55.63, z=-10.70] died: Draft Officer was slain by Iron Golem
+[04:22:18] [Server thread/INFO] (Minecraft) System chat: [Monitoring] High-speed target! Ballistic threat from the east! Take cover — 20 seconds!
+[04:22:18] [Server thread/INFO] (bpla_threat) [BAL] тревога баллистики: 7 ракет, сирена отправлена 2 игрокам
+[04:22:18] [Server thread/INFO] (Minecraft) System chat: Угроза баллистики объявлена.
+[04:22:18] [Server thread/INFO] (bpla_threat) [CONCERT] alarm, number 1/2 interrupted: moving to shelter big at -485, 57, -13, 6 spectators follow
+[04:22:28] [Server thread/INFO] (Minecraft) System chat: Тревоги сейчас нет.
+[04:22:28] [Server thread/INFO] (bpla_threat) [CONCERT] finished: command
+[04:22:28] [Server thread/INFO] (Minecraft) System chat: Концерт остановлен.
+[04:22:28] [Server thread/INFO] (bpla_threat) [TCC] raid aborted: command
+[04:22:28] [Server thread/INFO] (Minecraft) System chat: Облава остановлена.
+[04:22:38] [Server thread/INFO] (Minecraft) System chat: [Monitoring] Launches: Iskander ×5, Kinzhal ×2
+[04:22:38] [Server thread/INFO] (bpla_threat) [BAL] пуск, ракет в полёте: 7
+[04:22:41] [Server thread/INFO] (Minecraft) RobotA lost connection: Disconnected
+[04:22:41] [Server thread/INFO] (Minecraft) System chat: RobotA left the game
+[04:22:41] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 349, сущностей 0 (всего ждут: 21807 / 50)
+[04:22:41] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -453, 59, -7
+[04:22:41] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 171, сущностей 0 (всего ждут: 21977 / 50)
+[04:22:41] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -488, 62, -4
+[04:22:41] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 559, сущностей 0 (всего ждут: 22534 / 50)
+[04:22:41] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -398, 64, -12
+[04:22:41] [Server thread/INFO] (Minecraft) RobotB lost connection: Disconnected
+[04:22:41] [Server thread/INFO] (Minecraft) System chat: RobotB left the game
+[04:22:41] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 63, сущностей 0 (всего ждут: 22595 / 50)
+[04:22:41] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -468, 63, 20
+[04:22:42] [Server thread/INFO] (Minecraft) Villager Villager['Villager'/6687, l='ServerLevel[world_robot]', x=-474.28, y=65.17, z=-12.51] died, message: 'Villager was blown up by Ballistic missile'
+[04:22:42] [Server thread/INFO] (bpla_threat) [RESTORE] запомнено: блоков 37, сущностей 1 (всего ждут: 22630 / 51)
+[04:22:42] [Server thread/INFO] (bpla_threat) [BAL] прилёт в -484, 62, -7
+[04:22:42] [Server thread/INFO] (Minecraft) System chat: Stopping the server
+[04:22:42] [Server thread/INFO] (Minecraft) Stopping server
+[04:22:42] [Server thread/INFO] (Minecraft) Saving players
+[04:22:42] [Server thread/INFO] (Minecraft) Saving worlds
+[04:22:42] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_robot]'/minecraft:overworld
+[04:22:43] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_robot]'/bpla_threat:training_camp
+[04:22:43] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_robot]'/minecraft:the_nether
+[04:22:43] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world_robot]'/minecraft:the_end
+
+BUILD SUCCESSFUL in 10m 56s
+5 actionable tasks: 1 executed, 4 up-to-date
+Configuration cache entry reused.

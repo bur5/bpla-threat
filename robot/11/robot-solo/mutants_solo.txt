@@ -1,0 +1,19 @@
+# поломки, solo: поймано 17 из 18
+ПОЙМАНО   сложность отвечает в чат, но частоту атак и состав облавы не меняет → difficulty_schedule_easy: малая волна через 2.14–4.51 дн. (надо 4.0–8.0), большая через 10.3–19.8 (надо 20.0–35.0)
+ПОЙМАНО   сложность отвечает в чат, но частоту атак и состав облавы не меняет → difficulty_schedule_hard: малая волна через 2.01–4.75 дн. (надо 1.0–2.5), большая через 10.0–19.7 (надо 5.0–10.0)
+ПОЙМАНО   сложность отвечает в чат, но частоту атак и состав облавы не меняет → difficulty_raid_easy: работников 5 (надо 4–5), забирают 4 (надо 1–2); Облава #158587: ARRIVING, работников 0/5 живы 0, забрали 0/4, в бусе игроков 0, центр 0, -60, 0
+ПОЙМАНО   размер роя от сложности не зависит → difficulty_big_easy: в большой атаке дронов 37 (надо 3–6), тревог за ночь 1 (надо 1–2)
+ПОЙМАНО   размер роя от сложности не зависит → difficulty_big_hard: в большой атаке дронов 21 (надо 9–15), тревог за ночь 5 (надо 3–5)
+ПОЙМАНО   дроны появляются там, где мир стоит на паузе (ошибка, найденная роботом) → drones_fly: за пять атак зависло в небе на краю прогрузки дронов 22
+ПОЙМАНО   атака закрытого мира не забывается (ошибка, найденная роботом) → world_leftovers: после выхода из мира осталось: назначены ещё тревоги
+ПРОПУЩЕНО настройки не пишутся в файл → settings_saved: проверка не выполнялась
+ПОЙМАНО   настройки не пишутся в файл → settings_after_restart: после перезапуска игры: квота 3 (надо 5), бис true (надо false), большая атака от 10.0 дн. (надо 5)
+ПОЙМАНО   настройки не пишутся в файл → settings_shown_after_restart: на экране квота «3»
+ПОЙМАНО   неверное число не мешает сохранить → settings_bad_value: «много» вместо числа: кнопка «Сохранить» выключена false
+ПОЙМАНО   сирена не доходит до игрока → alarm_player: сирена false, надпись true, стрелка к укрытию false
+ПОЙМАНО   вместо «Укрытие: ⬆ 9 м» виден ключ перевода → translated: надписей без перевода 1 [bpla.shelter.arow]
+ПОЙМАНО   жители не бегут в укрытие → villagers_run: до тревоги внизу 0, по тревоге 0 из 15 жителей
+ПОЙМАНО   жители не бегут в укрытие → drill: внизу 0 → 0 из 15 за 53 с → 0 после отбоя; дронов 0, боевая тревога false
+ПОЙМАНО   взрывы пробивают укрытие → blast_shelter: пробито блоков укрытия 406, а грунта вокруг выбито ракетами 1406 (значит, взрывы были); SHELTER_BLAST big hits=12 blocks=998 lost=325 people=0 alive=0 hp=0/0 crater=true SHELTER_BLAST_FAIL
+ПОЙМАНО   воронки не зарастают → craters_restored: ждут восстановления 0; не вернулось блоков 1773 {andesite_stairs→air=8, andesite_wall→air=1, blue_bed→air=2, chest→air=1, cobblestone_slab→air=2, cobblestone→air=5, copper_ore→air=5, cracked_stone_bricks→air=5, deepslate_tiles→air=76, dirt_path→air=36, dirt→air=334, flower_pot→air=1, furnace→air=1, glass_pane→air=2, grass_block→air=248, gray_carpet→air=1, gray_concrete→air=13, gray_wool_slab→air=2, green_carpet→air=1, green_wool_slab→air=2, iron_block→air=3, iron_trapdoor→air=1, lantern→air=4, light_blue_carpet→air=1, light_blue_stained_glass→air=3, light_gray_concrete_slab→air=12, light_gray_concrete_stairs→air=12, light_gray_concrete→air=48, light_gray_wool→air=10, mossy_stone_bricks→air=5, polished_andesite→air=21, polished_deepslate→air=29, red_concrete→air=6, smooth_stone_slab→air=1, smooth_stone→air=83, snow_block→air=48, spruce_door→air=4, spruce_fence→air=13, spruce_planks→air=59, spruce_slab→air=23, spruce_stairs→air=9, spruce_trapdoor→air=1, stone_bricks→air=5, stone→air=519, stripped_spruce_log→air=1, stripped_spruce_wood→air=40, waxed_copper_bulb→air=8, waxed_oxidized_cut_copper→air=14, white_bed→air=2, white_candle→air=1, white_carpet→air=2, white_concrete→air=39} из 40966 вокруг укрытия
+ПОЙМАНО   побег ставит на дно мира (ошибка до ревью) → escape_home: чанк дома был выгружен true; дома true, y=72.0 (вышел из дома на y=63), в стене false, обычный режим true, здоровье через 5 с 20.0

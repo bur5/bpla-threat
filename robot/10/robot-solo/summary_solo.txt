@@ -1,0 +1,31 @@
+# solo: пройдено 30, провалено 0
+CHECK start OK мод загружен true, /bpla status отвечает true
+CHECK difficulty_schedule_easy OK малая волна через 4.21–7.27 дн. (надо 4.0–8.0), большая через 20.0–34.4 (надо 20.0–35.0)
+CHECK difficulty_schedule_normal OK малая волна через 2.17–4.84 дн. (надо 2.0–5.0), большая через 10.0–19.8 (надо 10.0–20.0)
+CHECK difficulty_schedule_hard OK малая волна через 1.06–2.25 дн. (надо 1.0–2.5), большая через 5.9–9.8 (надо 5.0–10.0)
+CHECK difficulty_order OK в среднем до малой волны: легко 6.0, нормально 3.5, тяжело 1.6 дн.; до большой 26 / 15 / 8
+CHECK difficulty_small_easy OK в малой волне дронов 1 (надо 1–2)
+CHECK difficulty_small_normal OK в малой волне дронов 2 (надо 2–3)
+CHECK difficulty_small_hard OK в малой волне дронов 3 (надо 3–5)
+CHECK difficulty_big_easy OK в большой атаке дронов 5 (надо 3–6), тревог за ночь 1 (надо 1–2)
+CHECK difficulty_big_hard OK в большой атаке дронов 9 (надо 9–15), тревог за ночь 5 (надо 3–5)
+CHECK difficulty_felt OK дронов: малая 1 → 3, большая 5 → 9
+CHECK difficulty_raid_easy OK работников 4 (надо 4–5), забирают 2 (надо 1–2); Облава #148610: ARRIVING, работников 0/4 живы 0, забрали 0/2, в бусе игроков 0, центр 0, -60, 0
+CHECK difficulty_raid_hard OK работников 7 (надо 7–10), забирают 4 (надо 4–6); Облава #149600: ARRIVING, работников 0/7 живы 0, забрали 0/4, в бусе игроков 0, центр 0, -60, 0
+CHECK world_leftovers OK после выхода из мира атака забыта
+CHECK settings_bad_value OK «много» вместо числа: кнопка «Сохранить» выключена true
+CHECK settings_saved OK в игре: квота 5, бис false, большая атака от 5.0 дн.; в файле: 5, false, 5.0
+CHECK shelter_village OK построено 4, убежище убежище -467 64 -11, блоков не на месте 0
+CHECK alarm_player OK сирена true, надпись true, стрелка к укрытию true
+CHECK villagers_run OK до тревоги внизу 0, по тревоге 11 из 15 жителей
+CHECK blast_shelter OK пробито блоков укрытия 0, а грунта вокруг выбито ракетами 1645 (значит, взрывы были); SHELTER_BLAST big hits=12 blocks=998 lost=0 people=1 alive=1 hp=20/20 crater=false SHELTER_BLAST_OK
+CHECK blast_people OK внизу жителей 11.0 → 11.0, их здоровье 218.0 → 218.0
+CHECK villagers_return OK через 8 с после отбоя внизу осталось 0
+CHECK craters_restored OK ждут восстановления 0; не вернулось блоков 0 {} из 41772 вокруг укрытия
+CHECK drill OK внизу 0 → 12 из 14 за 26 с → 0 после отбоя; дронов 0, боевая тревога false
+CHECK camp_arrival OK игрок в учебке, форма надета, вещи в шкафчике: true
+CHECK escape_home OK чанк дома был выгружен true; дома true, y=63.0 (вышел из дома на y=63), в стене false, обычный режим true, здоровье через 5 с 20.0
+CHECK translated OK надписей без перевода 0 []
+CHECK settings_after_restart OK после перезапуска игры: квота 5 (надо 5), бис false (надо false), большая атака от 5.0 дн. (надо 5)
+CHECK settings_shown_after_restart OK на экране квота «5»
+CHECK log_solo OK неожиданных ошибок в логах 0

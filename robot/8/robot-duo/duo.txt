@@ -1,0 +1,31 @@
+[03:42:01] === two_players
+[03:42:57] CHECK two_players OK на сервере 2; A видит игроков 2, B — 2
+[03:42:58] CHECK shelter_village_server OK команда игрока на сервере построила укрытий 4
+[03:43:00] CHECK friend_cannot_change OK игрок без прав OP сложность не меняет
+[03:43:00] === two_players: 59 с
+[03:43:00] === concert
+[03:43:04] CHECK concert_starts OK сцена (-495.5, 64.5, -30.5), RobotA получил музыку bpla_threat:concert.track_1 RECORDS -495.5 66.0 -30.5 4.50
+[03:43:13] CHECK late_hint OK опоздавший видит «♪ Наступний номер — приблизно за 68 с» (по часам осталось 69 с), обрывка музыки нет: True
+[03:43:23] CHECK late_hears_next OK второй номер: музыка для 2 игроков; опоздавший получил bpla_threat:concert.track_2 RECORDS -495.5 66.0 -30.5 4.50, хозяин bpla_threat:concert.track_2 RECORDS -495.5 66.0 -30.5 4.50
+[03:43:35] === concert: 35 с
+[03:43:35] === concert_shelter
+[03:43:48] CHECK concert_to_shelter OK музыка оборвалась у обоих [True, True]; номер начат внизу (big) в (-484.5, 57.5, -12.5), друг получил bpla_threat:concert.track_2 RECORDS -484.5 59.0 -12.5 2.00
+[03:43:48] CHECK concert_audience OK в укрытии зрителей-жителей 4
+[03:43:53] CHECK friend_in_shelter OK друг внизу (y=57), рядом с дивой жителей 5
+[03:44:39] CHECK concert_ends OK конец: bowed, артистов не осталось
+[03:44:39] === concert_shelter: 64 с
+[03:44:39] === alarm_two
+[03:44:41] CHECK alarm_two OK сирена, надпись, подсказка: {'RobotA': [True, True, True], 'RobotB': [True, True, True]}; отбой [True, True]
+[03:44:41] === alarm_two: 2 с
+[03:44:41] === offline_strike
+[03:44:59] CHECK camp_locker OK в учебке: измерение bpla_threat:training_camp, при себе {'minecraft:bread': 3, 'minecraft:leather_boots': 1, 'minecraft:leather_chestplate': 1, 'minecraft:leather_helmet': 1, 'minecraft:leather_leggings': 1, 'minecraft:paper': 1}
+[03:45:19] CHECK offline_items OK удар прошёл без игрока: True; вернулся: измерение minecraft:overworld, режим survival, алмазы и кираса (7, 1) (надо (7, 1))
+[03:45:19] === offline_strike: 38 с
+[03:45:19] === crash
+[03:45:42] сервер убит (kill -9)
+[03:45:59] CHECK crash_difficulty OK сложность после падения сервера: hard
+[03:46:05] CHECK crash_crater OK сундук был True, взорван True, после падения сервера вернулся с вещами True; A увидел обрыв связи: True
+[03:46:38] CHECK crash_locker OK после падения: измерение bpla_threat:training_camp, мод помнит пленников 1; в итоге измерение minecraft:overworld, режим survival, алмазы и кираса (7, 1) (надо (7, 1))
+[03:46:38] === crash: 79 с
+[03:46:38] CHECK translated_server OK надписи без перевода: ['[]', '[]']
+[03:46:42] ИТОГ: проверок 17, провалено 0 []

@@ -1,0 +1,28 @@
+# duo: пройдено 24, провалено 3
+CHECK two_players OK на сервере 2; A видит игроков 2, B — 2
+CHECK shelter_village_server OK команда игрока на сервере построила укрытий 4
+CHECK friend_cannot_change OK игрок без прав OP сложность не меняет
+CHECK settings_button_server OK кнопка «Тяжело» на экране настроек: у хозяина сервера сработала True, у друга без прав False
+CHECK first_raid FAIL сценарий оборвался: RuntimeError("облава не дошла до конца: {'parked': 1798192092.4705544, 'built': 1798192094.473589}")
+CHECK molotov_spawn OK огня у защищённой точки появления 0, за её пределами 16 (бутылок после броска 3 и 3)
+CHECK concert_starts OK сцена (-495.5, 64.5, -30.5), RobotA получил музыку bpla_threat:concert.track_2 RECORDS -495.5 66.0 -30.5 4.50
+CHECK late_hint OK опоздавший видит «♪ Наступний номер — приблизно за 68 с» (по часам осталось 69 с), обрывка музыки нет: True
+CHECK late_hears_next OK второй номер: музыка для 2 игроков; опоздавший получил bpla_threat:concert.track_1 RECORDS -495.5 66.0 -30.5 4.50, хозяин bpla_threat:concert.track_1 RECORDS -495.5 66.0 -30.5 4.50
+CHECK concert_to_shelter OK музыка оборвалась у обоих [True, True]; номер начат внизу (big) в (-474.5, 55.5, -6.5), друг получил bpla_threat:concert.track_1 RECORDS -474.5 57.0 -6.5 2.00
+CHECK concert_audience OK в укрытии зрителей-жителей 5 (надо не меньше 4)
+CHECK friend_in_shelter OK друг внизу (y=55), рядом с дивой жителей 5
+CHECK concert_ends OK конец: bowed, артистов не осталось
+CHECK alarm_two OK сирена, надпись, подсказка сразу и крупно, под чатом её нет, через 10 с она над панелью: {'RobotA': [True, True, True, True, True], 'RobotB': [True, True, True, True, True]}; отбой [True, True]
+CHECK ballistic_two OK сирена, надпись, подсказка, отбой, два прилёта: {'RobotA': [True, True, True, True, True], 'RobotB': [True, True, True, True, True]}; что написано игрокам: ['[Мониторинг] Пуски: Кинжал ×2', '[Мониторинг] Пуски: Кинжал ×2']
+CHECK left_in_bus OK вышел из игры в бусе (ещё не доехал True), вернулся: у КПП через 26 с, измерение bpla_threat:training_camp, в стене False, здоровье 19 → 20
+CHECK camp_locker OK в учебке: измерение bpla_threat:training_camp, при себе {'minecraft:bread': 3, 'minecraft:leather_boots': 1, 'minecraft:leather_chestplate': 1, 'minecraft:leather_helmet': 1, 'minecraft:leather_leggings': 1, 'minecraft:paper': 1}
+CHECK keep_armor OK погиб в учебке с keepInventory: очнулся в bpla_threat:training_camp, своя кираса на месте True, форма на остальном True
+CHECK too_late OK удар прошёл без игрока: True; вернулся в учебку после удара — погиб, как и задумано
+CHECK offline_items OK вещи из шкафчика: измерение minecraft:overworld, режим survival, алмазы и кираса (7, 1) (надо (7, 1))
+CHECK offline_strike FAIL сценарий оборвался: KeyError('decor')
+CHECK crash_difficulty OK сложность после падения сервера: hard
+CHECK crash_crater FAIL сундук был True, взорван False, после падения сервера вернулся с вещами True; A увидел обрыв связи: True
+CHECK crash_locker OK после падения: измерение bpla_threat:training_camp, мод помнит пленников 1; в итоге измерение minecraft:overworld, режим survival, алмазы и кираса (7, 1) (надо (7, 1))
+CHECK crash_no_copies OK после второго падения: измерение minecraft:overworld, режим survival, алмазы и кираса (7, 1) (надо (7, 1), не больше)
+CHECK translated_server OK надписи без перевода: ['[]', '[]']
+CHECK log_duo OK неожиданных ошибок в логах 0

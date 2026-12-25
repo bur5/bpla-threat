@@ -1,0 +1,4 @@
+CHECK log_duo FAIL неожиданных ошибок в логах 3
+    1× client_a.log: [Netty Epoll IO #0/ERROR] (Minecraft) Negative index in crash report handler (0/20)
+    1× server1.log: [Server thread/ERROR] (Minecraft) POI data mismatch: never registered at BlockPos{x=2, y=48, z=-81}
+    1× server1.log: [Server thread/ERROR] (Minecraft) POI data mismatch: never registered at BlockPos{x=59, y=47, z=14}

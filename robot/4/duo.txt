@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 203, in <module>
+    B.ready()
+  File "/home/runner/work/bpla-threat/bpla-threat/ci/robot/duo.py", line 126, in ready
+    raise RuntimeError(f"клиент {self.name} закрылся")
+RuntimeError: клиент RobotB закрылся

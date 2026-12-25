@@ -1,0 +1,39 @@
+# solo: пройдено 25, провалено 5
+CHECK start OK мод загружен true, /bpla status отвечает true
+CHECK difficulty_schedule_easy OK малая волна через 4.58–7.84 дн. (надо 4.0–8.0), большая через 22.3–31.9 (надо 20.0–35.0)
+CHECK difficulty_schedule_normal OK малая волна через 2.05–4.69 дн. (надо 2.0–5.0), большая через 10.1–19.8 (надо 10.0–20.0)
+CHECK difficulty_schedule_hard OK малая волна через 1.17–2.33 дн. (надо 1.0–2.5), большая через 5.1–9.6 (надо 5.0–10.0)
+CHECK difficulty_order OK в среднем до малой волны: легко 5.9, нормально 3.3, тяжело 1.9 дн.; до большой 26 / 16 / 7
+CHECK difficulty_small_easy OK в малой волне дронов 2 (надо 1–2)
+CHECK difficulty_small_normal OK в малой волне дронов 3 (надо 2–3)
+CHECK difficulty_small_hard FAIL в малой волне дронов 1 (надо 3–5)
+CHECK difficulty_big_easy FAIL в большой атаке дронов 1 (надо 3–6), тревог за ночь 2 (надо 1–2)
+CHECK difficulty_big_hard OK в большой атаке дронов 9 (надо 9–15), тревог за ночь 3 (надо 3–5)
+CHECK difficulty_felt FAIL дронов: малая 2 → 1, большая 1 → 9
+CHECK difficulty_raid_easy OK работников 5 (надо 4–5), забирают 2 (надо 1–2); Облава #154995: ARRIVING, работников 0/5 живы 0, забрали 0/2, в бусе игроков 0, центр 0, -60, 0
+CHECK difficulty_raid_hard OK работников 7 (надо 7–10), забирают 6 (надо 4–6); Облава #154880: ARRIVING, работников 0/7 живы 0, забрали 0/6, в бусе игроков 0, центр 0, -60, 0
+CHECK world_leftovers FAIL после выхода из мира осталось: назначены ещё тревоги дроны ждут вылета
+CHECK settings_bad_value OK «много» вместо числа: кнопка «Сохранить» выключена true
+CHECK settings_saved OK в игре: квота 5, бис false, большая атака от 5.0 дн.; в файле: 5, false, 5.0
+CHECK shelter_village OK построено 4, убежище убежище -467 64 -11, блоков не на месте 0
+CHECK alarm_player OK сирена true, надпись true, стрелка к укрытию true
+CHECK villagers_run OK до тревоги внизу 0, по тревоге 13 из 15 жителей
+CHECK blast_shelter OK пробито блоков укрытия 0, а грунта вокруг выбито ракетами 1594 (значит, взрывы были); SHELTER_BLAST big hits=12 blocks=998 lost=0 people=2 alive=2 hp=39/39 crater=false SHELTER_BLAST_OK
+CHECK blast_people OK внизу жителей 13.0 → 13.0, их здоровье 257.0 → 257.0
+CHECK villagers_return OK через 8 с после отбоя внизу осталось 0
+CHECK craters_restored OK блоков ещё ждут восстановления 0
+CHECK drill OK внизу 0 → 14 из 15 за 6 с → 0 после отбоя; дронов 0, боевая тревога false
+CHECK camp_arrival OK игрок в учебке, форма надета, вещи в шкафчике: true
+CHECK escape_home OK чанк дома был выгружен true; дома true, y=63.0 (вышел из дома на y=63), в стене false, обычный режим true, здоровье через 5 с 20.0
+CHECK translated OK надписей без перевода 0 []
+CHECK settings_after_restart OK после перезапуска игры: квота 5 (надо 5), бис false (надо false), большая атака от 5.0 дн. (надо 5)
+CHECK settings_shown_after_restart OK на экране квота «5»
+CHECK log_solo FAIL неожиданных ошибок в логах 8
+    1× solo.log: [main/WARN] (FabricLoader/Knot) Class path entries reference missing files: /home/runner/work/bpla-threat/bpla-threat/build/resources/client - the game may not load properly!
+    1× solo.log: [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+    1× solo.log: [Test thread/ERROR] (fabric-client-gametest-api-v1) Client gametests failed with an exception
+    1× solo.log: [Render thread/ERROR] (FabricLoader) Minecraft has crashed!
+    1× solo_restart.log: [main/WARN] (FabricLoader/Knot) Class path entries reference missing files: /home/runner/work/bpla-threat/bpla-threat/build/resources/client - the game may not load properly!
+    1× solo_restart.log: [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+    1× solo_restart.log: [Render thread/WARN] (Mod Menu | FabricMod) Warning! Mod bpla_threat has a broken icon, loading default icon
+    1× solo_restart.log: [Render thread/WARN] (Mod Menu | FabricMod) Warning! Mod bpla_threat_shots has a broken icon, loading default icon

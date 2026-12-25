@@ -1,0 +1,30 @@
+[03:32:02] === two_players
+[03:33:01] CHECK two_players OK на сервере 2; A видит игроков 2, B — 2
+[03:33:01] CHECK shelter_village_server OK команда игрока на сервере построила укрытий 4
+[03:33:03] CHECK friend_cannot_change OK игрок без прав OP сложность не меняет
+[03:33:03] === two_players: 61 с
+[03:33:03] === concert
+[03:33:07] CHECK concert_starts OK сцена (-456.5, 63.5, 12.5), RobotA получил музыку bpla_threat:concert.track_2 RECORDS -456.5 65.0 12.5 4.50
+[03:33:16] CHECK late_hint OK опоздавший видит «♪ Наступний номер — приблизно за 68 с» (по часам осталось 69 с), обрывка музыки нет: True
+[03:33:24] CHECK late_hears_next OK второй номер: музыка для 2 игроков; опоздавший получил bpla_threat:concert.track_1 RECORDS -456.5 65.0 12.5 4.50, хозяин bpla_threat:concert.track_1 RECORDS -456.5 65.0 12.5 4.50
+[03:33:33] === concert: 30 с
+[03:33:33] === concert_shelter
+[03:33:56] CHECK concert_to_shelter FAIL музыка оборвалась у обоих [True, True]; номер начат внизу (big) в (-484.5, 57.5, -12.5), друг получил None
+[03:33:56] CHECK concert_audience OK в укрытии зрителей-жителей 10
+[03:34:37] CHECK concert_ends OK конец: bowed, артистов не осталось
+[03:34:37] === concert_shelter: 64 с
+[03:34:37] === alarm_two
+[03:34:39] CHECK alarm_two OK сирена, надпись, подсказка: {'RobotA': [True, True, True], 'RobotB': [True, True, True]}; отбой [True, True]
+[03:34:39] === alarm_two: 2 с
+[03:34:39] === offline_strike
+[03:34:59] CHECK camp_locker OK в учебке: измерение bpla_threat:training_camp, при себе {'minecraft:bread': 3, 'minecraft:leather_boots': 1, 'minecraft:leather_chestplate': 1, 'minecraft:leather_helmet': 1, 'minecraft:leather_leggings': 1, 'minecraft:paper': 1}
+[03:35:18] CHECK offline_items OK удар прошёл без игрока: True; вернулся: измерение minecraft:overworld, режим survival, алмазы и кираса (7, 1) (надо (7, 1))
+[03:35:18] === offline_strike: 39 с
+[03:35:18] === crash
+[03:35:40] сервер убит (kill -9)
+[03:35:58] CHECK crash_difficulty OK сложность после падения сервера: hard
+[03:36:05] CHECK crash_crater OK сундук был True, взорван True, после падения сервера вернулся с вещами True; A увидел обрыв связи: True
+[03:37:19] CHECK crash_locker FAIL после падения: измерение bpla_threat:training_camp, мод помнит пленников 0; в итоге измерение bpla_threat:training_camp, режим adventure, алмазы и кираса (0, 0) (надо (7, 1))
+[03:37:19] === crash: 121 с
+[03:37:19] CHECK translated_server OK надписи без перевода: ['[]', '[]']
+[03:37:22] ИТОГ: проверок 16, провалено 2 ['concert_to_shelter', 'crash_locker']

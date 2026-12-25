@@ -1,0 +1,37 @@
+Starting a Gradle Daemon, 1 busy Daemon could not be reused, use --status for details
+Calculating task graph as no cached configuration is available for tasks: runClientGameTest
+
+> Configure project :
+Fabric Loom: 1.19.7
+
+> Task :processClientResources NO-SOURCE
+> Task :acceptGameTestEula
+> Task :generateLog4jConfig UP-TO-DATE
+> Task :generateDLIConfig
+> Task :configureLaunch
+> Task :processResources UP-TO-DATE
+> Task :processGametestResources UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :compileClientJava UP-TO-DATE
+> Task :clientClasses UP-TO-DATE
+> Task :compileGametestJava UP-TO-DATE
+> Task :gametestClasses UP-TO-DATE
+Forcing downloading /home/runner/.gradle/caches/fabric-loom/assets/objects/4b/4b7a8bb552b47179761301bd7db481543e2404cf as existing lock file was found. This may happen if the gradle build was forcefully canceled.
+> Task :downloadAssets FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':downloadAssets' (registered by plugin 'fabric-loom').
+> net.fabricmc.loom.util.download.DownloadException: Failed to download https://resources.download.minecraft.net/f3/f3d328aec8103dc8d9686f2d1251a052fbd8a469 after 3 attempts: java.nio.file.FileAlreadyExistsException: /home/runner/.gradle/caches/fabric-loom/assets/objects/f3/f3d328aec8103dc8d9686f2d1251a052fbd8a469.lock
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 16s
+9 actionable tasks: 3 executed, 6 up-to-date
+Configuration cache entry stored.

@@ -1,0 +1,25 @@
+# duo: пройдено 10, провалено 14
+CHECK two_players OK на сервере 2; A видит игроков 2, B — 2
+CHECK shelter_village_server OK команда игрока на сервере построила укрытий 4
+CHECK friend_cannot_change OK игрок без прав OP сложность не меняет
+CHECK settings_button_server FAIL кнопка «Тяжело» на экране настроек: у хозяина сервера сработала False, у друга без прав False
+CHECK camp_build_smooth FAIL учебка построена за 13 с; такт в среднем 232.93, p95 464.09, пик 1450.70 мс; отставание сервера 2314 мс
+CHECK molotov_spawn FAIL огня у защищённой точки появления 13, за её пределами 18 (бутылок после броска 3 и 3)
+CHECK concert_starts OK сцена (-495.5, 64.5, -30.5), RobotA получил музыку bpla_threat:concert.track_2 RECORDS -495.5 66.0 -30.5 4.50
+CHECK late_hint FAIL опоздавший видит «None» (по часам осталось 78 с), обрывка музыки нет: True
+CHECK late_hears_next FAIL второй номер: музыка для 0 игроков; опоздавший получил None, хозяин None
+CHECK concert_to_shelter FAIL музыка оборвалась у обоих [False, False]; номер начат внизу (big) в (-484.5, 57.5, -12.5), друг получил None
+CHECK concert_audience OK в укрытии зрителей-жителей 6
+CHECK friend_in_shelter OK друг внизу (y=57), рядом с дивой жителей 8
+CHECK concert_ends OK конец: bowed, артистов не осталось
+CHECK alarm_two FAIL сирена, надпись, подсказка: {'RobotA': [False, True, True], 'RobotB': [False, True, True]}; отбой [True, True]
+CHECK left_in_bus FAIL вышел из игры в бусе (ещё не доехал True), вернулся: у КПП через -1 с, измерение bpla_threat:training_camp, в стене False, здоровье 19 → 20
+CHECK camp_locker OK в учебке: измерение bpla_threat:training_camp, при себе {'minecraft:bread': 3, 'minecraft:leather_boots': 1, 'minecraft:leather_chestplate': 1, 'minecraft:leather_helmet': 1, 'minecraft:leather_leggings': 1, 'minecraft:paper': 1}
+CHECK keep_armor FAIL погиб в учебке с keepInventory: очнулся в bpla_threat:training_camp, своя кираса на месте False, форма на остальном True
+CHECK offline_items FAIL удар прошёл без игрока: True; вернулся: измерение bpla_threat:training_camp, режим adventure, алмазы и кираса (0, 0) (надо (7, 1))
+CHECK crash_difficulty FAIL сложность после падения сервера: custom
+CHECK crash_crater FAIL сундук был True, взорван True, после падения сервера вернулся с вещами False; A увидел обрыв связи: True
+CHECK crash_locker FAIL после падения: измерение bpla_threat:training_camp, мод помнит пленников 0; в итоге измерение bpla_threat:training_camp, режим adventure, алмазы и кираса (0, 0) (надо (7, 1))
+CHECK crash_no_copies FAIL после второго падения: измерение bpla_threat:training_camp, режим adventure, алмазы и кираса (0, 0) (надо (7, 1), не больше)
+CHECK translated_server OK надписи без перевода: ['[]', '[]']
+CHECK log_duo OK неожиданных ошибок в логах 0

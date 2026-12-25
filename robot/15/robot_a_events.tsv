@@ -1,0 +1,560 @@
+1798192032746	CHAT	[Server: RobotA назначен оператором сервера]
+1798192032757	CHAT	[Server: Установлено minecraft:overworld на 5000 тактов]
+1798192032757	CHAT	[Server: Установлена ясная погода]
+1798192053908	SOUND	minecraft:entity.polar_bear.step NEUTRAL -495.5 65.0 -18.5 0.15
+1798192054501	SOUND	minecraft:entity.polar_bear.step NEUTRAL -496.6 65.0 -17.3 0.15
+1798192055186	SOUND	minecraft:entity.polar_bear.step NEUTRAL -497.8 65.0 -16.1 0.15
+1798192055710	CHAT	RobotB присоединился к игре
+1798192056306	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -498.9 65.0 -15.6 1.00
+1798192064150	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -498.9 65.0 -15.6 1.00
+1798192071591	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -498.9 65.0 -15.6 1.00
+1798192079592	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -498.9 65.0 -15.6 1.00
+1798192084272	SOUND	minecraft:event.raid.horn NEUTRAL -494.1 66.0 -39.1 2.50
+1798192084273	CHAT	До поселення під'їжджає бус ТЦК! Облава!
+1798192087856	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -498.9 65.0 -15.6 1.00
+1798192088746	SOUND	minecraft:entity.polar_bear.step NEUTRAL -498.6 65.0 -15.6 0.15
+1798192092350	SOUND	minecraft:block.note_block.bass NEUTRAL -462.1 64.6 -18.4 3.00
+1798192116621	CHAT	RobotB получил достижение «[Куй железо...]»
+1798192130207	CHAT	ТЦК забрали жителя (1/2)
+1798192194742	SOUND	minecraft:block.snow.step NEUTRAL -499.9 66.0 -14.9 0.15
+1798192195293	SOUND	minecraft:block.grass.step NEUTRAL -499.1 65.0 -15.4 0.15
+1798192196060	SOUND	minecraft:block.grass.step NEUTRAL -497.8 65.0 -16.3 0.15
+1798192196745	SOUND	minecraft:block.grass.step NEUTRAL -496.5 65.0 -17.4 0.15
+1798192197443	SOUND	minecraft:block.grass.step NEUTRAL -495.4 65.0 -18.5 0.15
+1798192198153	SOUND	minecraft:block.grass.step NEUTRAL -494.0 65.0 -19.3 0.15
+1798192198693	SOUND	minecraft:block.grass.step NEUTRAL -495.4 65.0 -17.1 0.15
+1798192198846	SOUND	minecraft:block.grass.step NEUTRAL -492.4 65.0 -19.6 0.15
+1798192198896	SOUND	minecraft:entity.polar_bear.step NEUTRAL -486.9 65.0 -27.4 0.15
+1798192198997	SOUND	minecraft:entity.villager.ambient NEUTRAL -494.8 65.0 -18.3 1.00
+1798192198997	SOUND	minecraft:block.grass.step NEUTRAL -494.6 65.0 -18.4 0.15
+1798192199046	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -486.9 65.0 -27.6 1.00
+1798192199496	SOUND	minecraft:entity.polar_bear.step NEUTRAL -486.9 65.0 -29.0 0.15
+1798192199496	SOUND	minecraft:block.grass.step NEUTRAL -493.6 65.0 -19.4 0.15
+1798192199646	SOUND	minecraft:entity.player.hurt NEUTRAL -491.8 65.0 -20.1 1.00
+1798192199648	SOUND	minecraft:entity.villager.hurt NEUTRAL -492.9 65.0 -20.0 1.00
+1798192200046	SOUND	minecraft:block.grass.step NEUTRAL -490.5 65.0 -20.4 0.15
+1798192200145	SOUND	minecraft:block.grass.step NEUTRAL -493.8 65.0 -20.5 0.15
+1798192200492	SOUND	minecraft:block.grass.step NEUTRAL -495.0 65.0 -20.5 0.15
+1798192200845	SOUND	minecraft:block.grass.step NEUTRAL -495.8 65.0 -20.3 0.15
+1798192200996	SOUND	minecraft:entity.polar_bear.step NEUTRAL -487.3 65.0 -28.6 0.15
+1798192201143	SOUND	minecraft:block.grass.step NEUTRAL -494.0 65.0 -20.5 0.15
+1798192201410	SOUND	minecraft:block.grass.step NEUTRAL -492.4 65.0 -20.5 0.15
+1798192201594	SOUND	minecraft:entity.polar_bear.step NEUTRAL -488.5 65.0 -27.4 0.15
+1798192201848	SOUND	minecraft:block.grass.step NEUTRAL -491.9 65.0 -21.1 0.15
+1798192202153	SOUND	minecraft:block.grass.step NEUTRAL -493.3 65.0 -22.3 0.15
+1798192202197	SOUND	minecraft:entity.polar_bear.step NEUTRAL -489.9 65.0 -26.9 0.15
+1798192202398	SOUND	minecraft:block.grass.step NEUTRAL -494.4 65.0 -23.4 0.15
+1798192202746	SOUND	minecraft:block.grass.step NEUTRAL -495.5 64.0 -24.5 0.15
+1798192202851	SOUND	minecraft:entity.polar_bear.step NEUTRAL -491.5 65.0 -26.4 0.15
+1798192203050	SOUND	minecraft:block.grass.step NEUTRAL -496.8 64.0 -25.8 0.15
+1798192203295	SOUND	minecraft:block.grass.step NEUTRAL -497.9 64.0 -26.9 0.15
+1798192203600	SOUND	minecraft:block.grass.step NEUTRAL -499.1 64.0 -28.1 0.15
+1798192203850	SOUND	minecraft:block.grass.step NEUTRAL -500.6 64.0 -28.5 0.15
+1798192204150	SOUND	minecraft:block.grass.step NEUTRAL -502.3 64.0 -29.1 0.15
+1798192204396	SOUND	minecraft:block.grass.step NEUTRAL -503.6 64.0 -29.5 0.15
+1798192204696	SOUND	minecraft:block.grass.step NEUTRAL -505.5 64.0 -29.5 0.15
+1798192204948	SOUND	minecraft:block.grass.step NEUTRAL -506.6 64.0 -30.4 0.15
+1798192205494	SOUND	minecraft:block.grass.step NEUTRAL -507.1 64.0 -30.0 0.15
+1798192205747	SOUND	minecraft:entity.villager.ambient NEUTRAL -506.8 64.0 -29.6 1.00
+1798192206150	SOUND	minecraft:block.grass.step NEUTRAL -505.8 64.0 -28.8 0.15
+1798192206750	SOUND	minecraft:block.grass.step NEUTRAL -505.3 64.0 -27.3 0.15
+1798192207356	SOUND	minecraft:block.grass.step NEUTRAL -504.5 64.0 -25.9 0.15
+1798192207955	SOUND	minecraft:block.grass.step NEUTRAL -504.5 64.0 -24.3 0.15
+1798192208691	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -492.1 64.0 -25.8 1.00
+1798192208947	SOUND	minecraft:block.grass.step NEUTRAL -504.4 65.0 -22.6 0.15
+1798192209599	SOUND	minecraft:block.grass.step NEUTRAL -503.5 65.0 -21.0 0.15
+1798192210201	SOUND	minecraft:block.grass.step NEUTRAL -502.8 65.0 -19.6 0.15
+1798192210792	SOUND	minecraft:block.grass.step NEUTRAL -502.5 65.0 -18.1 0.15
+1798192211393	SOUND	minecraft:block.grass.step NEUTRAL -501.6 65.0 -16.8 0.15
+1798192211993	SOUND	minecraft:block.grass.step NEUTRAL -500.5 65.0 -15.5 0.15
+1798192216643	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -492.1 64.0 -25.8 1.00
+1798192218448	SOUND	minecraft:entity.polar_bear.step NEUTRAL -492.8 64.0 -25.9 0.15
+1798192223896	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -493.0 64.0 -25.9 1.00
+1798192231446	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -493.0 64.0 -25.3 1.00
+1798192231697	SOUND	minecraft:entity.polar_bear.step NEUTRAL -493.0 64.0 -24.5 0.15
+1798192232502	SOUND	minecraft:entity.polar_bear.step NEUTRAL -493.0 65.0 -22.8 0.15
+1798192233100	SOUND	minecraft:entity.polar_bear.step NEUTRAL -493.3 65.0 -21.3 0.15
+1798192233751	SOUND	minecraft:entity.polar_bear.step NEUTRAL -493.9 65.0 -19.5 0.15
+1798192234547	SOUND	minecraft:entity.polar_bear.step NEUTRAL -494.0 66.0 -17.9 0.15
+1798192236343	SOUND	minecraft:entity.polar_bear.step NEUTRAL -496.0 65.0 -15.9 0.15
+1798192236946	SOUND	minecraft:entity.polar_bear.step NEUTRAL -497.6 65.0 -15.9 0.15
+1798192237553	SOUND	minecraft:entity.polar_bear.step NEUTRAL -499.4 65.0 -15.9 0.15
+1798192238147	SOUND	minecraft:entity.polar_bear.step NEUTRAL -501.0 65.0 -15.9 0.15
+1798192238743	SOUND	minecraft:entity.polar_bear.step NEUTRAL -502.6 65.0 -15.9 0.15
+1798192239344	SOUND	minecraft:block.grass.step NEUTRAL -489.8 65.0 -20.9 0.15
+1798192239393	SOUND	minecraft:entity.polar_bear.step NEUTRAL -504.3 65.0 -15.6 0.15
+1798192239543	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -504.5 65.0 -15.5 1.00
+1798192250493	SOUND	minecraft:block.grass.step NEUTRAL -491.5 63.0 -41.9 0.15
+1798192251249	SOUND	minecraft:block.grass.step NEUTRAL -490.6 63.0 -40.4 0.15
+1798192252296	SOUND	minecraft:entity.polar_bear.step NEUTRAL -504.8 65.0 -15.3 0.15
+1798192252296	SOUND	minecraft:block.grass.step NEUTRAL -490.5 64.0 -38.8 0.15
+1798192252893	SOUND	minecraft:entity.polar_bear.step NEUTRAL -504.0 65.0 -16.5 0.15
+1798192253051	SOUND	minecraft:block.grass.step NEUTRAL -490.0 64.0 -37.1 0.15
+1798192253499	SOUND	minecraft:entity.polar_bear.step NEUTRAL -503.9 65.0 -18.1 0.15
+1798192254093	SOUND	minecraft:entity.polar_bear.step NEUTRAL -503.4 65.0 -19.6 0.15
+1798192254496	SOUND	minecraft:block.grass.step NEUTRAL -488.9 64.0 -35.9 0.15
+1798192255193	SOUND	minecraft:block.grass.step NEUTRAL -487.8 64.0 -34.8 0.15
+1798192256243	SOUND	minecraft:block.grass.step NEUTRAL -486.9 65.0 -33.5 0.15
+1798192256542	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -503.0 65.0 -19.9 1.00
+1798192264993	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -503.0 65.0 -19.9 1.00
+1798192271345	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -503.0 65.0 -19.9 1.00
+1798192278747	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -503.0 65.0 -19.9 1.00
+1798192279444	SOUND	minecraft:entity.polar_bear.step NEUTRAL -502.9 65.0 -21.1 0.15
+1798192280046	SOUND	minecraft:entity.polar_bear.step NEUTRAL -502.9 65.0 -22.8 0.15
+1798192280748	SOUND	minecraft:entity.polar_bear.step NEUTRAL -504.0 64.0 -24.0 0.15
+1798192281396	SOUND	minecraft:entity.polar_bear.step NEUTRAL -504.0 64.0 -25.8 0.15
+1798192281996	SOUND	minecraft:entity.polar_bear.step NEUTRAL -504.3 64.0 -27.3 0.15
+1798192287447	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -505.0 64.0 -28.0 1.00
+1798192295197	SOUND	minecraft:entity.polar_bear.step NEUTRAL -504.6 64.0 -27.5 0.15
+1798192295842	SOUND	minecraft:entity.polar_bear.step NEUTRAL -503.4 64.0 -26.3 0.15
+1798192295896	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -503.4 64.0 -26.3 1.00
+1798192296447	SOUND	minecraft:entity.polar_bear.step NEUTRAL -502.1 64.0 -25.1 0.15
+1798192297051	SOUND	minecraft:entity.polar_bear.step NEUTRAL -501.0 64.0 -24.0 0.15
+1798192303192	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -501.0 64.0 -24.0 1.00
+1798192307443	SOUND	minecraft:entity.polar_bear.step NEUTRAL -500.1 65.0 -22.3 0.15
+1798192307946	SOUND	minecraft:entity.polar_bear.step NEUTRAL -499.5 65.0 -21.0 0.15
+1798192308544	SOUND	minecraft:entity.polar_bear.step NEUTRAL -499.1 65.0 -19.4 0.15
+1798192309142	SOUND	minecraft:entity.polar_bear.step NEUTRAL -498.5 65.0 -17.9 0.15
+1798192309797	SOUND	minecraft:entity.polar_bear.step NEUTRAL -497.4 65.0 -16.5 0.15
+1798192312894	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -496.9 65.0 -16.0 1.00
+1798192321850	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -496.9 65.0 -16.0 1.00
+1798192329491	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -496.9 65.0 -16.0 1.00
+1798192337096	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -496.9 65.0 -16.0 1.00
+1798192341164	CHAT	RobotB покинул игру
+1798192343500	SOUND	minecraft:entity.firework_rocket.large_blast RECORDS -495.5 64.0 -30.5 2.00
+1798192343501	CHAT	Срібна Зірка виходить на сцену! Збирайтеся всі!
+1798192343993	SOUND	minecraft:entity.polar_bear.ambient NEUTRAL -496.9 65.0 -16.0 1.00
+1798192345541	SOUND	bpla_threat:concert.track_2 RECORDS -495.5 66.0 -30.5 4.50
+1798192346044	CHAT	RobotA достиг цели «[Свято на селі]»
+1798192350990	SOUND	minecraft:block.grass.step NEUTRAL -491.8 65.0 -19.8 0.15
+1798192351240	SOUND	minecraft:block.grass.step NEUTRAL -492.5 65.0 -20.5 0.15
+1798192351590	SOUND	minecraft:block.grass.step NEUTRAL -493.8 65.0 -21.8 0.15
+1798192351700	SOUND	minecraft:block.grass.step NEUTRAL -491.8 65.0 -19.8 0.15
+1798192351954	SOUND	minecraft:block.grass.step NEUTRAL -492.8 65.0 -20.4 0.15
+1798192352010	SOUND	minecraft:block.grass.step NEUTRAL -495.4 65.0 -22.4 0.15
+1798192352220	CHAT	RobotB присоединился к игре
+1798192352300	SOUND	minecraft:block.grass.step NEUTRAL -494.3 65.0 -20.5 0.15
+1798192352546	SOUND	minecraft:block.grass.step NEUTRAL -496.9 65.0 -22.6 0.15
+1798192352697	SOUND	minecraft:entity.villager.ambient NEUTRAL -495.6 65.5 -21.3 1.00
+1798192353004	SOUND	minecraft:block.grass.step NEUTRAL -496.4 65.0 -21.5 0.15
+1798192353049	SOUND	minecraft:block.grass.step NEUTRAL -498.0 64.0 -23.8 0.15
+1798192353051	SOUND	minecraft:entity.firework_rocket.blast RECORDS -500.6 74.4 -26.6 2.50
+1798192353051	SOUND	minecraft:entity.firework_rocket.blast RECORDS -498.1 71.6 -26.8 2.50
+1798192353251	SOUND	minecraft:block.grass.step NEUTRAL -497.4 65.0 -21.5 0.15
+1798192353499	SOUND	minecraft:block.grass.step NEUTRAL -499.4 64.0 -24.4 0.15
+1798192353655	SOUND	minecraft:block.grass.step NEUTRAL -499.0 65.0 -22.0 0.15
+1798192354052	CHAT	RobotB достиг цели «[Свято на селі]»
+1798192354207	SOUND	minecraft:block.grass.step NEUTRAL -499.8 64.0 -22.8 0.15
+1798192354256	SOUND	minecraft:block.grass.step NEUTRAL -498.0 64.0 -24.1 0.15
+1798192354696	SOUND	minecraft:block.grass.step NEUTRAL -498.3 64.0 -23.4 0.15
+1798192354745	SOUND	minecraft:block.grass.step NEUTRAL -498.3 64.0 -24.4 0.15
+1798192354997	SOUND	minecraft:entity.villager.ambient NEUTRAL -499.1 64.0 -24.5 1.00
+1798192355197	SOUND	minecraft:block.grass.step NEUTRAL -498.6 64.0 -23.0 0.15
+1798192355197	SOUND	minecraft:block.grass.step NEUTRAL -499.5 64.0 -24.3 0.15
+1798192355693	SOUND	minecraft:block.grass.step NEUTRAL -498.6 64.0 -22.4 0.15
+1798192355743	SOUND	minecraft:block.grass.step NEUTRAL -498.0 64.0 -25.0 0.15
+1798192356196	SOUND	minecraft:block.grass.step NEUTRAL -498.9 64.0 -22.5 0.15
+1798192356197	SOUND	minecraft:block.grass.step NEUTRAL -498.6 64.0 -25.3 0.15
+1798192356643	SOUND	minecraft:block.grass.step NEUTRAL -499.0 64.0 -24.1 0.15
+1798192356691	SOUND	minecraft:block.grass.step NEUTRAL -498.8 64.0 -22.4 0.15
+1798192357141	SOUND	minecraft:block.grass.step NEUTRAL -499.0 64.0 -23.8 0.15
+1798192357495	SOUND	minecraft:block.grass.step NEUTRAL -499.4 64.0 -22.5 0.15
+1798192357692	SOUND	minecraft:block.grass.step NEUTRAL -498.4 64.0 -24.5 0.15
+1798192357899	SOUND	minecraft:block.grass.step NEUTRAL -498.6 64.0 -22.4 0.15
+1798192358143	SOUND	minecraft:block.grass.step NEUTRAL -498.4 64.0 -24.4 0.15
+1798192358545	SOUND	minecraft:entity.villager.ambient NEUTRAL -497.3 65.1 -22.4 1.00
+1798192358642	SOUND	minecraft:block.grass.step NEUTRAL -499.3 64.0 -24.0 0.15
+1798192358791	SOUND	minecraft:block.grass.step NEUTRAL -496.8 65.0 -22.4 0.15
+1798192358992	STOP	bpla_threat:concert.track_2 RECORDS
+1798192359140	SOUND	minecraft:block.grass.step NEUTRAL -497.9 64.0 -22.9 0.15
+1798192359293	SOUND	minecraft:entity.villager.celebrate NEUTRAL -497.9 64.0 -22.6 1.00
+1798192359390	SOUND	minecraft:block.grass.step NEUTRAL -497.4 64.0 -22.3 0.15
+1798192359592	SOUND	minecraft:block.grass.step NEUTRAL -498.8 64.0 -23.5 0.15
+1798192359896	SOUND	minecraft:block.grass.step NEUTRAL -498.9 64.0 -22.4 0.15
+1798192359897	SOUND	minecraft:entity.villager.celebrate NEUTRAL -499.5 64.0 -24.4 1.00
+1798192360092	SOUND	minecraft:block.grass.step NEUTRAL -499.3 64.0 -23.9 0.15
+1798192360443	SOUND	minecraft:block.grass.step NEUTRAL -497.9 64.0 -22.3 0.15
+1798192360592	SOUND	minecraft:block.grass.step NEUTRAL -497.9 64.0 -22.9 0.15
+1798192360845	SOUND	minecraft:block.grass.step NEUTRAL -499.5 64.0 -22.4 0.15
+1798192361091	SOUND	minecraft:entity.villager.celebrate NEUTRAL -497.1 65.1 -22.4 1.00
+1798192361344	SOUND	minecraft:block.grass.step NEUTRAL -498.5 64.0 -23.4 0.15
+1798192361344	SOUND	minecraft:entity.villager.ambient NEUTRAL -496.9 65.0 -22.4 1.00
+1798192361448	SOUND	minecraft:block.grass.step NEUTRAL -497.1 65.0 -22.8 0.15
+1798192361890	SOUND	minecraft:block.grass.step NEUTRAL -497.1 64.0 -23.4 0.15
+1798192361991	SOUND	minecraft:block.grass.step NEUTRAL -498.4 64.0 -23.4 0.15
+1798192362343	SOUND	minecraft:block.grass.step NEUTRAL -498.8 64.0 -23.0 0.15
+1798192362444	SOUND	minecraft:block.grass.step NEUTRAL -499.4 64.0 -24.5 0.15
+1798192362840	SOUND	minecraft:block.grass.step NEUTRAL -498.5 64.0 -22.4 0.15
+1798192362942	SOUND	minecraft:block.grass.step NEUTRAL -498.1 64.0 -24.3 0.15
+1798192363344	SOUND	minecraft:block.grass.step NEUTRAL -497.4 64.0 -23.6 0.15
+1798192363443	SOUND	minecraft:block.grass.step NEUTRAL -499.5 64.0 -24.6 0.15
+1798192363742	SOUND	minecraft:block.grass.step NEUTRAL -498.8 64.0 -23.1 0.15
+1798192363941	SOUND	minecraft:block.grass.step NEUTRAL -498.3 64.0 -24.3 0.15
+1798192364241	SOUND	minecraft:block.grass.step NEUTRAL -498.0 64.0 -22.4 0.15
+1798192364493	SOUND	minecraft:block.grass.step NEUTRAL -499.4 64.0 -24.1 0.15
+1798192364543	SOUND	bpla_threat:concert.track_1 RECORDS -495.5 66.0 -30.5 4.50
+1798192364594	SOUND	minecraft:entity.villager.ambient NEUTRAL -498.3 64.0 -22.5 1.00
+1798192364741	SOUND	minecraft:block.grass.step NEUTRAL -499.1 64.0 -22.5 0.15
+1798192365091	SOUND	minecraft:block.grass.step NEUTRAL -498.4 64.0 -23.3 0.15
+1798192365241	SOUND	minecraft:block.grass.step NEUTRAL -498.6 64.0 -22.4 0.15
+1798192365743	SOUND	minecraft:block.grass.step NEUTRAL -499.3 64.0 -22.5 0.15
+1798192365994	SOUND	minecraft:block.grass.step NEUTRAL -498.8 64.0 -23.5 0.15
+1798192366192	SOUND	minecraft:block.grass.step NEUTRAL -499.4 64.0 -24.1 0.15
+1798192366298	SOUND	minecraft:block.grass.step NEUTRAL -498.3 64.0 -22.4 0.15
+1798192366592	SOUND	minecraft:entity.villager.ambient NEUTRAL -499.4 64.0 -24.1 1.00
+1798192366744	SOUND	minecraft:block.grass.step NEUTRAL -499.1 64.0 -22.5 0.15
+1798192366846	SOUND	minecraft:block.grass.step NEUTRAL -498.3 64.0 -24.4 0.15
+1798192367291	SOUND	minecraft:block.grass.step NEUTRAL -498.6 64.0 -23.4 0.15
+1798192367291	SOUND	minecraft:block.grass.step NEUTRAL -499.5 64.0 -24.5 0.15
+1798192367742	SOUND	minecraft:block.grass.step NEUTRAL -499.1 64.0 -22.6 0.15
+1798192367843	SOUND	minecraft:block.grass.step NEUTRAL -498.4 64.0 -25.5 0.15
+1798192368294	SOUND	minecraft:block.grass.step NEUTRAL -498.0 64.0 -22.4 0.15
+1798192368295	SOUND	minecraft:block.grass.step NEUTRAL -499.3 64.0 -24.6 0.15
+1798192368593	SOUND	minecraft:block.grass.step NEUTRAL -489.3 64.0 -37.5 0.15
+1798192368746	SOUND	minecraft:block.grass.step NEUTRAL -498.9 64.0 -22.5 0.15
+1798192368959	SOUND	minecraft:block.grass.step NEUTRAL -490.9 64.0 -37.4 0.15
+1798192369242	SOUND	minecraft:block.grass.step NEUTRAL -499.0 64.0 -23.1 0.15
+1798192369291	SOUND	minecraft:block.grass.step NEUTRAL -492.5 64.0 -37.4 0.15
+1798192369492	SOUND	minecraft:block.grass.step NEUTRAL -497.8 64.0 -23.3 0.15
+1798192369692	SOUND	minecraft:block.grass.step NEUTRAL -494.4 64.0 -37.4 0.15
+1798192369797	SOUND	minecraft:block.grass.step NEUTRAL -497.8 64.0 -22.6 0.15
+1798192370044	SOUND	minecraft:block.grass.step NEUTRAL -496.0 64.0 -37.4 0.15
+1798192370194	SOUND	minecraft:block.grass.step NEUTRAL -496.8 65.0 -23.1 0.15
+1798192370392	SOUND	minecraft:block.grass.step NEUTRAL -497.6 64.0 -37.4 0.15
+1798192370490	SOUND	minecraft:block.grass.step NEUTRAL -499.4 64.0 -22.5 0.15
+1798192370643	SOUND	minecraft:block.grass.step NEUTRAL -497.3 65.0 -23.3 0.15
+1798192370743	SOUND	minecraft:block.grass.step NEUTRAL -499.0 64.0 -36.9 0.15
+1798192370946	SOUND	minecraft:block.grass.step NEUTRAL -498.6 64.0 -23.3 0.15
+1798192371142	SOUND	minecraft:entity.villager.ambient NEUTRAL -498.4 64.0 -23.9 1.00
+1798192371143	SOUND	minecraft:block.grass.step NEUTRAL -498.6 64.0 -24.0 0.15
+1798192371442	SOUND	minecraft:block.grass.step NEUTRAL -497.8 64.0 -22.3 0.15
+1798192371642	SOUND	minecraft:block.grass.step NEUTRAL -499.0 64.0 -23.8 0.15
+1798192371793	SOUND	minecraft:entity.villager.ambient NEUTRAL -499.1 64.0 -22.5 1.00
+1798192371844	SOUND	minecraft:block.grass.step NEUTRAL -499.4 64.0 -22.5 0.15
+1798192372041	SOUND	minecraft:entity.firework_rocket.blast RECORDS -498.4 74.6 -26.6 2.50
+1798192372041	SOUND	minecraft:entity.firework_rocket.blast RECORDS -491.8 71.1 -27.9 2.50
+1798192372091	SOUND	minecraft:entity.villager.ambient NEUTRAL -499.5 64.0 -36.6 1.00
+1798192372141	SOUND	minecraft:block.grass.step NEUTRAL -498.8 64.0 -23.9 0.15
+1798192372645	SOUND	minecraft:block.grass.step NEUTRAL -498.4 64.0 -23.6 0.15
+1798192372992	SOUND	minecraft:block.grass.step NEUTRAL -498.3 64.0 -24.5 0.15
+1798192373342	SOUND	minecraft:block.grass.step NEUTRAL -497.1 64.0 -24.5 0.15
+1798192373493	SOUND	minecraft:block.grass.step NEUTRAL -498.6 64.0 -23.3 0.15
+1798192373792	SOUND	minecraft:block.grass.step NEUTRAL -498.5 64.0 -24.4 0.15
+1798192373995	SOUND	minecraft:block.grass.step NEUTRAL -499.5 64.0 -22.5 0.15
+1798192374345	SOUND	minecraft:block.grass.step NEUTRAL -497.8 64.0 -24.5 0.15
+1798192374790	SOUND	minecraft:block.grass.step NEUTRAL -499.0 64.0 -24.4 0.15
+1798192375090	SOUND	minecraft:block.grass.step NEUTRAL -499.1 65.0 -21.1 0.15
+1798192375292	SOUND	minecraft:block.grass.step NEUTRAL -498.8 64.0 -23.6 0.15
+1798192375544	SOUND	minecraft:block.grass.step NEUTRAL -498.4 65.0 -21.9 0.15
+1798192375792	SOUND	minecraft:block.grass.step NEUTRAL -497.1 64.0 -23.4 0.15
+1798192376050	SOUND	minecraft:block.grass.step NEUTRAL -499.9 64.0 -22.6 0.15
+1798192376246	SOUND	minecraft:block.grass.step NEUTRAL -498.0 64.0 -23.5 0.15
+1798192376251	STOP	bpla_threat:concert.track_1 RECORDS
+1798192376251	CHAT	Тривога! Срібна Зірка веде глядачів в укриття — концерт продовжиться там.
+1798192376541	SOUND	minecraft:entity.villager.ambient NEUTRAL -499.0 64.0 -36.0 1.00
+1798192376542	SOUND	minecraft:block.grass.step NEUTRAL -498.8 64.0 -35.8 0.15
+1798192376597	SOUND	minecraft:block.grass.step NEUTRAL -497.4 64.0 -22.4 0.15
+1798192376642	SOUND	minecraft:entity.villager.ambient NEUTRAL -499.5 65.0 -22.1 1.00
+1798192376791	SOUND	minecraft:block.grass.step NEUTRAL -497.5 64.0 -34.5 0.15
+1798192376847	SOUND	minecraft:block.grass.step NEUTRAL -499.1 65.0 -21.3 0.15
+1798192376848	SOUND	minecraft:block.grass.step NEUTRAL -493.5 64.0 -26.5 0.15
+1798192376848	SOUND	minecraft:block.grass.step NEUTRAL -493.5 64.0 -24.5 0.15
+1798192376895	SOUND	minecraft:block.grass.step NEUTRAL -495.4 64.0 -28.5 0.15
+1798192376895	SOUND	minecraft:block.grass.step NEUTRAL -494.4 64.0 -30.5 0.15
+1798192376895	SOUND	minecraft:block.grass.step NEUTRAL -494.5 64.0 -32.5 0.15
+1798192377049	SOUND	minecraft:block.grass.step NEUTRAL -496.3 64.0 -33.3 0.15
+1798192377092	SOUND	minecraft:block.grass.step NEUTRAL -498.0 65.0 -20.0 0.15
+1798192377092	SOUND	minecraft:block.grass.step NEUTRAL -493.5 64.0 -24.9 0.15
+1798192377142	SOUND	minecraft:block.grass.step NEUTRAL -494.5 64.0 -27.1 0.15
+1798192377142	SOUND	minecraft:block.grass.step NEUTRAL -494.1 64.0 -29.1 0.15
+1798192377142	SOUND	minecraft:block.grass.step NEUTRAL -494.5 64.0 -30.9 0.15
+1798192377242	SOUND	minecraft:block.grass.step NEUTRAL -496.0 65.0 -21.8 0.15
+1798192377290	SOUND	minecraft:block.grass.step NEUTRAL -495.0 64.0 -32.0 0.15
+1798192377344	SOUND	minecraft:block.grass.step NEUTRAL -496.5 65.0 -19.4 0.15
+1798192377344	SOUND	minecraft:block.grass.step NEUTRAL -493.5 64.0 -23.3 0.15
+1798192377391	SOUND	minecraft:block.grass.step NEUTRAL -494.4 64.0 -25.5 0.15
+1798192377391	SOUND	minecraft:block.grass.step NEUTRAL -494.5 64.0 -27.5 0.15
+1798192377391	SOUND	minecraft:block.grass.step NEUTRAL -494.3 64.0 -29.4 0.15
+1798192377493	SOUND	minecraft:block.grass.step NEUTRAL -494.0 64.0 -31.0 0.15
+1798192377493	SOUND	minecraft:entity.villager.ambient NEUTRAL -494.9 65.0 -21.0 1.00
+1798192377493	SOUND	minecraft:block.grass.step NEUTRAL -494.6 65.0 -20.8 0.15
+1798192377493	SOUND	minecraft:block.grass.step NEUTRAL -493.5 65.0 -23.0 0.15
+1798192377593	SOUND	minecraft:block.grass.step NEUTRAL -494.8 65.0 -19.4 0.15
+1798192377644	SOUND	minecraft:block.grass.step NEUTRAL -494.4 64.0 -23.9 0.15
+1798192377645	SOUND	minecraft:block.grass.step NEUTRAL -494.5 64.0 -25.9 0.15
+1798192377645	SOUND	minecraft:block.grass.step NEUTRAL -494.5 64.0 -27.6 0.15
+1798192377743	SOUND	minecraft:block.grass.step NEUTRAL -492.8 64.0 -29.8 0.15
+1798192377743	SOUND	minecraft:block.grass.step NEUTRAL -493.4 65.0 -19.8 0.15
+1798192377791	SOUND	minecraft:block.grass.step NEUTRAL -493.5 65.0 -21.4 0.15
+1798192377843	SOUND	minecraft:block.grass.step NEUTRAL -493.3 65.0 -19.1 0.15
+1798192377892	SOUND	minecraft:block.grass.step NEUTRAL -494.3 64.0 -24.3 0.15
+1798192377892	SOUND	minecraft:block.grass.step NEUTRAL -494.5 64.0 -26.0 0.15
+1798192377943	SOUND	minecraft:block.grass.step NEUTRAL -491.8 65.0 -19.6 0.15
+1798192377992	SOUND	minecraft:block.grass.step NEUTRAL -491.5 64.0 -28.5 0.15
+1798192378043	SOUND	minecraft:block.grass.step NEUTRAL -493.5 65.0 -21.6 0.15
+1798192378043	SOUND	minecraft:block.grass.step NEUTRAL -493.5 65.0 -19.8 0.15
+1798192378142	SOUND	minecraft:block.grass.step NEUTRAL -494.4 64.0 -24.4 0.15
+1798192378293	SOUND	minecraft:block.grass.step NEUTRAL -491.8 65.0 -19.5 0.15
+1798192378293	SOUND	minecraft:block.grass.step NEUTRAL -493.5 65.0 -20.0 0.15
+1798192378342	SOUND	minecraft:block.grass.step NEUTRAL -494.5 65.0 -22.4 0.15
+1798192378544	SOUND	minecraft:block.grass.step NEUTRAL -491.1 65.0 -26.9 0.15
+1798192378544	SOUND	minecraft:block.grass.step NEUTRAL -493.5 65.0 -18.4 0.15
+1798192378544	SOUND	minecraft:block.grass.step NEUTRAL -493.1 65.0 -23.0 0.15
+1798192378597	SOUND	minecraft:block.grass.step NEUTRAL -494.5 65.0 -20.8 0.15
+1798192378696	SOUND	minecraft:block.grass.step NEUTRAL -493.5 66.0 -18.0 0.15
+1798192378848	SOUND	minecraft:block.grass.step NEUTRAL -489.8 65.0 -26.8 0.15
+1798192378849	SOUND	minecraft:block.grass.step NEUTRAL -494.5 65.0 -19.0 0.15
+1798192378849	SOUND	minecraft:block.grass.step NEUTRAL -493.4 65.0 -21.4 0.15
+1798192378849	SOUND	minecraft:block.grass.step NEUTRAL -494.8 65.0 -23.0 0.15
+1798192379093	SOUND	minecraft:block.grass.step NEUTRAL -488.5 65.0 -25.6 0.15
+1798192379093	SOUND	minecraft:block.grass.step NEUTRAL -493.5 65.0 -19.8 0.15
+1798192379093	SOUND	minecraft:block.grass.step NEUTRAL -494.6 65.0 -21.8 0.15
+1798192379344	SOUND	minecraft:block.grass.step NEUTRAL -494.4 65.0 -20.1 0.15
+1798192379591	SOUND	minecraft:block.grass.step NEUTRAL -494.4 65.0 -18.5 0.15
+1798192379745	SOUND	minecraft:block.grass.step NEUTRAL -493.5 66.0 -18.0 0.15
+1798192389497	SOUND	bpla_threat:concert.track_1 RECORDS -474.5 57.0 -6.5 2.00
+1798192392398	CHAT	ТЦК повертаються до буса.
+1798192398395	STOP	bpla_threat:concert.track_1 RECORDS
+1798192437445	SOUND	minecraft:block.note_block.bass NEUTRAL -462.1 64.6 -18.4 3.00
+1798192440560	SUB	Немедленно укройтесь в помещении!
+1798192440560	TITLE	⚠ УГРОЗА БПЛА ⚠
+1798192440560	ESOUND	bpla_threat:alert.siren MASTER
+1798192440561	CHAT	[ТРЕВОГА] Угроза атаки БПЛА! Через 15 сек. дроны будут в воздухе. Уйдите под крышу или в укрытие.
+1798192440562	CHAT	[Мониторинг] Группа ударных БПЛА с востока, курс на RobotA.
+1798192440568	SUB	Укрытие: ➡ 23 м
+1798192440570	CHAT	RobotB получил достижение «[В укрытии]»
+1798192440650	SUB	Укрытие: ➡ 23 м
+1798192440894	SUB	Укрытие: ➡ 23 м
+1798192441145	SUB	Укрытие: ➡ 23 м
+1798192441394	SUB	Укрытие: ➡ 23 м
+1798192441644	SUB	Укрытие: ➡ 23 м
+1798192441894	SUB	Укрытие: ➡ 23 м
+1798192442145	SUB	Укрытие: ➡ 23 м
+1798192442393	SUB	Укрытие: ➡ 23 м
+1798192442645	SUB	Укрытие: ➡ 23 м
+1798192442903	SUB	Укрытие: ➡ 23 м
+1798192443148	SUB	Укрытие: ➡ 23 м
+1798192443394	SUB	Укрытие: ➡ 23 м
+1798192443646	SUB	Укрытие: ➡ 23 м
+1798192443895	SUB	Укрытие: ➡ 23 м
+1798192444146	SUB	Укрытие: ➡ 23 м
+1798192444393	SUB	Укрытие: ➡ 23 м
+1798192444647	SUB	Укрытие: ➡ 23 м
+1798192444648	TITLE	
+1798192444898	SUB	Укрытие: ➡ 23 м
+1798192444900	TITLE	
+1798192445148	SUB	Укрытие: ➡ 23 м
+1798192445148	TITLE	
+1798192445394	SUB	Укрытие: ➡ 23 м
+1798192445395	TITLE	
+1798192445648	SUB	Укрытие: ➡ 23 м
+1798192445648	TITLE	
+1798192445895	SUB	Укрытие: ➡ 23 м
+1798192445896	TITLE	
+1798192446146	SUB	Укрытие: ➡ 23 м
+1798192446146	TITLE	
+1798192446394	SUB	Укрытие: ➡ 23 м
+1798192446394	TITLE	
+1798192446647	SUB	Укрытие: ➡ 23 м
+1798192446647	TITLE	
+1798192446900	SUB	Укрытие: ➡ 23 м
+1798192446900	TITLE	
+1798192447149	SUB	Укрытие: ➡ 23 м
+1798192447149	TITLE	
+1798192447394	SUB	Укрытие: ➡ 23 м
+1798192447395	TITLE	
+1798192447646	SUB	Укрытие: ➡ 23 м
+1798192447647	TITLE	
+1798192447898	SUB	Укрытие: ➡ 23 м
+1798192447898	TITLE	
+1798192448145	SUB	Укрытие: ➡ 23 м
+1798192448145	TITLE	
+1798192448395	SUB	Укрытие: ➡ 23 м
+1798192448395	TITLE	
+1798192448646	SUB	Укрытие: ➡ 23 м
+1798192448646	TITLE	
+1798192448899	SUB	Укрытие: ➡ 23 м
+1798192448900	TITLE	
+1798192449147	SUB	Укрытие: ➡ 23 м
+1798192449147	TITLE	
+1798192449393	SUB	Укрытие: ➡ 23 м
+1798192449393	TITLE	
+1798192449646	SUB	Укрытие: ➡ 23 м
+1798192449647	TITLE	
+1798192449894	SUB	Укрытие: ➡ 23 м
+1798192449895	TITLE	
+1798192450149	SUB	Укрытие: ➡ 23 м
+1798192450150	TITLE	
+1798192450395	SUB	Укрытие: ➡ 23 м
+1798192450396	TITLE	
+1798192450646	BAR	Укрытие: ➡ 23 м
+1798192450995	STOP	bpla_threat:alert.siren MASTER
+1798192450995	STOP	bpla_threat:ballistic.siren MASTER
+1798192450995	SUB	Можно выходить
+1798192450996	TITLE	Отбой угрозы
+1798192450996	ESOUND	bpla_threat:alert.clear MASTER
+1798192450996	CHAT	[ОТБОЙ] Угроза миновала.
+1798192451345	SUB	Под землю или в укрытие! 8 секунд
+1798192451346	TITLE	⚠ БАЛЛИСТИКА ⚠
+1798192451346	STOP	bpla_threat:alert.siren MASTER
+1798192451346	ESOUND	bpla_threat:ballistic.siren MASTER
+1798192451347	CHAT	[Мониторинг] Скоростная цель! Угроза баллистики с северо-востока! В укрытие — 8 секунд!
+1798192451347	SUB	Укрытие: ➡ 23 м
+1798192451393	SUB	Укрытие: ➡ 23 м
+1798192451647	SUB	Укрытие: ➡ 23 м
+1798192451893	SUB	Укрытие: ➡ 23 м
+1798192452144	SUB	Укрытие: ➡ 23 м
+1798192452394	SUB	Укрытие: ➡ 23 м
+1798192452644	SUB	Укрытие: ➡ 23 м
+1798192452895	SUB	Укрытие: ➡ 23 м
+1798192453147	SUB	Укрытие: ➡ 23 м
+1798192453395	SUB	Укрытие: ➡ 23 м
+1798192453645	SUB	Укрытие: ➡ 23 м
+1798192453895	SUB	Укрытие: ➡ 23 м
+1798192454150	SUB	Укрытие: ➡ 23 м
+1798192454394	SUB	Укрытие: ➡ 23 м
+1798192454645	SUB	Укрытие: ➡ 23 м
+1798192454895	SUB	Укрытие: ➡ 23 м
+1798192455143	SUB	Укрытие: ➡ 23 м
+1798192455395	SUB	Укрытие: ➡ 23 м
+1798192455395	TITLE	
+1798192455644	SUB	Укрытие: ➡ 23 м
+1798192455644	TITLE	
+1798192455892	SUB	Укрытие: ➡ 23 м
+1798192455892	TITLE	
+1798192456144	SUB	Укрытие: ➡ 23 м
+1798192456144	TITLE	
+1798192456394	SUB	Укрытие: ➡ 23 м
+1798192456395	TITLE	
+1798192456644	SUB	Укрытие: ➡ 23 м
+1798192456645	TITLE	
+1798192456898	SUB	Укрытие: ➡ 23 м
+1798192456898	TITLE	
+1798192457145	SUB	Укрытие: ➡ 23 м
+1798192457145	TITLE	
+1798192457394	SUB	Укрытие: ➡ 23 м
+1798192457394	TITLE	
+1798192457647	SUB	Укрытие: ➡ 23 м
+1798192457647	TITLE	
+1798192457894	SUB	Укрытие: ➡ 23 м
+1798192457895	TITLE	
+1798192458144	SUB	Укрытие: ➡ 23 м
+1798192458144	TITLE	
+1798192458394	SUB	Укрытие: ➡ 23 м
+1798192458394	TITLE	
+1798192458650	SUB	Укрытие: ➡ 23 м
+1798192458650	TITLE	
+1798192458892	SUB	Укрытие: ➡ 23 м
+1798192458893	TITLE	
+1798192459145	SUB	Укрытие: ➡ 23 м
+1798192459145	TITLE	
+1798192459351	CHAT	[Мониторинг] Пуски: Кинжал ×2
+1798192459398	SUB	Укрытие: ➡ 23 м
+1798192459399	TITLE	
+1798192459646	SUB	Укрытие: ➡ 23 м
+1798192459646	TITLE	
+1798192459892	SUB	Укрытие: ➡ 23 м
+1798192459892	TITLE	
+1798192460144	SUB	Укрытие: ➡ 23 м
+1798192460144	TITLE	
+1798192460394	SUB	Укрытие: ➡ 23 м
+1798192460394	TITLE	
+1798192460646	SUB	Укрытие: ➡ 23 м
+1798192460647	TITLE	
+1798192460894	SUB	Укрытие: ➡ 23 м
+1798192460895	TITLE	
+1798192461146	SUB	Укрытие: ➡ 23 м
+1798192461146	TITLE	
+1798192461393	SOUND	bpla_threat:ballistic.1 HOSTILE -496.5 63.4 9.0 2.31
+1798192461647	BAR	Укрытие: ➡ 23 м
+1798192462144	BAR	Укрытие: ➡ 23 м
+1798192462644	BAR	Укрытие: ➡ 23 м
+1798192463145	BAR	Укрытие: ➡ 23 м
+1798192463497	CHAT	[Мониторинг] Баллистика: прилётов — 2. Проверьте близких.
+1798192463497	STOP	bpla_threat:alert.siren MASTER
+1798192463497	STOP	bpla_threat:ballistic.siren MASTER
+1798192463497	ESOUND	bpla_threat:alert.clear MASTER
+1798192463497	CHAT	[ОТБОЙ] Отбой баллистической угрозы.
+1798192463581	SOUND	bpla_threat:ballistic.4 HOSTILE -473.8 64.0 -2.6 2.62
+1798192466396	CHAT	RobotA завершил испытание «[Пережил баллистику]»
+1798192466399	CHAT	RobotB завершил испытание «[Пережил баллистику]»
+1798192468554	CHAT	RobotB получил достижение «[Алмазы!]»
+1798192468555	CHAT	RobotB получил достижение «[Осыпь меня алмазами]»
+1798192471088	SOUND	minecraft:item.armor.equip_leather PLAYERS -500.5 64.0 -26.5 1.00
+1798192471089	SOUND	minecraft:item.armor.equip_leather PLAYERS -500.5 64.0 -26.5 1.00
+1798192471089	SOUND	minecraft:item.armor.equip_leather PLAYERS -500.5 64.0 -26.5 1.00
+1798192471089	SOUND	minecraft:item.armor.equip_leather PLAYERS -500.5 64.0 -26.5 1.00
+1798192473069	CHAT	RobotB покинул игру
+1798192474708	CHAT	RobotB присоединился к игре
+1798192503198	CHAT	RobotB был убит
+1798192509861	CHAT	RobotB покинул игру
+1798192523861	CHAT	RobotB присоединился к игре
+1798192529359	CHAT	RobotB получил достижение «[Не встиг]»
+1798192529360	CHAT	RobotB загинув під час обстрілу навчального центру
+1798192535829	SOUND	minecraft:entity.generic.big_fall NEUTRAL -496.5 64.9 -29.4 1.00
+1798192535829	SOUND	minecraft:block.wood.fall NEUTRAL -496.5 64.9 -29.4 0.50
+1798192535829	SOUND	minecraft:block.wood.step NEUTRAL -496.5 64.9 -29.4 0.15
+1798192535832	SOUND	bpla_threat:ballistic.3 HOSTILE -496.5 64.9 -29.4 2.94
+1798192547280	SOUND	minecraft:item.armor.equip_leather PLAYERS -500.5 64.0 -26.5 1.00
+1798192547280	SOUND	minecraft:item.armor.equip_leather PLAYERS -500.5 64.0 -26.5 1.00
+1798192547280	SOUND	minecraft:item.armor.equip_leather PLAYERS -500.5 64.0 -26.5 1.00
+1798192547280	SOUND	minecraft:item.armor.equip_leather PLAYERS -500.5 64.0 -26.5 1.00
+1798192555364	CHAT	RobotB покинул игру
+1798192581313	CHAT	RobotB присоединился к игре
+1798192594300	SOUND	minecraft:block.grass.step NEUTRAL -486.9 65.0 -30.4 0.15
+1798192594374	SOUND	minecraft:block.grass.step NEUTRAL -488.5 65.0 -30.4 0.15
+1798192594443	SOUND	minecraft:block.grass.step NEUTRAL -490.3 65.0 -30.4 0.15
+1798192594529	SOUND	minecraft:block.grass.step NEUTRAL -491.5 64.0 -31.1 0.15
+1798192594585	SOUND	minecraft:block.grass.step NEUTRAL -492.9 64.0 -32.0 0.15
+1798192594639	SOUND	minecraft:block.grass.step NEUTRAL -494.3 64.0 -32.5 0.15
+1798192594704	SOUND	minecraft:block.grass.step NEUTRAL -496.1 64.0 -32.5 0.15
+1798192594764	SOUND	minecraft:block.grass.step NEUTRAL -497.4 64.0 -33.3 0.15
+1798192595282	SOUND	minecraft:entity.villager.ambient NEUTRAL -498.6 64.0 -33.5 1.00
+1798192595330	SOUND	minecraft:entity.zombie.step HOSTILE -487.5 65.0 -30.4 0.15
+1798192595476	SOUND	minecraft:block.grass.step NEUTRAL -498.4 64.0 -33.3 0.15
+1798192595515	SOUND	minecraft:entity.zombie.step HOSTILE -489.3 65.0 -30.4 0.15
+1798192595593	SOUND	minecraft:block.grass.step NEUTRAL -497.1 64.0 -32.1 0.15
+1798192595665	SOUND	minecraft:entity.zombie.step HOSTILE -490.9 64.0 -30.4 0.15
+1798192595683	SOUND	minecraft:block.grass.step NEUTRAL -497.0 64.0 -30.8 0.15
+1798192595774	SOUND	minecraft:block.grass.step NEUTRAL -498.6 64.0 -30.3 0.15
+1798192595847	SOUND	minecraft:entity.zombie.step HOSTILE -492.3 64.0 -31.3 0.15
+1798192595911	SOUND	minecraft:block.grass.step NEUTRAL -499.9 64.0 -29.0 0.15
+1798192595981	SOUND	minecraft:block.grass.step NEUTRAL -501.3 64.0 -28.4 0.15
+1798192596025	SOUND	minecraft:entity.zombie.step HOSTILE -493.5 64.0 -30.6 0.15
+1798192596081	SOUND	minecraft:block.grass.step NEUTRAL -500.3 64.0 -29.4 0.15
+1798192596194	SOUND	minecraft:block.grass.step NEUTRAL -499.6 64.0 -29.0 0.15
+1798192596219	SOUND	minecraft:entity.zombie.step HOSTILE -495.3 64.0 -30.5 0.15
+1798192596263	SOUND	minecraft:block.grass.step NEUTRAL -501.0 64.0 -27.9 0.15
+1798192596321	SOUND	minecraft:block.grass.step NEUTRAL -502.1 64.0 -26.8 0.15
+1798192596375	SOUND	minecraft:entity.zombie.step HOSTILE -496.9 64.0 -30.5 0.15
+1798192596386	SOUND	minecraft:block.grass.step NEUTRAL -503.4 64.0 -25.5 0.15
+1798192596443	SOUND	minecraft:block.grass.step NEUTRAL -504.5 64.0 -24.4 0.15
+1798192596539	SOUND	minecraft:entity.zombie.step HOSTILE -498.4 64.0 -29.5 0.15
+1798192596576	SOUND	minecraft:entity.zombie.ambient HOSTILE -498.6 64.0 -29.3 1.00
+1798192596588	SOUND	minecraft:block.grass.step NEUTRAL -505.9 65.0 -23.3 0.15
+1798192596653	SOUND	minecraft:block.grass.step NEUTRAL -507.3 65.0 -22.6 0.15
+1798192596679	SOUND	minecraft:entity.zombie.step HOSTILE -499.5 64.0 -28.4 0.15
+1798192596698	SOUND	minecraft:block.grass.step NEUTRAL -508.4 65.0 -21.5 0.15
+1798192596761	SOUND	minecraft:block.grass.step NEUTRAL -509.9 65.0 -20.5 0.15
+1798192596829	SOUND	minecraft:block.grass.step NEUTRAL -511.4 65.0 -20.4 0.15
+1798192596841	SOUND	minecraft:entity.zombie.step HOSTILE -500.6 64.0 -27.3 0.15
+1798192596894	SOUND	minecraft:block.grass.step NEUTRAL -513.0 65.0 -20.0 0.15
+1798192596954	SOUND	minecraft:entity.villager.ambient NEUTRAL -513.6 66.0 -19.4 1.00
+1798192596993	SOUND	minecraft:entity.zombie.step HOSTILE -501.9 64.0 -26.0 0.15
+1798192597151	SOUND	minecraft:entity.zombie.step HOSTILE -503.0 64.0 -24.9 0.15
+1798192597287	SOUND	minecraft:entity.zombie.step HOSTILE -504.3 64.0 -23.8 0.15
+1798192597492	SOUND	minecraft:entity.zombie.step HOSTILE -505.5 65.0 -22.9 0.15
+1798192597531	SOUND	minecraft:block.grass.step NEUTRAL -509.0 66.0 -16.5 0.15
+1798192597637	SOUND	minecraft:block.grass.step NEUTRAL -507.4 66.0 -16.1 0.15
+1798192597637	SOUND	minecraft:entity.zombie.step HOSTILE -506.5 65.0 -21.5 0.15
+1798192597764	SOUND	minecraft:entity.zombie.step HOSTILE -506.5 65.0 -20.0 0.15
+1798192597910	SOUND	minecraft:entity.zombie.step HOSTILE -506.5 65.0 -18.3 0.15
+1798192598056	SOUND	minecraft:entity.zombie.step HOSTILE -506.5 65.0 -16.6 0.15
+1798192598195	SOUND	minecraft:entity.zombie.ambient HOSTILE -506.5 65.0 -15.1 1.00
+1798192605908	CHAT	RobotB загинув під час обстрілу навчального центру
+1798192606954	CHAT	RobotB покинул игру
+1798192632319	CHAT	RobotB присоединился к игре
+1798192637450	SOUND	minecraft:entity.zombie.step HOSTILE -500.6 66.1 -15.1 0.15
+1798192638295	SOUND	minecraft:entity.zombie.step HOSTILE -499.1 65.0 -15.5 0.15
+1798192638993	SOUND	minecraft:entity.zombie.step HOSTILE -497.8 65.0 -16.3 0.15
+1798192639743	SOUND	minecraft:entity.zombie.step HOSTILE -496.0 65.0 -16.4 0.15

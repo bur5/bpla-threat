@@ -1,0 +1,33 @@
+CHECK start OK мод загружен true, /bpla status отвечает true
+CHECK difficulty_schedule_easy FAIL малая волна через 2.36–4.81 дн. (надо 4.0–8.0), большая через 10.3–19.2 (надо 20.0–35.0)
+CHECK difficulty_schedule_normal OK малая волна через 2.06–4.93 дн. (надо 2.0–5.0), большая через 10.6–18.6 (надо 10.0–20.0)
+CHECK difficulty_schedule_hard FAIL малая волна через 2.16–4.47 дн. (надо 1.0–2.5), большая через 10.0–19.6 (надо 5.0–10.0)
+CHECK difficulty_order FAIL в среднем до малой волны: легко 3.8, нормально 3.5, тяжело 3.0 дн.; до большой 15 / 14 / 15
+CHECK difficulty_small_easy OK в малой волне дронов 1 (надо 1–2)
+CHECK difficulty_small_normal OK в малой волне дронов 2 (надо 2–3)
+CHECK difficulty_small_hard OK в малой волне дронов 4 (надо 3–5)
+CHECK difficulty_big_easy FAIL в большой атаке дронов 19 (надо 3–6), тревог за ночь 1 (надо 1–2)
+CHECK difficulty_big_hard FAIL в большой атаке дронов 19 (надо 9–15), тревог за ночь 5 (надо 3–5)
+CHECK drones_fly FAIL за пять атак зависло в небе на краю прогрузки дронов 42
+CHECK difficulty_felt FAIL дронов: малая 1 → 4, большая 19 → 19
+CHECK difficulty_raid_easy FAIL работников 8 (надо 4–5), забирают 4 (надо 1–2); Облава #150583: ARRIVING, работников 0/8 живы 0, забрали 0/4, в бусе игроков 0, центр 0, -60, 0
+CHECK difficulty_raid_hard FAIL работников 6 (надо 7–10), забирают 4 (надо 4–6); Облава #151735: ARRIVING, работников 0/6 живы 0, забрали 0/4, в бусе игроков 0, центр 0, -60, 0
+CHECK world_leftovers FAIL после выхода из мира осталось: назначены ещё тревоги
+CHECK camp_leftovers FAIL мир закрыт посреди стройки учебки true; стройка продолжится в следующем мире true
+CHECK settings_bad_value FAIL «много» вместо числа: кнопка «Сохранить» выключена false
+CHECK settings_saved FAIL в игре: квота 5, бис false, большая атака от 10.0 дн.; в файле: файла настроек нет
+CHECK shelter_village OK построено 4, убежище убежище -465 64 -11, блоков не на месте 0
+CHECK alarm_player FAIL сирена false, надпись true
+CHECK alarm_arrow FAIL через 2 с после сирены крупно под надписью: «null», игрок повернулся спиной — «null»; строк в чате 4 (до подсказки не достают 5)
+CHECK villagers_run FAIL до тревоги внизу 0, по тревоге 0 из 14 жителей
+CHECK blast_shelter FAIL пробито блоков укрытия 272, а грунта вокруг выбито ракетами 1679 (значит, взрывы были); SHELTER_BLAST big hits=12 blocks=998 lost=115 people=0 alive=0 hp=0/0 crater=false SHELTER_BLAST_FAIL
+CHECK blast_people FAIL внизу жителей 3.0 → 0.0, их здоровье 60.0 → 0.0
+CHECK restore_people FAIL на дне воронки стояли 4 жителя и игрок, глубина до 11 блоков; под землёй или ранены после восстановления:  живых жителей 0 из 4 игрок y=53.0 (земля -64, в стене true, здоровье 0)
+CHECK craters_restored FAIL ждут восстановления 0; не вернулось блоков 378 {andesite_stairs→air=2, andesite→air=33, andesite→water=8, coal_ore→air=1, coal_ore→water=3, cobblestone→air=1, composter→air=1, deepslate_tiles→air=10, deepslate_tiles→water=11, dirt_path→air=12, dirt→air=137, dirt→water=3, grass_block→air=45, gray_concrete→air=3, light_gray_concrete_stairs→air=4, light_gray_concrete→air=12, light_gray_wool→air=3, mossy_stone_bricks→air=1, polished_deepslate→air=1, smooth_stone→air=1, smooth_stone→water=1, snow_block→air=11, spruce_stairs→air=1, stone_bricks→air=1, stone→air=42, stone→water=14, stripped_spruce_log→air=1, stripped_spruce_wood→air=6, waxed_copper_bulb→air=1, waxed_oxidized_cut_copper→air=1, white_bed→air=2, white_concrete→air=4, white_wool_slab→water=1} из 40703 вокруг укрытия; в самих укрытиях блоков не на месте 56
+CHECK villagers_return OK через 0 с после отбоя внизу осталось 0; когда воронка заросла — 0
+CHECK drill FAIL внизу 0 → 0 из 0 за 0 с → 0 после отбоя; дронов 0, боевая тревога false
+CHECK camp_arrival FAIL игрок в учебке, форма надета, вещи в шкафчике: false
+CHECK escape_home FAIL чанк дома был выгружен true; дома true, y=46.0 (вышел из дома на y=-64), в стене true, обычный режим false, здоровье через 5 с 0.0
+CHECK translated FAIL надписей без перевода 1 [[Мониторинг] bpla.monitor.grup]
+CHECK settings_after_restart FAIL после перезапуска игры: квота 3 (надо 5), бис true (надо false), большая атака от 10.0 дн. (надо 5)
+CHECK settings_shown_after_restart FAIL на экране квота «3»

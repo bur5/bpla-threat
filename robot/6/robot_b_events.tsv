@@ -1,0 +1,85 @@
+1798169170967	SOUND	minecraft:entity.cow_moody.step NEUTRAL -6.6 72.0 10.3 0.15
+1798169171919	SOUND	minecraft:entity.cow_moody.step NEUTRAL -6.4 72.0 8.6 0.15
+1798169172866	SOUND	minecraft:entity.cow_moody.step NEUTRAL -5.6 72.0 7.3 0.15
+1798169173832	SOUND	minecraft:entity.cow_moody.step NEUTRAL -5.5 72.0 5.5 0.15
+1798169174174	CHAT	Неверный аргумент для команды
+1798169174176	CHAT	bpla difficulty hard<--[ЗДЕСЬ]
+1798169175219	SOUND	minecraft:entity.cow_moody.step NEUTRAL -5.5 73.0 3.9 0.15
+1798169188042	SOUND	minecraft:entity.firework_rocket.blast RECORDS 2.3 81.0 9.6 2.50
+1798169188043	SOUND	minecraft:entity.firework_rocket.blast RECORDS 5.3 79.6 3.6 2.50
+1798169189521	BAR	♪ Наступний номер — приблизно за 68 с
+1798169191474	SOUND	minecraft:entity.cow_moody.ambient NEUTRAL -8.1 74.0 -1.1 0.40
+1798169196570	SOUND	bpla_threat:concert.track_1 RECORDS 0.0 74.0 7.0 4.50
+1798169204069	SOUND	minecraft:entity.firework_rocket.blast RECORDS -0.8 80.3 4.6 2.50
+1798169204070	SOUND	minecraft:entity.firework_rocket.blast RECORDS -2.9 82.5 10.4 2.50
+1798169205225	STOP	bpla_threat:concert.track_1 RECORDS
+1798169205232	CHAT	Тривога! Срібна Зірка веде глядачів в укриття — концерт продовжиться там.
+1798169205815	SOUND	minecraft:block.grass.step NEUTRAL -3.4 72.0 8.5 0.15
+1798169205815	SOUND	minecraft:block.grass.step NEUTRAL -5.4 72.0 8.5 0.15
+1798169205867	SOUND	minecraft:block.grass.step NEUTRAL -1.4 72.0 7.5 0.15
+1798169205867	SOUND	minecraft:block.grass.step NEUTRAL 0.5 72.0 8.5 0.15
+1798169205867	SOUND	minecraft:block.grass.step NEUTRAL 1.5 72.0 8.5 0.15
+1798169206073	SOUND	minecraft:block.grass.step NEUTRAL -5.0 72.0 8.5 0.15
+1798169206073	SOUND	minecraft:block.grass.step NEUTRAL -7.0 72.0 8.5 0.15
+1798169206120	SOUND	minecraft:block.grass.step NEUTRAL -2.8 72.0 8.4 0.15
+1798169206120	SOUND	minecraft:block.grass.step NEUTRAL -0.8 72.0 8.8 0.15
+1798169206121	SOUND	minecraft:block.grass.step NEUTRAL 0.0 72.0 8.5 0.15
+1798169206321	SOUND	minecraft:block.grass.step NEUTRAL -6.5 72.0 8.9 0.15
+1798169206367	SOUND	minecraft:block.grass.step NEUTRAL -4.4 72.0 8.5 0.15
+1798169206367	SOUND	minecraft:block.grass.step NEUTRAL -2.4 72.0 8.4 0.15
+1798169206367	SOUND	minecraft:block.grass.step NEUTRAL -1.8 72.0 8.5 0.15
+1798169206565	SOUND	minecraft:block.grass.step NEUTRAL -8.0 72.0 8.5 0.15
+1798169206615	SOUND	minecraft:block.grass.step NEUTRAL -6.0 72.0 8.5 0.15
+1798169206615	SOUND	minecraft:block.grass.step NEUTRAL -4.0 72.0 8.4 0.15
+1798169206615	SOUND	minecraft:block.grass.step NEUTRAL -3.4 72.0 8.5 0.15
+1798169206865	SOUND	minecraft:block.grass.step NEUTRAL -7.8 72.0 8.4 0.15
+1798169206865	SOUND	minecraft:block.grass.step NEUTRAL -5.8 72.0 8.4 0.15
+1798169206865	SOUND	minecraft:block.grass.step NEUTRAL -5.1 72.0 8.5 0.15
+1798169207115	SOUND	minecraft:block.grass.step NEUTRAL -7.4 72.0 8.4 0.15
+1798169207115	SOUND	minecraft:block.grass.step NEUTRAL -6.6 72.0 8.6 0.15
+1798169207367	SOUND	minecraft:block.grass.step NEUTRAL -8.3 72.0 8.4 0.15
+1798169213717	SOUND	bpla_threat:concert.track_1 RECORDS -13.5 65.0 8.5 2.00
+1798169221567	STOP	bpla_threat:concert.track_1 RECORDS
+1798169221617	CHAT	Срібна Зірка дарує вам подарунок!
+1798169269543	TITLE	⚠ УГРОЗА БПЛА ⚠
+1798169269544	ESOUND	bpla_threat:alert.siren MASTER
+1798169269544	CHAT	[ТРЕВОГА] Угроза атаки БПЛА! Через 15 сек. дроны будут в воздухе. Уйдите под крышу или в укрытие.
+1798169269546	CHAT	[Мониторинг] Группа ударных БПЛА с северо-запада, курс на RobotA.
+1798169269916	BAR	Укрытие: ➡ 18 м
+1798169270415	BAR	Укрытие: ➡ 18 м
+1798169270918	BAR	Укрытие: ➡ 18 м
+1798169271416	BAR	Укрытие: ➡ 18 м
+1798169271619	STOP	bpla_threat:alert.siren MASTER
+1798169271619	STOP	bpla_threat:ballistic.siren MASTER
+1798169271619	TITLE	Отбой угрозы
+1798169271619	ESOUND	bpla_threat:alert.clear MASTER
+1798169271620	CHAT	[ОТБОЙ] Угроза миновала.
+1798169271938	SOUND	minecraft:entity.item.pickup PLAYERS 6.5 72.0 3.5 0.20
+1798169271942	CHAT	RobotB получил достижение «[Алмазы!]»
+1798169271947	SOUND	minecraft:item.armor.equip_diamond PLAYERS 6.5 72.0 3.5 1.00
+1798169271948	CHAT	RobotB получил достижение «[Осыпь меня алмазами]»
+1798169282340	SOUND	minecraft:item.armor.equip_leather PLAYERS 6.5 72.0 3.5 1.00
+1798169282341	SOUND	minecraft:item.armor.equip_leather PLAYERS 6.5 72.0 3.5 1.00
+1798169282341	SOUND	minecraft:item.armor.equip_leather PLAYERS 6.5 72.0 3.5 1.00
+1798169282341	SOUND	minecraft:item.armor.equip_leather PLAYERS 6.5 72.0 3.5 1.00
+1798169290874	TITLE	НАВЧАЛЬНИЙ ЦЕНТР
+1798169290875	CHAT	Твої речі здали в камеру схову (штаб, 1 поверх). Видали форму та повістку.
+1798169290875	CHAT	Пройди ВЛК через КПП. Звідси треба вибиратися — за пару днів буде пізно.
+1798169305814	CHAT	Тобі передали речі з учебки.
+1798169307110	SOUND	minecraft:entity.cow_moody.ambient NEUTRAL 10.1 71.0 0.1 0.40
+1798169307708	SOUND	minecraft:entity.cow.step NEUTRAL -1.8 72.0 -3.8 0.15
+1798169308707	SOUND	minecraft:entity.cow.step NEUTRAL 0.9 72.0 -8.9 0.15
+1798169309357	SOUND	minecraft:entity.cow.step NEUTRAL -1.1 72.0 -2.6 0.15
+1798169309659	SOUND	minecraft:entity.cow.step NEUTRAL 0.3 72.0 -7.4 0.15
+1798169309712	SOUND	minecraft:entity.cow.ambient NEUTRAL 0.3 72.0 -7.4 0.40
+1798169310712	SOUND	minecraft:entity.cow.step NEUTRAL -2.6 73.0 -2.5 0.15
+1798169311260	SOUND	minecraft:entity.cow.ambient NEUTRAL -3.5 73.0 -2.5 0.40
+1798169311657	SOUND	minecraft:entity.cow.step NEUTRAL -4.3 73.0 -2.5 0.15
+1798169313007	SOUND	minecraft:entity.cow.step NEUTRAL -5.8 74.0 -3.4 0.15
+1798169313960	SOUND	minecraft:entity.cow.step NEUTRAL -7.4 74.0 -3.4 0.15
+1798169315710	SOUND	minecraft:entity.cow_moody.ambient NEUTRAL 10.1 71.0 0.1 0.40
+1798169316858	SOUND	minecraft:entity.cow_moody.step NEUTRAL 11.0 71.0 -0.3 0.15
+1798169316858	SOUND	minecraft:entity.cow.step NEUTRAL -1.0 72.0 -7.3 0.15
+1798169317409	SOUND	minecraft:entity.cow.ambient NEUTRAL -1.4 72.0 -8.0 0.40
+1798169317807	SOUND	minecraft:entity.cow.step NEUTRAL -1.4 72.0 -8.8 0.15
+1798169318276	CHAT	RobotA покинул игру

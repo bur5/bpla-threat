@@ -1,0 +1,14 @@
+CHECK two_players OK на сервере 2; A видит игроков 2, B — 2
+CHECK shelter_village_server OK команда игрока на сервере построила укрытий 4
+CHECK friend_cannot_change OK игрок без прав OP сложность не меняет
+CHECK concert_starts OK сцена (0.5, 72.5, 7.5), RobotA получил музыку bpla_threat:concert.track_2 RECORDS 0.0 74.0 7.0 4.50
+CHECK late_hint OK опоздавший видит «♪ Наступний номер — приблизно за 68 с» (по часам осталось 69 с), обрывка музыки нет: True
+CHECK late_hears_next OK второй номер: музыка для 2 игроков; опоздавший получил bpla_threat:concert.track_1 RECORDS 0.0 74.0 7.0 4.50, хозяин bpla_threat:concert.track_1 RECORDS 0.0 74.0 7.0 4.50
+CHECK concert_to_shelter OK музыка оборвалась у обоих [True, True]; номер начат внизу (big) в (-13.5, 63.5, 8.5), друг получил bpla_threat:concert.track_1 RECORDS -13.5 65.0 8.5 2.00
+CHECK concert_audience FAIL в укрытии зрителей-жителей 0
+CHECK concert_ends OK конец: bowed, артистов не осталось
+CHECK alarm_two OK сирена, надпись, подсказка: {'RobotA': [True, True, True], 'RobotB': [True, True, True]}; отбой [True, True]
+CHECK camp_locker OK в учебке: измерение bpla_threat:training_camp, при себе {'minecraft:bread': 3, 'minecraft:leather_boots': 1, 'minecraft:leather_chestplate': 1, 'minecraft:leather_helmet': 1, 'minecraft:leather_leggings': 1, 'minecraft:paper': 1}
+CHECK offline_items OK удар прошёл без игрока: True; вернулся: измерение minecraft:overworld, режим survival, алмазы и кираса (7, 1) (надо (7, 1))
+CHECK crash FAIL сценарий оборвался: AttributeError("'NoneType' object has no attribute 'groups'")
+CHECK translated_server OK надписи без перевода: ['[]', '[]']

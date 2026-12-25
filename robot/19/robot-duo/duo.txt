@@ -1,0 +1,51 @@
+[11:19:11] === two_players
+[11:20:11] CHECK two_players OK на сервере 2; A видит игроков 2, B — 2
+[11:20:12] CHECK shelter_village_server OK команда игрока на сервере построила укрытий 4
+[11:20:14] CHECK friend_cannot_change OK игрок без прав OP сложность не меняет
+[11:20:25] CHECK settings_button_server FAIL кнопка «Тяжело» на экране настроек: у хозяина сервера сработала False, у друга без прав False
+[11:20:25] === two_players: 74 с
+[11:20:25] === first_raid
+[11:22:12] облава по секундам: built 14, parked 16, check 18, passed 22, caught 24, in_bus 25, leaving 85, arrived 93
+[11:22:12] CHECK camp_build_smooth FAIL учебка построена за 14 с от начала облавы, а самый быстрый игрок доезжает за 93 с; сервер держал 11.0 такта в секунду из 20, такт в среднем 88 мс (до облавы 10), самый долгий 1802 мс (до облавы 34)
+[11:22:12] CHECK first_raid FAIL учебка к приезду не готова: бус подождал False (0 с); от отъезда до учебки и ещё 8 с — 20.0 такта в секунду, самый долгий такт 1354 мс; «Can't keep up» за всю облаву: есть
+[11:23:06] CHECK camp_clean FAIL после постройки учебки на полу предметов 1701: {'leaf_litter': 750, 'item_frame': 213, 'wheat_seeds': 106, 'brown_carpet': 91, 'green_carpet': 66, 'lantern': 51, 'clock': 48, 'painting': 43}
+[11:23:06] === first_raid: 161 с
+[11:23:06] === molotov
+[11:23:25] CHECK molotov_spawn FAIL огня у защищённой точки появления 11, за её пределами 16 (бутылок после броска 3 и 3)
+[11:23:25] === molotov: 19 с
+[11:23:25] === concert
+[11:23:30] CHECK concert_starts OK сцена (-495.5, 64.5, -30.5), RobotA получил музыку bpla_threat:concert.track_2 RECORDS -495.5 66.0 -30.5 4.50
+[11:23:50] CHECK late_hint FAIL опоздавший видит «None» (по часам осталось 78 с), обрывка музыки нет: True
+[11:24:06] CHECK late_hears_next FAIL второй номер: музыка для 0 игроков; опоздавший получил None, хозяин None
+[11:24:18] === concert: 53 с
+[11:24:18] === concert_shelter
+[11:24:36] CHECK concert_to_shelter FAIL музыка оборвалась у обоих [False, False]; номер начат внизу (big) в (-484.5, 57.5, -12.5), друг получил None
+[11:24:36] CHECK concert_audience OK в укрытии зрителей-жителей 8 (надо не меньше 3)
+[11:24:41] CHECK friend_in_shelter OK друг внизу (y=57), рядом с дивой жителей 8
+[11:25:22] CHECK concert_ends OK конец: bowed, артистов не осталось
+[11:25:22] === concert_shelter: 64 с
+[11:25:22] === alarm_two
+[11:25:33] CHECK alarm_two FAIL сирена, надпись, подсказка сразу и крупно, под чатом её нет, через 10 с она над панелью: {'RobotA': [False, True, True, True, True], 'RobotB': [False, True, True, True, True]}; отбой [True, True]
+[11:25:33] === alarm_two: 11 с
+[11:25:33] === ballistic_two
+[11:25:46] CHECK ballistic_two FAIL сирена, надпись, подсказка, отбой, два прилёта: {'RobotA': [True, True, True, True, True], 'RobotB': [True, True, True, True, True]}; что написано игрокам: ['[Мониторинг] Пуски: Kinzhal ×2', '[Мониторинг] Пуски: Kinzhal ×2']
+[11:25:51] === ballistic_two: 18 с
+[11:25:51] === offline_strike
+[11:26:45] CHECK left_in_bus FAIL вышел из игры в бусе (ещё не доехал True), вернулся: у КПП через -1 с, измерение bpla_threat:training_camp, в стене False, здоровье 20 → 20
+[11:26:45] CHECK camp_locker OK в учебке: измерение bpla_threat:training_camp, при себе {'minecraft:bread': 3, 'minecraft:leather_boots': 1, 'minecraft:leather_chestplate': 1, 'minecraft:leather_helmet': 1, 'minecraft:leather_leggings': 1, 'minecraft:paper': 1}
+[11:26:55] CHECK keep_armor FAIL погиб в учебке с keepInventory: очнулся в bpla_threat:training_camp, своя кираса на месте False, форма на остальном True
+[11:27:35] CHECK too_late FAIL удар прошёл без игрока: True; вернулся в учебку после удара — остался жив
+[11:27:56] CHECK offline_items FAIL вещи из шкафчика: измерение bpla_threat:training_camp, режим adventure, алмазы и кираса (0, 0) (надо (7, 1))
+[11:28:09] CHECK camp_decor FAIL картин, рамок и манекенов в учебке [27, 160, 0], хотя стройку начинали 29 раз; после удара и новой постройки [20, 131, 0]; ракет того удара, упавших уже на новую постройку, 0 (на полу после взрывов предметов 1891)
+[11:28:09] === offline_strike: 137 с
+[11:28:09] === crash
+[11:28:31] сервер убит (kill -9)
+[11:28:48] CHECK crash_difficulty FAIL сложность после падения сервера: custom
+[11:29:55] CHECK crash_crater FAIL сундук был True, взорван True, после падения сервера вернулся с вещами False; A увидел обрыв связи: True
+[11:31:08] CHECK crash_locker FAIL после падения: измерение bpla_threat:training_camp, мод помнит пленников 0; в итоге измерение bpla_threat:training_camp, режим adventure, алмазы и кираса (0, 0) (надо (7, 1))
+[11:31:11] сервер убит (kill -9)
+[11:31:26] RobotA: connect 127.0.0.1:25565 → ERR java.lang.IllegalStateException: сервер не пустил: Отключение — ещё раз
+[11:31:44] CHECK crash_no_copies FAIL после второго падения: измерение bpla_threat:training_camp, режим adventure, алмазы и кираса (0, 0) (надо (7, 1), не больше)
+[11:31:44] === crash: 216 с
+[11:31:44] CHECK translated_server OK надписи без перевода: ['[]', '[]']
+[11:31:47] ИТОГ: проверок 28, провалено 19 ['settings_button_server', 'camp_build_smooth', 'first_raid', 'camp_clean', 'molotov_spawn', 'late_hint', 'late_hears_next', 'concert_to_shelter', 'alarm_two', 'ballistic_two', 'left_in_bus', 'keep_armor', 'too_late', 'offline_items', 'camp_decor', 'crash_difficulty', 'crash_crater', 'crash_locker', 'crash_no_copies']

@@ -1,0 +1,7 @@
+CHECK two_players FAIL сценарий оборвался: RuntimeError('RobotA: connect 127.0.0.1:25565 → ERR java.lang.IllegalStateException: сервер не пустил: Вас нет в белом списке этого сервера!')
+CHECK concert FAIL сценарий оборвался: RuntimeError('RobotA: cmd bpla concert stage → ERR java.lang.NullPointerException: Cannot read field "connection" because "c.player" is null')
+CHECK concert_shelter FAIL сценарий оборвался: RuntimeError('RobotA: cmd bpla shelter drill 60 → ERR java.lang.NullPointerException: Cannot read field "connection" because "c.player" is null')
+CHECK alarm_two FAIL сценарий оборвался: RuntimeError('RobotA: cmd bpla start small → ERR java.lang.NullPointerException: Cannot read field "connection" because "c.player" is null')
+CHECK offline_strike FAIL сценарий оборвался: RuntimeError('RobotB не доехал до учебки')
+CHECK crash FAIL сценарий оборвался: RuntimeError('RobotA: cmd bpla difficulty hard → ERR java.lang.NullPointerException: Cannot read field "connection" because "c.player" is null')
+CHECK translated_server OK надписи без перевода: ['[]', '[]']

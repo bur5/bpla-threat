@@ -1,0 +1,9 @@
+CHECK log_solo FAIL неожиданных ошибок в логах 8
+    1× solo.log: [main/WARN] (FabricLoader/Knot) Class path entries reference missing files: /home/runner/work/bpla-threat/bpla-threat/build/resources/client - the game may not load properly!
+    1× solo.log: [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+    1× solo.log: [Test thread/ERROR] (fabric-client-gametest-api-v1) Client gametests failed with an exception
+    1× solo.log: [Render thread/ERROR] (FabricLoader) Minecraft has crashed!
+    1× solo_restart.log: [main/WARN] (FabricLoader/Knot) Class path entries reference missing files: /home/runner/work/bpla-threat/bpla-threat/build/resources/client - the game may not load properly!
+    1× solo_restart.log: [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+    1× solo_restart.log: [Render thread/WARN] (Mod Menu | FabricMod) Warning! Mod bpla_threat has a broken icon, loading default icon
+    1× solo_restart.log: [Render thread/WARN] (Mod Menu | FabricMod) Warning! Mod bpla_threat_shots has a broken icon, loading default icon

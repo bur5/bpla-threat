@@ -1,0 +1,57 @@
+
+Welcome to Gradle 9.8.2!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.2/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+Calculating task graph as no cached configuration is available for tasks: classes gametestClasses
+
+> Configure project :
+Fabric Loom: 1.19.7
+
+> Task :processClientResources NO-SOURCE
+> Task :processGametestResources
+> Task :processResources
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :classes
+
+> Task :compileClientJava
+Note: /home/runner/work/bpla-threat/bpla-threat/src/client/java/com/bpla/threat/client/BplaThreatClient.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :clientClasses
+
+> Task :compileGametestJava FAILED
+/home/runner/work/bpla-threat/bpla-threat/src/gametest/java/com/bpla/threat/shots/Robot.java:154: error: unreported exception ReflectiveOperationException; must be caught or declared to be thrown
+        ctx.runOnClient(c -> {
+                       ^
+1 error
+
+[Incubating] Problems report is available at: file:///home/runner/work/bpla-threat/bpla-threat/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileGametestJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  /home/runner/work/bpla-threat/bpla-threat/src/gametest/java/com/bpla/threat/shots/Robot.java:154: error: unreported exception ReflectiveOperationException; must be caught or declared to be thrown
+          ctx.runOnClient(c -> {
+                         ^
+  1 error
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 38s
+5 actionable tasks: 5 executed
+Configuration cache entry stored.
