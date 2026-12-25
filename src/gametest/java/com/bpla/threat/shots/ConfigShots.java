@@ -32,7 +32,7 @@ final class ConfigShots {
         ctx.waitFor(c -> c.gui.overlay() == null, 20 * 60);
     }
 
-    private static <T extends GuiEventListener> T find(ContainerEventHandler in, Class<T> type) {
+    static <T extends GuiEventListener> T find(ContainerEventHandler in, Class<T> type) {
         for (GuiEventListener e : in.children()) {
             if (type.isInstance(e)) return type.cast(e);
         }
@@ -48,13 +48,13 @@ final class ConfigShots {
         ctx.waitTicks(3);
     }
 
-    private static void search(ClientGameTestContext ctx, String q) {
+    static void search(ClientGameTestContext ctx, String q) {
         ctx.runOnClient(c -> find(c.gui.screen(), EditBox.class).setValue(q));
         ctx.waitTicks(3);
     }
 
     /** Первое поле ввода в списке. */
-    private static EditBox firstBox(Minecraft c) {
+    static EditBox firstBox(Minecraft c) {
         for (GuiEventListener row : ((ContainerEventHandler) find(c.gui.screen(), ContainerObjectSelectionList.class)).children()) {
             EditBox b = find((ContainerEventHandler) row, EditBox.class);
             if (b != null) return b;
@@ -62,7 +62,7 @@ final class ConfigShots {
         throw new IllegalStateException("нет поля ввода");
     }
 
-    private static boolean canSave(Minecraft c) {
+    static boolean canSave(Minecraft c) {
         for (GuiEventListener e : c.gui.screen().children())
             if (e instanceof Button b && b.getMessage().getString().equals(net.minecraft.client.resources.language.I18n.get("bpla.config.save"))) return b.active;
         throw new IllegalStateException("нет кнопки «Сохранить»");

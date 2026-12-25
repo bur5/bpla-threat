@@ -1,0 +1,533 @@
+package com.bpla.threat.shots;
+
+import com.bpla.threat.BplaConfig;
+import com.bpla.threat.BplaStats;
+import com.bpla.threat.Difficulty;
+import com.bpla.threat.ModEntities;
+import com.bpla.threat.Restore;
+import com.bpla.threat.ShelterManager;
+import com.bpla.threat.ThreatManager;
+import com.bpla.threat.client.ConfigScreen;
+import com.bpla.threat.shelter.RobotShelter;
+import com.bpla.threat.shelter.Shelter;
+import com.bpla.threat.shelter.ShelterKind;
+import com.bpla.threat.shelter.ShelterTests;
+import com.bpla.threat.shelter.VillageShelters;
+import com.bpla.threat.tcc.CampWorld;
+import com.bpla.threat.tcc.TccCamp;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Робот-игрок, одиночная игра: запуск, сложность в деле, экран настроек, деревенские укрытия под настоящими ударами,
+ * учебная тревога, побег из учебки. Ожидаемые числа записаны здесь отдельно от кода мода — по таблицам README.
+ */
+@SuppressWarnings("UnstableApiUsage")
+final class RobotSolo {
+    private RobotSolo() {
+    }
+
+    static void run(ClientGameTestContext ctx) {
+        BplaConfig.replace(new BplaConfig());
+        Robot.language(ctx, "ru_ru");
+        Robot.idle(ctx);
+        Robot.part("difficulty", () -> flat(ctx));
+        Robot.part("leftovers", RobotSolo::leftovers);
+        Robot.part("settings", () -> settings(ctx));
+        BplaConfig saved = BplaConfig.get().copy();
+        Robot.part("village", () -> village(ctx));
+        BplaConfig.replace(saved);                                         // этот файл прочитает второй запуск игры
+        List<String> raw = Robot.rawKeys();
+        Robot.check("translated", raw.isEmpty(), "надписей без перевода " + raw.size() + " " + raw);
+        Robot.finish();
+    }
+
+    // ================================================================ запуск и сложность
+
+    /** README, таблица «Сложность»: малая волна (дни, дроны), большая атака (дни, тревог за ночь, дронов на игрока), облава (работников, забирают). */
+    private record Spec(double smallFrom, double smallTo, int fewFrom, int fewTo, double bigFrom, double bigTo, int alertsFrom, int alertsTo,
+                        int swarmFrom, int swarmTo, int crewFrom, int crewTo, int quotaFrom, int quotaTo) {
+    }
+
+    private static Spec spec(Difficulty d) {
+        return switch (d) {
+            case EASY -> new Spec(4, 8, 1, 2, 20, 35, 1, 2, 3, 6, 4, 5, 1, 2);
+            case NORMAL -> new Spec(2, 5, 2, 3, 10, 20, 2, 4, 6, 12, 5, 8, 3, 4);
+            case HARD -> new Spec(1, 2.5, 3, 5, 5, 10, 3, 5, 9, 15, 7, 10, 4, 6);
+        };
+    }
+
+    private static void flat(ClientGameTestContext ctx) throws Exception {
+        try (TestSingleplayerContext sp = ctx.worldBuilder().adjustSettings(s -> s.setAllowCommands(true)).create()) {
+            TestServerContext server = sp.getServer();
+            Robot.listen(ctx);
+            server.runCommand("gamemode creative @a");
+            server.runCommand("time set midnight");                         // ночью атака не ждёт темноты
+            server.runCommand("tick rate 100");
+            server.runOnServer(s -> {
+                BplaConfig c = BplaConfig.get();
+                c.ballisticRandom = c.tccEnabled = c.concertEnabled = false;
+                c.falseAlarmChance = 0;
+                c.warningSeconds = 3;
+                c.alertMinSeconds = 5;
+            });
+            ctx.waitTicks(20);
+            long t = System.currentTimeMillis();
+            Robot.command(ctx, "bpla status");
+            ctx.waitTicks(20);
+            Robot.shot(ctx, "01_world");
+            boolean loaded = FabricLoader.getInstance().isModLoaded("bpla_threat");
+            Robot.check("start", loaded && Robot.heard(t, "CHAT", "Тревоги нет"), "мод загружен " + loaded + ", /bpla status отвечает "
+                    + Robot.heard(t, "CHAT", "Тревоги нет"));
+
+            // --- как часто: настоящий планировщик мода 12 раз назначает следующие атаки
+            double[] smallAvg = new double[3], bigAvg = new double[3];
+            for (Difficulty d : Difficulty.values()) {
+                Spec w = spec(d);
+                t = System.currentTimeMillis();
+                Robot.command(ctx, "bpla difficulty " + d.id);
+                ctx.waitTicks(10);
+                boolean said = Robot.heard(t, "CHAT", "Сложность:");
+                if (d == Difficulty.HARD) Robot.shot(ctx, "02_difficulty_hard");
+                double lo = 1e9, hi = 0, blo = 1e9, bhi = 0;
+                int n = 12;
+                for (int i = 0; i < n; i++) {
+                    server.runOnServer(s -> BplaStats.global().nextSmallWave = BplaStats.global().nextBigAttack = 0);
+                    ctx.waitTicks(21);
+                    double[] days = server.computeOnServer(s -> new double[]{(BplaStats.global().nextSmallWave - s.overworld().getGameTime()) / 24000.0,
+                            (BplaStats.global().nextBigAttack - s.overworld().getGameTime()) / 24000.0});
+                    lo = Math.min(lo, days[0]);
+                    hi = Math.max(hi, days[0]);
+                    blo = Math.min(blo, days[1]);
+                    bhi = Math.max(bhi, days[1]);
+                    smallAvg[d.ordinal()] += days[0] / n;
+                    bigAvg[d.ordinal()] += days[1] / n;
+                }
+                double e = 0.01;
+                Robot.check("difficulty_schedule_" + d.id, said && lo >= w.smallFrom - e && hi <= w.smallTo + e && blo >= w.bigFrom - e && bhi <= w.bigTo + e,
+                        String.format(Locale.ROOT, "малая волна через %.2f–%.2f дн. (надо %s–%s), большая через %.1f–%.1f (надо %s–%s)", lo, hi, w.smallFrom, w.smallTo, blo, bhi, w.bigFrom, w.bigTo));
+            }
+            Robot.check("difficulty_order", smallAvg[0] > smallAvg[1] && smallAvg[1] > smallAvg[2] && bigAvg[0] > bigAvg[1] && bigAvg[1] > bigAvg[2],
+                    String.format(Locale.ROOT, "в среднем до малой волны: легко %.1f, нормально %.1f, тяжело %.1f дн.; до большой %.0f / %.0f / %.0f",
+                            smallAvg[0], smallAvg[1], smallAvg[2], bigAvg[0], bigAvg[1], bigAvg[2]));
+
+            // --- какой силы: атака наступает по расписанию, считаем настоящие дроны в небе
+            int[] few = new int[3];
+            for (Difficulty d : Difficulty.values()) {
+                Spec w = spec(d);
+                Robot.command(ctx, "bpla difficulty " + d.id);
+                ctx.waitTicks(5);
+                few[d.ordinal()] = attack(ctx, server, false, 660, null)[0];
+                Robot.check("difficulty_small_" + d.id, few[d.ordinal()] >= w.fewFrom && few[d.ordinal()] <= w.fewTo,
+                        "в малой волне дронов " + few[d.ordinal()] + " (надо " + w.fewFrom + "–" + w.fewTo + ")");
+            }
+            int[] swarm = new int[3];
+            for (Difficulty d : new Difficulty[]{Difficulty.EASY, Difficulty.HARD}) {
+                Spec w = spec(d);
+                Robot.command(ctx, "bpla difficulty " + d.id);
+                ctx.waitTicks(5);
+                int[] a = attack(ctx, server, true, 1140, d == Difficulty.HARD ? "02_swarm_hard" : null);
+                swarm[d.ordinal()] = a[0];
+                Robot.check("difficulty_big_" + d.id, a[0] >= w.swarmFrom && a[0] <= w.swarmTo && a[1] >= w.alertsFrom && a[1] <= w.alertsTo,
+                        "в большой атаке дронов " + a[0] + " (надо " + w.swarmFrom + "–" + w.swarmTo + "), тревог за ночь " + a[1] + " (надо " + w.alertsFrom + "–" + w.alertsTo + ")");
+            }
+            Robot.check("difficulty_felt", swarm[0] < swarm[2] && few[0] < few[2], "дронов: малая " + few[0] + " → " + few[2] + ", большая " + swarm[0] + " → " + swarm[2]);
+
+            // --- облава: сколько приедет и скольких хотят увезти
+            for (Difficulty d : new Difficulty[]{Difficulty.EASY, Difficulty.HARD}) {
+                Spec w = spec(d);
+                Robot.command(ctx, "bpla difficulty " + d.id);
+                ctx.waitTicks(5);
+                Robot.command(ctx, "bpla tcc raid");
+                ctx.waitTicks(10);
+                String st = server.computeOnServer(s -> com.bpla.threat.tcc.TccRaids.status());
+                var m = java.util.regex.Pattern.compile("работников \\d+/(\\d+) .*забрали \\d+/(\\d+)").matcher(st);
+                boolean ok = m.find();
+                int crew = ok ? Integer.parseInt(m.group(1)) : -1, quota = ok ? Integer.parseInt(m.group(2)) : -1;
+                Robot.check("difficulty_raid_" + d.id, crew >= w.crewFrom && crew <= w.crewTo && quota >= w.quotaFrom && quota <= w.quotaTo,
+                        "работников " + crew + " (надо " + w.crewFrom + "–" + w.crewTo + "), забирают " + quota + " (надо " + w.quotaFrom + "–" + w.quotaTo + "); " + st);
+                server.runCommand("bpla tcc stop");
+                ctx.waitTicks(5);
+            }
+            // мир закрываем посреди большой атаки: сирена воет, следующие тревоги этой ночи уже назначены, часть дронов ещё не вылетела
+            attack(ctx, server, true, 80, null);
+            server.runOnServer(s -> BplaStats.global().nextBigAttack = s.overworld().getGameTime());
+            ctx.waitTicks(120);
+            Robot.say("закрываю мир посреди атаки: фаза " + ThreatManager.phase());
+        }
+    }
+
+    /** Подвести расписание к атаке и дождаться её. Возвращает: сколько дронов вылетело, сколько тревог за ночь назначено. */
+    private static int[] attack(ClientGameTestContext ctx, TestServerContext server, boolean big, int ticks, String shot) throws Exception {
+        server.runCommand("kill @e[type=minecraft:creeper]");               // крипер под небом сам становится дроном — считаем только прилетевших
+        server.runCommand("kill @e[type=bpla_threat:drone]");
+        ctx.waitTicks(3);
+        int before = server.computeOnServer(s -> {
+            long far = s.overworld().getGameTime() + 1_000_000;
+            BplaStats.global().nextSmallWave = big ? far : s.overworld().getGameTime();
+            BplaStats.global().nextBigAttack = big ? s.overworld().getGameTime() : far;
+            return BplaStats.global().drones;
+        });
+        for (int i = 0; i < 60 && !server.computeOnServer(s -> ThreatManager.isAlert()); i++) ctx.waitTick();
+        int alerts = 1 + (int) secret(ThreatManager.class, "bigAlertsLeft");
+        for (int i = 0; i < 100 && server.computeOnServer(s -> ThreatManager.phase() != ThreatManager.Phase.ACTIVE); i++) ctx.waitTick();
+        for (int i = 0; i < ticks && server.computeOnServer(s -> ThreatManager.isAlert()); i += 10) {
+            ctx.waitTicks(10);
+            if (shot != null && i >= 170) {
+                Vec3 at = server.computeOnServer(s -> {
+                    ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+                    Vec3 best = null;
+                    for (Entity e : s.overworld().getEntities(ModEntities.DRONE, Entity::isAlive))
+                        if (e.distanceTo(p) < 45 && (best == null || e.position().distanceTo(p.position()) < best.distanceTo(p.position()))) best = e.position();
+                    return best;
+                });
+                if (at != null) {
+                    ctx.runOnClient(c -> {
+                        Vec3 d = at.subtract(c.player.getEyePosition());
+                        c.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+                        c.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
+                    });
+                    Robot.shot(ctx, shot);
+                    shot = null;
+                }
+            }
+        }
+        int drones = server.computeOnServer(s -> BplaStats.global().drones) - before;
+        server.runCommand("bpla stop");
+        ctx.waitTicks(5);
+        return new int[]{drones, alerts};
+    }
+
+    private static Object secret(Class<?> in, String field) throws ReflectiveOperationException {
+        Field f = in.getDeclaredField(field);
+        f.setAccessible(true);
+        return f.get(null);
+    }
+
+    /** Мир закрыт — от его атаки ничего не должно остаться, иначе она продолжится в другом мире. */
+    private static void leftovers() throws Exception {
+        String left = "";
+        if (ThreatManager.isAlert()) left += " тревога идёт";
+        if ((int) secret(ThreatManager.class, "bigAlertsLeft") > 0) left += " назначены ещё тревоги";
+        if ((boolean) secret(ThreatManager.class, "bigWaiting") || (boolean) secret(ThreatManager.class, "smallWaiting")) left += " атака ждёт ночи";
+        if (!((Collection<?>) secret(ThreatManager.class, "spawnQueue")).isEmpty()) left += " дроны ждут вылета";
+        Robot.check("world_leftovers", left.isEmpty(), left.isEmpty() ? "после выхода из мира атака забыта" : "после выхода из мира осталось:" + left);
+    }
+
+    // ================================================================ экран настроек
+
+    private static void settings(ClientGameTestContext ctx) throws Exception {
+        BplaConfig.replace(new BplaConfig());
+        Robot.big(ctx);
+        ctx.setScreen(() -> new ConfigScreen(null));
+        ctx.waitTicks(5);
+        ctx.takeScreenshot("03_settings");
+        ctx.clickScreenButton("bpla.difficulty.hard");
+        ConfigShots.search(ctx, "квота");
+        ctx.runOnClient(c -> ConfigShots.firstBox(c).setValue("много"));
+        ctx.waitTicks(3);
+        ctx.takeScreenshot("03_settings_bad_value");
+        boolean blocked = ctx.computeOnClient(c -> !ConfigShots.canSave(c));
+        Robot.check("settings_bad_value", blocked, "«много» вместо числа: кнопка «Сохранить» выключена " + blocked);
+        ctx.runOnClient(c -> ConfigShots.firstBox(c).setValue("5"));
+        ConfigShots.search(ctx, "concertEncore");
+        ctx.runOnClient(c -> {                                             // переключатель «вкл/выкл» — щелчком, как мышкой
+            for (GuiEventListener row : ((ContainerEventHandler) ConfigShots.find(c.gui.screen(), ContainerObjectSelectionList.class)).children()) {
+                CycleButton<?> b = ConfigShots.find((ContainerEventHandler) row, CycleButton.class);
+                if (b == null) continue;
+                b.mouseScrolled(b.getX() + 5, b.getY() + 5, 0, -1);
+                return;
+            }
+            throw new IllegalStateException("нет переключателя");
+        });
+        ctx.waitTicks(3);
+        ctx.takeScreenshot("03_settings_changed");
+        ctx.clickScreenButton("bpla.config.save");
+        ctx.waitTicks(5);
+        Robot.idle(ctx);
+        JsonObject file = JsonParser.parseString(Files.readString(FabricLoader.getInstance().getConfigDir().resolve("bpla_threat.json"))).getAsJsonObject();
+        BplaConfig now = BplaConfig.get();
+        boolean ok = now.tccQuotaMin == 5 && !now.concertEncore && now.bigAttackDaysMin == 5
+                && file.get("tccQuotaMin").getAsInt() == 5 && !file.get("concertEncore").getAsBoolean() && file.get("bigAttackDaysMin").getAsDouble() == 5;
+        Robot.check("settings_saved", ok, "в игре: квота " + now.tccQuotaMin + ", бис " + now.concertEncore + ", большая атака от " + now.bigAttackDaysMin
+                + " дн.; в файле: " + file.get("tccQuotaMin") + ", " + file.get("concertEncore") + ", " + file.get("bigAttackDaysMin"));
+        ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+    }
+
+    /** Второй запуск игры: значения, сохранённые на экране в первом, на месте — и в моде, и на самом экране. */
+    static void afterRestart(ClientGameTestContext ctx) {
+        BplaConfig now = BplaConfig.get();
+        Robot.part("settings_restart", () -> {
+            Robot.check("settings_after_restart", now.tccQuotaMin == 5 && !now.concertEncore && now.bigAttackDaysMin == 5 && now.smallWaveDaysMax == 2.5,
+                    "после перезапуска игры: квота " + now.tccQuotaMin + " (надо 5), бис " + now.concertEncore + " (надо false), большая атака от " + now.bigAttackDaysMin + " дн. (надо 5)");
+            Robot.big(ctx);
+            if (FabricLoader.getInstance().isModLoaded("modmenu")) ConfigShots.modMenu(ctx);
+            Robot.language(ctx, "ru_ru");
+            ctx.setScreen(() -> new ConfigScreen(null));
+            ConfigShots.search(ctx, "квота");
+            String shown = ctx.computeOnClient(c -> ConfigShots.firstBox(c).getValue());
+            ctx.waitTicks(3);
+            ctx.takeScreenshot("03_settings_after_restart");
+            Robot.check("settings_shown_after_restart", "5".equals(shown), "на экране квота «" + shown + "»");
+            ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+            Robot.idle(ctx);
+        });
+        Robot.finish();
+    }
+
+    // ================================================================ деревня: укрытия, учебная тревога, побег
+
+    private static final BlockPos VILLAGE = new BlockPos(-457, 64, -5);     // снежная деревня в мире bpla-shelters
+
+    private static int top(ServerLevel l, double x, double z) {
+        return l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
+    }
+
+    private static List<Villager> villagers(MinecraftServer s) {
+        return s.overworld().getEntitiesOfClass(Villager.class, new AABB(VILLAGE).inflate(90, 60, 90), Villager::isAlive);
+    }
+
+    private static int[] inside(TestServerContext server) {
+        return server.computeOnServer(s -> {
+            int in = 0;
+            List<Villager> all = villagers(s);
+            for (Villager v : all) if (VillageShelters.inside(v)) in++;
+            return new int[]{in, all.size()};
+        });
+    }
+
+    /** Ждать, пока внизу соберётся не меньше half жителей (или, наоборот, никого). Возвращает {внизу, всего, через сколько тиков}. */
+    private static int[] waitInside(ClientGameTestContext ctx, TestServerContext server, boolean down, int limit) {
+        int[] n = inside(server);
+        int best = n[0], t = 0, still = 0;
+        for (; t < limit; t += 20) {
+            ctx.waitTicks(20);
+            n = inside(server);
+            if (down ? n[0] >= n[1] * 0.9 : n[0] == 0) break;
+            still = n[0] == best ? still + 20 : 0;
+            best = n[0];
+            if (down && n[0] >= n[1] * 0.6 && still > 300) break;            // остальные ушли по домам — больше не придут
+        }
+        return new int[]{n[0], n[1], t};
+    }
+
+    private static void village(ClientGameTestContext ctx) throws Exception {
+        BplaConfig.replace(new BplaConfig());
+        try (TestSingleplayerContext sp = ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
+            s.setSeed("bpla-shelters");
+            s.setAllowCommands(true);
+        }).create()) {
+            TestServerContext server = sp.getServer();
+            Robot.listen(ctx);
+            server.runOnServer(s -> {
+                BplaConfig c = BplaConfig.get();
+                c.debug = true;
+                c.randomEnabled = c.ballisticRandom = c.tccEnabled = c.concertEnabled = false;
+                c.villageSheltersEnabled = false;                           // сами не строятся — построит команда игрока
+                c.villageShelterBigChance = 1;
+                c.alertMinSeconds = 90;
+            });
+            server.runCommand("gamemode spectator @a");
+            server.runCommand("time set 5000");
+            server.runCommand("weather clear");
+            server.runCommand("tick rate 60");
+            server.runCommand(String.format("tp @a %d %d %d 0 60", VILLAGE.getX(), VILLAGE.getY() + 40, VILLAGE.getZ()));
+            for (int i = 0; i < 60 && inside(server)[1] < 8; i++) ctx.waitTicks(20);
+            ctx.waitTicks(100);
+            Robot.part("shelter", () -> shelter(ctx, sp));
+            Robot.part("drill", () -> drill(ctx, sp));
+            Robot.part("escape", () -> escape(ctx, sp));
+        }
+    }
+
+    private static Vec3 plan(Shelter s, double x, double y, double z) {
+        double[] p = ShelterShots.world(s, new double[]{x, y, z});
+        return new Vec3(p[0], p[1], p[2]);
+    }
+
+    private static Shelter big(TestServerContext server) {
+        return server.computeOnServer(s -> VillageShelters.all().stream().filter(x -> x.kind == ShelterKind.BIG).findFirst().orElse(null));
+    }
+
+    private static void shelter(ClientGameTestContext ctx, TestSingleplayerContext sp) throws Exception {
+        TestServerContext server = sp.getServer();
+        long t0 = System.currentTimeMillis();
+        Robot.command(ctx, "bpla shelter village");
+        ctx.waitTicks(60);
+        int built = server.computeOnServer(s -> VillageShelters.all().size());
+        int missing = server.computeOnServer(s -> VillageShelters.all().stream().mapToInt(x -> RobotShelter.missing(s.overworld(), x)).sum());
+        Shelter big = big(server);
+        Robot.check("shelter_village", big != null && built >= 2 && missing == 0 && Robot.heard(t0, "CHAT", "Укрытий построено: " + built),
+                "построено " + built + ", убежище " + big + ", блоков не на месте " + missing);
+        if (big == null) return;
+        Robot.camera(ctx, sp, plan(big, -4.5, 4.2, -7), plan(big, 2.5, .6, 3));
+        Robot.shot(ctx, "04_shelter_built");
+
+        // --- настоящая тревога: игрок у входа видит стрелку, жители бегут вниз
+        int[] calm = inside(server);
+        server.runCommand("gamemode creative @a");
+        Vec3 gate = Vec3.atBottomCenterOf(big.entrance), stand = plan(big, -3, 0, -9);
+        double sy = server.computeOnServer(s -> (double) top(s.overworld(), stand.x, stand.z));
+        Robot.camera(ctx, sp, new Vec3(stand.x, sy + 1.62, stand.z), gate.add(0, 1.2, 0));
+        t0 = System.currentTimeMillis();
+        Robot.clearChat(ctx);
+        Robot.command(ctx, "bpla start small");
+        ctx.waitTicks(30);
+        Robot.shot(ctx, "04_alarm");
+        Robot.check("alarm_player", Robot.heard(t0, "ESOUND", "alert.siren") && Robot.heard(t0, "TITLE", "УГРОЗА БПЛА") && Robot.heard(t0, "BAR", "Укрытие:"),
+                "сирена " + Robot.heard(t0, "ESOUND", "alert.siren") + ", надпись " + Robot.heard(t0, "TITLE", "УГРОЗА БПЛА") + ", стрелка к укрытию " + Robot.heard(t0, "BAR", "Укрытие:"));
+        server.runCommand("gamemode spectator @a");
+        Robot.camera(ctx, sp, plan(big, -6, 6, -8), gate);
+        ctx.waitTicks(60);
+        Robot.shot(ctx, "04_villagers_run");
+        int[] n = waitInside(ctx, server, true, 1300);
+        Robot.check("villagers_run", calm[0] == 0 && n[0] >= 6 && n[0] >= n[1] * 0.5, "до тревоги внизу " + calm[0] + ", по тревоге " + n[0] + " из " + n[1] + " жителей");
+        Robot.camera(ctx, sp, plan(big, 4.6, -7.1, 6.4), plan(big, 12, -8.6, 10.6));
+        Robot.shot(ctx, "04_villagers_inside");
+
+        // --- удары: три настоящие ракеты с неба (над залом, в крышу входа, прямо в проём) и двенадцать взрывов вплотную
+        Robot.camera(ctx, sp, plan(big, -14, 9, -16), gate);
+        float[] hp = server.computeOnServer(s -> health(s));
+        BlockPos hall = big.world(big.blueprint().slots[0]);
+        double[][] at = {{hall.getX() + 0.5, hall.getZ() + 0.5}, {gate.x, gate.z}, {big.landing.getX() + 0.5, big.landing.getZ() + 0.5}};
+        for (double[] a : at) {
+            int y = server.computeOnServer(s -> top(s.overworld(), a[0], a[1]));
+            server.runCommand(String.format(Locale.ROOT, "execute positioned %.1f %d %.1f run bpla missile kinzhal", a[0], y, a[1]));
+            ctx.waitTicks(90);
+        }
+        ctx.waitTicks(60);
+        int crater = server.computeOnServer(s -> Restore.pendingBlocks());
+        String blast = server.computeOnServer(s -> ShelterTests.blast(s.overworld(), big));
+        ctx.waitTicks(20);
+        int broken = server.computeOnServer(s -> RobotShelter.missing(s.overworld(), big));
+        float[] hp2 = server.computeOnServer(s -> health(s));
+        Robot.shot(ctx, "04_blast");
+        Robot.check("blast_shelter", broken == 0 && crater > 20 && blast.contains("SHELTER_BLAST_OK"),
+                "пробито блоков укрытия " + broken + ", а грунта вокруг выбито ракетами " + crater + " (значит, взрывы были); " + blast);
+        Robot.check("blast_people", hp[0] >= 6 && hp2[0] == hp[0] && hp2[1] >= hp[1], "внизу жителей " + hp[0] + " → " + hp2[0] + ", их здоровье " + hp[1] + " → " + hp2[1]);
+
+        // --- отбой: жители выходят, воронки зарастают
+        server.runCommand("bpla stop");
+        n = waitInside(ctx, server, false, 1600);
+        Robot.check("villagers_return", n[0] == 0, "через " + n[2] / 20 + " с после отбоя внизу осталось " + n[0]);
+        server.runCommand("bpla restore");
+        for (int i = 0; i < 40 && server.computeOnServer(s -> Restore.pendingBlocks()) > 0; i++) ctx.waitTicks(10);
+        ctx.waitTicks(20);
+        int left = server.computeOnServer(s -> Restore.pendingBlocks());
+        Robot.render(ctx, sp);
+        Robot.shot(ctx, "04_restored");
+        Robot.check("craters_restored", left == 0, "блоков ещё ждут восстановления " + left);
+    }
+
+    private static float[] health(MinecraftServer s) {
+        float n = 0, hp = 0;
+        for (Villager v : villagers(s))
+            if (VillageShelters.inside(v)) {
+                n++;
+                hp += v.getHealth();
+            }
+        return new float[]{n, hp};
+    }
+
+    /** Учебная тревога: /bpla shelter drill 60 — жители вниз, ни сирены, ни дронов, через минуту всё само заканчивается. */
+    private static void drill(ClientGameTestContext ctx, TestSingleplayerContext sp) throws Exception {
+        TestServerContext server = sp.getServer();
+        int before = inside(server)[0], drones = server.computeOnServer(s -> BplaStats.global().drones);
+        long t0 = System.currentTimeMillis(), tick0 = server.computeOnServer(s -> (long) s.getTickCount());
+        server.runCommand(String.format("tp @a %d %d %d", VILLAGE.getX(), VILLAGE.getY() + 10, VILLAGE.getZ()));
+        ctx.waitTicks(5);
+        Robot.command(ctx, "bpla shelter drill 60");
+        ctx.waitTicks(10);
+        boolean said = Robot.heard(t0, "CHAT", "Учебная тревога на 60 сек.");
+        int[] down = waitInside(ctx, server, true, 1050);
+        boolean alert = server.computeOnServer(s -> ShelterManager.anyAlert());
+        while (server.computeOnServer(s -> (long) s.getTickCount()) < tick0 + 60 * 20 + 40) ctx.waitTicks(10);
+        int[] up = waitInside(ctx, server, false, 1600);
+        int flew = server.computeOnServer(s -> BplaStats.global().drones) - drones;
+        Robot.check("drill", said && before == 0 && down[0] >= 6 && down[0] >= down[1] * 0.5 && up[0] == 0 && !alert && flew == 0,
+                "внизу " + before + " → " + down[0] + " из " + down[1] + " за " + down[2] / 20 + " с → " + up[0] + " после отбоя; дронов " + flew + ", боевая тревога " + alert);
+    }
+
+    /** Побег из учебки (ревью, находка 1): чанк дома выгружен, раньше игрока ставило в бедрок на дне мира. */
+    private static void escape(ClientGameTestContext ctx, TestSingleplayerContext sp) throws Exception {
+        TestServerContext server = sp.getServer();
+        double hx = VILLAGE.getX() + 0.5, hz = VILLAGE.getZ() + 30.5;
+        int hy = server.computeOnServer(s -> top(s.overworld(), hx, hz));
+        server.runCommand("gamemode survival @a");
+        server.runCommand(String.format(Locale.ROOT, "tp @a %.1f %d %.1f", hx, hy, hz));
+        server.runCommand("clear @a");
+        server.runCommand("give @a minecraft:diamond 7");
+        server.runCommand("item replace entity @a armor.chest with minecraft:diamond_chestplate");
+        ctx.waitTicks(20);
+        long t0 = System.currentTimeMillis();
+        Robot.command(ctx, "bpla camp go");
+        for (int i = 0; i < 80 && !Robot.heard(t0, "CHAT", "камеру схову"); i++) ctx.waitTicks(10);
+        ctx.waitTicks(20);
+        Robot.shot(ctx, "07_camp");
+        boolean stashed = server.computeOnServer(s -> {
+            ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+            return CampWorld.isCamp(p.level()) && TccCamp.isInCamp(p) && count(p, Items.DIAMOND) == 0 && count(p, Items.LEATHER_CHESTPLATE) == 1;
+        });
+        Robot.check("camp_arrival", stashed, "игрок в учебке, форма надета, вещи в шкафчике: " + stashed);
+        boolean unloaded = false;
+        for (int i = 0; i < 90 && !unloaded; i++) {
+            ctx.waitTicks(20);
+            unloaded = server.computeOnServer(s -> !s.overworld().hasChunk((int) Math.floor(hx) >> 4, (int) Math.floor(hz) >> 4));
+        }
+        server.runOnServer(s -> {                                            // ушёл далеко за забор — так мод и засчитывает побег
+            ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+            Vec3 out = CampWorld.w(150, CampWorld.ground + 1, 300);
+            p.teleportTo(out.x, out.y, out.z);
+        });
+        ctx.waitTicks(60);
+        Object[] r = server.computeOnServer(s -> {
+            ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+            BlockPos b = p.blockPosition();
+            return new Object[]{p.level() == s.overworld(), p.getY(), p.isInWall(), !p.level().getBlockState(b.below()).isAir(), p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL,
+                    Math.hypot(p.getX() - hx, p.getZ() - hz)};
+        });
+        ctx.waitTicks(100);
+        float hp = server.computeOnServer(s -> s.getPlayerList().getPlayers().get(0).getHealth());
+        Robot.render(ctx, sp);
+        Robot.shot(ctx, "07_escaped_home");
+        Robot.check("escape_home", unloaded && (boolean) r[0] && Math.abs((double) r[1] - hy) < 6 && !(boolean) r[2] && (boolean) r[3] && (boolean) r[4] && (double) r[5] < 3 && hp >= 19,
+                "чанк дома был выгружен " + unloaded + "; дома " + r[0] + ", y=" + r[1] + " (вышел из дома на y=" + hy + "), в стене " + r[2] + ", обычный режим " + r[4] + ", здоровье через 5 с " + hp);
+    }
+
+    private static int count(ServerPlayer p, net.minecraft.world.item.Item item) {
+        int n = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack s = p.getInventory().getItem(i);
+            if (s.is(item)) n += s.getCount();
+        }
+        return n;
+    }
+}

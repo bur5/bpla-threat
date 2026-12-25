@@ -96,6 +96,11 @@ publishing {
 	}
 }
 
+// Сервер робота-игрока: память как у небольшого сервера для друзей
+if (project.hasProperty('robotServer')) {
+	loom { runs { server { vmArg "-Xmx2500M" } } }
+}
+
 // Консоль сервера для автотеста в CI
 tasks.named("runServer") {
 	standardInput = System.in
@@ -110,6 +115,9 @@ if (project.hasProperty('shots')) {
 			enableGameTests = false
 			enableClientGameTests = true
 			eula = true
+			// робот-игрок (ci/robot): своя папка у каждого игрока, между запусками не очищается
+			clearRunDirectory = !project.hasProperty('robot')
+			username = (project.findProperty('robotName') ?: "Player0").toString()
 		}
 	}
 	dependencies {
@@ -118,7 +126,11 @@ if (project.hasProperty('shots')) {
 	loom {
 		runs {
 			clientGameTest {
-				vmArg "-Xmx3G"
+				vmArg(project.hasProperty('robot') ? "-Xmx2G" : "-Xmx3G")
+				if (project.hasProperty('robot')) {
+					runDir("build/run/robot_" + project.property('robot'))
+					property("bpla.robot.port", (project.findProperty('robotPort') ?: "0").toString())
+				}
 				property "fabric.client.gametest.disableNetworkSynchronizer", "true"
 				property "bpla.quiet", "true"
 				property "bpla.shots.mode", (project.findProperty('shotsMode') ?: "").toString()

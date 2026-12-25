@@ -35,7 +35,7 @@ final class ShelterShots {
         ctx.takeScreenshot(name);
     }
 
-    private static double[] world(Shelter s, double[] p) {
+    static double[] world(Shelter s, double[] p) {
         boolean big = s.kind == ShelterKind.BIG;
         double x = p[0] + (big ? 0 : 1), y = p[1] + s.blueprint().ground, z = p[2] + 2;
         int w = s.blueprint().w, d = s.blueprint().d;

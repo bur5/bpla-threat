@@ -106,8 +106,28 @@ public class MaidanShots implements FabricClientGameTest {
         }
     }
 
+    private static void robot(ClientGameTestContext context, String mode) {
+        try {
+            switch (mode) {
+                case "robot_solo" -> RobotSolo.run(context);
+                case "robot_restart" -> RobotSolo.afterRestart(context);
+                case "robot_client" -> RobotClient.run(context);
+                default -> throw new IllegalArgumentException(mode);
+            }
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     @Override
     public void runTest(ClientGameTestContext context) {
+        String robot = System.getProperty("bpla.shots.mode", "");
+        if (robot.startsWith("robot")) {                               // робот-игрок (ci/robot): проверки, а не витрина
+            robot(context, robot);
+            return;
+        }
         List<View> views = new ArrayList<>();
         try (var in = MaidanShots.class.getResourceAsStream("/bpla_views.txt")) {
             if (in != null) {

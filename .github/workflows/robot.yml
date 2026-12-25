@@ -1,7 +1,6 @@
-# Робот-игрок: настоящий клиент Minecraft с картинкой проверяет мод вместо человека (см. ci/robot/README.md).
+# Робот-игрок: настоящий клиент Minecraft с картинкой проверяет мод вместо человека (описание — ci/robot/README.md).
 # Запускается кнопкой (Actions → robot player → Run workflow) или меткой в сообщении коммита ветки test/robot-player:
-#   [solo] — один игрок, [duo] — два игрока на отдельном сервере, [load] — к duo добавить 10 минут нагрузки,
-#   [mutants] — те же проверки на нарочно сломанном коде (обязаны упасть).
+#   [solo] — один игрок, [duo] — два игрока на отдельном сервере, [load] — к duo добавить 10 минут нагрузки.
 name: robot player
 on:
   workflow_dispatch:
@@ -15,11 +14,17 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # видеокарты на машине CI нет: рисует процессор
+  LIBGL_ALWAYS_SOFTWARE: '1'
+  MESA_GL_VERSION_OVERRIDE: '4.5'
+  MESA_GLSL_VERSION_OVERRIDE: '450'
+
 jobs:
-  probe:
-    if: contains(github.event.head_commit.message, '[probe]')
+  solo:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[solo]')
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
         with:
@@ -34,21 +39,72 @@ jobs:
       - name: compile
         shell: bash
         run: |
-          mkdir -p out && set -o pipefail
-          ./gradlew -Pshots gametestClasses --stacktrace 2>&1 | tail -n 200 | tee out/compile.log
-      - if: always()
-        run: ./ci/robot/probe.sh > out/probe.txt 2>&1 || true
+          mkdir -p robot_out && set -o pipefail
+          ./gradlew -Pshots classes gametestClasses 2>&1 | tail -n 150 | tee robot_out/compile.txt
+      - name: packages
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers libgl1-mesa-dri libglx-mesa0 libegl-mesa0 python3-pil > /dev/null
+      - name: one player
+        shell: bash
+        run: |
+          play(){ xvfb-run -a -s "-screen 0 1600x900x24 +extension GLX +render -noreset" ./gradlew -Pshots -Probot=solo "$@" runClientGameTest --console=plain; }
+          code=0
+          timeout 1200 bash -c "$(declare -f play); play -PshotsMode=robot_solo" > robot_out/solo.log 2>&1 || code=1
+          # второй запуск игры — сохранились ли настройки; заодно с Mod Menu
+          timeout 300 bash -c "$(declare -f play); play -Pmodmenu -PshotsMode=robot_restart" > robot_out/solo_restart.log 2>&1 || code=1
+          exit $code
+      - name: results
+        if: always()
+        run: python3 ci/robot/collect.py solo build/run/robot_solo
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: robot-probe
-          path: out
+          name: robot-solo
+          path: robot_out
+          if-no-files-found: ignore
+
+  duo:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[duo]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+          cache: 'gradle'
+      - name: together with PR 4
+        run: ./ci/robot/merge.sh
+      - name: compile
+        shell: bash
+        run: |
+          mkdir -p robot_out && set -o pipefail
+          ./gradlew -Pshots classes gametestClasses 2>&1 | tail -n 150 | tee robot_out/compile.txt
+      - name: packages
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers libgl1-mesa-dri libglx-mesa0 libegl-mesa0 python3-pil > /dev/null
+      - name: two players
+        shell: bash
+        env:
+          LOAD: ${{ (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[load]')) && '--load' || '' }}
+        run: |
+          set -o pipefail
+          timeout 2100 python3 -u ci/robot/duo.py $LOAD 2>&1 | tee robot_out/duo.txt
+      - name: results
+        if: always()
+        run: python3 ci/robot/collect.py duo build/run/robot_a build/run/robot_b
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: robot-duo
+          path: robot_out
           if-no-files-found: ignore
 
   # Снимки и журналы — обычным push в служебную ветку ci-shots, папка robot/<номер запуска>
   publish:
-    needs: [probe]
-    if: always() && !cancelled()
+    needs: [solo, duo]
+    if: always() && !cancelled() && (needs.solo.result != 'skipped' || needs.duo.result != 'skipped')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -65,7 +121,7 @@ jobs:
       - shell: bash
         run: |
           mkdir -p "robot/$GITHUB_RUN_NUMBER"
-          echo "$GITHUB_SHA probe=${{ needs.probe.result }}" > "robot/$GITHUB_RUN_NUMBER/status.txt"
+          echo "$GITHUB_SHA solo=${{ needs.solo.result }} duo=${{ needs.duo.result }}" > "robot/$GITHUB_RUN_NUMBER/status.txt"
           git add robot
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "robot run $GITHUB_RUN_NUMBER"
           for i in 1 2 3; do git push origin HEAD:ci-shots && exit 0; sleep 5; git -c user.name=ci -c user.email=ci@users.noreply.github.com pull --rebase origin ci-shots; done

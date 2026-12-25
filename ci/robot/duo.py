@@ -1,0 +1,526 @@
+#!/usr/bin/env python3
+"""Робот-игрок, сервер для друзей: настоящий отдельный сервер и два настоящих клиента (RobotA — хозяин с правами OP, RobotB — друг).
+
+Сценарии: концерт и опоздавший слушатель, тревога посреди концерта, вещи игрока, вышедшего из учебки, падение сервера (kill -9),
+а с ключом --load — ещё 10 минут под нагрузкой с замером TPS и памяти. Итог — robot_out/duo_checks.txt, строки CHECK имя OK|FAIL.
+"""
+import json
+import os
+import pathlib
+import re
+import signal
+import socket
+import subprocess
+import sys
+import time
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+OUT = ROOT / "robot_out"
+OUT.mkdir(exist_ok=True)
+LOAD = "--load" in sys.argv
+LOAD_SECONDS = 600
+VX, VZ = -457, -5                      # снежная деревня в мире bpla-shelters
+failed, total = [], 0
+servers = []
+
+
+def say(s):
+    print(time.strftime("[%H:%M:%S] ") + s, flush=True)
+
+
+def check(name, ok, details=""):
+    global total
+    total += 1
+    line = f"CHECK {name} {'OK' if ok else 'FAIL'} {details}"
+    if not ok:
+        failed.append(name)
+    say(line)
+    with open(OUT / "duo_checks.txt", "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+    return ok
+
+
+def part(name, body):
+    t = time.time()
+    say(f"=== {name}")
+    try:
+        body()
+    except Exception as e:                       # сорвавшийся сценарий — проваленная проверка, остальные идут дальше
+        import traceback
+        traceback.print_exc()
+        check(name, False, f"сценарий оборвался: {e!r}")
+    say(f"=== {name}: {time.time() - t:.0f} с")
+
+
+class Server:
+    def __init__(self):
+        servers.append(self)
+        self.path = OUT / f"server{len(servers)}.log"
+        self.file = open(self.path, "wb")
+        self.proc = subprocess.Popen(["./gradlew", "-ProbotServer", "runServer", "--console=plain"], cwd=ROOT, stdin=subprocess.PIPE,
+                                     stdout=self.file, stderr=subprocess.STDOUT)
+        if not self.wait(r"Done \(", 300):
+            raise RuntimeError("сервер не запустился, см. " + self.path.name)
+        self.pid = next(int(p.name) for p in pathlib.Path("/proc").iterdir() if p.name.isdigit() and self.is_game(p))
+
+    @staticmethod
+    def is_game(p):
+        try:
+            return os.readlink(p / "cwd") == str(ROOT / "run") and os.path.basename(os.readlink(p / "exe")).startswith("java")
+        except OSError:
+            return False
+
+    def text(self, since=0):
+        data = self.path.read_bytes()[since:].decode("utf-8", "replace")
+        return data
+
+    def mark(self):
+        return self.path.stat().st_size
+
+    def send(self, cmd):
+        self.proc.stdin.write((cmd + "\n").encode())
+        self.proc.stdin.flush()
+
+    def wait(self, rx, timeout, since=0):
+        end = time.time() + timeout
+        while time.time() < end:
+            m = re.search(rx, self.text(since))
+            if m:
+                return m
+            if self.proc.poll() is not None:
+                break
+            time.sleep(0.3)
+        return None
+
+    def ask(self, cmd, rx, timeout=8):
+        at = self.mark()
+        self.send(cmd)
+        return self.wait(rx, timeout, at)
+
+    def kill(self):
+        os.kill(self.pid, signal.SIGKILL)
+        self.proc.wait(60)
+        say("сервер убит (kill -9)")
+
+    def stop(self):
+        self.send("stop")
+        self.proc.wait(90)
+
+
+class Bot:
+    def __init__(self, who, port, display):
+        self.who, self.name = who, "Robot" + who.upper()
+        self.dir = ROOT / "build/run" / f"robot_{who}"
+        env = dict(os.environ, LP_NUM_THREADS="2")
+        self.log = OUT / f"client_{who}.log"
+        self.proc = subprocess.Popen(
+            ["nice", "-n", "5", "xvfb-run", "-n", str(display), "-s", "-screen 0 1600x900x24 +extension GLX +render -noreset", "./gradlew", "-Pshots",
+             "-PshotsMode=robot_client", f"-Probot={who}", f"-ProbotName={self.name}", f"-ProbotPort={port}", "runClientGameTest", "--console=plain"],
+            cwd=ROOT, stdout=open(self.log, "wb"), stderr=subprocess.STDOUT, env=env)
+        self.port = port
+
+    def ready(self):
+        end = time.time() + 240
+        while time.time() < end:
+            if self.proc.poll() is not None:
+                raise RuntimeError(f"клиент {self.name} закрылся")
+            if "[robot] READY" in self.log.read_text(encoding="utf-8", errors="replace"):
+                self.sock = socket.create_connection(("127.0.0.1", self.port))
+                self.io = self.sock.makefile("rw", encoding="utf-8", newline="\n")
+                return
+            time.sleep(1)
+        raise RuntimeError(f"клиент {self.name} не запустился")
+
+    def do(self, line, timeout=120):
+        self.sock.settimeout(timeout)
+        self.io.write(line + "\n")
+        self.io.flush()
+        r = self.io.readline().rstrip("\n")
+        if not r.startswith("OK"):
+            raise RuntimeError(f"{self.name}: {line} → {r}")
+        return r[3:]
+
+    def state(self):
+        return json.loads(self.do("state"))
+
+    def events(self, since, kind=None, part=""):
+        """Что пришло клиенту от сервера после момента since (секунды)."""
+        f, out = self.dir / "robot_events.tsv", []
+        if f.exists():
+            for line in f.read_text(encoding="utf-8").splitlines():
+                p = line.split("\t", 2)
+                if len(p) == 3 and int(p[0]) >= since * 1000 and (kind is None or p[1] == kind) and part in p[2]:
+                    out.append((int(p[0]) / 1000, p[1], p[2]))
+        return out
+
+    def hear(self, since, kind, part, timeout):
+        end = time.time() + timeout
+        while time.time() < end:
+            e = self.events(since, kind, part)
+            if e:
+                return e[0]
+            time.sleep(0.3)
+        return None
+
+    def until(self, test, timeout):
+        """Ждать, пока состояние игрока не станет нужным; возвращает последнее."""
+        end = time.time() + timeout
+        s = self.state()
+        while not test(s) and time.time() < end:
+            time.sleep(1)
+            s = self.state()
+        return s
+
+
+def sound(e):
+    """SOUND: название источник x y z громкость."""
+    p = e[2].split(" ")
+    return p[0], tuple(float(v) for v in p[2:5]), float(p[5])
+
+
+def near(a, b, r):
+    return sum((x - y) ** 2 for x, y in zip(a, b)) <= r * r
+
+
+def put(srv, name, x, z, yaw=180, pitch=5):
+    srv.send(f"execute positioned {x} 64 {z} positioned over motion_blocking_no_leaves run tp {name} ~ ~ ~ {yaw} {pitch}")
+
+
+# ---------------------------------------------------------------- подготовка
+os.chdir(ROOT)
+(ROOT / "run/config").mkdir(parents=True, exist_ok=True)
+(ROOT / "run/eula.txt").write_text("eula=true\n")
+(ROOT / "run/server.properties").write_text(
+    "online-mode=false\nlevel-name=world_robot\nlevel-seed=bpla-shelters\nspawn-protection=0\npause-when-empty-seconds=0\nmax-tick-time=-1\n"
+    "gamemode=creative\nview-distance=8\nsimulation-distance=8\nenforce-secure-profile=false\n")
+(ROOT / "run/config/bpla_threat.json").write_text(json.dumps({
+    "debug": True, "randomEnabled": False, "ballisticRandom": False, "tccEnabled": False, "concertRandomChancePerDay": 0,
+    "concertSongsMin": 2, "concertSongsMax": 2, "concertEncore": False, "villageSheltersEnabled": False, "villageShelterBigChance": 1}))
+
+srv = Server()
+A, B = Bot("a", 4101, 101), Bot("b", 4102, 102)
+A.ready()
+B.ready()
+ADDR = "127.0.0.1:25565"
+world = {}
+
+
+def two_players():
+    A.do("connect " + ADDR)
+    srv.send("op RobotA")
+    srv.send("time set 5000")
+    srv.send("weather clear")
+    srv.send("gamerule send_command_feedback false")
+    put(srv, "RobotA", VX, 19)
+    B.do("connect " + ADDR)
+    put(srv, "RobotB", VX + 1, 13, 0, 5)
+    time.sleep(8)
+    who = srv.ask("list", r"There are (\d+) of")
+    a, b = A.state(), B.state()
+    A.do("clear")
+    A.do("shot 08_two_players")
+    check("two_players", who and who.group(1) == "2" and a["near"].get("minecraft:player") == 2 and b["near"].get("minecraft:player") == 2,
+          f"на сервере {who and who.group(1)}; A видит игроков {a['near'].get('minecraft:player')}, B — {b['near'].get('minecraft:player')}")
+    at = srv.mark()
+    A.do("cmd bpla shelter village")
+    m = srv.wait(r"SHELTER_VILLAGE built=(-?\d+)", 30, at)
+    check("shelter_village_server", m and int(m.group(1)) >= 2, f"команда игрока на сервере построила укрытий {m and m.group(1)}")
+    at = srv.mark()
+    B.do("cmd bpla difficulty hard")                               # друг без прав
+    time.sleep(2)
+    check("friend_cannot_change", "DIFFICULTY SET" not in srv.text(at), "игрок без прав OP сложность не меняет")
+
+
+def concert():
+    """Опоздавший: зашёл на сервер посреди номера — музыки не слышит, видит, когда следующий, и слышит его сначала и от сцены."""
+    B.do("disconnect")
+    srv.send("tp RobotA ~ ~ ~")
+    put(srv, "RobotA", VX, 19)
+    time.sleep(2)
+    t0, at = time.time(), srv.mark()
+    A.do("cmd bpla concert stage")
+    st = srv.wait(r"on stage at (-?\d+), (-?\d+), (-?\d+)", 10, at)
+    stage = tuple(int(v) + 0.5 for v in st.groups())
+    n1 = srv.wait(r"number 1/2 starts: track (\d+) \((\d+) s", 40, at)
+    began = time.time()
+    a1 = A.hear(t0, "SOUND", "concert", 5)
+    check("concert_starts", n1 and a1 and near(sound(a1)[1], stage, 4), f"сцена {stage}, RobotA получил музыку {a1 and a1[2]}")
+    time.sleep(6)
+    B.do("connect " + ADDR)
+    tb = time.time()
+    put(srv, "RobotB", VX + 4, 21, 160, 5)
+    hint = B.hear(tb, "BAR", "♪", 12)
+    left = int(re.search(r"(\d+)", hint[2]).group(1)) if hint else -1
+    want = int(n1.group(2)) + 5.5 - (hint[0] - began if hint else 0)
+    check("late_hint", hint and abs(left - want) <= 3 and not B.events(tb, "SOUND", "concert"),
+          f"опоздавший видит «{hint and hint[2]}» (по часам осталось {want:.0f} с), обрывка музыки нет: {not B.events(tb, 'SOUND', 'concert')}")
+    A.do("look %f %f %f" % (stage[0], stage[1] + 1.4, stage[2]))
+    A.do("shot 06_concert")
+    B.do("look %f %f %f" % (stage[0], stage[1] + 1.4, stage[2]))
+    B.do("shot 06_concert_late")
+    at, t1 = srv.mark(), time.time()
+    srv.send("bpla concert next")
+    n2 = srv.wait(r"number 2/2 starts: track (\d+) .*music for (\d+) players", 20, at)
+    a2, b2 = A.hear(t1, "SOUND", "concert", 3), B.hear(t1, "SOUND", "concert", 3)
+    check("late_hears_next", n2 and n2.group(2) == "2" and a2 and b2 and sound(a2) == sound(b2) and near(sound(b2)[1], stage, 4) and abs(a2[0] - b2[0]) < 1
+          and ("track_" + n2.group(1)) in b2[2],
+          f"второй номер: музыка для {n2 and n2.group(2)} игроков; опоздавший получил {b2 and b2[2]}, хозяин {a2 and a2[2]}")
+    world["stage"] = stage
+    time.sleep(8)
+    A.do("shot 06_concert_second")
+
+
+def concert_shelter():
+    """Тревога посреди номера: музыка обрывается у обоих, дива уводит всех вниз, номер звучит в укрытии."""
+    t0, at = time.time(), srv.mark()
+    A.do("cmd bpla shelter drill 60")
+    go = srv.wait(r"moving to shelter (\w+) at (-?\d+), (-?\d+), (-?\d+), (\d+) spectators", 10, at)
+    if not go:
+        check("concert_to_shelter", False, "концерт не пошёл в укрытие")
+        return
+    down = tuple(int(v) + 0.5 for v in go.groups()[1:4])
+    stopped = [bool(b.hear(t0, "STOP", "concert", 5)) for b in (A, B)]
+    time.sleep(4)
+    A.do("shot 06_concert_alarm")
+    start = srv.wait(r"number 2/2 starts in shelter (\w+): track (\d+)", 60, at)
+    b = B.hear(t0, "SOUND", "concert", 5)
+    people = srv.wait(r"everyone is in the shelter after (\d+) s: (\d+) villagers inside", 2, at)
+    check("concert_to_shelter", all(stopped) and start and b and near(sound(b)[1], down, 4) and sound(b)[1][1] < world["stage"][1] - 4,
+          f"музыка оборвалась у обоих {stopped}; номер начат внизу ({go.group(1)}) в {down}, друг получил {b and b[2]}")
+    check("concert_audience", people and int(people.group(2)) >= 4, f"в укрытии зрителей-жителей {people and people.group(2)}")
+    time.sleep(5)
+    srv.send(f"execute positioned {down[0]} {down[1]} {down[2]} run tp RobotB @e[type=minecraft:villager,limit=1,sort=nearest,distance=2.5..9]")
+    time.sleep(2)
+    B.do("look %f %f %f" % (down[0], down[1] + 1.3, down[2]))
+    B.do("shot 06_concert_shelter")
+    lost = srv.mark()
+    srv.send("bpla concert next")
+    end = srv.wait(r"\[CONCERT\] finished: (\w+)", 120, lost)
+    time.sleep(2)
+    a = A.state()
+    check("concert_ends", end and end.group(1) == "bowed" and "bpla_threat:performer" not in a["near"], f"конец: {end and end.group(1)}, артистов не осталось")
+
+
+def alarm_two():
+    """Боевая тревога: оба получают сирену, надпись и подсказку про укрытие."""
+    t0 = time.time()
+    A.do("cmd bpla start small")
+    got = {b.name: [bool(b.hear(t0, "ESOUND", "alert.siren", 5)), bool(b.hear(t0, "TITLE", "УГРОЗА БПЛА", 3)), bool(b.hear(t0, "BAR", "крыт", 5))] for b in (A, B)}
+    time.sleep(1)
+    A.do("shot 08_alarm_two")
+    t1 = time.time()
+    srv.send("bpla stop")
+    clear = [bool(b.hear(t1, "ESOUND", "alert.clear", 5)) for b in (A, B)]
+    check("alarm_two", all(all(v) for v in got.values()) and all(clear), f"сирена, надпись, подсказка: {got}; отбой {clear}")
+
+
+DIAMONDS = 7
+
+
+def pack(mode):
+    srv.send("clear RobotB")
+    srv.send(f"gamemode {mode} RobotB")
+    srv.send(f"give RobotB minecraft:diamond {DIAMONDS}")
+    srv.send("item replace entity RobotB armor.chest with minecraft:diamond_chestplate")
+    time.sleep(1)
+
+
+def to_camp():
+    t0, at = time.time(), srv.mark()
+    put(srv, "RobotB", VX + 4, 21)
+    time.sleep(1)
+    srv.send("execute as RobotB at @s run bpla camp go")
+    srv.wait(r"player RobotB brought to camp", 40, at)
+    if not B.hear(t0, "CHAT", "камеру схову", 60):
+        raise RuntimeError("RobotB не доехал до учебки")
+    return B.state()
+
+
+def mine(s):
+    return s.get("items", {}).get("minecraft:diamond", 0), s.get("items", {}).get("minecraft:diamond_chestplate", 0)
+
+
+def home_with_items(s):
+    return s.get("dim") == "minecraft:overworld" and s.get("mode") == "survival" and mine(s) == (DIAMONDS, 1)
+
+
+def offline_strike():
+    """Ревью, находка 2: игрок вышел из игры в учебке, друзья играют дальше, по учебке бьют — вещи обязаны вернуться."""
+    pack("survival")
+    s = to_camp()
+    check("camp_locker", s["dim"] == "bpla_threat:training_camp" and mine(s) == (0, 0) and s["items"].get("minecraft:leather_chestplate") == 1,
+          f"в учебке: измерение {s['dim']}, при себе {s['items']}")
+    B.do("shot 07_camp_friend")
+    B.do("disconnect")
+    at = srv.mark()
+    srv.send("bpla camp strike")
+    time.sleep(1)
+    srv.send("tick sprint 1800")
+    hit = srv.wait(r"\[CAMP\] strike\b(?! alert)", 60, at)
+    time.sleep(6)
+    srv.wait(r"Sprint completed", 40, at)
+    B.do("connect " + ADDR)
+    s = B.until(lambda s: s.get("health", 1) <= 0 or home_with_items(s), 15)
+    if s.get("health", 1) <= 0:
+        B.do("shot 07_too_late")
+        B.do("respawn")
+    s = B.until(home_with_items, 20)
+    B.do("shot 07_items_back")
+    check("offline_items", hit and home_with_items(s), f"удар прошёл без игрока: {bool(hit)}; вернулся: измерение {s.get('dim')}, режим {s.get('mode')}, алмазы и кираса {mine(s)} (надо ({DIAMONDS}, 1))")
+
+
+def crash():
+    """Сервер убит без остановки: воронка с сундуком и сложность — после сохранения мира, вещи в шкафчике — сразу после выхода игрока."""
+    global srv
+    A.do("cmd bpla difficulty hard")
+    x, z = VX + 14, 30
+    srv.send(f"execute positioned {x} 64 {z} positioned over motion_blocking_no_leaves run setblock ~ ~ ~ minecraft:chest")
+    srv.send(f"execute positioned {x} 64 {z} positioned over motion_blocking_no_leaves positioned ~ ~-1 ~ run item replace block ~ ~ ~ container.0 with minecraft:emerald 11")
+    y = srv.ask(f"execute positioned {x} 64 {z} positioned over motion_blocking_no_leaves run summon minecraft:marker ~ ~-1 ~ {{Tags:[\"robot\"]}}", r"Summoned|summoned", 3)
+    pos = srv.ask("data get entity @e[type=minecraft:marker,tag=robot,limit=1] Pos", r"\[(-?[\d.]+)d, (-?[\d.]+)d, (-?[\d.]+)d\]")
+    cx, cy, cz = (int(float(v) // 1) for v in pos.groups())
+    chest = f"{cx} {cy} {cz}"
+    full = srv.ask(f"execute if items block {chest} container.0 minecraft:emerald", r"Test passed", 4)
+    srv.send(f"execute positioned {cx} {cy} {cz} run bpla missile")
+    time.sleep(7)
+    gone = srv.ask(f"execute unless block {chest} minecraft:chest", r"Test passed", 4)
+    A.do("look %d %d %d" % (cx, cy, cz))
+    A.do("shot 07_crater")
+    srv.ask("save-all flush", r"Saved the game", 60)
+    pack("survival")
+    to_camp()
+    B.do("disconnect")                                            # вышел — и сразу после этого сервер упал, мир с тех пор не сохранялся
+    time.sleep(2)
+    srv.kill()
+    dropped = A.until(lambda s: not s["online"], 40)
+    A.do("shot 07_server_down")
+    A.do("disconnect")
+    srv = Server()
+    hard = srv.ask("bpla difficulty", r"DIFFICULTY (\w+) ")
+    check("crash_difficulty", hard and hard.group(1) == "hard", f"сложность после падения сервера: {hard and hard.group(1)}")
+    A.do("connect " + ADDR)
+    put(srv, "RobotA", VX, 19)
+    back = None
+    end = time.time() + 60
+    while not back and time.time() < end:
+        back = srv.ask(f"execute if items block {chest} container.0 minecraft:emerald", r"Test passed", 2)
+    A.do("look %d %d %d" % (cx, cy, cz))
+    A.do("shot 07_after_crash")
+    check("crash_crater", full and gone and back, f"сундук был {bool(full)}, взорван {bool(gone)}, после падения сервера вернулся с вещами {bool(back)}; A увидел обрыв связи: {not dropped['online']}")
+    B.do("connect " + ADDR)
+    time.sleep(3)
+    s = B.state()
+    session = srv.ask("bpla camp status", r"игроков (\d+)")
+    srv.send("bpla camp strike")
+    time.sleep(1)
+    srv.send("tick sprint 1800")
+    s2 = B.until(lambda s: s.get("health", 1) <= 0 or home_with_items(s), 50)
+    if s2.get("health", 1) <= 0:
+        B.do("respawn")
+    s2 = B.until(home_with_items, 15)
+    check("crash_locker", home_with_items(s2), f"после падения: измерение {s.get('dim')}, мод помнит пленников {session and session.group(1)}; "
+          f"в итоге измерение {s2.get('dim')}, режим {s2.get('mode')}, алмазы и кираса {mine(s2)} (надо ({DIAMONDS}, 1))")
+
+
+def java(*a):
+    return subprocess.run(["jcmd", str(srv.pid), *a], capture_output=True, text=True, timeout=120).stdout
+
+
+def heap():
+    java("GC.run")
+    time.sleep(2)
+    t = java("GC.heap_info")
+    m = re.search(r"used (\d+)K", t)
+    return int(m.group(1)) // 1024 if m else -1
+
+
+def rss():
+    return int(re.search(r"VmRSS:\s+(\d+)", pathlib.Path(f"/proc/{srv.pid}/status").read_text()).group(1)) // 1024
+
+
+def load():
+    """10 минут: два игрока в деревне, «тяжело», рой за роем, баллистика, облава, концерты."""
+    srv.send("bpla difficulty hard")
+    srv.send("gamemode creative @a")
+    srv.send("kill @e[type=minecraft:marker,tag=robot]")
+    put(srv, "RobotA", VX, 19)
+    put(srv, "RobotB", VX + 20, -15)
+    time.sleep(5)
+    base = heap()
+    rows, t0 = [], time.time()
+    g0 = A.state()["time"]
+    big = 0
+    nxt = {"big": 0, "ballistic": 45, "raid": 150, "concert": 20, "perf": 30}
+    shot = False
+    while time.time() - t0 < LOAD_SECONDS:
+        t = time.time() - t0
+        if t >= nxt["big"]:
+            srv.send("bpla start big")
+            nxt["big"] = t + 75
+            big += 1
+        if t >= nxt["ballistic"]:
+            srv.send(f"execute positioned {VX} 64 40 run bpla ballistic 7")
+            nxt["ballistic"] = t + 90
+        if t >= nxt["raid"]:
+            srv.send(f"execute positioned {VX} 64 {VZ} run bpla tcc raid")
+            nxt["raid"] = t + 200
+        if t >= nxt["concert"]:
+            srv.send(f"execute positioned {VX} 64 12 positioned over motion_blocking_no_leaves run bpla concert stage")
+            nxt["concert"] = t + 60
+        if t >= nxt["perf"]:
+            m = srv.ask(f"bpla perf load_{int(t)}", r"PERF load_\d+ ticks=\d+ mspt_avg=([\d.]+) p95=([\d.]+) max=([\d.]+) .*entities=(\d+) tcc=(\d+) protesters=\d+ drones=(\d+)")
+            if m:
+                rows.append([int(t), *map(float, m.groups()), rss()])
+                say("нагрузка %d с: %.1f мс на такт, p95 %.1f, max %.1f; существ %d, ТЦК %d, дронов %d; память %d МБ" % tuple(rows[-1]))
+            nxt["perf"] = t + 30
+        if not shot and t > 105:
+            A.do("shot 09_load")
+            shot = True
+        time.sleep(1)
+    dt = time.time() - t0
+    g1 = A.state()["time"]
+    tps = (g1 - g0) / dt
+    srv.send("bpla stop")
+    srv.send("bpla concert stop")
+    srv.send("bpla tcc stop")
+    time.sleep(10)
+    after = heap()
+    alive = A.state()["online"] and B.state()["online"]
+    mspt = sum(r[1] for r in rows) / max(1, len(rows))
+    p95 = max(r[2] for r in rows)
+    worst = max(r[3] for r in rows)
+    (OUT / "load.json").write_text(json.dumps({"rows": rows, "tps": tps, "heap_mb": [base, after]}))
+    check("load_tps", tps >= 19 and mspt < 40 and alive, f"{dt / 60:.0f} мин, больших налётов {big}: TPS {tps:.1f} из 20, такт в среднем {mspt:.1f} мс (предел 50), худшие p95 {p95:.0f} и пик {worst:.0f} мс; "
+          f"дронов разом до {int(max(r[6] for r in rows))}, оба игрока на месте {alive}")
+    check("load_memory", 0 < after < base + 200, f"занято после сборки мусора: {base} → {after} МБ; процесс {rows[0][7]} → {rows[-1][7]} МБ")
+
+
+try:
+    part("two_players", two_players)
+    part("concert", concert)
+    part("concert_shelter", concert_shelter)
+    part("alarm_two", alarm_two)
+    part("offline_strike", offline_strike)
+    part("crash", crash)
+    if LOAD:
+        part("load", load)
+    keys = [b.do("keys") for b in (A, B)]
+    check("translated_server", keys == ["[]", "[]"], f"надписи без перевода: {keys}")
+finally:
+    for b in (A, B):
+        try:
+            b.do("disconnect")
+            b.do("quit")
+        except Exception as e:
+            say(f"{b.name}: {e}")
+    try:
+        srv.stop()
+    except Exception as e:
+        say(f"сервер: {e}")
+    for b in (A, B):
+        try:
+            b.proc.wait(60)
+        except Exception:
+            b.proc.kill()
+say(f"ИТОГ: проверок {total}, провалено {len(failed)} {failed}")
+sys.exit(1 if failed else 0)
