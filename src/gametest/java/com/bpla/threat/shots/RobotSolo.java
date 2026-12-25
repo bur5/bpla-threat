@@ -90,12 +90,12 @@ final class RobotSolo {
             TestServerContext server = sp.getServer();
             Robot.listen(ctx);
             server.runCommand("gamemode creative @a");
-            server.runCommand("time set midnight");                         // ночью атака не ждёт темноты
+            server.runCommand("time set noon");
             server.runCommand("tick rate 100");
             server.runOnServer(s -> {
                 BplaConfig c = BplaConfig.get();
                 c.ballisticRandom = c.tccEnabled = c.concertEnabled = false;
-                c.falseAlarmChance = 0;
+                c.falseAlarmChance = c.nightPreference = 0;                 // атаки настоящие и не ждут ночи
                 c.warningSeconds = 3;
                 c.alertMinSeconds = 5;
             });
@@ -206,7 +206,7 @@ final class RobotSolo {
                     ServerPlayer p = s.getPlayerList().getPlayers().get(0);
                     Vec3 best = null;
                     for (Entity e : s.overworld().getEntities(ModEntities.DRONE, Entity::isAlive))
-                        if (e.distanceTo(p) < 45 && (best == null || e.position().distanceTo(p.position()) < best.distanceTo(p.position()))) best = e.position();
+                        if (e.distanceTo(p) < 26 && (best == null || e.position().distanceTo(p.position()) < best.distanceTo(p.position()))) best = e.position();
                     return best;
                 });
                 if (at != null) {
@@ -415,6 +415,7 @@ final class RobotSolo {
 
         // --- удары: три настоящие ракеты с неба (над залом, в крышу входа, прямо в проём) и двенадцать взрывов вплотную
         Robot.camera(ctx, sp, plan(big, -14, 9, -16), gate);
+        java.util.Map<Long, net.minecraft.world.level.block.state.BlockState> was = server.computeOnServer(s -> snapshot(s.overworld(), big));
         float[] hp = server.computeOnServer(s -> health(s));
         BlockPos hall = big.world(big.blueprint().slots[0]);
         double[][] at = {{hall.getX() + 0.5, hall.getZ() + 0.5}, {gate.x, gate.z}, {big.landing.getX() + 0.5, big.landing.getZ() + 0.5}};
@@ -443,8 +444,38 @@ final class RobotSolo {
         ctx.waitTicks(20);
         int left = server.computeOnServer(s -> Restore.pendingBlocks());
         Robot.render(ctx, sp);
+        Robot.clearChat(ctx);
         Robot.shot(ctx, "04_restored");
-        Robot.check("craters_restored", left == 0, "блоков ещё ждут восстановления " + left);
+        String diff = server.computeOnServer(s -> differences(s.overworld(), was));
+        Robot.check("craters_restored", left == 0 && diff.startsWith("0 "), "ждут восстановления " + left + "; не вернулось блоков " + diff + " из " + was.size() + " вокруг укрытия");
+    }
+
+    /** Твёрдые блоки в 24 клетках вокруг входа. Вода, снег и растения не в счёт: они и без взрывов растут, тают и текут. */
+    private static java.util.Map<Long, net.minecraft.world.level.block.state.BlockState> snapshot(ServerLevel l, Shelter s) {
+        java.util.Map<Long, net.minecraft.world.level.block.state.BlockState> m = new java.util.HashMap<>();
+        for (BlockPos p : BlockPos.betweenClosed(s.entrance.offset(-24, -20, -24), s.entrance.offset(24, 16, 24))) {
+            var st = l.getBlockState(p);
+            if (!st.isAir() && st.getFluidState().isEmpty() && !st.getCollisionShape(l, p).isEmpty()) m.put(p.asLong(), st);
+        }
+        return m;
+    }
+
+    private static String differences(ServerLevel l, java.util.Map<Long, net.minecraft.world.level.block.state.BlockState> was) {
+        int n = 0;
+        java.util.Map<String, Integer> what = new java.util.TreeMap<>();
+        for (var e : was.entrySet()) {
+            var now = l.getBlockState(BlockPos.of(e.getKey()));
+            if (now.getBlock() == e.getValue().getBlock()) continue;
+            String a = name(e.getValue()), b = name(now);
+            if (a.equals("dirt") && b.equals("grass_block") || a.equals("grass_block") && b.equals("dirt") || a.equals("farmland") || a.equals("ice") || a.equals("snow")) continue;
+            n++;
+            what.merge(a + "→" + b, 1, Integer::sum);
+        }
+        return n + " " + what;
+    }
+
+    private static String name(net.minecraft.world.level.block.state.BlockState s) {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
     }
 
     private static float[] health(MinecraftServer s) {
@@ -462,11 +493,13 @@ final class RobotSolo {
         TestServerContext server = sp.getServer();
         int before = inside(server)[0], drones = server.computeOnServer(s -> BplaStats.global().drones);
         long t0 = System.currentTimeMillis(), tick0 = server.computeOnServer(s -> (long) s.getTickCount());
-        server.runCommand(String.format("tp @a %d %d %d", VILLAGE.getX(), VILLAGE.getY() + 10, VILLAGE.getZ()));
-        ctx.waitTicks(5);
+        Shelter big = big(server);
+        Robot.camera(ctx, sp, plan(big, -4, 5, -6), Vec3.atBottomCenterOf(big.entrance));
+        Robot.clearChat(ctx);
         Robot.command(ctx, "bpla shelter drill 60");
-        ctx.waitTicks(10);
+        ctx.waitTicks(45);
         boolean said = Robot.heard(t0, "CHAT", "Учебная тревога на 60 сек.");
+        Robot.shot(ctx, "05_drill");
         int[] down = waitInside(ctx, server, true, 1050);
         boolean alert = server.computeOnServer(s -> ShelterManager.anyAlert());
         while (server.computeOnServer(s -> (long) s.getTickCount()) < tick0 + 60 * 20 + 40) ctx.waitTicks(10);

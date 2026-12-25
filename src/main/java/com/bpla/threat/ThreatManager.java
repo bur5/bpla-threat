@@ -76,6 +76,13 @@ public class ThreatManager {
         ticksLeft = 0;
         if (bossBar != null) bossBar.removeAllPlayers();
         bossBar = null;
+        // атака закрытого мира не должна продолжиться в следующем (одиночная игра)
+        bigAlertsLeft = 0;
+        bigNextAlertTick = -1;
+        smallWaiting = bigWaiting = false;
+        cooldownTicks = 0;
+        spawnQueue.clear();
+        diedDuringAlert.clear();
     }
 
     // ================= Направления =================
@@ -448,12 +455,13 @@ public class ThreatManager {
         double dist = r.nextDouble(cfg.raidSpawnDistanceMin, Math.max(cfg.raidSpawnDistanceMin + 1, cfg.raidSpawnDistanceMax));
         double x = p.getX() + Math.cos(angle) * dist, z = p.getZ() + Math.sin(angle) * dist;
         BlockPos bp = BlockPos.containing(x, p.getY(), z);
-        if (!level.isLoaded(bp)) {
+        // мало «загружен»: за дальностью симуляции существа стоят на месте — дрон повис бы в небе и держал тревогу до конца её срока
+        if (!level.isPositionEntityTicking(bp)) {
             dist = 48;
             x = p.getX() + Math.cos(angle) * dist;
             z = p.getZ() + Math.sin(angle) * dist;
             bp = BlockPos.containing(x, p.getY(), z);
-            if (!level.isLoaded(bp)) return;
+            if (!level.isPositionEntityTicking(bp)) return;
         }
         double y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, bp.getX(), bp.getZ()) + cfg.cruiseHeight;
         DroneEntity d = new DroneEntity(ModEntities.DRONE, level);

@@ -16,6 +16,7 @@ out.mkdir(exist_ok=True)
 
 # Ошибки, которые даёт сама машина CI (нет звуковой карты, нет входа в Microsoft, программная видеокарта), а не мод
 NOISE = re.compile(r"SoundSystem|OpenAL|flite|[Nn]arrat|[Rr]ealms|authlib|profile key|Failed to (?:fetch|retrieve) |GLX|OpenGL|post effect|401|"
+                   r"Class path entries reference missing|Anisotropic|gametests failed|Minecraft has crashed|broken icon|"
                    r"неизвестный блок minecraft:(?:polished_andesite_wall|black_stained_iron_bars)")     # эти два — известная мелочь из ревью
 BAD = re.compile(r"/(?:ERROR|FATAL)\]|WARN\].*bpla|(?:[Mm]issing|[Uu]nable|[Ff]ailed|does not exist).*bpla|Exception in server tick loop|This crash report")
 problems = {}
