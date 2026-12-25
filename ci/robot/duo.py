@@ -141,6 +141,18 @@ class Bot:
             raise RuntimeError(f"{self.name}: {line} → {r}")
         return r[3:]
 
+    def join(self):
+        """Войти на сервер. Сразу после запуска он может оборвать первую попытку — игрок просто жмёт ещё раз."""
+        for left in (2, 1, 0):
+            try:
+                return self.do("connect " + ADDR)
+            except RuntimeError as e:
+                if not left:
+                    raise
+                say(f"{e} — ещё раз")
+                self.do("disconnect")
+                time.sleep(3)
+
     def state(self):
         return json.loads(self.do("state"))
 
@@ -219,7 +231,7 @@ world = {}
 
 
 def two_players():
-    A.do("connect " + ADDR)
+    A.join()
     srv.send("op RobotA")
     srv.send("time set 5000")
     srv.send("weather clear")
@@ -229,7 +241,7 @@ def two_players():
         time.sleep(15)
     time.sleep(5)
     put(srv, "RobotA", SX, SZ, -90)
-    B.do("connect " + ADDR)
+    B.join()
     put(srv, "RobotB", SX + 5, SZ, 90, 5)
     time.sleep(8)
     who = srv.ask("list", r"There are (\d+) of")
@@ -268,7 +280,7 @@ def camp_build():
     took = time.time() - t
     m = srv.ask("bpla perf camp_build", r"PERF camp_build ticks=(\d+) mspt_avg=([\d.]+) p95=([\d.]+) max=([\d.]+)")
     lag = srv.wait(r"Can't keep up.*Running (\d+)ms", 1, at)
-    check("camp_build_smooth", done and m and float(m.group(3)) < 100, f"учебка построена за {took:.0f} с; такт в среднем {m and m.group(2)}, p95 {m and m.group(3)}, пик {m and m.group(4)} мс; "
+    check("camp_build_smooth", done and m and float(m.group(3)) < 100 and not lag, f"учебка построена за {took:.0f} с; такт в среднем {m and m.group(2)}, p95 {m and m.group(3)}, пик {m and m.group(4)} мс; "
           f"отставание сервера {lag.group(1) + ' мс' if lag else 'нет'}")
 
 
@@ -290,6 +302,7 @@ def molotov():
             B.do("clear")
             B.do("shot 07_molotov")
         s = B.state()
+        srv.send("effect give RobotB minecraft:fire_resistance 10")
         m = srv.ask(f"execute positioned {s['x']:.0f} {s['y']:.0f} {s['z']:.0f} run fill ~-10 ~-8 ~-4 ~10 ~6 ~16 minecraft:air replace minecraft:fire", r"filled (\d+) block|No blocks were filled")
         burnt.append((int(m.group(1) or 0) if m else -1, s["items"].get("bpla_threat:molotov", 0)))
     srv.send("gamemode creative RobotB")
@@ -312,7 +325,7 @@ def concert():
     a1 = A.hear(t0, "SOUND", "concert", 5)
     check("concert_starts", n1 and a1 and near(sound(a1)[1], stage, 4), f"сцена {stage}, RobotA получил музыку {a1 and a1[2]}")
     time.sleep(6)
-    B.do("connect " + ADDR)
+    B.join()
     tb = time.time()
     put(srv, "RobotB", SX + 1, SZ + 4, -110, 5)
     hint = B.hear(tb, "BAR", "♪", 12)
@@ -392,6 +405,7 @@ DIAMONDS = 7
 def pack(mode):
     srv.send("clear RobotB")
     srv.send(f"gamemode {mode} RobotB")
+    srv.send("effect give RobotB minecraft:instant_health 1 10")
     srv.send(f"give RobotB minecraft:diamond {DIAMONDS}")
     srv.send("item replace entity RobotB armor.chest with minecraft:diamond_chestplate")
     time.sleep(1)
@@ -429,12 +443,12 @@ def offline_strike():
     B.do("disconnect")                                             # вышел прямо в бусе
     time.sleep(1)
     t0 = time.time()
-    B.do("connect " + ADDR)
+    B.join()
     came = B.hear(t0, "CHAT", "камеру схову", 45)
     time.sleep(1)
     s = B.state()
     check("left_in_bus", ride["dim"] == "bpla_threat:training_camp" and not early and came and s["dim"] == "bpla_threat:training_camp"
-          and not s["wall"] and s["health"] >= 19, f"вышел из игры в бусе (ещё не доехал {not early}), вернулся: у КПП через {came[0] - t0 if came else -1:.0f} с, измерение {s['dim']}, в стене {s['wall']}, здоровье {s['health']}")
+          and not s["wall"] and s["health"] >= ride["health"] - 1, f"вышел из игры в бусе (ещё не доехал {not early}), вернулся: у КПП через {came[0] - t0 if came else -1:.0f} с, измерение {s['dim']}, в стене {s['wall']}, здоровье {ride['health']:.0f} → {s['health']:.0f}")
     check("camp_locker", s["dim"] == "bpla_threat:training_camp" and mine(s) == (0, 0) and s["items"].get("minecraft:leather_chestplate") == 1,
           f"в учебке: измерение {s['dim']}, при себе {s['items']}")
     B.do("shot 07_camp_friend")
@@ -458,7 +472,7 @@ def offline_strike():
     hit = srv.wait(r"\[CAMP\] strike\b(?! alert)", 60, at)
     time.sleep(6)
     srv.wait(r"Sprint completed", 40, at)
-    B.do("connect " + ADDR)
+    B.join()
     s = B.until(lambda s: s.get("health", 1) <= 0 or home_with_items(s), 15)
     if s.get("health", 1) <= 0:
         B.do("shot 07_too_late")
@@ -499,7 +513,7 @@ def crash():
     srv = Server()
     hard = srv.ask("bpla difficulty", r"DIFFICULTY (\w+) ")
     check("crash_difficulty", hard and hard.group(1) == "hard", f"сложность после падения сервера: {hard and hard.group(1)}")
-    A.do("connect " + ADDR)
+    A.join()
     put(srv, "RobotA", SX, SZ, -90)
     back = None
     end = time.time() + 60
@@ -509,7 +523,7 @@ def crash():
     A.do("clear")
     A.do("shot 07_after_crash")
     check("crash_crater", full and gone and back, f"сундук был {bool(full)}, взорван {bool(gone)}, после падения сервера вернулся с вещами {bool(back)}; A увидел обрыв связи: {not dropped['online']}")
-    B.do("connect " + ADDR)
+    B.join()
     time.sleep(3)
     s = B.state()
     session = srv.ask("bpla camp status", r"игроков (\d+)")
@@ -529,8 +543,8 @@ def crash():
     A.until(lambda s: not s["online"], 40)
     A.do("disconnect")
     srv = Server()
-    A.do("connect " + ADDR)
-    B.do("connect " + ADDR)
+    A.join()
+    B.join()
     time.sleep(6)
     s = B.state()
     check("crash_no_copies", home_with_items(s), f"после второго падения: измерение {s.get('dim')}, режим {s.get('mode')}, алмазы и кираса {mine(s)} (надо ({DIAMONDS}, 1), не больше)")

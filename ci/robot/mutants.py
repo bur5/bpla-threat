@@ -36,6 +36,7 @@ MUTANTS = {
     "duo": [
         ("кнопка сложности на чужом сервере ничего не отправляет", C + "ConfigScreen.java",
          "if (minecraft.player != null) minecraft.player.connection.sendCommand(\"bpla difficulty \" + d.id);", "", ["settings_button_server"]),
+        ("учебка строится большими кусками (ошибка, найденная роботом)", M + "tcc/CampWorld.java", "step(server, 1);", "step(server, 6);", ["camp_build_smooth"]),
         ("Молотов жжёт и защищённый спавн (ошибка до ревью)", M + "item/MolotovEntity.java",
          "if (!mayBuild || thrower != null && !level.mayInteract(thrower, fp)) continue;", "", ["molotov_spawn"]),
         ("музыка только у первого номера", M + "concert/Concert.java",

@@ -205,8 +205,15 @@ public final class CampWorld {
         while (building) step(server, 64);
     }
 
+    /** Сколько времени такта можно тратить на постройку: по 6 чанков за такт первая облава в мире на 9 секунд роняла сервер до 7 тактов в секунду. */
+    private static final long BUDGET_NANOS = 15_000_000L;
+
     public static void tick(MinecraftServer server) {
-        if (building) step(server, 6);
+        long end = System.nanoTime() + BUDGET_NANOS;
+        while (building) {
+            step(server, 1);
+            if (System.nanoTime() >= end) return;                      // остальное — в следующих тактах
+        }
     }
 
     private static void step(MinecraftServer server, int chunks) {
@@ -216,7 +223,7 @@ public final class CampWorld {
             return;
         }
         MaidanData m = data();
-        RandomSource rnd = RandomSource.create(1991L);
+        RandomSource rnd = RandomSource.create(1991L + done);         // у каждой порции своё начало, иначе в сундуках повторялась бы добыча
         for (int k = 0; k < chunks && done < queue.size(); k++, done++) {
             long[] c = queue.get(done);
             int cx = (int) c[0], cz = (int) c[1];
