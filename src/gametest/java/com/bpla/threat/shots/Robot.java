@@ -6,7 +6,6 @@ import io.netty.channel.ChannelInboundHandlerAdapter;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
@@ -150,7 +149,7 @@ final class Robot {
     // ---------------------------------------------------------------- уши
 
     /** Слушать пакеты от сервера. Вызывать после каждого входа в мир. */
-    static void listen(ClientGameTestContext ctx) {
+    static void listen(ClientGameTestContext ctx) throws ReflectiveOperationException {
         ctx.runOnClient(c -> {
             Connection con = c.getConnection().getConnection();
             Field f = Connection.class.getDeclaredField("channel");
@@ -207,9 +206,5 @@ final class Robot {
         for (Heard h : HEARD)
             if ((h.kind.equals("CHAT") || h.kind.equals("TITLE") || h.kind.equals("BAR")) && h.text.matches(".*\\bbpla\\.[a-z_]+\\.[a-z0-9_.]+.*") && !out.contains(h.text)) out.add(h.text);
         return out;
-    }
-
-    static Minecraft mc() {
-        return Minecraft.getInstance();
     }
 }

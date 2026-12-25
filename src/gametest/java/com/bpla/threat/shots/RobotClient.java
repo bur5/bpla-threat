@@ -112,7 +112,7 @@ final class RobotClient {
         return "";
     }
 
-    private static String connect(ClientGameTestContext ctx, String address) {
+    private static String connect(ClientGameTestContext ctx, String address) throws Exception {
         ctx.runOnClient(c -> ConnectScreen.startConnecting(c.gui.screen(), c, ServerAddress.parseString(address),
                 new ServerData("robot", address, ServerData.Type.OTHER), false, null));
         long end = System.nanoTime() + 90_000_000_000L;
