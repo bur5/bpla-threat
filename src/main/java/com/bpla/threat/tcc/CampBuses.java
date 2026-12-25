@@ -353,5 +353,6 @@ public final class CampBuses {
         BUSES.clear();
         GATE_SAVE.clear();
         gatesCloseAt = -1;
+        lastDeparture = -1;                                           // время нового мира может быть меньше — бусы никогда бы не выехали
     }
 }

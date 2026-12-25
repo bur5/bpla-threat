@@ -149,6 +149,8 @@ jobs:
           echo "${GITHUB_SHA}" > /tmp/shots/status.txt
           cd /tmp/shots
           git init -q -b ci-shots
+          # ветка создаётся заново, но в ней же лежат снимки и журналы робота-игрока (robot.yml) — папку robot/ переносим, а не стираем
+          git fetch -q --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-shots && git checkout -q FETCH_HEAD -- robot || true
           git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "shots ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-shots

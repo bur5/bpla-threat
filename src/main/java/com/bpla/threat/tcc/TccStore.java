@@ -229,6 +229,7 @@ public final class TccStore {
 
     /** Остановка сервера: данные уже записаны вместе с миром — очищаем память. */
     public static void clear() {
+        CampWorld.clear();
         TAKEN.clear();
         COOLDOWN.clear();
         lastSnapshot = null;

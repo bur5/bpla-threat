@@ -181,10 +181,15 @@ final class RobotSolo {
             // мир закрываем посреди большой атаки: сирена воет, следующие тревоги этой ночи уже назначены, часть дронов ещё не вылетела
             attack(ctx, server, true, 80, null);
             server.runOnServer(s -> BplaStats.global().nextBigAttack = s.overworld().getGameTime());
-            ctx.waitTicks(120);
-            Robot.say("закрываю мир посреди атаки: фаза " + ThreatManager.phase());
+            ctx.waitTicks(100);
+            server.runCommand("bpla camp build");                           // и посреди стройки учебки
+            ctx.waitTicks(20);
+            wasBuilding = CampWorld.isBuilding();
+            Robot.say("закрываю мир посреди атаки и стройки: фаза " + ThreatManager.phase() + ", учебка строится " + wasBuilding);
         }
     }
+
+    private static boolean wasBuilding;
 
     /** Дроны, которые появились, но так и не сдвинулись: мир вокруг них стоит на паузе (край прогрузки). */
     private static int frozen;
@@ -245,6 +250,8 @@ final class RobotSolo {
         if ((boolean) secret(ThreatManager.class, "bigWaiting") || (boolean) secret(ThreatManager.class, "smallWaiting")) left += " атака ждёт ночи";
         if (!((Collection<?>) secret(ThreatManager.class, "spawnQueue")).isEmpty()) left += " дроны ждут вылета";
         Robot.check("world_leftovers", left.isEmpty(), left.isEmpty() ? "после выхода из мира атака забыта" : "после выхода из мира осталось:" + left);
+        Robot.check("camp_leftovers", wasBuilding && !CampWorld.isBuilding(), "мир закрыт посреди стройки учебки " + wasBuilding
+                + "; стройка продолжится в следующем мире " + CampWorld.isBuilding());
     }
 
     // ================================================================ экран настроек
@@ -278,12 +285,14 @@ final class RobotSolo {
         ctx.clickScreenButton("bpla.config.save");
         ctx.waitTicks(5);
         Robot.idle(ctx);
-        JsonObject file = JsonParser.parseString(Files.readString(FabricLoader.getInstance().getConfigDir().resolve("bpla_threat.json"))).getAsJsonObject();
+        java.nio.file.Path path = FabricLoader.getInstance().getConfigDir().resolve("bpla_threat.json");
+        boolean written = Files.exists(path);                               // файла нет — настройки не сохранились, это и есть ответ проверки
+        JsonObject file = written ? JsonParser.parseString(Files.readString(path)).getAsJsonObject() : new JsonObject();
+        String inFile = file.get("tccQuotaMin") + ", " + file.get("concertEncore") + ", " + file.get("bigAttackDaysMin");
         BplaConfig now = BplaConfig.get();
-        boolean ok = now.tccQuotaMin == 5 && !now.concertEncore && now.bigAttackDaysMin == 5
-                && file.get("tccQuotaMin").getAsInt() == 5 && !file.get("concertEncore").getAsBoolean() && file.get("bigAttackDaysMin").getAsDouble() == 5;
-        Robot.check("settings_saved", ok, "в игре: квота " + now.tccQuotaMin + ", бис " + now.concertEncore + ", большая атака от " + now.bigAttackDaysMin
-                + " дн.; в файле: " + file.get("tccQuotaMin") + ", " + file.get("concertEncore") + ", " + file.get("bigAttackDaysMin"));
+        Robot.check("settings_saved", now.tccQuotaMin == 5 && !now.concertEncore && now.bigAttackDaysMin == 5 && inFile.equals("5, false, 5.0"),
+                "в игре: квота " + now.tccQuotaMin + ", бис " + now.concertEncore + ", большая атака от " + now.bigAttackDaysMin
+                        + " дн.; в файле: " + (written ? inFile : "файла настроек нет"));
         ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
     }
 

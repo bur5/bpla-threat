@@ -13,6 +13,12 @@
 - Camp uniform no longer replaces your own armour when `keepInventory` is on.
 - Molotov cocktails respect spawn protection and adventure mode.
 - Camp gates close again after a server restart.
+- Belongings stored in the training camp survive a server crash right after the player logs out.
+- Players who come back after the camp strike always share the same fate; it used to depend on how fast their computer loaded the world.
+- Raid drones no longer hang motionless at the edge of the simulated area and keep the alert running.
+- Building the training camp during the first draft raid no longer slows the server down.
+- An attack or a half-built training camp from a closed single-player world no longer continues in the next one.
+- Missile names in the launch message follow each player's language.
 
 ### Changed
 - English translation is complete (draft raids, training camp, concerts).

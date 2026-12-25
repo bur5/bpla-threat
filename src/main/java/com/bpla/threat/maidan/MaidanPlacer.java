@@ -49,6 +49,7 @@ public final class MaidanPlacer {
 
     /** Шаблон (tx, tz) → смещение в мире. */
     public static int[] toWorld(int tx, int tz, Rotation r) {
+        if (r == Rotation.NONE) return new int[]{tx, tz};     // учебка стоит без поворота: ради неё большой шаблон посреди игры не загружаем
         MaidanData m = MaidanData.get();
         return switch (r) {
             case NONE -> new int[]{tx, tz};
@@ -60,6 +61,7 @@ public final class MaidanPlacer {
 
     /** Смещение в мире → шаблон (tx, tz). */
     private static int[] toTemplate(int lx, int lz, Rotation r) {
+        if (r == Rotation.NONE) return new int[]{lx, lz};
         MaidanData m = MaidanData.get();
         return switch (r) {
             case NONE -> new int[]{lx, lz};

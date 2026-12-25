@@ -220,7 +220,8 @@ os.chdir(ROOT)
     "white-list=false\nenforce-whitelist=false\ngamemode=creative\nview-distance=8\nsimulation-distance=8\nenforce-secure-profile=false\n")
 (ROOT / "run/config/bpla_threat.json").write_text(json.dumps({
     "debug": True, "randomEnabled": False, "ballisticRandom": False, "tccEnabled": False, "concertRandomChancePerDay": 0,
-    "concertSongsMin": 2, "concertSongsMax": 2, "concertEncore": False, "villageSheltersEnabled": False, "villageShelterBigChance": 1}))
+    "concertSongsMin": 2, "concertSongsMax": 2, "concertEncore": False, "villageSheltersEnabled": False, "villageShelterBigChance": 1,
+    "ballisticWarningSeconds": 8}))
 
 srv = Server()
 A, B = Bot("a", 4101, 101), Bot("b", 4102, 102)
@@ -271,18 +272,30 @@ def two_players():
     srv.send("bpla difficulty normal")
 
 
+def perf(label):
+    """Замер сервера с прошлого такого же замера: когда спросили, сколько прошло тактов, средний, p95 и самый долгий такт, мс."""
+    t = time.time()
+    m = srv.ask(f"bpla perf {label}", rf"PERF {label} ticks=(\d+) mspt_avg=([\d.]+) p95=([\d.]+) max=([\d.]+)")
+    if not m:
+        raise RuntimeError("сервер не ответил на замер")
+    return (t, int(m.group(1)), *map(float, m.groups()[1:]))
+
+
 def camp_build():
-    """Первая облава в мире строит учебку на ходу — игра в это время не должна замирать."""
-    srv.send("bpla perf before")
-    at, t = srv.mark(), time.time()
-    srv.send("bpla camp build")                                    # так же, как в начале облавы: по частям, каждый такт
-    done = srv.wait(r"\[CAMP\] built", 90, at)
-    took = time.time() - t
-    m = srv.ask("bpla perf camp_build", r"PERF camp_build ticks=(\d+) mspt_avg=([\d.]+) p95=([\d.]+) max=([\d.]+)")
-    lag = srv.wait(r"Can't keep up.*Running (\d+)ms", 1, at)
-    # 20 тактов в секунду — это 50 мс на такт в среднем; запас — на медленную машину CI. По 6 чанков за такт выходило 131 мс
-    check("camp_build_smooth", done and m and float(m.group(2)) < 75 and not lag, f"учебка построена за {took:.0f} с; такт в среднем {m and m.group(2)}, p95 {m and m.group(3)}, пик {m and m.group(4)} мс; "
-          f"отставание сервера {lag.group(1) + ' мс' if lag else 'нет'}")
+    """Первая облава в мире строит учебку прямо во время игры. Игроки не должны этого замечать: 20 тактов в секунду и без рывков."""
+    perf("calm")
+    time.sleep(6)
+    calm = perf("calm")
+    at, rows, done = srv.mark(), [], None
+    srv.send("bpla camp build")                                    # так же, как в начале облавы
+    while not done and len(rows) < 50:
+        done = srv.wait(r"\[CAMP\] built", 3, at)                  # замер помнит 200 тактов (10 с) — спрашиваем чаще, чтобы не потерять ни одного
+        rows.append(perf("build"))
+    ticks, took = sum(r[1] for r in rows), rows[-1][0] - calm[0]
+    mean, worst = sum(r[1] * r[2] for r in rows) / ticks, max(r[4] for r in rows)
+    # пороги — из самой игры, а не из прошлых прогонов: полная скорость — 20 тактов в секунду, рывок в полсекунды уже виден
+    check("camp_build_smooth", done and ticks / took >= 19 and worst < 500, f"учебка построена за {took:.0f} с, сервер держал {ticks / took:.1f} такта в секунду из 20; "
+          f"такт в среднем {mean:.0f} мс (до стройки {calm[2]:.0f}), самый долгий {worst:.0f} мс (до стройки {calm[4]:.0f})")
 
 
 def molotov():
@@ -400,6 +413,22 @@ def alarm_two():
     check("alarm_two", all(all(v) for v in got.values()) and all(clear), f"сирена, надпись, подсказка: {got}; отбой {clear}")
 
 
+def ballistic_two():
+    """Баллистика: своя сирена и надпись у обоих, названия ракет — на языке игрока, прилёты сосчитаны, отбой."""
+    t0 = time.time()
+    A.do("cmd bpla ballistic 2 kinzhal")
+    time.sleep(1.5)
+    A.do("shot 08_ballistic")
+    got = {b.name: [bool(b.hear(t0, "ESOUND", "ballistic.siren", 5)), bool(b.hear(t0, "TITLE", "БАЛЛИСТИКА", 3)), bool(b.hear(t0, "CHAT", "Отбой баллистической", 40)),
+                    bool(b.hear(t0, "CHAT", "прилётов — 2", 1))] for b in (A, B)}
+    named = [b.events(t0, "CHAT", "Пуски:") for b in (A, B)]
+    names = [n[0][2] if n else None for n in named]
+    check("ballistic_two", all(all(v) for v in got.values()) and all(n and n.endswith("Пуски: Кинжал ×2") for n in names),
+          f"сирена, надпись, отбой, два прилёта: {got}; что написано игрокам: {names}")
+    srv.send("bpla restore")                                       # дальше сценарии идут на целой площадке
+    time.sleep(5)
+
+
 DIAMONDS = 7
 
 
@@ -476,14 +505,17 @@ def offline_strike():
     time.sleep(6)
     srv.wait(r"Sprint completed", 40, at)
     B.join()
-    s = B.until(lambda s: s.get("health", 1) <= 0 or home_with_items(s), 15)
-    if s.get("health", 1) <= 0:
+    s = B.until(lambda s: s.get("health", 1) <= 0, 20)
+    late = s.get("health", 1) <= 0
+    check("too_late", hit and late, f"удар прошёл без игрока: {bool(hit)}; вернулся в учебку после удара — {'погиб, как и задумано' if late else 'остался жив'}")
+    if late:
+        B.do("clear")
         B.do("shot 07_too_late")
         B.do("respawn")
     s = B.until(home_with_items, 20)
     B.do("clear")
     B.do("shot 07_items_back")
-    check("offline_items", hit and home_with_items(s), f"удар прошёл без игрока: {bool(hit)}; вернулся: измерение {s.get('dim')}, режим {s.get('mode')}, алмазы и кираса {mine(s)} (надо ({DIAMONDS}, 1))")
+    check("offline_items", hit and home_with_items(s), f"вещи из шкафчика: измерение {s.get('dim')}, режим {s.get('mode')}, алмазы и кираса {mine(s)} (надо ({DIAMONDS}, 1))")
 
 
 def crash():
@@ -637,6 +669,7 @@ try:
     part("concert", concert)
     part("concert_shelter", concert_shelter)
     part("alarm_two", alarm_two)
+    part("ballistic_two", ballistic_two)
     part("offline_strike", offline_strike)
     part("crash", crash)
     if LOAD:

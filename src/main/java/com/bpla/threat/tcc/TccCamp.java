@@ -885,6 +885,9 @@ public final class TccCamp {
         for (CampPlayer cp : new ArrayList<>(MISSED.values())) {
             ServerPlayer p = server.getPlayerList().getPlayer(cp.id);
             if (p == null || !p.isAlive()) continue;                       // не в сети или на экране смерти — ждём
+            // первые секунды после входа, пока у игрока грузится мир, игра не даёт его ранить: на быстром компьютере
+            // он погибал, а на медленном оставался жив с достижением «Не встиг»
+            if (p.tickCount < 100) continue;
             MISSED.remove(cp.id);
             if (p.level() instanceof ServerLevel l && CampWorld.isCamp(l)) killInStrike(l, p, cp);
             else {
@@ -951,7 +954,7 @@ public final class TccCamp {
             p.stopRiding();
             sendHome(p, cp);
         }
-        BplaThreat.LOG.info("[CAMP] {} died in the strike", p.getName().getString());
+        BplaThreat.LOG.info("[CAMP] {} {} in the strike", p.getName().getString(), p.isAlive() ? "survived" : "died");
     }
 
     private static void restoreMode(ServerPlayer p, CampPlayer cp) {

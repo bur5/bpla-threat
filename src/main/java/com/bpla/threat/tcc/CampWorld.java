@@ -189,6 +189,7 @@ public final class CampWorld {
         for (int cx = OX >> 4; cx <= (OX + m.w - 1) >> 4; cx++)
             for (int cz = OZ >> 4; cz <= (OZ + m.d - 1) >> 4; cz++) queue.add(new long[]{cx, cz});
         done = 0;
+        credit = 0;
         building = true;
         built = false;
         generation++;
@@ -200,19 +201,33 @@ public final class CampWorld {
         return building;
     }
 
+    /** Мир закрыт: стройку забываем, иначе в следующем мире (одиночная игра) учебка достроилась бы с середины — без половины зданий. */
+    static void clear() {
+        building = built = false;
+        queue = null;
+        after = null;
+    }
+
     /** Достроить всё сразу (если игрока уже везут, а лагерь не готов). */
     public static void finishNow(MinecraftServer server) {
         while (building) step(server, 64);
     }
 
-    /** Сколько времени такта можно тратить на постройку: по 6 чанков за такт первая облава в мире на 9 секунд роняла сервер до 7 тактов в секунду. */
-    private static final long BUDGET_NANOS = 15_000_000L;
+    /**
+     * Стройка берёт только свободное время такта: игроки не должны замечать её. По 6 чанков за такт, как раньше, первая облава
+     * в мире на 9 секунд роняла сервер до 7 тактов в секунду. Чанк не разрезать, и на него бывает нужно больше, чем осталось, —
+     * тогда следующие такты стройка пропускает, пока не вернёт долг. Такт и без неё тяжёлый — достаётся самый минимум.
+     */
+    private static final long TICK_GOAL = 40_000_000L, SHARE_MIN = 3_000_000L, SHARE_MAX = 20_000_000L;
+    private static long credit;
 
     public static void tick(MinecraftServer server) {
-        long end = System.nanoTime() + BUDGET_NANOS;
-        while (building) {
+        if (!building) return;
+        credit += Math.clamp(TICK_GOAL - com.bpla.threat.Perf.spent(), SHARE_MIN, SHARE_MAX);
+        while (building && credit > 0) {
+            long t = System.nanoTime();
             step(server, 1);
-            if (System.nanoTime() >= end) return;                      // остальное — в следующих тактах
+            credit -= System.nanoTime() - t;
         }
     }
 

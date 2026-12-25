@@ -181,12 +181,13 @@ public final class BallisticManager {
             missilesInFlight++;          // считаем сразу, чтобы отбой не прозвучал раньше последней ракеты залпа
             TASKS.add(new Task(server.getTickCount() + delay, () -> spawnMissile(level, aim, cfg, ft)));
         }
-        StringBuilder sb = new StringBuilder();
+        // названия переводит игра у каждого игрока; раньше их переводил сервер — и на русском клиенте было «Пуски: Iskander ×2»
+        net.minecraft.network.chat.MutableComponent types = Component.empty();
         for (int t = 0; t < 3; t++) if (byType[t] > 0) {
-            if (sb.length() > 0) sb.append(", ");
-            sb.append(Component.translatable("bpla.missile." + MissileEntity.NAMES[t]).getString()).append(" ×").append(byType[t]);
+            if (!types.getSiblings().isEmpty()) types.append(", ");
+            types.append(Component.translatable("bpla.missile." + MissileEntity.NAMES[t])).append(" ×" + byType[t]);
         }
-        ThreatManager.monitor(server, Component.translatable("bpla.monitor.ballistic_types", sb.toString()).withStyle(ChatFormatting.RED));
+        ThreatManager.monitor(server, Component.translatable("bpla.monitor.ballistic_types", types).withStyle(ChatFormatting.RED));
         missilesPending = 0;
     }
 
