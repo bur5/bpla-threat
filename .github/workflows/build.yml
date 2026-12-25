@@ -22,7 +22,9 @@ jobs:
           cache: 'gradle'
       - run: chmod +x ./gradlew
       - name: settings and translations
-        run: python3 tools/config_lang.py --check
+        run: |
+          python3 tools/config_lang.py --check
+          python3 tools/title_width.py
       - name: build
         shell: bash
         run: |

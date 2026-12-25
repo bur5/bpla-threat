@@ -27,6 +27,7 @@
 - The arrow to the nearest shelter is no longer hidden behind the chat: for the first 10 seconds of an alert it is shown in large text.
 - An attack or a half-built training camp from a closed single-player world no longer continues in the next one.
 - Missile names in the launch message follow each player's language.
+- Large on-screen hints (how to break free when detained, and several others) no longer run off the edges of the screen.
 
 ### Changed
 - English translation is complete (draft raids, training camp, concerts).

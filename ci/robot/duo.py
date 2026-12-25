@@ -302,6 +302,8 @@ def first_raid():
         for k, rx in marks.items():
             if k not in seen and re.search(rx, text):
                 seen[k] = time.time()
+                if k == "caught":
+                    B.do("shot 07_detained")                       # на снимке видно, целиком ли влезла подсказка, как вырваться
         srv.send("kill @e[type=minecraft:iron_golem]")             # голем отбил бы облаву
         if "parked" in seen and "check" not in seen and time.time() - max(met, seen["parked"] - 6.5) > 8:
             # игрок стоит прямо там, где они выходят, и не сопротивляется; старший сам к нему подойдёт (distance — только в этом мире, а не в учебке)

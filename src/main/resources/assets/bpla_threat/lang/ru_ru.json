@@ -332,7 +332,7 @@
   "bpla.tcc.taken": "ТЦК забрали жителя (%s/%s)",
   "bpla.tcc.retreat": "ТЦК повертаються до буса.",
   "bpla.tcc.detained.title": "ЗАТРИМАНО",
-  "bpla.tcc.detained.sub": "Вдар конвоїра %s рази або відірвись на %s блоків",
+  "bpla.tcc.detained.sub": "Вдар %s рази або тікай на %s блоків",
   "bpla.tcc.detained.bar": "Затримано! Ударів до свободи: %s · відстань %s/%s",
   "bpla.tcc.hits": "Ще ударів: %s — і ти вільний",
   "bpla.tcc.free.title": "Ухилянт!",
