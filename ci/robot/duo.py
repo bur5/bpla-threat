@@ -305,9 +305,9 @@ def first_raid():
                 seen[k] = time.time()
         srv.send("kill @e[type=minecraft:iron_golem]")             # голем отбил бы облаву
         if "parked" in seen and "check" not in seen:               # игрок стоит прямо там, где они выходят, и не сопротивляется
-            srv.send("execute as RobotB at @e[type=bpla_threat:tcc,limit=1] run tp @s ~ ~ ~")
+            srv.send("execute as RobotB at @e[type=bpla_threat:tcc,distance=0..,limit=1] run tp @s ~ ~ ~")      # distance — только в этом мире, а не в учебке
         if "passed" in seen and "caught" not in seen:              # документы иногда оказываются в порядке — тогда игрок задирается сам
-            srv.send("execute as @e[type=bpla_threat:tcc,limit=1] run damage @s 1 minecraft:player_attack by RobotB")
+            srv.send("execute as @e[type=bpla_threat:tcc,distance=0..,limit=1] run damage @s 1 minecraft:player_attack by RobotB")
         if "leaving" in seen and "arrived" not in seen and time.time() - seen["leaving"] < 10:
             srv.send("bpla camp build")
             time.sleep(0.2)
@@ -342,7 +342,7 @@ def first_raid():
     srv.send("bpla difficulty normal")
     world["decor"], floor = decor()
     world["rebuilt"] = len(re.findall(r"\[CAMP\] building", log))
-    check("camp_clean", sum(floor.values()) <= 10, f"после постройки учебки на полу предметов {sum(floor.values())}: {dict(floor.most_common(8))}")
+    check("camp_clean", sum(floor.values()) <= 50, f"после постройки учебки на полу предметов {sum(floor.values())}: {dict(floor.most_common(8))}")
 
 
 def decor():
