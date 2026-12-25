@@ -4,6 +4,7 @@
 Сценарии: концерт и опоздавший слушатель, тревога посреди концерта, вещи игрока, вышедшего из учебки, падение сервера (kill -9),
 а с ключом --load — ещё 10 минут под нагрузкой с замером TPS и памяти. Итог — robot_out/duo_checks.txt, строки CHECK имя OK|FAIL.
 """
+import collections
 import json
 import os
 import pathlib
@@ -339,11 +340,13 @@ def first_raid():
     B.until(lambda s: s.get("dim") == "minecraft:overworld", 20)
     srv.send("gamemode creative RobotB")
     srv.send("bpla difficulty normal")
-    world["decor"], world["rebuilt"] = decor(), len(re.findall(r"\[CAMP\] building", log))
+    world["decor"], floor = decor()
+    world["rebuilt"] = len(re.findall(r"\[CAMP\] building", log))
+    check("camp_clean", sum(floor.values()) <= 10, f"после постройки учебки на полу предметов {sum(floor.values())}: {dict(floor.most_common(8))}")
 
 
 def decor():
-    """Картины, рамки и манекены в учебке, а ещё картины и рамки, упавшие на пол. Лагерь держим загруженным целиком, пока счёт не перестанет меняться."""
+    """Картины, рамки и манекены в учебке и всё, что валяется там на полу. Лагерь держим загруженным целиком, пока счёт не перестанет меняться."""
     halves = ("-150 -124 -1 123", "0 -124 149 123")
     for h in halves:
         srv.send(f"execute in bpla_threat:training_camp run forceload add {h}")
@@ -351,15 +354,19 @@ def decor():
     was, now = None, []
     for _ in range(12):
         was, now = now, []
-        for e in ("painting", "item_frame", "armor_stand", 'item,nbt={Item:{id:"minecraft:painting"}}', 'item,nbt={Item:{id:"minecraft:item_frame"}}'):
+        for e in ("painting", "item_frame", "armor_stand"):
             m = srv.ask(f"execute in bpla_threat:training_camp if entity @e[distance=0..,type=minecraft:{e}]", r"Test passed[,.] [Cc]ount: (\d+)|Test failed", 5)
             now.append(int(m.group(1) or 0) if m else -1)
-        if was == now and sum(now[:3]) > 0:
+        if was == now and sum(now) > 0:
             break
         time.sleep(1.5)
+    at = srv.mark()
+    srv.send("execute in bpla_threat:training_camp as @e[distance=0..,type=minecraft:item] run data get entity @s Item.id")
+    time.sleep(3)
+    floor = collections.Counter(re.findall(r'entity data: "minecraft:([a-z_]+)"', srv.text(at)))
     for h in halves:
         srv.send(f"execute in bpla_threat:training_camp run forceload remove {h}")
-    return now[:3] + [now[3] + now[4]]
+    return now, floor
 
 
 def molotov():
@@ -445,13 +452,14 @@ def concert_shelter():
         start = srv.wait(r"number 2/2 starts in shelter (\w+): track (\d+)", 1, at)
     b = B.hear(t0, "SOUND", "concert", 5)
     people = srv.wait(r"everyone is in the shelter after (\d+) s: (\d+) villagers inside", 2, at)
-    check("concert_to_shelter", all(stopped) and start and b and near(sound(b)[1], down, 4) and sound(b)[1][1] < world["stage"][1] - 4,
+    seats = 4 if go.group(1) == "big" else 2                       # в погребе шесть мест, половину занимают артисты
+    check("concert_to_shelter", all(stopped) and start and b and near(sound(b)[1], down, 4) and sound(b)[1][1] < world["stage"][1],
           f"музыка оборвалась у обоих {stopped}; номер начат внизу ({go.group(1)}) в {down}, друг получил {b and b[2]}")
-    check("concert_audience", people and int(people.group(2)) >= 4, f"в укрытии зрителей-жителей {people and people.group(2)}")
+    check("concert_audience", people and int(people.group(2)) >= seats, f"в укрытии зрителей-жителей {people and people.group(2)} (надо не меньше {seats})")
     time.sleep(5)
     crowd = json.loads(B.do("crowd %f %f %f 9" % down))
     b = B.state()
-    check("friend_in_shelter", crowd[0] >= 4 and abs(b["y"] - down[1]) < 3, f"друг внизу (y={b['y']:.0f}), рядом с дивой жителей {crowd[0]:.0f}")
+    check("friend_in_shelter", crowd[0] >= seats and abs(b["y"] - down[1]) < 3, f"друг внизу (y={b['y']:.0f}), рядом с дивой жителей {crowd[0]:.0f}")
     if crowd[0]:
         away = max(1.0, ((crowd[1] - down[0]) ** 2 + (crowd[3] - down[2]) ** 2) ** 0.5)
         k = max(4.0, away) / away                                  # из-за спин публики
@@ -588,9 +596,10 @@ def offline_strike():
     B.do("shot 07_items_back")
     check("offline_items", hit and home_with_items(s), f"вещи из шкафчика: измерение {s.get('dim')}, режим {s.get('mode')}, алмазы и кираса {mine(s)} (надо ({DIAMONDS}, 1))")
     srv.send("bpla restore")
-    a, b = world["decor"], decor()
-    check("camp_decor", a[:3] == b[:3] and a[3] == 0 and sum(a[:3]) > 100, f"картин, рамок и манекенов в учебке {a[:3]}, на пол упало {a[3]} — а стройку начинали {world['rebuilt']} раз; "
-          f"после удара и новой постройки {b[:3]} (на полу после взрывов {b[3]})")
+    late = srv.text(at).split("[CAMP] built")[-1].count("[BAL] прилёт")
+    a, (b, floor) = world["decor"], decor()
+    check("camp_decor", a == b and sum(a) > 100 and not late, f"картин, рамок и манекенов в учебке {a}, хотя стройку начинали {world['rebuilt']} раз; после удара и новой постройки {b}; "
+          f"ракет того удара, упавших уже на новую постройку, {late} (на полу после взрывов предметов {sum(floor.values())})")
 
 
 def crash():

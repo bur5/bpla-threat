@@ -48,6 +48,8 @@ MUTANTS = {
          "return !r.playersInBus.isEmpty() && CampWorld.isBuilding();", "return false;", ["first_raid"]),
         ("новая учебка ставит картины и манекены поверх старых (ошибка, найденная роботом)", M + "tcc/CampWorld.java",
          "            clearDecor(level, cx, cz);\n", "", ["camp_decor"]),
+        ("трава и цветы, сломанные стройкой, остаются на полу (ошибка, найденная роботом)", M + "maidan/MaidanPlacer.java",
+         "e -> e instanceof net.minecraft.world.entity.item.ItemEntity && e.tickCount == 0)) e.discard();", "e -> false)) e.discard();", ["camp_clean"]),
         ("названия ракет переводит сервер (ошибка, найденная роботом)", M + "BallisticManager.java",
          "MissileEntity.NAMES[t])).append(\" ×\"", "MissileEntity.NAMES[t]).getString()).append(\" ×\"", ["ballistic_two"]),
         ("Молотов жжёт и защищённый спавн (ошибка до ревью)", M + "item/MolotovEntity.java",

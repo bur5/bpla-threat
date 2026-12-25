@@ -309,5 +309,11 @@ public final class MaidanPlacer {
                 level.addFreshEntityWithPassengers(pe);
             }
         }
+        // Постройка, которая появляется прямо в мире (учебка, дальний Майдан), ломает траву и цветы над заменённой землёй. Раньше всё это
+        // оставалось лежать: в учебке — тысячи предметов, и сервер тормозил, когда туда попадал игрок
+        if (level instanceof net.minecraft.server.level.ServerLevel live) {
+            for (net.minecraft.world.entity.Entity e : live.getEntities((net.minecraft.world.entity.Entity) null, net.minecraft.world.phys.AABB.of(clip).inflate(2),
+                    e -> e instanceof net.minecraft.world.entity.item.ItemEntity && e.tickCount == 0)) e.discard();
+        }
     }
 }

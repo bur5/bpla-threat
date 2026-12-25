@@ -294,12 +294,13 @@ public final class CampWorld {
     }
 
     /**
-     * Убрать картины, рамки и манекены прошлой постройки. Блоки новая постройка заменяет, а эти вещи добавляла поверх старых:
-     * после каждого удара по учебке картины с рамками осыпались на пол, а манекены копились.
+     * Убрать картины, рамки и манекены прошлой постройки. Блоки новая постройка заменяет, а эти вещи добавляла поверх старых: после каждого
+     * удара по учебке картины с рамками осыпались на пол, а манекены копились. И ракеты того удара: если в учебке никого не было, они висели
+     * в небе (мир без игроков стоит) и падали на новую постройку, когда туда привозили следующего.
      */
     private static void clearDecor(ServerLevel level, int cx, int cz) {
-        AABB box = new AABB(cx << 4, level.getMinY(), cz << 4, (cx << 4) + 16, level.getMaxY(), (cz << 4) + 16);
-        for (Entity e : level.getEntities((Entity) null, box, e -> e instanceof HangingEntity || e instanceof ArmorStand)) {
+        AABB box = new AABB(cx << 4, level.getMinY(), cz << 4, (cx << 4) + 16, level.getMaxY() + 512, (cz << 4) + 16);
+        for (Entity e : level.getEntities((Entity) null, box, e -> e instanceof HangingEntity || e instanceof ArmorStand || e instanceof com.bpla.threat.entity.MissileEntity)) {
             BlockPos at = e instanceof HangingEntity h ? h.getPos() : e.blockPosition();      // широкая картина заходит в соседний чанк
             if (at.getX() >> 4 == cx && at.getZ() >> 4 == cz) e.discard();
         }
