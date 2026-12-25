@@ -192,7 +192,7 @@ os.chdir(ROOT)
 (ROOT / "run/eula.txt").write_text("eula=true\n")
 (ROOT / "run/server.properties").write_text(
     "online-mode=false\nlevel-name=world_robot\nlevel-seed=bpla-shelters\nspawn-protection=0\npause-when-empty-seconds=0\nmax-tick-time=-1\n"
-    "gamemode=creative\nview-distance=8\nsimulation-distance=8\nenforce-secure-profile=false\n")
+    "white-list=false\nenforce-whitelist=false\ngamemode=creative\nview-distance=8\nsimulation-distance=8\nenforce-secure-profile=false\n")
 (ROOT / "run/config/bpla_threat.json").write_text(json.dumps({
     "debug": True, "randomEnabled": False, "ballisticRandom": False, "tccEnabled": False, "concertRandomChancePerDay": 0,
     "concertSongsMin": 2, "concertSongsMax": 2, "concertEncore": False, "villageSheltersEnabled": False, "villageShelterBigChance": 1}))
