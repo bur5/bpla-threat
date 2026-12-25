@@ -1174,6 +1174,8 @@ if __name__ == "__main__":
     trees()
     spawns_outdoor()
     out = sys.argv[1] if len(sys.argv) > 1 else "../../src/main/resources/bpla_threat/training_camp.bin"
+    from deco import drop_loose
+    drop_loose()
     export(out)
     export_markers(out.replace(".bin", ".json"))
     import preview

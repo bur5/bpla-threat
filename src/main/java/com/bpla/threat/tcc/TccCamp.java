@@ -94,6 +94,8 @@ public final class TccCamp {
     }
 
     private static final Map<UUID, CampPlayer> PLAYERS = new HashMap<>();
+    /** Удар по учебке случился, пока игрока не было в сети: вещи и прежний режим ждут его возвращения. */
+    private static final Map<UUID, CampPlayer> MISSED = new HashMap<>();
     private static final List<Object[]> RETURNS = new ArrayList<>();          // {UUID, ListTag, Long at}
     private static long strikeAt = -1;
     private static int strikeStage;                                          // 0 нет, 1 тревога, 2 удары, 3 гибель
@@ -206,6 +208,9 @@ public final class TccCamp {
         BplaThreat.LOG.info("[CAMP] player {} brought to camp, deadline in {} ticks", p.getName().getString(), cp.deadline - t);
     }
 
+    /** Поездка от дороги до двора КПП длится ~8 секунд; если прошло 30, а игрок не доехал, — бус потерялся. */
+    private static final int ARRIVE_TIMEOUT = 600;
+
     /** Бус приехал во двор КПП. */
     static void onArrived(ServerPlayer p) {
         CampPlayer cp = PLAYERS.get(p.getUUID());
@@ -258,10 +263,12 @@ public final class TccCamp {
             ItemStack s = inv.getItem(i);
             if (s.isEmpty()) continue;
             Tag tag = ItemStack.CODEC.encodeStart(ops, s).result().orElse(null);
-            if (tag != null) {
-                cp.locker.add(tag);
-                n++;
+            if (tag == null) {                                       // предмет из мода не записывается — оставляем игроку, а не стираем
+                BplaThreat.LOG.warn("[CAMP] cannot stash {}", s);
+                continue;
             }
+            cp.locker.add(tag);
+            n++;
             inv.setItem(i, ItemStack.EMPTY);
         }
         BplaThreat.LOG.info("[CAMP] stashed {} stacks", n);
@@ -290,12 +297,17 @@ public final class TccCamp {
     }
 
     private static void dress(ServerPlayer p) {
-        p.setItemSlot(EquipmentSlot.HEAD, dyed(Items.LEATHER_HELMET, 0x5B6B3A));
-        p.setItemSlot(EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, 0x66704A));
-        p.setItemSlot(EquipmentSlot.LEGS, dyed(Items.LEATHER_LEGGINGS, 0x5B6B3A));
-        p.setItemSlot(EquipmentSlot.FEET, dyed(Items.LEATHER_BOOTS, 0x2B2B2B));
+        wear(p, EquipmentSlot.HEAD, dyed(Items.LEATHER_HELMET, 0x5B6B3A));
+        wear(p, EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, 0x66704A));
+        wear(p, EquipmentSlot.LEGS, dyed(Items.LEATHER_LEGGINGS, 0x5B6B3A));
+        wear(p, EquipmentSlot.FEET, dyed(Items.LEATHER_BOOTS, 0x2B2B2B));
         p.getInventory().add(TccRaids.summons(p.getName().getString()));
         p.getInventory().add(new ItemStack(Items.BREAD, 3));
+    }
+
+    /** Форму — только в пустой слот: с keepInventory после смерти на игроке остаётся его собственная броня. */
+    private static void wear(ServerPlayer p, EquipmentSlot slot, ItemStack s) {
+        if (p.getItemBySlot(slot).isEmpty()) p.setItemSlot(slot, s);
     }
 
     /** ПКМ по шкафчику на складе штаба — забрать свои вещи. */
@@ -326,7 +338,7 @@ public final class TccCamp {
         return m.palette[v];
     }
 
-    private static void restoreCell(ServerLevel level, JsonArray c) {
+    static void restoreCell(ServerLevel level, JsonArray c) {
         BlockState st = templateState(c.get(0).getAsInt(), c.get(1).getAsInt(), c.get(2).getAsInt());
         if (st != null) level.setBlock(CampWorld.wb(c), st, 2);
     }
@@ -691,6 +703,7 @@ public final class TccCamp {
     public static void tick(MinecraftServer server) {
         CampWorld.tick(server);
         Wanted.tick(server);
+        tickMissed(server);
         tickReturns(server);
         ServerLevel camp = CampWorld.level(server);
         if (camp == null || !CampWorld.isBuilt()) return;
@@ -724,6 +737,13 @@ public final class TccCamp {
                     escapedNow.add(p);
                 }
                 continue;
+            }
+            if (!cp.arrivedInCamp && t - cp.arrived > ARRIVE_TIMEOUT) {
+                // бус не довёз: игрок вышел из игры посреди поездки или сервер перезапустили — ставим у КПП сами
+                CampBuses.dropArrival(camp, p);
+                Vec3 at = CampWorld.spot("arrive");
+                p.teleportTo(at.x, at.y, at.z);
+                onArrived(p);
             }
             if (cp.jailUntil > 0 && cp.jailUntil <= t) {
                 cp.jailUntil = 0;
@@ -838,11 +858,8 @@ public final class TccCamp {
             if (k % 25 == 0 && k <= 300) hit(camp, (int) (k / 25));
             if (k > 320) {
                 strikeStage = 3;
-                for (ServerPlayer p : campPlayers(server)) {
-                    if (CampWorld.insideFence(p.position()) || !CampWorld.escaped(p.position())) killInStrike(camp, p);
-                }
+                endStrike(server, camp);
                 // лагерь отстраивается, сессия закончена
-                PLAYERS.clear();
                 for (ServerBossEvent b : BARS.values()) b.removeAllPlayers();
                 strikeAt = -1;
                 strikeStage = 0;
@@ -850,6 +867,41 @@ public final class TccCamp {
                 CampWorld.build(server, () -> chooseWeakSpot(camp));
             }
         }
+    }
+
+    /** Удар закончен: кто в учебке — погибает; кого нет в сети — тех запоминаем, чтобы их вещи и режим игры не пропали. */
+    static void endStrike(MinecraftServer server, ServerLevel camp) {
+        for (CampPlayer cp : new ArrayList<>(PLAYERS.values())) {
+            ServerPlayer p = server.getPlayerList().getPlayer(cp.id);
+            if (p != null && CampWorld.isCamp(p.level())) killInStrike(camp, p, cp);
+            else MISSED.put(cp.id, cp);
+        }
+        PLAYERS.clear();
+    }
+
+    /** Вернулся тот, кого не было во время удара: ещё в учебке — «не встиг», уже дома — просто отдаём вещи и режим. */
+    private static void tickMissed(MinecraftServer server) {
+        if (MISSED.isEmpty() || server.getTickCount() % 20 != 0) return;
+        for (CampPlayer cp : new ArrayList<>(MISSED.values())) {
+            ServerPlayer p = server.getPlayerList().getPlayer(cp.id);
+            if (p == null || !p.isAlive()) continue;                       // не в сети или на экране смерти — ждём
+            // первые секунды после входа, пока у игрока грузится мир, игра не даёт его ранить: на быстром компьютере
+            // он погибал, а на медленном оставался жив с достижением «Не встиг»
+            if (p.tickCount < 100) continue;
+            MISSED.remove(cp.id);
+            if (p.level() instanceof ServerLevel l && CampWorld.isCamp(l)) killInStrike(l, p, cp);
+            else {
+                returnLocker(cp);
+                restoreMode(p, cp);
+            }
+        }
+    }
+
+    /** Вещи из шкафчика — в очередь на возврат: отдадут, как только игрок окажется живым и не в учебке. */
+    private static void returnLocker(CampPlayer cp) {
+        if (cp.locker.isEmpty()) return;
+        RETURNS.add(new Object[]{cp.id, cp.locker, 0L});
+        cp.locker = new ListTag();                                    // чтобы не отдать второй раз
     }
 
     private static List<ServerPlayer> campPlayers(MinecraftServer server) {
@@ -891,18 +943,18 @@ public final class TccCamp {
         }
     }
 
-    private static void killInStrike(ServerLevel camp, ServerPlayer p) {
+    private static void killInStrike(ServerLevel camp, ServerPlayer p, CampPlayer cp) {
         Holder<DamageType> type = camp.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
                 .getOrThrow(ResourceKey.create(Registries.DAMAGE_TYPE, BplaThreat.id("camp_strike")));
-        CampPlayer cp = PLAYERS.get(p.getUUID());
-        if (cp != null && !cp.locker.isEmpty()) {
-            RETURNS.add(new Object[]{p.getUUID(), cp.locker, 0L});     // вещи вернут сразу
-            cp.locker = new ListTag();                                // onPlayerDeath не должен добавить их второй раз
-        }
+        returnLocker(cp);                                            // вещи вернут сразу после возрождения
         restoreMode(p, cp);
         Achievements.award(p, "tcc_too_late");
         p.hurtServer(camp, new DamageSource(type), 10000f);
-        BplaThreat.LOG.info("[CAMP] {} died in the strike", p.getName().getString());
+        if (p.isAlive()) {                                           // тотем или творческий режим: выжил — из пустого лагеря домой
+            p.stopRiding();
+            sendHome(p, cp);
+        }
+        BplaThreat.LOG.info("[CAMP] {} {} in the strike", p.getName().getString(), p.isAlive() ? "survived" : "died");
     }
 
     private static void restoreMode(ServerPlayer p, CampPlayer cp) {
@@ -922,10 +974,7 @@ public final class TccCamp {
         p.removeEffect(MobEffects.INVISIBILITY);
         restoreMode(p, cp);
         boolean lastMoment = strikeStage >= 1;
-        ServerLevel home = server.getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.parse(cp.homeDim)));
-        if (home == null) home = server.overworld();
-        int y = home.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(cp.hx), (int) Math.floor(cp.hz));
-        p.teleportTo(home, cp.hx, Math.max(y, home.getMinY() + 1), cp.hz, java.util.Set.of(), p.getYRot(), 0f, true);
+        sendHome(p, cp);
         Achievements.award(p, "tcc_escape");
         if (lastMoment) Achievements.award(p, "tcc_last_moment");
         BplaStats.player(p).campEscapes++;
@@ -937,6 +986,47 @@ public final class TccCamp {
         }
         Wanted.start(p, BplaConfig.get().wantedDays);
         BplaThreat.LOG.info("[CAMP] {} escaped via {}", p.getName().getString(), route);
+    }
+
+    /** Место в мире: измерение и точка. */
+    record Spot(ServerLevel level, Vec3 at) {
+    }
+
+    private static void sendHome(ServerPlayer p, CampPlayer cp) {
+        MinecraftServer server = p.level().getServer();
+        ServerLevel home = server.getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.parse(cp.homeDim)));
+        Spot s = homeSpot(home == null ? server.overworld() : home, cp.hx, cp.hy, cp.hz);
+        p.teleportTo(s.level(), s.at().x, s.at().y, s.at().z, java.util.Set.of(), p.getYRot(), 0f, true);
+    }
+
+    /**
+     * Куда поставить вернувшегося игрока. Пока он сидел в учебке, чанк его дома выгрузился, а Level.getHeight для
+     * незагруженного чанка отвечает «дно мира» — раньше беглец оказывался в бедроке и задыхался. Поэтому чанк
+     * сначала загружаем. Под потолком (Незер) карта высот дала бы крышу из бедрока — там ищем место рядом с точкой поимки.
+     */
+    static Spot homeSpot(ServerLevel home, double x, double y, double z) {
+        int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+        home.getChunk(bx >> 4, bz >> 4);
+        if (home.dimensionType().hasCeiling()) {
+            BlockPos was = BlockPos.containing(x, y, z);
+            for (int d = 0; d <= 40; d++) {
+                if (standable(home, was.above(d))) return new Spot(home, new Vec3(x, was.getY() + d, z));
+                if (standable(home, was.below(d))) return new Spot(home, new Vec3(x, was.getY() - d, z));
+            }
+        } else {
+            int top = home.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+            if (top > home.getMinY() + 1) return new Spot(home, new Vec3(x, top, z));
+        }
+        // стоять негде (пустота Края, лава): возвращаем в верхний мир
+        ServerLevel ow = home.getServer().overworld();
+        ow.getChunk(0, 0);
+        return new Spot(ow, new Vec3(0.5, Math.max(ow.getMinY() + 1, ow.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0)), 0.5));
+    }
+
+    /** Есть пол, а на уровне ног и головы — пусто. */
+    private static boolean standable(ServerLevel level, BlockPos p) {
+        if (level.isOutsideBuildHeight(p) || level.isOutsideBuildHeight(p.below())) return false;
+        return level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir() && level.getBlockState(p.below()).isSolid();
     }
 
     /** Вещи после побега (через сутки) или после гибели (сразу при возрождении). */
@@ -1031,14 +1121,48 @@ public final class TccCamp {
     // Сохранение
     // ======================================================================
 
+    /** Для автотеста: пленник не в сети, в шкафчике — один стак. */
+    static UUID testPrisoner(int count) {
+        CampPlayer cp = new CampPlayer();
+        cp.id = UUID.randomUUID();
+        cp.arrivedInCamp = true;
+        CompoundTag item = new CompoundTag();
+        item.putString("id", "minecraft:diamond");
+        item.putInt("count", count);
+        cp.locker.add(item);
+        PLAYERS.put(cp.id, cp);
+        return cp.id;
+    }
+
+    static int testMissedItems(UUID id) {
+        CampPlayer cp = MISSED.remove(id);
+        return cp == null ? -1 : cp.locker.size();
+    }
+
     static void save(CompoundTag root) {
         CompoundTag c = new CompoundTag();
         c.putBoolean("built", CampWorld.isBuilt());
         c.putInt("gen", CampWorld.generation);
         c.putInt("weak", activeWeak);
         c.putLong("strike", strikeAt);
+        c.put("players", writePlayers(PLAYERS));
+        c.put("missed", writePlayers(MISSED));
+        ListTag rs = new ListTag();
+        for (Object[] r : RETURNS) {
+            CompoundTag t = new CompoundTag();
+            t.putString("id", r[0].toString());
+            t.put("items", (ListTag) r[1]);
+            t.putLong("at", (Long) r[2]);
+            rs.add(t);
+        }
+        c.put("returns", rs);
+        Wanted.save(c);
+        root.put("camp", c);
+    }
+
+    private static ListTag writePlayers(Map<UUID, CampPlayer> from) {
         ListTag ps = new ListTag();
-        for (CampPlayer cp : PLAYERS.values()) {
+        for (CampPlayer cp : from.values()) {
             CompoundTag t = new CompoundTag();
             t.putString("id", cp.id.toString());
             t.putString("dim", cp.homeDim);
@@ -1055,35 +1179,12 @@ public final class TccCamp {
             t.putBoolean("rv", cp.revive);
             ps.add(t);
         }
-        c.put("players", ps);
-        ListTag rs = new ListTag();
-        for (Object[] r : RETURNS) {
-            CompoundTag t = new CompoundTag();
-            t.putString("id", r[0].toString());
-            t.put("items", (ListTag) r[1]);
-            t.putLong("at", (Long) r[2]);
-            rs.add(t);
-        }
-        c.put("returns", rs);
-        Wanted.save(c);
-        root.put("camp", c);
+        return ps;
     }
 
-    static void load(MinecraftServer server, CompoundTag root) {
-        PLAYERS.clear();
-        RETURNS.clear();
-        BARS.clear();
-        LIGHTS.clear();
-        java.util.Arrays.fill(BEAM, null);
-        CampBuses.clear();
-        CampAI.reset();
-        strikeStage = 0;
-        CompoundTag c = root.getCompoundOrEmpty("camp");
-        CampWorld.setBuilt(c.getBooleanOr("built", false));
-        CampWorld.generation = c.getIntOr("gen", 0);
-        activeWeak = c.getIntOr("weak", -1);
-        strikeAt = c.getLongOr("strike", -1L);
-        for (var e : c.getListOrEmpty("players")) {
+    private static void readPlayers(ListTag from, Map<UUID, CampPlayer> to) {
+        to.clear();
+        for (var e : from) {
             if (!(e instanceof CompoundTag t)) continue;
             CampPlayer cp = new CampPlayer();
             cp.id = UUID.fromString(t.getStringOr("id", UUID.randomUUID().toString()));
@@ -1099,8 +1200,25 @@ public final class TccCamp {
             cp.recaptured = t.getBooleanOr("re", false);
             cp.arrivedInCamp = t.getBooleanOr("in", true);
             cp.revive = t.getBooleanOr("rv", false);
-            PLAYERS.put(cp.id, cp);
+            to.put(cp.id, cp);
         }
+    }
+
+    static void load(MinecraftServer server, CompoundTag root) {
+        RETURNS.clear();
+        BARS.clear();
+        LIGHTS.clear();
+        java.util.Arrays.fill(BEAM, null);
+        CampBuses.clear();
+        CampAI.reset();
+        strikeStage = 0;
+        CompoundTag c = root.getCompoundOrEmpty("camp");
+        CampWorld.setBuilt(c.getBooleanOr("built", false));
+        CampWorld.generation = c.getIntOr("gen", 0);
+        activeWeak = c.getIntOr("weak", -1);
+        strikeAt = c.getLongOr("strike", -1L);
+        readPlayers(c.getListOrEmpty("players"), PLAYERS);
+        readPlayers(c.getListOrEmpty("missed"), MISSED);
         for (var e : c.getListOrEmpty("returns")) {
             if (!(e instanceof CompoundTag t)) continue;
             RETURNS.add(new Object[]{UUID.fromString(t.getStringOr("id", UUID.randomUUID().toString())), t.getListOrEmpty("items"), t.getLongOr("at", 0L)});

@@ -22,6 +22,8 @@ public class BplaThreat implements ModInitializer {
     public static final String MOD_ID = "bpla_threat";
     public static final Logger LOG = LoggerFactory.getLogger(MOD_ID);
 
+    private static int shelterErrors;
+
     public static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
@@ -53,6 +55,14 @@ public class BplaThreat implements ModInitializer {
                 BallisticManager.tick(server);
                 AirDefense.tick(server);
                 ShelterManager.tick(server);
+            });
+            Perf.section("shelters", () -> {
+                try {
+                    com.bpla.threat.shelter.VillageShelters.tick(server);
+                    com.bpla.threat.shelter.ShelterEvacuation.tick(server);
+                } catch (RuntimeException e) {            // укрытия не должны ронять сервер
+                    if (shelterErrors++ < 5) LOG.error("[SHELTER] tick failed", e);
+                }
             });
             Perf.section("maidan", () -> {
                 MaidanLife.tick(server);
@@ -93,20 +103,34 @@ public class BplaThreat implements ModInitializer {
             Restore.load(server);
             com.bpla.threat.maidan.MaidanFar.load(server);
             com.bpla.threat.tcc.TccStore.load(server);
+            com.bpla.threat.shelter.VillageShelters.load(server);
         });
+        // мир уже сохранён (данные укрытий пишутся вместе с ним) — в одиночной игре не переносим их в другой мир
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> com.bpla.threat.shelter.VillageShelters.clear());
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             BplaStats.save();
-            Restore.save(server);
-            com.bpla.threat.maidan.MaidanFar.save(server);
+            // Restore и TccStore больше не пишут свои файлы здесь: их данные (BplaSavedData) запишет
+            // штатное сохранение мира сразу после этого события — и при каждом автосохранении.
+            com.bpla.threat.maidan.MaidanFar.beforeStop();
             com.bpla.threat.tcc.TccRaids.reset();
-            com.bpla.threat.concert.Concert.stop("server stopping");
-            com.bpla.threat.tcc.TccStore.save(server);
+            com.bpla.threat.concert.Concert.reset();          // стоп концерта + сброс счётчиков дней
             ThreatManager.reset();
             BallisticManager.reset();
             AirDefense.reset();
             ShelterManager.reset();
             MaidanLife.reset();
         });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            // мир уже сохранён — очищаем память, чтобы в одиночной игре данные не перетекли в другой мир
+            Restore.clear();
+            com.bpla.threat.maidan.MaidanFar.clear();
+            com.bpla.threat.tcc.TccStore.clear();
+            AirDefense.clearIndex();
+        });
+        AirDefense.registerIndex();
+        // бус едет напрямик через лес: пассажир «задыхался» в каждом дереве на пути и терял здоровье
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+                !(entity.getVehicle() instanceof com.bpla.threat.entity.BusEntity && source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity instanceof ServerPlayer p) {
                 ThreatManager.onPlayerDeath(p);
@@ -119,6 +143,8 @@ public class BplaThreat implements ModInitializer {
                 }
             }
         });
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register(
+                (handler, server) -> com.bpla.threat.tcc.TccStore.onPlayerLeave(server));
         net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
             try {
                 com.bpla.threat.tcc.TccCamp.onRespawn(newPlayer);
@@ -134,6 +160,8 @@ public class BplaThreat implements ModInitializer {
                 (player, world, hand, entity, hit) -> com.bpla.threat.tcc.TccReturn.onUseEntity(player, world, hand, entity));
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) -> BplaCommands.register(dispatcher));
 
+        if (java.nio.file.Files.exists(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("bpla_selftest.flag")))
+            com.bpla.threat.tcc.SelfTest.register();                                              // только CI
         LOG.info("BPLA Threat loaded");
     }
 }

@@ -49,6 +49,7 @@ public final class MaidanPlacer {
 
     /** Шаблон (tx, tz) → смещение в мире. */
     public static int[] toWorld(int tx, int tz, Rotation r) {
+        if (r == Rotation.NONE) return new int[]{tx, tz};     // учебка стоит без поворота: ради неё большой шаблон посреди игры не загружаем
         MaidanData m = MaidanData.get();
         return switch (r) {
             case NONE -> new int[]{tx, tz};
@@ -60,6 +61,7 @@ public final class MaidanPlacer {
 
     /** Смещение в мире → шаблон (tx, tz). */
     private static int[] toTemplate(int lx, int lz, Rotation r) {
+        if (r == Rotation.NONE) return new int[]{lx, lz};
         MaidanData m = MaidanData.get();
         return switch (r) {
             case NONE -> new int[]{lx, lz};
@@ -306,6 +308,12 @@ public final class MaidanPlacer {
                 pe.setupMaidan(s.role(), rally, worldPos(origin, rot, f[0], f[1], f[2]));
                 level.addFreshEntityWithPassengers(pe);
             }
+        }
+        // Постройка, которая появляется прямо в мире (учебка, дальний Майдан), ломает траву и цветы над заменённой землёй. Раньше всё это
+        // оставалось лежать: в учебке — тысячи предметов, и сервер тормозил, когда туда попадал игрок
+        if (level instanceof net.minecraft.server.level.ServerLevel live) {
+            for (net.minecraft.world.entity.Entity e : live.getEntities((net.minecraft.world.entity.Entity) null, net.minecraft.world.phys.AABB.of(clip).inflate(2),
+                    e -> e instanceof net.minecraft.world.entity.item.ItemEntity && e.tickCount == 0)) e.discard();
         }
     }
 }

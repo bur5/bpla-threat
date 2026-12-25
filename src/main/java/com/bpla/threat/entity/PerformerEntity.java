@@ -2,6 +2,7 @@ package com.bpla.threat.entity;
 
 import com.bpla.threat.concert.Concert;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -22,6 +23,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
@@ -45,19 +47,25 @@ public class PerformerEntity extends PathfinderMob {
     /** Куда встать (сцена, место в линии подтанцовки, дверь фургона) и куда смотреть, когда стоит. */
     public Vec3 spot;
     public float faceYaw;
+    /** Скорость шага к своему месту (в укрытие — бегом) и сколько дороги до укрытия уже пройдено. */
+    public double pace = 0.9;
+    public int roadStep;
+    /** Дива: невидимый свет, который зажгли над сценой (x, y, z подряд). Если сервер упал посреди концерта — погасит его, уходя. */
+    public int[] stageLights = {};
     private int orphan;
     private long sayUntil;
 
     public PerformerEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         this.setPersistenceRequired();
+        if (this.getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation g) g.setCanOpenDoors(true);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
         return PathfinderMob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 40.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
-                .add(Attributes.FOLLOW_RANGE, 24.0);
+                .add(Attributes.FOLLOW_RANGE, 48.0);
     }
 
     @Override
@@ -116,7 +124,7 @@ public class PerformerEntity extends PathfinderMob {
     }
 
     public Component defaultName() {
-        return role() == DIVA ? Component.translatable("bpla.concert.name.0")
+        return role() == DIVA ? Concert.divaName()
                 : Component.translatable(index() % 2 == 0 ? "entity.bpla_threat.performer.dancer_f" : "entity.bpla_threat.performer.dancer_m");
     }
 
@@ -139,6 +147,7 @@ public class PerformerEntity extends PathfinderMob {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new SpotGoal(this));
+        this.goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
         this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 10f) {
             @Override
             public boolean canUse() {
@@ -153,6 +162,10 @@ public class PerformerEntity extends PathfinderMob {
         if (!(this.level() instanceof ServerLevel level)) return;
         if (concertId != 0 && !Concert.isActive(concertId)) {          // концерт кончился (или мир перезапущен) — уходят
             if (++orphan > 40) {
+                for (int i = 0; i + 2 < stageLights.length; i += 3) {
+                    BlockPos b = new BlockPos(stageLights[i], stageLights[i + 1], stageLights[i + 2]);
+                    if (level.isLoaded(b) && level.getBlockState(b).is(Blocks.LIGHT)) level.setBlock(b, Blocks.AIR.defaultBlockState(), 3);
+                }
                 level.sendParticles(ParticleTypes.POOF, getX(), getY() + 1, getZ(), 12, 0.3, 0.5, 0.3, 0.02);
                 this.discard();
             }
@@ -178,7 +191,7 @@ public class PerformerEntity extends PathfinderMob {
 
     @Override
     public boolean isPushable() {
-        return !dancing();
+        return !dancing() && pace < 1;           // бегом в укрытие проходят сквозь своих, а не застревают на лестнице и у сцены
     }
 
     @Override
@@ -193,6 +206,7 @@ public class PerformerEntity extends PathfinderMob {
         out.putInt("BplaLook", look());
         out.putInt("BplaIdx", index());
         out.putLong("BplaConcert", concertId);
+        if (stageLights.length > 0) out.putIntArray("BplaLights", stageLights);
     }
 
     @Override
@@ -202,6 +216,7 @@ public class PerformerEntity extends PathfinderMob {
         this.entityData.set(DATA_LOOK, in.getIntOr("BplaLook", 0));
         this.entityData.set(DATA_IDX, in.getIntOr("BplaIdx", 0));
         concertId = in.getLongOr("BplaConcert", 0L);
+        stageLights = in.getIntArray("BplaLights").orElseGet(() -> new int[0]);
         // призван командой /summon с BplaRole — довести костюм (микрофон, имя)
         if (!this.hasCustomName() || role() == DIVA && this.getMainHandItem().isEmpty()) setup(role(), look(), index());
     }
@@ -210,6 +225,7 @@ public class PerformerEntity extends PathfinderMob {
     static class SpotGoal extends Goal {
         private final PerformerEntity mob;
         private int repath;
+        private Vec3 last;
 
         SpotGoal(PerformerEntity mob) {
             this.mob = mob;
@@ -232,11 +248,14 @@ public class PerformerEntity extends PathfinderMob {
             if (s == null) return;
             double d = mob.position().distanceToSqr(s.x, mob.getY(), s.z);
             if (d > 0.5) {
-                if (--repath <= 0 || mob.getNavigation().isDone()) {
+                boolean done = mob.getNavigation().isDone();
+                if (done && d < 2.5 && s.equals(last)) {                       // путь пройден, но до места ещё шаг — доводка
+                    mob.setPos(s.x, Math.abs(mob.getY() - s.y) <= 1.2 ? s.y : mob.getY(), s.z);
+                } else if (--repath <= 0 || done || !s.equals(last)) {
                     repath = 20;
-                    mob.getNavigation().moveTo(s.x, s.y, s.z, 0.9);
+                    last = s;
+                    mob.getNavigation().moveTo(s.x, s.y, s.z, mob.pace);
                 }
-                if (d < 2.5 && mob.getNavigation().isDone()) mob.setPos(s.x, mob.getY(), s.z);   // доводка на последнем метре
             } else {
                 mob.getNavigation().stop();
                 if (!mob.dancing()) {

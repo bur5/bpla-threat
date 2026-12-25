@@ -95,6 +95,12 @@ def frame(x, y, z, facing, item, glow=False, rot=0, need=True):
     return True
 
 
+def drop_loose():
+    """Перед записью шаблона: рамки, из-под которых позже убрали стол (проход в столовой), в игре сразу упали бы на пол предметом."""
+    under = {'up': (0, -1, 0), 'down': (0, 1, 0), 'north': (0, 0, 1), 'south': (0, 0, -1), 'east': (-1, 0, 0), 'west': (1, 0, 0)}
+    S.ents[:] = [e for e in S.ents if e[0] != 'frame' or support_ok(*(a + b for a, b in zip(e[1:4], under[e[4]])))]
+
+
 def painting(x0, y0, z0, facing, variant):
     """Картина: (x0,y0,z0) — нижняя клетка картины со стороны CCW(facing)-минимума; facing — куда смотрит картина.
     Проверяет опору за всеми клетками и пустоту перед ними. Возвращает True при успехе."""

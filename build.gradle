@@ -9,6 +9,16 @@ repositories {
 	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
 	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
 	// for more information about repositories.
+	// Mod Menu (кнопка настроек); из этого хранилища берём только его
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'TerraformersMC'
+				url = 'https://maven.terraformersmc.com/'
+			}
+		}
+		filter { includeGroup 'com.terraformersmc' }
+	}
 }
 
 loom {
@@ -29,6 +39,12 @@ dependencies {
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Mod Menu — необязательный: собираемся с его интерфейсом, но в jar он не входит. С -Pmodmenu запускается вместе с модом (проверка кнопки).
+	clientCompileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive = false }
+	if (project.hasProperty('modmenu')) {
+		runtimeOnly("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive = false }
+	}
 }
 
 processResources {
@@ -80,6 +96,11 @@ publishing {
 	}
 }
 
+// Сервер робота-игрока: память как у небольшого сервера для друзей
+if (project.hasProperty('robotServer')) {
+	loom { runs { server { vmArg "-Xmx2500M" } } }
+}
+
 // Консоль сервера для автотеста в CI
 tasks.named("runServer") {
 	standardInput = System.in
@@ -94,6 +115,9 @@ if (project.hasProperty('shots')) {
 			enableGameTests = false
 			enableClientGameTests = true
 			eula = true
+			// робот-игрок (ci/robot): своя папка у каждого игрока, между запусками не очищается
+			clearRunDirectory = !project.hasProperty('robot')
+			username = (project.findProperty('robotName') ?: "Player0").toString()
 		}
 	}
 	dependencies {
@@ -102,9 +126,14 @@ if (project.hasProperty('shots')) {
 	loom {
 		runs {
 			clientGameTest {
-				vmArg "-Xmx3G"
+				vmArg(project.hasProperty('robot') ? "-Xmx2G" : "-Xmx3G")
+				if (project.hasProperty('robot')) {
+					runDir("build/run/robot_" + project.property('robot'))
+					property("bpla.robot.port", (project.findProperty('robotPort') ?: "0").toString())
+				}
 				property "fabric.client.gametest.disableNetworkSynchronizer", "true"
 				property "bpla.quiet", "true"
+				property "bpla.shots.mode", (project.findProperty('shotsMode') ?: "").toString()
 			}
 		}
 	}

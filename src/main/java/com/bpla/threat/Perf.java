@@ -26,6 +26,11 @@ public final class Perf {
         tickStart = System.nanoTime();
     }
 
+    /** Сколько наносекунд уже идёт текущий такт. */
+    public static long spent() {
+        return tickStart == 0 ? 0 : System.nanoTime() - tickStart;
+    }
+
     public static void endTick() {
         if (tickStart == 0) return;
         TICKS[pos] = System.nanoTime() - tickStart;

@@ -44,7 +44,7 @@ public class MaidanShots implements FabricClientGameTest {
     }
 
     /** Дождаться отрисовки чанков: sp.getConnection().getClientLevel().waitForChunksRender() (имена — через отражение). */
-    private static void waitRender(Object sp) {
+    static void waitRender(Object sp) {
         Object[] roots = {sp, call(sp, "getConnection")};
         for (Object r : roots) {
             if (r == null) continue;
@@ -80,7 +80,7 @@ public class MaidanShots implements FabricClientGameTest {
     }
 
     /** Спрятать интерфейс клавишей F1 через тестовый ввод. */
-    private static void pressF1(ClientGameTestContext ctx) {
+    static void pressF1(ClientGameTestContext ctx) {
         try {
             Object in = ctx.getInput();
             for (var m : in.getClass().getMethods()) {
@@ -96,7 +96,7 @@ public class MaidanShots implements FabricClientGameTest {
         }
     }
 
-    private static void clearChat(Object mc) {
+    static void clearChat(Object mc) {
         try {
             Object gui = mc.getClass().getField("gui").get(mc);
             Object chat = gui.getClass().getMethod("getChat").invoke(gui);
@@ -106,8 +106,28 @@ public class MaidanShots implements FabricClientGameTest {
         }
     }
 
+    private static void robot(ClientGameTestContext context, String mode) {
+        try {
+            switch (mode) {
+                case "robot_solo" -> RobotSolo.run(context);
+                case "robot_restart" -> RobotSolo.afterRestart(context);
+                case "robot_client" -> RobotClient.run(context);
+                default -> throw new IllegalArgumentException(mode);
+            }
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     @Override
     public void runTest(ClientGameTestContext context) {
+        String robot = System.getProperty("bpla.shots.mode", "");
+        if (robot.startsWith("robot")) {                               // робот-игрок (ci/robot): проверки, а не витрина
+            robot(context, robot);
+            return;
+        }
         List<View> views = new ArrayList<>();
         try (var in = MaidanShots.class.getResourceAsStream("/bpla_views.txt")) {
             if (in != null) {
@@ -134,6 +154,17 @@ public class MaidanShots implements FabricClientGameTest {
         try (var in = MaidanShots.class.getResourceAsStream("/bpla_shots_mode.txt")) {
             if (in != null) mode = new String(in.readAllBytes(), StandardCharsets.UTF_8).trim();
         } catch (Exception ignored) {
+        }
+        String only = System.getProperty("bpla.shots.mode", "");       // -PshotsMode=… — другой набор кадров без правки файла
+        if (!only.isEmpty()) mode = only;
+        System.out.println("[shots] mode " + mode);
+        if (mode.contains("modmenu")) ConfigShots.modMenu(context);
+        if (mode.contains("config")) ConfigShots.run(context);
+        if (mode.contains("concert")) ConcertShots.run(context);
+        if (!mode.contains("shelter") && !mode.contains("tcc") && !mode.contains("maidan") && !mode.contains("all")) return;
+        if (mode.contains("shelter")) {
+            ShelterShots.run(context);
+            if (!mode.contains("tcc") && !mode.contains("maidan")) return;
         }
         try (TestSingleplayerContext sp = context.worldBuilder().create()) {
             var server = sp.getServer();
@@ -461,6 +492,11 @@ public class MaidanShots implements FabricClientGameTest {
     /** Концерт после облавы: гастрольный фургон, номер с подтанцовкой, финал с подарками; потом три образа дивы в ряд. */
     private static void concertScene(ClientGameTestContext context, TestSingleplayerContext sp, int X, int g, int Z) {
         var server = sp.getServer();
+        server.runOnServer(s -> {                                         // здесь — один номер; сет-лист и укрытие снимает ConcertShots
+            var c = com.bpla.threat.BplaConfig.get();
+            c.concertSongsMin = c.concertSongsMax = 1;
+            c.concertEncore = false;
+        });
         server.runCommand("gamemode spectator @a");
         server.runCommand("time set 6000");
         server.runCommand(String.format(java.util.Locale.ROOT, "execute in minecraft:overworld positioned %d %d %d run bpla concert van", X, g, Z + 6));

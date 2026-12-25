@@ -56,6 +56,19 @@ public final class MaidanFar {
             this.start = new ChunkPos((b.minX() + b.maxX()) / 2 >> 4, (b.minZ() + b.maxZ()) / 2 >> 4);
         }
 
+        public ResourceKey<Level> level() {
+            return dim;
+        }
+
+        /** Один и тот же (наименьший) достроенный дальний чанк — для автотеста; null, если таких ещё нет. */
+        public int[] anyDone() {
+            long best = Long.MAX_VALUE;
+            for (long k : done) best = Math.min(best, k);
+            if (done.isEmpty()) return null;
+            ChunkPos c = ChunkPos.unpack(best);
+            return new int[]{c.x(), c.z()};
+        }
+
         BoundingBox box() {
             return MaidanPlacer.box(origin, rot);
         }
@@ -131,6 +144,7 @@ public final class MaidanFar {
         while ((s = NEW.poll()) != null) {
             if (SITES.contains(s)) continue;
             SITES.add(s);
+            markDirty();
             if (com.bpla.threat.BplaConfig.get().debug) BplaThreat.LOG.info("[MAIDAN] новый Майдан в {} (поворот {}), старт-чанк {}", s.origin.toShortString(), s.rot, s.start);
             // дальние чанки, которые уже загружены, достраиваем сразу
             ServerLevel level = server.getLevel(s.dim);
@@ -155,6 +169,9 @@ public final class MaidanFar {
         }
     }
 
+    /** Столько тиков игроки должны провести рядом с чанком (10 минут), чтобы считать его обжитым. */
+    private static final long SETTLED = 12000;
+
     /** Достроить всё, что ждёт (для команды проверки). */
     public static void flush(MinecraftServer server) {
         tick(server);
@@ -170,59 +187,98 @@ public final class MaidanFar {
         ServerLevel level = server.getLevel(s.dim);
         if (level == null || !level.hasChunk(cx, cz)) return;
         s.done.add(key);
+        markDirty();
+        // в этом чанке уже живут (старый мир, в который добавили мод, или падение сервера сразу после достройки) —
+        // не ставим кусок Майдана поверх чужих построек
+        if (level.getChunk(cx, cz).getInhabitedTime() > SETTLED) {
+            BplaThreat.LOG.info("[MAIDAN] чанк {} {} обжит — не трогаю", cx, cz);
+            return;
+        }
         BoundingBox clip = new BoundingBox(cx << 4, level.getMinY(), cz << 4, (cx << 4) + 15, level.getMaxY() - 1, (cz << 4) + 15);
         RandomSource r = RandomSource.create(key ^ s.origin.asLong());
         MaidanPlacer.place(level, clip, s.origin, s.rot, r, true);
     }
 
     // ================= Сохранение =================
+    // Штатный механизм мира (BplaSavedData), как у воронок и ТЦК. Раньше список писался только при нормальной
+    // остановке: после падения сервера дальние чанки считались «не достроенными» и ставились заново — поверх
+    // построек и сундуков игроков, а новый Майдан, наоборот, навсегда оставался обрезанным по краям.
 
-    private static Path file(MinecraftServer server) {
+    private static final net.minecraft.world.level.saveddata.SavedDataType<com.bpla.threat.BplaSavedData> TYPE =
+            com.bpla.threat.BplaSavedData.type("maidans", MaidanFar::write);
+    private static com.bpla.threat.BplaSavedData data;
+
+    private static void markDirty() {
+        if (data != null) data.setDirty();
+    }
+
+    private static Path legacyFile(MinecraftServer server) {
         return server.getWorldPath(LevelResource.ROOT).resolve("bpla_maidans.dat");
     }
 
-    public static void save(MinecraftServer server) {
-        try {
-            CompoundTag root = new CompoundTag();
-            ListTag list = new ListTag();
-            for (Site s : SITES) {
-                CompoundTag t = new CompoundTag();
-                t.putString("dim", s.dim.identifier().toString());
-                t.putInt("x", s.origin.getX());
-                t.putInt("y", s.origin.getY());
-                t.putInt("z", s.origin.getZ());
-                t.putInt("rot", s.rot.ordinal());
-                long[] d = new long[s.done.size()];
-                int i = 0;
-                for (long v : s.done) d[i++] = v;
-                t.put("done", new LongArrayTag(d));
-                list.add(t);
-            }
-            root.put("sites", list);
-            NbtIo.writeCompressed(root, file(server));
-        } catch (Exception e) {
-            BplaThreat.LOG.warn("Не удалось сохранить список Майданов: {}", e.toString());
+    static CompoundTag write() {
+        CompoundTag root = new CompoundTag();
+        ListTag list = new ListTag();
+        for (Site s : SITES) {
+            CompoundTag t = new CompoundTag();
+            t.putString("dim", s.dim.identifier().toString());
+            t.putInt("x", s.origin.getX());
+            t.putInt("y", s.origin.getY());
+            t.putInt("z", s.origin.getZ());
+            t.putInt("rot", s.rot.ordinal());
+            long[] d = new long[s.done.size()];
+            int i = 0;
+            for (long v : s.done) d[i++] = v;
+            t.put("done", new LongArrayTag(d));
+            list.add(t);
         }
+        root.put("sites", list);
+        return root;
+    }
+
+    /** Остановка сервера: Майданы, о которых генератор сообщил в последний момент, — в список, чтобы попали в сохранение. */
+    public static void beforeStop() {
+        Site s;
+        while ((s = NEW.poll()) != null) {
+            if (SITES.contains(s)) continue;
+            SITES.add(s);
+            markDirty();
+        }
+    }
+
+    /** Мир сохранён и закрыт — очищаем память. */
+    public static void clear() {
         SITES.clear();
         WORK.clear();
         NEW.clear();
         LOADED.clear();
+        data = null;
     }
 
     public static void load(MinecraftServer server) {
         SITES.clear();
-        Path f = file(server);
-        if (!Files.exists(f)) return;
         try {
-            CompoundTag root = NbtIo.readCompressed(f, NbtAccounter.unlimitedHeap());
+            data = com.bpla.threat.BplaSavedData.get(server, TYPE);
+            CompoundTag root = data.loaded();
+            if (root == null) {
+                Path f = legacyFile(server);
+                if (!Files.exists(f)) return;
+                root = NbtIo.readCompressed(f, NbtAccounter.unlimitedHeap());
+                data.setDirty();
+                Files.move(f, f.resolveSibling("bpla_maidans.dat.migrated"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                BplaThreat.LOG.info("[MAIDAN] старый bpla_maidans.dat перенесён в данные мира");
+            }
+            int far = 0;
             for (var tag : root.getListOrEmpty("sites")) {
                 if (!(tag instanceof CompoundTag t)) continue;
                 ResourceKey<Level> dim = ResourceKey.create(Registries.DIMENSION, Identifier.parse(t.getStringOr("dim", "minecraft:overworld")));
                 Site s = new Site(dim, new BlockPos(t.getIntOr("x", 0), t.getIntOr("y", 0), t.getIntOr("z", 0)),
                         Rotation.values()[Math.floorMod(t.getIntOr("rot", 0), 4)]);
                 for (long v : t.getLongArray("done").orElse(new long[0])) s.done.add(v);
+                far += s.done.size();
                 SITES.add(s);
             }
+            if (!SITES.isEmpty()) BplaThreat.LOG.info("[MAIDAN] известно Майданов: {}, дальних чанков достроено: {}", SITES.size(), far);
         } catch (Exception e) {
             BplaThreat.LOG.warn("Не удалось прочитать список Майданов: {}", e.toString());
         }

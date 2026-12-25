@@ -14,9 +14,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -28,6 +34,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Учебный центр: своё измерение (плоская земля, лес), шаблон training_camp.bin и метки training_camp.json.
@@ -44,7 +51,9 @@ public final class CampWorld {
     private static MaidanData data;
     public static int ground, oy;
 
-    /** Ход постройки: список чанков (cx, cz), сколько уже готово. */
+    /** Чертёж читается с полсекунды, поэтому в фоне: иначе начало первой облавы дёргало бы сервер. */
+    private static CompletableFuture<MaidanData> blueprint;
+    /** Ход постройки: список чанков (cx, cz), сколько уже готово; null — чертёж ещё читается. */
     private static List<long[]> queue;
     private static int done;
     private static boolean building, built;
@@ -184,15 +193,22 @@ public final class CampWorld {
             BplaThreat.LOG.error("[CAMP] dimension bpla_threat:training_camp is missing");
             return;
         }
-        MaidanData m = data();
-        queue = new ArrayList<>();
-        for (int cx = OX >> 4; cx <= (OX + m.w - 1) >> 4; cx++)
-            for (int cz = OZ >> 4; cz <= (OZ + m.d - 1) >> 4; cz++) queue.add(new long[]{cx, cz});
-        done = 0;
+        com.bpla.threat.Restore.forgetEntities(KEY);                  // погибшее в обстреле появится вместе с новой постройкой
+        blueprint = CompletableFuture.supplyAsync(CampWorld::data, Util.backgroundExecutor());
+        queue = null;
+        done = waited = 0;
+        credit = 0;
         building = true;
         built = false;
         generation++;
         after = then;
+    }
+
+    private static void plan() {
+        MaidanData m = data();
+        queue = new ArrayList<>();
+        for (int cx = OX >> 4; cx <= (OX + m.w - 1) >> 4; cx++)
+            for (int cz = OZ >> 4; cz <= (OZ + m.d - 1) >> 4; cz++) queue.add(new long[]{cx, cz});
         BplaThreat.LOG.info("[CAMP] building {} chunks", queue.size());
     }
 
@@ -200,27 +216,79 @@ public final class CampWorld {
         return building;
     }
 
-    /** Достроить всё сразу (если игрока уже везут, а лагерь не готов). */
+    /** Мир закрыт: стройку забываем, иначе в следующем мире (одиночная игра) учебка достроилась бы с середины — без половины зданий. */
+    static void clear() {
+        building = built = false;
+        queue = null;
+        after = null;
+    }
+
+    /** Достроить всё сразу, одним тактом. Сервер при этом замирает, поэтому только на крайний случай: облава ждёт готовой учебки (TccRaids.waitsForCamp). */
     public static void finishNow(MinecraftServer server) {
         while (building) step(server, 64);
     }
 
+    /**
+     * Стройка берёт только свободное время такта: игроки не должны замечать её. По 6 чанков за такт, как раньше, первая облава
+     * в мире на 9 секунд роняла сервер до 7 тактов в секунду. Чанк не разрезать, и на него бывает нужно больше, чем осталось, —
+     * тогда следующие такты стройка пропускает, пока не вернёт долг. Такт и без неё тяжёлый — достаётся самый минимум.
+     */
+    private static final long TICK_GOAL = 40_000_000L, SHARE_MIN = 3_000_000L, SHARE_MAX = 20_000_000L;
+    private static long credit;
+    /**
+     * Землю и лес под ближайшие AHEAD чанков просим у игры заранее: она готовит их в фоновых потоках, а стройке остаётся поставить блоки.
+     * Просьба заодно держит чанки в памяти и сама гаснет через 15 секунд. Без неё между порциями выгружались и чанк, и сотни
+     * заготовок вокруг него, на каждую следующую порцию игра собирала их заново — и плавная стройка тянулась почти две минуты.
+     */
+    private static final int AHEAD = 32, WAIT_MAX = 200;
+    private static int waited;
+
     public static void tick(MinecraftServer server) {
-        if (building) step(server, 6);
+        if (!building) return;
+        if (queue == null) {
+            if (blueprint.isDone()) plan();
+            return;
+        }
+        credit = Math.min(SHARE_MAX, credit + Math.clamp(TICK_GOAL - com.bpla.threat.Perf.spent(), SHARE_MIN, SHARE_MAX));
+        while (building && credit > 0 && ready(level(server))) {
+            long t = System.nanoTime();
+            step(server, 1);
+            credit -= System.nanoTime() - t;
+        }
+    }
+
+    /** Готовы ли следующий чанк и соседи вокруг него: блоки у края цепляются за соседние, и недостающих соседей игра собирала бы прямо в такте. */
+    private static boolean ready(ServerLevel level) {
+        if (level == null || ++waited > WAIT_MAX) {                    // фоновые потоки не справились за 10 с — этот чанк достаём сами
+            waited = 0;
+            return true;
+        }
+        ServerChunkCache chunks = level.getChunkSource();
+        for (int k = done; k < Math.min(done + AHEAD, queue.size()); k++) {
+            chunks.addTicketWithRadius(TicketType.PORTAL, new ChunkPos((int) queue.get(k)[0], (int) queue.get(k)[1]), 1);
+        }
+        int cx = (int) queue.get(done)[0], cz = (int) queue.get(done)[1];
+        if (!level.areEntitiesLoaded(ChunkPos.pack(cx, cz))) return false;      // картины прошлой постройки ещё читаются с диска
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++) if (chunks.getChunkNow(cx + dx, cz + dz) == null) return false;
+        waited = 0;
+        return true;
     }
 
     private static void step(MinecraftServer server, int chunks) {
         ServerLevel level = level(server);
-        if (level == null || queue == null) {
+        if (level == null) {
             building = false;
             return;
         }
+        if (queue == null) plan();
         MaidanData m = data();
-        RandomSource rnd = RandomSource.create(1991L);
+        RandomSource rnd = RandomSource.create(1991L + done);         // у каждой порции своё начало, иначе в сундуках повторялась бы добыча
         for (int k = 0; k < chunks && done < queue.size(); k++, done++) {
             long[] c = queue.get(done);
             int cx = (int) c[0], cz = (int) c[1];
             level.getChunk(cx, cz);                                    // догенерировать плоскую землю и лес
+            clearDecor(level, cx, cz);
             BoundingBox clip = new BoundingBox(cx << 4, level.getMinY(), cz << 4, (cx << 4) + 15, level.getMaxY() - 1, (cz << 4) + 15);
             MaidanPlacer.place(level, clip, origin(), Rotation.NONE, rnd, false, m);
         }
@@ -236,6 +304,19 @@ public final class CampWorld {
                 after = null;
                 r.run();
             }
+        }
+    }
+
+    /**
+     * Убрать картины, рамки и манекены прошлой постройки. Блоки новая постройка заменяет, а эти вещи добавляла поверх старых: после каждого
+     * удара по учебке картины с рамками осыпались на пол, а манекены копились. И ракеты того удара: если в учебке никого не было, они висели
+     * в небе (мир без игроков стоит) и падали на новую постройку, когда туда привозили следующего.
+     */
+    private static void clearDecor(ServerLevel level, int cx, int cz) {
+        AABB box = new AABB(cx << 4, level.getMinY(), cz << 4, (cx << 4) + 16, level.getMaxY() + 512, (cz << 4) + 16);
+        for (Entity e : level.getEntities((Entity) null, box, e -> e instanceof HangingEntity || e instanceof ArmorStand || e instanceof com.bpla.threat.entity.MissileEntity)) {
+            BlockPos at = e instanceof HangingEntity h ? h.getPos() : e.blockPosition();      // широкая картина заходит в соседний чанк
+            if (at.getX() >> 4 == cx && at.getZ() >> 4 == cz) e.discard();
         }
     }
 

@@ -89,6 +89,7 @@ public final class BallisticManager {
         }
         ThreatManager.monitor(server, Component.translatable("bpla.monitor.ballistic", ThreatManager.direction(bearing), cfg.ballisticWarningSeconds)
                 .withStyle(ChatFormatting.RED));
+        ShelterManager.announced(server);
         BplaStats.global().missiles += count;
         BplaThreat.LOG.info("[BAL] тревога баллистики: {} ракет, сирена отправлена {} игрокам", count, server.getPlayerList().getPlayerCount());
         return true;
@@ -181,12 +182,13 @@ public final class BallisticManager {
             missilesInFlight++;          // считаем сразу, чтобы отбой не прозвучал раньше последней ракеты залпа
             TASKS.add(new Task(server.getTickCount() + delay, () -> spawnMissile(level, aim, cfg, ft)));
         }
-        StringBuilder sb = new StringBuilder();
+        // названия переводит игра у каждого игрока; раньше их переводил сервер — и на русском клиенте было «Пуски: Iskander ×2»
+        net.minecraft.network.chat.MutableComponent types = Component.empty();
         for (int t = 0; t < 3; t++) if (byType[t] > 0) {
-            if (sb.length() > 0) sb.append(", ");
-            sb.append(Component.translatable("bpla.missile." + MissileEntity.NAMES[t]).getString()).append(" ×").append(byType[t]);
+            if (!types.getSiblings().isEmpty()) types.append(", ");
+            types.append(Component.translatable("bpla.missile." + MissileEntity.NAMES[t])).append(" ×" + byType[t]);
         }
-        ThreatManager.monitor(server, Component.translatable("bpla.monitor.ballistic_types", sb.toString()).withStyle(ChatFormatting.RED));
+        ThreatManager.monitor(server, Component.translatable("bpla.monitor.ballistic_types", types).withStyle(ChatFormatting.RED));
         missilesPending = 0;
     }
 
@@ -197,7 +199,7 @@ public final class BallisticManager {
     private static Vec3 chooseAim(ServerLevel level, ServerPlayer tp, BplaConfig cfg, ThreadLocalRandom r) {
         BlockPos aa = AirDefense.findActiveAirDefense(level, tp.position(), cfg.ballisticBuildingRadius);
         if (aa != null && r.nextDouble() < 0.3) return Vec3.atCenterOf(aa);
-        int rad = cfg.ballisticBuildingRadius;
+        int rad = Math.max(9, cfg.ballisticBuildingRadius);            // меньше 9 — nextDouble(8, rad) падал
         // 1. здания: случайные столбцы, верхний блок — часть постройки
         BlockPos best = null;
         int bestScore = 0;

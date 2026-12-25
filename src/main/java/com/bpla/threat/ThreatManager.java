@@ -76,6 +76,13 @@ public class ThreatManager {
         ticksLeft = 0;
         if (bossBar != null) bossBar.removeAllPlayers();
         bossBar = null;
+        // атака закрытого мира не должна продолжиться в следующем (одиночная игра)
+        bigAlertsLeft = 0;
+        bigNextAlertTick = -1;
+        smallWaiting = bigWaiting = false;
+        cooldownTicks = 0;
+        spawnQueue.clear();
+        diedDuringAlert.clear();
     }
 
     // ================= Направления =================
@@ -139,6 +146,7 @@ public class ThreatManager {
         broadcast(server, Component.translatable("bpla.alert.chat", cfg.warningSeconds).withStyle(ChatFormatting.RED));
         monitor(server, Component.translatable(kind == Kind.BIG ? "bpla.monitor.group_big" : "bpla.monitor.group",
                 direction(bearing), randomTargetName(server)));
+        ShelterManager.announced(server);
         BplaStats.onAlertStarted(server);
         return true;
     }
@@ -302,6 +310,22 @@ public class ThreatManager {
         }
     }
 
+    /**
+     * Настройки сменились (пресет сложности, экран настроек, /bpla reload): уже назначенные атаки сдвигаются пропорционально,
+     * чтобы «тяжело» почувствовалось сразу, а не после следующей большой атаки. Туда и обратно — вернётся как было.
+     */
+    public static void onConfigChanged(MinecraftServer server, BplaConfig was, BplaConfig now) {
+        BplaStats.Global g = BplaStats.global();
+        long t = server.overworld().getGameTime();
+        g.nextSmallWave = rescale(g.nextSmallWave, t, was.smallWaveDaysMin + was.smallWaveDaysMax, now.smallWaveDaysMin + now.smallWaveDaysMax);
+        g.nextBigAttack = rescale(g.nextBigAttack, t, was.bigAttackDaysMin + was.bigAttackDaysMax, now.bigAttackDaysMin + now.bigAttackDaysMax);
+        BplaStats.markDirty();
+    }
+
+    private static long rescale(long at, long t, double was, double now) {
+        return at <= t || was <= 0 || now <= 0 || was == now ? at : t + Math.max(1, Math.round((at - t) * now / was));
+    }
+
     private static void beginBig(MinecraftServer server, BplaConfig cfg, long t) {
         BplaStats.global().nextBigAttack = t + days(cfg.bigAttackDaysMin, cfg.bigAttackDaysMax);
         bigAlertsLeft = ThreadLocalRandom.current().nextInt(cfg.bigAttackAlertsMin, Math.max(cfg.bigAttackAlertsMin, cfg.bigAttackAlertsMax) + 1) - 1;
@@ -432,12 +456,13 @@ public class ThreatManager {
         double dist = r.nextDouble(cfg.raidSpawnDistanceMin, Math.max(cfg.raidSpawnDistanceMin + 1, cfg.raidSpawnDistanceMax));
         double x = p.getX() + Math.cos(angle) * dist, z = p.getZ() + Math.sin(angle) * dist;
         BlockPos bp = BlockPos.containing(x, p.getY(), z);
-        if (!level.isLoaded(bp)) {
+        // мало «загружен»: за дальностью симуляции существа стоят на месте — дрон повис бы в небе и держал тревогу до конца её срока
+        if (!level.isPositionEntityTicking(bp)) {
             dist = 48;
             x = p.getX() + Math.cos(angle) * dist;
             z = p.getZ() + Math.sin(angle) * dist;
             bp = BlockPos.containing(x, p.getY(), z);
-            if (!level.isLoaded(bp)) return;
+            if (!level.isPositionEntityTicking(bp)) return;
         }
         double y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, bp.getX(), bp.getZ()) + cfg.cruiseHeight;
         DroneEntity d = new DroneEntity(ModEntities.DRONE, level);
@@ -454,6 +479,7 @@ public class ThreatManager {
     }
 
     public static void title(ServerPlayer p, Component title, Component subtitle) {
+        ShelterManager.otherTitle(p);
         p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
         p.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
         p.connection.send(new ClientboundSetTitleTextPacket(title));
