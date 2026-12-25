@@ -40,7 +40,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p robot_out && set -o pipefail
-          ./gradlew -Pshots classes gametestClasses 2>&1 | tail -n 150 | tee robot_out/compile.txt
+          ./gradlew -Pshots classes gametestClasses downloadAssets 2>&1 | tail -n 150 | tee robot_out/compile.txt
       - name: packages
         run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers libgl1-mesa-dri libglx-mesa0 libegl-mesa0 python3-pil > /dev/null
       - name: one player
@@ -81,7 +81,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p robot_out && set -o pipefail
-          ./gradlew -Pshots classes gametestClasses 2>&1 | tail -n 150 | tee robot_out/compile.txt
+          ./gradlew -Pshots classes gametestClasses downloadAssets 2>&1 | tail -n 150 | tee robot_out/compile.txt
       - name: packages
         run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers libgl1-mesa-dri libglx-mesa0 libegl-mesa0 python3-pil > /dev/null
       - name: two players
